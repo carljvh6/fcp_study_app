@@ -23,12 +23,15 @@ Node 20.9 or newer is needed.
 | Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
 
 - **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
-  conditions, procedures and test interpretation. Search across everything, and click any
-  condition (or a whole topic) to add it to the top or bottom of your review list.
+  conditions, procedures and test interpretation. Search across everything. Click any condition
+  to open a box with its Harrison's and Kumar & Clark chapters and mentions (each opens the PDF
+  at that page in the Textbooks tab), the podcast episodes that cover it (play them in place),
+  and buttons to add it to the top or bottom of your review list. The box reads
+  `db/fcp_resources.sqlite` through `/api/topics/resources`. You can still add a whole topic too.
 - **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
   and tick items off as reviewed. It's saved as JSON on your computer.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
-- **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer.
+- **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`.
 
 ## Resources database
 

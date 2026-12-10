@@ -17,7 +17,7 @@ function formatSize(bytes: number) {
 async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">["searchParams"] }) {
   await connection(); // the PDFs are local files that can change, so list them per request
   const books = await listTextbooks();
-  const { book: requested } = await searchParams;
+  const { book: requested, page: rawPage } = await searchParams;
   const current = books.find((b) => b.slug === requested) ?? books[0];
 
   if (books.length === 0) {
@@ -31,6 +31,9 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   }
 
   const src = `/api/textbooks/${current.slug}`;
+  // ?page= opens the PDF at that page (the PDF's own page number, not the printed one).
+  const page = Number(Array.isArray(rawPage) ? rawPage[0] : rawPage);
+  const frameSrc = current.slug === requested && Number.isInteger(page) && page > 0 ? `${src}#page=${page}` : src;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -59,8 +62,8 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
         </a>
       </div>
       <iframe
-        key={current.slug}
-        src={src}
+        key={frameSrc}
+        src={frameSrc}
         title={current.title}
         className="h-[calc(100vh-14rem)] min-h-[32rem] w-full rounded-lg border border-zinc-200 bg-white dark:border-zinc-800"
       />
