@@ -6,6 +6,7 @@ import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorit
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
 import { TopicReviews } from "./TopicReviews";
 import type { ListPosition } from "@/lib/priorities/types";
+import type { GroupKind } from "@/lib/syllabus/types";
 import type { TextbookRef, TopicResources } from "@/lib/resources/types";
 
 export type SelectedEntry = {
@@ -13,6 +14,8 @@ export type SelectedEntry = {
   name: string;
   /** Section heading as written in the syllabus (Topic.sourceTitle). */
   section: string;
+  /** The group it's listed under. Tells apart a test listed both as a procedure and under interpretation. */
+  kind?: GroupKind;
   /** Topic slug, for the review list. */
   syllabusTopic: string;
   inList: boolean;
@@ -86,11 +89,12 @@ export function TopicResourcesDialog({
 // Resources per entry, shared by every box, so hovering back over a topic doesn't refetch it.
 const cache = new Map<string, Promise<TopicResources>>();
 
-function loadResources(section: string, name: string) {
-  const key = `${section}|${name}`;
+function loadResources(section: string, name: string, kind?: GroupKind) {
+  const key = `${section}|${kind ?? ""}|${name}`;
   let promise = cache.get(key);
   if (!promise) {
     const params = new URLSearchParams({ section, name });
+    if (kind) params.set("kind", kind);
     promise = fetch(`/api/topics/resources?${params}`).then(async (res) => {
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Could not load resources.");
@@ -119,20 +123,20 @@ export function TopicResourcesPanel({
   titleId?: string;
   className?: string;
 }) {
-  const key = `${entry.section}|${entry.name}`;
+  const key = `${entry.section}|${entry.kind ?? ""}|${entry.name}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
     let live = true;
-    loadResources(entry.section, entry.name).then(
+    loadResources(entry.section, entry.name, entry.kind).then(
       (data) => live && setLoaded({ key, data }),
       (err: unknown) => live && setLoaded({ key, error: err instanceof Error ? err.message : String(err) }),
     );
     return () => {
       live = false;
     };
-  }, [entry.section, entry.name, key]);
+  }, [entry.section, entry.name, entry.kind, key]);
 
   const current = loaded?.key === key ? loaded : null;
 
@@ -184,7 +188,7 @@ export function TopicResourcesPanel({
           ))}
         </section>
 
-        <TopicReviews section={entry.section} name={entry.name} />
+        {current && "data" in current && <TopicReviews topicId={current.data.id} />}
 
         {!current && <p className="text-sm text-zinc-500">Loading resources…</p>}
         {current && "error" in current && (

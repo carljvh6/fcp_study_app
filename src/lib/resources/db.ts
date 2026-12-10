@@ -1,25 +1,41 @@
 import "server-only";
 import Database from "better-sqlite3";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { podcastIndex } from "@/lib/podcasts";
 import { listTextbooks } from "@/lib/textbooks";
+import type { GroupKind } from "@/lib/syllabus/types";
 import type { PodcastRef, TextbookRef, TopicResources } from "./types";
 
-/** Built by scripts/build_resources_db.py from the page maps and the podcast index in docs/. */
+/**
+ * Built and updated in place by scripts/build_resources_db.py from the page maps and the podcast
+ * index in docs/. Also holds your review history (review_events, review_schedule), which the
+ * script leaves alone.
+ */
 export const RESOURCES_DB_PATH = path.join(process.cwd(), "db", "fcp_resources.sqlite");
 
 let db: Database.Database | null = null;
+let openedAt = 0;
 
-function open() {
-  if (!db) {
-    if (!existsSync(RESOURCES_DB_PATH)) {
-      throw new Error("The resources database is missing. Run python3 scripts/build_resources_db.py.");
-    }
-    db = new Database(RESOURCES_DB_PATH, { readonly: true, fileMustExist: true });
+/** The database connection, shared with the review store. Reopened if the file is replaced. */
+export function openResourcesDb() {
+  if (!existsSync(RESOURCES_DB_PATH)) {
+    throw new Error("The resources database is missing. Run python3 scripts/build_resources_db.py.");
+  }
+  // Reopen when the file changes: the build script may have updated it. (Our own review writes
+  // change it too, which just costs a cheap reopen.)
+  const mtime = statSync(RESOURCES_DB_PATH).mtimeMs;
+  if (!db || mtime !== openedAt) {
+    db?.close();
+    db = new Database(RESOURCES_DB_PATH, { fileMustExist: true });
+    db.pragma("foreign_keys = ON");
+    topicIndex = null;
+    openedAt = mtime;
   }
   return db;
 }
+
+const open = openResourcesDb;
 
 /** Same normalisation as norm() in the build script, so syllabus text matches the topics table. */
 function norm(text: string) {
@@ -42,28 +58,51 @@ type TopicRow = {
 
 let topicIndex: Map<string, TopicRow> | null = null;
 
-function findTopic(section: string, name: string) {
-  if (!topicIndex) {
-    const rows = open()
-      .prepare("SELECT id, name, chapter, category, procedure_level, syllabus_section FROM topics")
-      .all() as TopicRow[];
-    topicIndex = new Map(rows.map((r) => [`${norm(r.syllabus_section)}|${norm(r.name)}`, r]));
-  }
-  return topicIndex.get(`${norm(section)}|${norm(name)}`) ?? null;
-}
+/** topics.category for each kind of syllabus group. */
+const CATEGORY_FOR_KIND: Record<GroupKind, string> = {
+  presentations: "presentation",
+  "must-know": "must_know",
+  "must-recognise": "must_recognise",
+  procedures: "procedure",
+  interpretation: "interpretation",
+  other: "topic",
+};
 
-/** The topics table's row for a syllabus entry, or null if the database doesn't have it. */
-export function findResourceTopic(section: string, name: string) {
-  const topic = findTopic(section, name);
-  return topic && { id: topic.id, name: topic.name, section: topic.syllabus_section };
+/**
+ * A topic is identified by section, category and name: some tests appear twice in a section, as a
+ * procedure and under interpretation. Without a kind, the first topic with that section and name.
+ */
+function findTopic(section: string, name: string, kind?: GroupKind) {
+  const d = open();
+  if (!topicIndex) {
+    const rows = d
+      .prepare("SELECT id, name, chapter, category, procedure_level, syllabus_section FROM topics ORDER BY sort_order")
+      .all() as TopicRow[];
+    topicIndex = new Map();
+    for (const r of rows) {
+      topicIndex.set(`${norm(r.syllabus_section)}|${r.category}|${norm(r.name)}`, r);
+      const loose = `${norm(r.syllabus_section)}|${norm(r.name)}`;
+      if (!topicIndex.has(loose)) topicIndex.set(loose, r);
+    }
+  }
+  const category = kind && CATEGORY_FOR_KIND[kind];
+  return (
+    (category && topicIndex.get(`${norm(section)}|${category}|${norm(name)}`)) ||
+    topicIndex.get(`${norm(section)}|${norm(name)}`) ||
+    null
+  );
 }
 
 /**
  * Textbook references and podcast episodes for one syllabus entry, looked up by its section
  * heading (as written in the syllabus) and its bullet text. Null if the database doesn't have it.
  */
-export async function getTopicResources(section: string, name: string): Promise<TopicResources | null> {
-  const topic = findTopic(section, name);
+export async function getTopicResources(
+  section: string,
+  name: string,
+  kind?: GroupKind,
+): Promise<TopicResources | null> {
+  const topic = findTopic(section, name, kind);
   if (!topic) return null;
 
   const books = await listTextbooks();
@@ -128,6 +167,7 @@ export async function getTopicResources(section: string, name: string): Promise<
   });
 
   return {
+    id: topic.id,
     name: topic.name,
     chapter: topic.chapter,
     category: topic.category,

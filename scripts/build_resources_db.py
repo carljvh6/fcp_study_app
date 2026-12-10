@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build db/fcp_resources.sqlite, linking each FCP(SA) Part II syllabus topic to its resources.
+"""Build or update db/fcp_resources.sqlite, linking each FCP(SA) Part II syllabus topic to its
+resources and holding your review history.
 
 Tables
   topics            one row per syllabus topic, with the chapter (system) it falls under
@@ -7,11 +8,21 @@ Tables
                     marked 'chapter' (a whole chapter or dedicated section) or 'mention'
   podcast_episodes  one row per podcast episode (from docs/podcast_topics.md)
   podcast_refs      one row per (topic, episode) where the episode addresses the topic
+  review_events     one row per time you reviewed a topic: depth (brief/medium/thorough) and date
+  review_schedule   the date you plan to review a topic next, one row per topic that has one
+
+Re-running updates the database in place; it never deletes the file:
+- topics keep their ids (matched on syllabus section + name), so links to them stay valid.
+  New syllabus topics are added; topics no longer in the syllabus are removed unless you have
+  reviews for them (those are kept and reported).
+- textbook_refs, podcast_episodes and podcast_refs are rebuilt from docs/. A book's references
+  are only replaced when its page map is present, so a missing file never wipes them.
+- review_events and review_schedule are yours: the script only creates them if missing.
 
 Sources (all in docs/): fcp-part-2-syllabus.md, fcp-part-2-harrison-pages.md,
-fcp-part-2-kumar-clark-pages.md (optional), podcast_topics.md.
+fcp-part-2-kumar-clark-pages.md + kumar-clark-9e-contents.md, podcast_topics.md.
 
-Usage: python3 scripts/build_resources_db.py [output path]
+Usage: python3 scripts/build_resources_db.py [database path]
 """
 import os, re, sqlite3, sys, unicodedata
 
@@ -384,8 +395,9 @@ def match_podcasts(topics, episodes):
 
 
 # ---------------------------------------------------------------- build
-SCHEMA = """
-CREATE TABLE topics (
+# Created once and then kept: topics (ids are stable) and your review tables.
+KEPT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS topics (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,
   chapter TEXT NOT NULL,            -- system the topic falls under, e.g. 'Cardiology'
@@ -394,7 +406,30 @@ CREATE TABLE topics (
   syllabus_section TEXT NOT NULL,   -- heading as written in the syllabus
   sort_order INTEGER NOT NULL
 );
-CREATE TABLE textbook_refs (
+-- A topic is identified by section + category + name: some tests appear twice in a section, once
+-- as a procedure and once under interpretation of results.
+CREATE UNIQUE INDEX IF NOT EXISTS topics_key ON topics(syllabus_section, category, name);
+
+CREATE TABLE IF NOT EXISTS review_events (
+  id INTEGER PRIMARY KEY,
+  topic_id INTEGER NOT NULL REFERENCES topics(id),
+  depth TEXT NOT NULL CHECK (depth IN ('brief', 'medium', 'thorough')),
+  reviewed_on TEXT NOT NULL,        -- YYYY-MM-DD
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS review_events_topic ON review_events(topic_id);
+
+CREATE TABLE IF NOT EXISTS review_schedule (
+  topic_id INTEGER PRIMARY KEY REFERENCES topics(id),
+  next_review_on TEXT NOT NULL,     -- YYYY-MM-DD
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+"""
+
+# Derived from docs/ and rebuilt on every run (views are recreated so their definitions stay current).
+DERIVED_SCHEMA = """
+CREATE TABLE IF NOT EXISTS textbook_refs (
   id INTEGER PRIMARY KEY,
   topic_id INTEGER NOT NULL REFERENCES topics(id),
   book TEXT NOT NULL,               -- 'Harrison 22e' | 'Kumar & Clark 9e'
@@ -407,7 +442,7 @@ CREATE TABLE textbook_refs (
   pdf_page_end INTEGER,
   note TEXT
 );
-CREATE TABLE podcast_episodes (
+CREATE TABLE IF NOT EXISTS podcast_episodes (
   id INTEGER PRIMARY KEY,
   podcast TEXT NOT NULL,
   title TEXT NOT NULL,
@@ -415,73 +450,135 @@ CREATE TABLE podcast_episodes (
   url TEXT NOT NULL UNIQUE,
   tags TEXT                          -- comma-separated system tags from docs/podcast_topics.md
 );
-CREATE TABLE podcast_refs (
+CREATE TABLE IF NOT EXISTS podcast_refs (
   id INTEGER PRIMARY KEY,
   topic_id INTEGER NOT NULL REFERENCES topics(id),
   episode_id INTEGER NOT NULL REFERENCES podcast_episodes(id),
   matched_term TEXT NOT NULL,        -- the word or phrase in the episode title that matched
   UNIQUE (topic_id, episode_id)
 );
-CREATE INDEX textbook_refs_topic ON textbook_refs(topic_id);
-CREATE INDEX podcast_refs_topic ON podcast_refs(topic_id);
-CREATE INDEX podcast_refs_episode ON podcast_refs(episode_id);
+CREATE INDEX IF NOT EXISTS textbook_refs_topic ON textbook_refs(topic_id);
+CREATE INDEX IF NOT EXISTS podcast_refs_topic ON podcast_refs(topic_id);
+CREATE INDEX IF NOT EXISTS podcast_refs_episode ON podcast_refs(episode_id);
+
+DROP VIEW IF EXISTS topic_resource_counts;
 CREATE VIEW topic_resource_counts AS
 SELECT t.id, t.chapter, t.category, t.name,
   (SELECT count(*) FROM textbook_refs r WHERE r.topic_id = t.id AND r.book LIKE 'Harrison%') AS harrison_refs,
   (SELECT count(*) FROM textbook_refs r WHERE r.topic_id = t.id AND r.book LIKE 'Kumar%') AS kumar_clark_refs,
   (SELECT count(*) FROM podcast_refs p WHERE p.topic_id = t.id) AS podcast_episodes
 FROM topics t;
+
+-- Per topic: how many reviews, the last one and its depth, and the planned next one.
+DROP VIEW IF EXISTS topic_review_status;
+CREATE VIEW topic_review_status AS
+SELECT t.id AS topic_id, t.chapter, t.category, t.name,
+  (SELECT count(*) FROM review_events e WHERE e.topic_id = t.id) AS review_count,
+  (SELECT max(reviewed_on) FROM review_events e WHERE e.topic_id = t.id) AS last_reviewed_on,
+  (SELECT depth FROM review_events e WHERE e.topic_id = t.id
+     ORDER BY reviewed_on DESC, id DESC LIMIT 1) AS last_depth,
+  (SELECT next_review_on FROM review_schedule s WHERE s.topic_id = t.id) AS next_review_on
+FROM topics t;
 """
+
+
+def sync_topics(db, topics):
+    """Upsert topics keyed on (section, category, name), keeping existing ids. Returns {list index: id}."""
+    existing = {(sec, cat, name): tid for tid, sec, cat, name in
+                db.execute("SELECT id, syllabus_section, category, name FROM topics")}
+    ids, added = {}, 0
+    for i, t in enumerate(topics, 1):
+        key = (t["syllabus_section"], t["category"], t["name"])
+        if key in existing:
+            tid = existing.pop(key)
+            db.execute("UPDATE topics SET chapter=?, procedure_level=?, sort_order=? WHERE id=?",
+                       (t["chapter"], t["procedure_level"], i, tid))
+        else:
+            tid = db.execute("""INSERT INTO topics (name, chapter, category, procedure_level, syllabus_section,
+                                sort_order) VALUES (?,?,?,?,?,?)""",
+                             (t["name"], t["chapter"], t["category"], t["procedure_level"],
+                              t["syllabus_section"], i)).lastrowid
+            added += 1
+        ids[i - 1] = tid
+    removed, kept = 0, []
+    for (sec, cat, name), tid in existing.items():  # no longer in the syllabus
+        reviewed = db.execute("""SELECT (SELECT count(*) FROM review_events WHERE topic_id=?)
+                                      + (SELECT count(*) FROM review_schedule WHERE topic_id=?)""",
+                              (tid, tid)).fetchone()[0]
+        if reviewed:
+            kept.append(name)
+        else:
+            db.execute("DELETE FROM textbook_refs WHERE topic_id=?", (tid,))
+            db.execute("DELETE FROM podcast_refs WHERE topic_id=?", (tid,))
+            db.execute("DELETE FROM topics WHERE id=?", (tid,))
+            removed += 1
+    return ids, added, removed, kept
 
 
 def main():
     topics = parse_syllabus(read("fcp-part-2-syllabus.md"))
-    harrison = parse_harrison(read("fcp-part-2-harrison-pages.md") or "")
-    kc_md = read("fcp-part-2-kumar-clark-pages.md")
-    kumar = parse_kumar_clark(kc_md, kc_chapters(read("kumar-clark-9e-contents.md"))) if kc_md else {}
-    episodes = parse_podcasts(read("podcast_topics.md") or "")
+    harrison_md = read("fcp-part-2-harrison-pages.md")
+    kc_md, kc_contents = read("fcp-part-2-kumar-clark-pages.md"), read("kumar-clark-9e-contents.md")
+    podcasts_md = read("podcast_topics.md")
+    books = {}
+    if harrison_md:
+        books["Harrison 22e"] = parse_harrison(harrison_md)
+    if kc_md and kc_contents:
+        books["Kumar & Clark 9e"] = parse_kumar_clark(kc_md, kc_chapters(kc_contents))
+    episodes = parse_podcasts(podcasts_md) if podcasts_md else None
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    if os.path.exists(OUT):
-        os.remove(OUT)
     db = sqlite3.connect(OUT)
-    db.executescript(SCHEMA)
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(KEPT_SCHEMA + DERIVED_SCHEMA)
+    with db:  # one transaction: all or nothing
+        ids, added, removed, kept = sync_topics(db, topics)
 
-    unmatched = {"Harrison 22e": 0, "Kumar & Clark 9e": 0}
-    for i, t in enumerate(topics, 1):
-        db.execute("INSERT INTO topics VALUES (?,?,?,?,?,?,?)",
-                   (i, t["name"], t["chapter"], t["category"], t["procedure_level"], t["syllabus_section"], i))
-        key = (norm(t["syllabus_section"]), norm(t["name"]))
-        for book, refs in (("Harrison 22e", harrison), ("Kumar & Clark 9e", kumar)):
-            if not refs:
-                continue
-            found = refs.get(key)
-            if found is None:
-                unmatched[book] += 1
-                continue
-            for r in found:
-                db.execute("""INSERT INTO textbook_refs (topic_id, book, ref_type, chapter_number, chapter_title,
-                              book_page_start, book_page_end, pdf_page_start, pdf_page_end, note)
-                              VALUES (?,?,?,?,?,?,?,?,?,?)""",
-                           (i, book, r["ref_type"], r["chapter_number"], r["chapter_title"], r["book_page_start"],
-                            r["book_page_end"], r["pdf_page_start"], r["pdf_page_end"], r["note"]))
+        unmatched = {}
+        for book, refs in books.items():
+            db.execute("DELETE FROM textbook_refs WHERE book = ?", (book,))
+            unmatched[book] = 0
+            for i, t in enumerate(topics):
+                found = refs.get((norm(t["syllabus_section"]), norm(t["name"])))
+                if found is None:
+                    unmatched[book] += 1
+                    continue
+                for r in found:
+                    db.execute("""INSERT INTO textbook_refs (topic_id, book, ref_type, chapter_number,
+                                  chapter_title, book_page_start, book_page_end, pdf_page_start, pdf_page_end, note)
+                                  VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                               (ids[i], book, r["ref_type"], r["chapter_number"], r["chapter_title"],
+                                r["book_page_start"], r["book_page_end"], r["pdf_page_start"],
+                                r["pdf_page_end"], r["note"]))
 
-    for j, e in enumerate(episodes, 1):
-        db.execute("INSERT INTO podcast_episodes VALUES (?,?,?,?,?,?)",
-                   (j, e["podcast"], e["title"], e["date"], e["url"], e["tags"]))
-    for ti, ei, term in match_podcasts(topics, episodes):
-        db.execute("INSERT INTO podcast_refs (topic_id, episode_id, matched_term) VALUES (?,?,?)",
-                   (ti + 1, ei + 1, term))
-    db.commit()
+        if episodes is not None:
+            db.execute("DELETE FROM podcast_refs")
+            db.execute("DELETE FROM podcast_episodes")
+            for j, e in enumerate(episodes, 1):
+                db.execute("INSERT INTO podcast_episodes VALUES (?,?,?,?,?,?)",
+                           (j, e["podcast"], e["title"], e["date"], e["url"], e["tags"]))
+            for ti, ei, term in match_podcasts(topics, episodes):
+                db.execute("INSERT INTO podcast_refs (topic_id, episode_id, matched_term) VALUES (?,?,?)",
+                           (ids[ti], ei + 1, term))
+    db.execute("VACUUM")  # keep the committed file compact
 
     q = lambda sql: db.execute(sql).fetchall()
-    print(f"wrote {OUT}")
-    print("topics:", q("SELECT count(*) FROM topics")[0][0])
+    print(f"updated {OUT}")
+    print(f"topics: {q('SELECT count(*) FROM topics')[0][0]} ({added} added, {removed} removed)")
+    if kept:
+        print("  kept because you have reviews for them, though they're no longer in the syllabus:", kept)
     print("textbook_refs:", q("SELECT book, ref_type, count(*) FROM textbook_refs GROUP BY 1, 2"))
-    print("topics without a Harrison/K&C entry in the page maps:", unmatched)
+    skipped = [b for b in ("Harrison 22e", "Kumar & Clark 9e") if b not in books]
+    if skipped:
+        print("  page map missing, existing references kept for:", skipped)
+    print("topics without an entry in the page maps:", unmatched)
+    if episodes is None:
+        print("podcast_topics.md missing: existing podcast tables kept")
     print("podcast_episodes:", q("SELECT count(*) FROM podcast_episodes")[0][0])
     print("podcast_refs:", q("SELECT count(*) FROM podcast_refs")[0][0],
           "| topics with ≥1 episode:", q("SELECT count(DISTINCT topic_id) FROM podcast_refs")[0][0])
+    print("review_events:", q("SELECT count(*) FROM review_events")[0][0],
+          "| review_schedule:", q("SELECT count(*) FROM review_schedule")[0][0])
     db.close()
 
 

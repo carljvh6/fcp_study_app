@@ -26,6 +26,8 @@ export type PodcastRef = {
 };
 
 export type TopicResources = {
+  /** topics.id in db/fcp_resources.sqlite */
+  id: number;
   name: string;
   chapter: string;
   category: string;

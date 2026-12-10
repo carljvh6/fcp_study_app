@@ -296,6 +296,7 @@ function GroupSection({
                         review.onSelect({
                           name: item.text,
                           section: topic.sourceTitle,
+                          kind: group.kind,
                           syllabusTopic: topic.slug,
                           inList: review.inList.has(reviewKey(item.text, topic.slug)),
                         })

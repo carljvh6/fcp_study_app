@@ -41,7 +41,7 @@ Node 20.9 or newer is needed.
 
 ## Resources database
 
-`db/fcp_resources.sqlite` links every Part II syllabus topic to its resources. Rebuild it after changing any of the source files in `docs/`:
+`db/fcp_resources.sqlite` links every Part II syllabus topic to its resources, and holds your review history. Update it after changing any of the source files in `docs/`:
 
 ```bash
 python3 scripts/build_resources_db.py
@@ -53,6 +53,14 @@ python3 scripts/build_resources_db.py
 | `textbook_refs` | Harrison's or Kumar & Clark reference for a topic | `book`, `ref_type` (`chapter` or `mention`), chapter, book pages, PDF pages |
 | `podcast_episodes` | podcast episode | `podcast`, `title`, `date`, `url`, `tags` |
 | `podcast_refs` | episode that addresses a topic | `topic_id`, `episode_id`, `matched_term` |
+| `review_events` | time you reviewed a topic | `topic_id`, `depth` (brief, medium, thorough), `reviewed_on` (YYYY-MM-DD), `notes` |
+| `review_schedule` | topic with a planned review | `topic_id`, `next_review_on` |
+
+The script updates the database in place and never deletes it:
+
+- **Topics keep their ids.** A topic is matched on its syllabus section, category and name (some tests are listed twice in a section, as a procedure and under interpretation). New syllabus topics are added. Topics that leave the syllabus are removed, unless you have reviews for them.
+- **`textbook_refs`, `podcast_episodes` and `podcast_refs` are rebuilt from `docs/`.** A book's references are only replaced when its page map is there, so a missing `docs/fcp-part-2-kumar-clark-pages.md` keeps the Kumar & Clark references already in the database rather than wiping them.
+- **`review_events` and `review_schedule` are yours.** The script only creates them if they're missing.
 
 The `topic_resource_counts` view gives the number of references per topic. Harrison's references come from `docs/fcp-part-2-harrison-pages.md`: the main chapters are `chapter`, and the extra index pages are `mention`. Kumar & Clark references come from `docs/fcp-part-2-kumar-clark-pages.md`, which only covers conditions, not procedures. A reference spanning 3 or more pages counts as `chapter` (a dedicated chapter or section), and shorter ones count as `mention`. Episodes are matched to a topic when the episode title contains the topic's name, a US spelling of it, or a common synonym (listed in the script), so check `matched_term` when a match looks odd.
 
@@ -60,17 +68,10 @@ The `topic_resource_counts` view gives the number of references per topic. Harri
 
 Every resources box (click a condition, or hover it in the topics bar) has a **Your reviews** section: log a review as brief, medium or thorough on a date, see past reviews (hover one to delete it), and set the date of the next review (or +3 days / +1 week / +1 month).
 
-It's stored in `data/reviews.sqlite`, which is git-ignored like the review list. It isn't in `db/fcp_resources.sqlite` because that file is rebuilt from `docs/` and committed, which would wipe or publish your history.
-
-| Table | One row per | Key columns |
-|---|---|---|
-| `review_events` | time you reviewed a topic | `topic_id`, `topic_section`, `topic_name`, `depth` (brief, medium, thorough), `reviewed_on` (YYYY-MM-DD), `notes` |
-| `review_schedule` | topic with a planned review | `topic_section`, `topic_name`, `topic_id`, `next_review_on` |
-
-`topic_id` is `topics.id` in `db/fcp_resources.sqlite`. Rows also keep the topic's syllabus section and name, because ids can shift when that database is rebuilt; the app matches on section and name. The `topic_review_status` view gives each topic's review count, last review and depth, and next review. To query it with the topics table:
+It's stored in `db/fcp_resources.sqlite`, linked to the `topics` table (see the tables above). The `topic_review_status` view gives each topic's review count, last review and depth, and next review:
 
 ```bash
-sqlite3 data/reviews.sqlite "ATTACH 'db/fcp_resources.sqlite' AS res; SELECT t.chapter, t.name, s.last_reviewed_on, s.last_depth, s.next_review_on FROM topic_review_status s JOIN res.topics t ON t.id = s.topic_id;"
+sqlite3 db/fcp_resources.sqlite "SELECT chapter, name, review_count, last_reviewed_on, last_depth, next_review_on FROM topic_review_status WHERE review_count > 0 OR next_review_on IS NOT NULL;"
 ```
 
 ## Layout

@@ -1,12 +1,14 @@
 import { getTopicResources } from "@/lib/resources/db";
+import type { GroupKind } from "@/lib/syllabus/types";
 
-/** GET /api/topics/resources?section=<syllabus heading>&name=<bullet text> */
+/** GET /api/topics/resources?section=<syllabus heading>&name=<bullet text>[&kind=<group kind>] */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const section = searchParams.get("section") ?? "";
   const name = searchParams.get("name") ?? "";
   try {
-    const resources = await getTopicResources(section, name);
+    const kind = (searchParams.get("kind") || undefined) as GroupKind | undefined;
+    const resources = await getTopicResources(section, name, kind);
     if (!resources) return Response.json({ error: "This topic isn't in the resources database." }, { status: 404 });
     return Response.json(resources);
   } catch (err) {

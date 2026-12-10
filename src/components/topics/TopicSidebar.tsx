@@ -239,7 +239,7 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
                                   type="button"
                                   onMouseEnter={(e) =>
                                     hoverStart(
-                                      { name: item, section: t.sourceTitle, syllabusTopic: t.slug, inList: false },
+                                      { name: item, section: t.sourceTitle, kind: g.kind, syllabusTopic: t.slug, inList: false },
                                       e.currentTarget,
                                     )
                                   }
@@ -249,6 +249,7 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
                                     setSelected({
                                       name: item,
                                       section: t.sourceTitle,
+                                      kind: g.kind,
                                       syllabusTopic: t.slug,
                                       inList: false,
                                       id: ++nextId.current,

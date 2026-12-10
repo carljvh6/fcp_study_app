@@ -7,27 +7,29 @@ import type { ReviewDepth, TopicReviewStatus } from "@/lib/reviews/types";
 
 export type ReviewResult = { ok: true; status: TopicReviewStatus } | { ok: false; error: string };
 
-function run(section: string, name: string, change?: () => void): ReviewResult {
+function run(topicId: number, change?: () => void): ReviewResult {
   try {
+    const id = Number(topicId);
+    if (!Number.isInteger(id)) throw new Error("Bad topic id.");
     change?.();
-    return { ok: true, status: getReviewStatus(section, name) };
+    return { ok: true, status: getReviewStatus(id) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Something went wrong." };
   }
 }
 
-export async function getReviewStatusAction(section: string, name: string) {
-  return run(section, name);
+export async function getReviewStatusAction(topicId: number) {
+  return run(topicId);
 }
 
-export async function logReviewAction(section: string, name: string, depth: ReviewDepth, reviewedOn: string, notes?: string) {
-  return run(section, name, () => logReview(section, name, depth, reviewedOn, notes));
+export async function logReviewAction(topicId: number, depth: ReviewDepth, reviewedOn: string, notes?: string) {
+  return run(topicId, () => logReview(Number(topicId), depth, reviewedOn, notes));
 }
 
-export async function deleteReviewAction(section: string, name: string, id: number) {
-  return run(section, name, () => deleteReview(Number(id)));
+export async function deleteReviewAction(topicId: number, id: number) {
+  return run(topicId, () => deleteReview(Number(topicId), Number(id)));
 }
 
-export async function setNextReviewAction(section: string, name: string, date: string | null) {
-  return run(section, name, () => setNextReview(section, name, date || null));
+export async function setNextReviewAction(topicId: number, date: string | null) {
+  return run(topicId, () => setNextReview(Number(topicId), date || null));
 }
