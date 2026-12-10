@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionResult } from "@/app/(study)/priorities/actions";
 import type { GroupKind } from "@/lib/syllabus/types";
-import { TopicResourcesDialog, type SelectedEntry } from "./TopicResourcesDialog";
+import { TopicResourcesDialog, TopicResourcesPanel, type SelectedEntry } from "./TopicResourcesDialog";
 
 /** The Part II syllabus, trimmed to what the sidebar shows. */
 export type SidebarTopic = {
@@ -16,6 +16,12 @@ export type SidebarTopic = {
 };
 
 const HIDDEN_KEY = "topic-sidebar-hidden";
+/** How long the pointer rests on a condition before its box shows, and how long it lingers after. */
+const HOVER_OPEN_MS = 250;
+const HOVER_CLOSE_MS = 300;
+
+/** anchorTop: the condition's top; left: just right of the bar. Both in window coordinates. */
+type Hovered = { entry: SelectedEntry; anchorTop: number; left: number };
 
 /**
  * The Part II topics as a left bar on every tab but the Part II topics tab. Systems start
@@ -30,6 +36,43 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
   const [status, setStatus] = useState<ActionResult | null>(null);
   const nextId = useRef(0);
   const asideRef = useRef<HTMLElement>(null);
+  const [hovered, setHovered] = useState<Hovered | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // Hovering a condition shows its box beside the bar after a short pause. The box stays while
+  // the pointer is on the condition or on the box, so you can move over to it and use it.
+  const hoverStart = (entry: SelectedEntry, el: HTMLElement) => {
+    clearTimeout(closeTimer.current);
+    clearTimeout(openTimer.current);
+    openTimer.current = setTimeout(
+      () =>
+        setHovered({
+          entry,
+          anchorTop: el.getBoundingClientRect().top,
+          left: (asideRef.current?.getBoundingClientRect().right ?? 288) + 8,
+        }),
+      HOVER_OPEN_MS,
+    );
+  };
+  const hoverEnd = () => {
+    clearTimeout(openTimer.current);
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setHovered(null), HOVER_CLOSE_MS);
+  };
+  const keepHover = () => clearTimeout(closeTimer.current);
+  const closeHover = () => {
+    clearTimeout(openTimer.current);
+    clearTimeout(closeTimer.current);
+    setHovered(null);
+  };
+  useEffect(
+    () => () => {
+      clearTimeout(openTimer.current);
+      clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off restore from localStorage
@@ -194,15 +237,23 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
                               <li key={item}>
                                 <button
                                   type="button"
-                                  onClick={() =>
+                                  onMouseEnter={(e) =>
+                                    hoverStart(
+                                      { name: item, section: t.sourceTitle, syllabusTopic: t.slug, inList: false },
+                                      e.currentTarget,
+                                    )
+                                  }
+                                  onMouseLeave={hoverEnd}
+                                  onClick={() => {
+                                    closeHover();
                                     setSelected({
                                       name: item,
                                       section: t.sourceTitle,
                                       syllabusTopic: t.slug,
                                       inList: false,
                                       id: ++nextId.current,
-                                    })
-                                  }
+                                    });
+                                  }}
                                   className="w-full rounded px-1 py-0.5 text-left text-zinc-600 hover:bg-zinc-100 hover:text-teal-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-teal-300"
                                 >
                                   {item}
@@ -220,8 +271,62 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
           </ul>
         </nav>
       </aside>
+      {hovered && !selected && (
+        <HoverBox
+          hovered={hovered}
+          onEnter={keepHover}
+          onLeave={hoverEnd}
+          onClose={closeHover}
+          onResult={setStatus}
+        />
+      )}
       {dialog}
       {toast}
     </>
+  );
+}
+
+/** The resources box shown beside the bar while you hover a condition. */
+function HoverBox({
+  hovered,
+  onEnter,
+  onLeave,
+  onClose,
+  onResult,
+}: {
+  hovered: Hovered;
+  onEnter: () => void;
+  onLeave: () => void;
+  onClose: () => void;
+  onResult: (result: ActionResult) => void;
+}) {
+  // Line the box up with the condition, but keep it between the header and the player bar.
+  const header = document.querySelector<HTMLElement>("[data-site-header]")?.offsetHeight ?? 0;
+  const player = document.querySelector<HTMLElement>("[data-player-bar]")?.offsetHeight ?? 0;
+  const minTop = header + 8;
+  const bottom = window.innerHeight - player - 8;
+  const height = Math.min(560, bottom - minTop);
+  const top = Math.max(minTop, Math.min(hovered.anchorTop - 16, bottom - height));
+
+  return (
+    <div
+      role="dialog"
+      aria-label={`Resources for ${hovered.entry.name}`}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onClick={(e) => {
+        if ((e.target as Element).closest('a[href^="/"]')) onClose(); // e.g. "Open in reader"
+      }}
+      style={{ top, left: hovered.left, maxHeight: height }}
+      className="fixed z-30 flex w-[min(36rem,calc(100vw-20rem))] overflow-hidden rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+    >
+      <TopicResourcesPanel
+        key={`${hovered.entry.section}|${hovered.entry.name}`}
+        entry={hovered.entry}
+        onResult={onResult}
+        onClose={onClose}
+        className="w-full"
+      />
+    </div>
   );
 }

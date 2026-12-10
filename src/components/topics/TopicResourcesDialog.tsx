@@ -44,9 +44,6 @@ export function TopicResourcesDialog({
   onResult: (result: ActionResult) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const key = `${entry.section}|${entry.name}`;
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [pending, startTransition] = useTransition();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -57,28 +54,6 @@ export function TopicResourcesDialog({
     if (dialog.open && !dialog.matches(":modal")) dialog.close();
     if (!dialog.open) dialog.showModal();
   }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const params = new URLSearchParams({ section: entry.section, name: entry.name });
-    fetch(`/api/topics/resources?${params}`, { signal: controller.signal })
-      .then(async (res) => {
-        const body = await res.json();
-        setLoaded(res.ok ? { key, data: body } : { key, error: body.error ?? "Could not load resources." });
-      })
-      .catch((err) => {
-        if (!controller.signal.aborted) setLoaded({ key, error: String(err) });
-      });
-    return () => controller.abort();
-  }, [entry.section, entry.name, key]);
-
-  const current = loaded?.key === key ? loaded : null;
-
-  const add = (position: ListPosition) =>
-    startTransition(async () => {
-      const result = await addSyllabusEntryAction(entry.name, entry.syllabusTopic, position);
-      onResult(result);
-    });
 
   return (
     <dialog
@@ -96,62 +71,132 @@ export function TopicResourcesDialog({
       aria-labelledby="topic-resources-title"
       className="m-auto max-h-[85vh] w-[min(44rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
     >
-      <div className="flex max-h-[85vh] flex-col">
-        <header className="flex items-start gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
-          <div className="min-w-0 flex-1">
-            <h2 id="topic-resources-title" className="text-lg font-semibold leading-snug">
-              {entry.name}
-            </h2>
-            {current && "data" in current && (
-              <p className="mt-0.5 text-sm text-zinc-500">
-                {current.data.chapter} · {CATEGORY_LABELS[current.data.category] ?? current.data.category}
-                {current.data.procedureLevel && ` (${current.data.procedureLevel})`}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => ref.current?.close()}
-            aria-label="Close"
-            className="rounded-md px-2 py-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            ✕
-          </button>
-        </header>
+      <TopicResourcesPanel
+        entry={entry}
+        onResult={onResult}
+        onClose={() => ref.current?.close()}
+        titleId="topic-resources-title"
+        className="max-h-[85vh]"
+      />
+    </dialog>
+  );
+}
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4">
-          <section className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-zinc-600 dark:text-zinc-400">
-              {entry.inList ? "On your review list ✓" : "Review list:"}
-            </span>
-            {(["top", "bottom"] as const).map((position) => (
-              <button
-                key={position}
-                type="button"
-                disabled={pending}
-                onClick={() => add(position)}
-                className="rounded bg-teal-600 px-2 py-1 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-50"
-              >
-                {entry.inList ? "Move" : "Add"} to {position}
-              </button>
-            ))}
-          </section>
+// Resources per entry, shared by every box, so hovering back over a topic doesn't refetch it.
+const cache = new Map<string, Promise<TopicResources>>();
 
-          {!current && <p className="text-sm text-zinc-500">Loading resources…</p>}
-          {current && "error" in current && (
-            <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300">
-              {current.error}
+function loadResources(section: string, name: string) {
+  const key = `${section}|${name}`;
+  let promise = cache.get(key);
+  if (!promise) {
+    const params = new URLSearchParams({ section, name });
+    promise = fetch(`/api/topics/resources?${params}`).then(async (res) => {
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? "Could not load resources.");
+      return body as TopicResources;
+    });
+    promise.catch(() => cache.delete(key)); // let a failed load be retried
+    cache.set(key, promise);
+  }
+  return promise;
+}
+
+/**
+ * The contents of the resources box: title, review-list buttons, textbook references and podcast
+ * episodes. Used in the click-to-open dialog and in the topics bar's hover box.
+ */
+export function TopicResourcesPanel({
+  entry,
+  onResult,
+  onClose,
+  titleId,
+  className = "",
+}: {
+  entry: SelectedEntry;
+  onResult: (result: ActionResult) => void;
+  onClose: () => void;
+  titleId?: string;
+  className?: string;
+}) {
+  const key = `${entry.section}|${entry.name}`;
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    let live = true;
+    loadResources(entry.section, entry.name).then(
+      (data) => live && setLoaded({ key, data }),
+      (err: unknown) => live && setLoaded({ key, error: err instanceof Error ? err.message : String(err) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [entry.section, entry.name, key]);
+
+  const current = loaded?.key === key ? loaded : null;
+
+  const add = (position: ListPosition) =>
+    startTransition(async () => {
+      const result = await addSyllabusEntryAction(entry.name, entry.syllabusTopic, position);
+      onResult(result);
+    });
+
+  return (
+    <div className={`flex flex-col ${className}`}>
+      <header className="flex items-start gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+        <div className="min-w-0 flex-1">
+          <h2 id={titleId} className="text-lg font-semibold leading-snug">
+            {entry.name}
+          </h2>
+          {current && "data" in current && (
+            <p className="mt-0.5 text-sm text-zinc-500">
+              {current.data.chapter} · {CATEGORY_LABELS[current.data.category] ?? current.data.category}
+              {current.data.procedureLevel && ` (${current.data.procedureLevel})`}
             </p>
           )}
-          {current && "data" in current && (
-            <>
-              <TextbookSection refs={current.data.textbooks} />
-              <PodcastSection resources={current.data} />
-            </>
-          )}
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="rounded-md px-2 py-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4">
+        <section className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-zinc-600 dark:text-zinc-400">
+            {entry.inList ? "On your review list ✓" : "Review list:"}
+          </span>
+          {(["top", "bottom"] as const).map((position) => (
+            <button
+              key={position}
+              type="button"
+              disabled={pending}
+              onClick={() => add(position)}
+              className="rounded bg-teal-600 px-2 py-1 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+            >
+              {entry.inList ? "Move" : "Add"} to {position}
+            </button>
+          ))}
+        </section>
+
+        {!current && <p className="text-sm text-zinc-500">Loading resources…</p>}
+        {current && "error" in current && (
+          <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+            {current.error}
+          </p>
+        )}
+        {current && "data" in current && (
+          <>
+            <TextbookSection refs={current.data.textbooks} />
+            <PodcastSection resources={current.data} />
+          </>
+        )}
       </div>
-    </dialog>
+    </div>
   );
 }
 

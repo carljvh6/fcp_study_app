@@ -31,7 +31,7 @@ Node 20.9 or newer is needed.
 - **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
   and tick items off as reviewed. It's saved as JSON on your computer.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
-- **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and clicking a condition opens the same resources box. Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
+- **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and hovering over a condition shows the same resources box beside the bar (move onto the box to use it; clicking the condition opens it as a full box). Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
 - **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`.
 
 ## Resources database
