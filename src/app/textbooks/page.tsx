@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PdfFrame } from "@/components/textbooks/PdfFrame";
 import { listTextbooks } from "@/lib/textbooks";
 
 export const metadata: Metadata = {
@@ -63,12 +64,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
           Open in new tab ↗
         </a>
       </div>
-      <iframe
-        key={frameSrc}
-        src={frameSrc}
-        title={current.title}
-        className="h-[calc(100vh-14rem)] min-h-[32rem] w-full rounded-lg border border-zinc-200 bg-white dark:border-zinc-800"
-      />
+      <PdfFrame key={frameSrc} src={frameSrc} title={current.title} />
     </div>
   );
 }
