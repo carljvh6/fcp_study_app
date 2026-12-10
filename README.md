@@ -56,6 +56,23 @@ python3 scripts/build_resources_db.py
 
 The `topic_resource_counts` view gives the number of references per topic. Harrison's references come from `docs/fcp-part-2-harrison-pages.md`: the main chapters are `chapter`, and the extra index pages are `mention`. Kumar & Clark references come from `docs/fcp-part-2-kumar-clark-pages.md`, which only covers conditions, not procedures. A reference spanning 3 or more pages counts as `chapter` (a dedicated chapter or section), and shorter ones count as `mention`. Episodes are matched to a topic when the episode title contains the topic's name, a US spelling of it, or a common synonym (listed in the script), so check `matched_term` when a match looks odd.
 
+## Review history
+
+Every resources box (click a condition, or hover it in the topics bar) has a **Your reviews** section: log a review as brief, medium or thorough on a date, see past reviews (hover one to delete it), and set the date of the next review (or +3 days / +1 week / +1 month).
+
+It's stored in `data/reviews.sqlite`, which is git-ignored like the review list. It isn't in `db/fcp_resources.sqlite` because that file is rebuilt from `docs/` and committed, which would wipe or publish your history.
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `review_events` | time you reviewed a topic | `topic_id`, `topic_section`, `topic_name`, `depth` (brief, medium, thorough), `reviewed_on` (YYYY-MM-DD), `notes` |
+| `review_schedule` | topic with a planned review | `topic_section`, `topic_name`, `topic_id`, `next_review_on` |
+
+`topic_id` is `topics.id` in `db/fcp_resources.sqlite`. Rows also keep the topic's syllabus section and name, because ids can shift when that database is rebuilt; the app matches on section and name. The `topic_review_status` view gives each topic's review count, last review and depth, and next review. To query it with the topics table:
+
+```bash
+sqlite3 data/reviews.sqlite "ATTACH 'db/fcp_resources.sqlite' AS res; SELECT t.chapter, t.name, s.last_reviewed_on, s.last_depth, s.next_review_on FROM topic_review_status s JOIN res.topics t ON t.id = s.topic_id;"
+```
+
 ## Layout
 
 - `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`. The other tabs sit in the `src/app/(study)/` route group (the brackets keep it out of the URL), whose layout adds the Part II topics bar on the left (`src/components/topics/TopicSidebar.tsx`).

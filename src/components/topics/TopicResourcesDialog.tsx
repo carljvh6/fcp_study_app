@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorities/actions";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
+import { TopicReviews } from "./TopicReviews";
 import type { ListPosition } from "@/lib/priorities/types";
 import type { TextbookRef, TopicResources } from "@/lib/resources/types";
 
@@ -182,6 +183,8 @@ export function TopicResourcesPanel({
             </button>
           ))}
         </section>
+
+        <TopicReviews section={entry.section} name={entry.name} />
 
         {!current && <p className="text-sm text-zinc-500">Loading resources…</p>}
         {current && "error" in current && (

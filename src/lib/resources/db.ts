@@ -52,6 +52,12 @@ function findTopic(section: string, name: string) {
   return topicIndex.get(`${norm(section)}|${norm(name)}`) ?? null;
 }
 
+/** The topics table's row for a syllabus entry, or null if the database doesn't have it. */
+export function findResourceTopic(section: string, name: string) {
+  const topic = findTopic(section, name);
+  return topic && { id: topic.id, name: topic.name, section: topic.syllabus_section };
+}
+
 /**
  * Textbook references and podcast episodes for one syllabus entry, looked up by its section
  * heading (as written in the syllabus) and its bullet text. Null if the database doesn't have it.
