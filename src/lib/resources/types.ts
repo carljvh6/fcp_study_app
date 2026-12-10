@@ -1,0 +1,35 @@
+/** A place a syllabus topic is covered in Harrison's or Kumar & Clark. */
+export type TextbookRef = {
+  book: string;
+  /** Slug of the PDF in the Textbooks tab, if that book's PDF is in docs/. */
+  textbookSlug: string | null;
+  refType: "chapter" | "mention";
+  chapterNumber: string | null;
+  chapterTitle: string | null;
+  bookPageStart: number | null;
+  bookPageEnd: number | null;
+  pdfPageStart: number | null;
+  note: string | null;
+};
+
+/** A podcast episode whose title matched the topic. */
+export type PodcastRef = {
+  /** Same id as in the Podcasts tab, so the player can play it. */
+  id: string;
+  /** Show slug, as in the Podcasts tab. Null if the episode isn't in docs/podcast_topics.md. */
+  show: string | null;
+  showName: string;
+  title: string;
+  date: string;
+  link: string;
+  matchedTerm: string;
+};
+
+export type TopicResources = {
+  name: string;
+  chapter: string;
+  category: string;
+  procedureLevel: string | null;
+  textbooks: TextbookRef[];
+  podcasts: PodcastRef[];
+};

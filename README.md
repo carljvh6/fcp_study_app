@@ -1,1 +1,61 @@
-# fcp_study_app
+# FCP Study Buddy
+
+A Next.js web app for studying and revising for the CMSA FCP(SA) examinations.
+
+## Running it
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
+npm run lint
+```
+
+Node 20.9 or newer is needed.
+
+## What's in it
+
+| Tab | Route | Source |
+|---|---|---|
+| Part II topics | `/topics` | `docs/fcp-part-2-syllabus.md` |
+| Priority topics | `/priorities` | `data/priority-topics.json` (local, git-ignored) |
+| Podcasts | `/podcasts` | `docs/podcast_topics.md` + each show's RSS feed |
+| Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
+
+- **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
+  conditions, procedures and test interpretation. Search across everything. Click any condition
+  to open a box with its Harrison's and Kumar & Clark chapters and mentions (each opens the PDF
+  at that page in the Textbooks tab), the podcast episodes that cover it (play them in place),
+  and buttons to add it to the top or bottom of your review list. The box reads
+  `db/fcp_resources.sqlite` through `/api/topics/resources`. You can still add a whole topic too.
+- **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
+  and tick items off as reviewed. It's saved as JSON on your computer.
+- **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
+- **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`.
+
+## Resources database
+
+`db/fcp_resources.sqlite` links every Part II syllabus topic to its resources. Rebuild it after changing any of the source files in `docs/`:
+
+```bash
+python3 scripts/build_resources_db.py
+```
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `topics` | syllabus topic | `name`, `chapter` (e.g. Cardiology), `category` (presentation, must_know, must_recognise, procedure, interpretation, topic) |
+| `textbook_refs` | Harrison's or Kumar & Clark reference for a topic | `book`, `ref_type` (`chapter` or `mention`), chapter, book pages, PDF pages |
+| `podcast_episodes` | podcast episode | `podcast`, `title`, `date`, `url`, `tags` |
+| `podcast_refs` | episode that addresses a topic | `topic_id`, `episode_id`, `matched_term` |
+
+The `topic_resource_counts` view gives the number of references per topic. Harrison's references come from `docs/fcp-part-2-harrison-pages.md`: the main chapters are `chapter`, and the extra index pages are `mention`. Kumar & Clark references come from `docs/fcp-part-2-kumar-clark-pages.md`, which only covers conditions, not procedures. A reference spanning 3 or more pages counts as `chapter` (a dedicated chapter or section), and shorter ones count as `mention`. Episodes are matched to a topic when the episode title contains the topic's name, a US spelling of it, or a common synonym (listed in the script), so check `matched_term` when a match looks odd.
+
+## Layout
+
+- `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`.
+- `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
+- `src/lib/priorities/` stores the review list (`store.ts`); `src/app/priorities/actions.ts` has the server actions that change it.
+- `src/lib/textbooks.ts` and `src/app/api/textbooks/[slug]/route.ts` list and stream the PDFs.
+- `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).
+- `src/components/` holds shared UI: the tab bar and the topics browser.
+- `docs/` holds the syllabi as Markdown. See [docs/README.md](docs/README.md).
