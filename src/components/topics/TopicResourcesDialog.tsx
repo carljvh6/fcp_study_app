@@ -49,7 +49,13 @@ export function TopicResourcesDialog({
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    ref.current?.showModal();
+    const dialog = ref.current;
+    if (!dialog) return;
+    // The effect can run again on a dialog that's already open (React dev re-runs effects, and
+    // some browsers report it open without the modal flag). showModal() throws on an open
+    // non-modal dialog, so close it first; an open modal one is left as it is.
+    if (dialog.open && !dialog.matches(":modal")) dialog.close();
+    if (!dialog.open) dialog.showModal();
   }, []);
 
   useEffect(() => {
@@ -77,7 +83,10 @@ export function TopicResourcesDialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        // A close event from the reopen above arrives after the dialog is open again: ignore it.
+        if (!ref.current?.open) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) ref.current?.close(); // click on the backdrop
       }}

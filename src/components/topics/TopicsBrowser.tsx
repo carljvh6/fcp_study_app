@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionResult } from "@/app/priorities/actions";
 import { reviewKey } from "@/lib/priorities/types";
 import type { GroupKind, Topic, TopicGroup } from "@/lib/syllabus/types";
@@ -60,8 +60,12 @@ export function TopicsBrowser({ topics, inList = NONE }: { topics: Topic[]; inLi
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ActionResult | null>(null);
   const inListSet = useMemo(() => new Set(inList), [inList]);
-  const [selected, setSelected] = useState<SelectedEntry | null>(null);
-  const review: ReviewProps = { inList: inListSet, onResult: setStatus, onSelect: setSelected };
+  // Each click opens a fresh box (a new id), so a late close event from the previous box
+  // can't close the new one.
+  const [selected, setSelected] = useState<(SelectedEntry & { id: number }) | null>(null);
+  const nextId = useRef(0);
+  const onSelect = (entry: SelectedEntry) => setSelected({ ...entry, id: ++nextId.current });
+  const review: ReviewProps = { inList: inListSet, onResult: setStatus, onSelect };
 
   useEffect(() => {
     if (!status) return;
@@ -142,9 +146,9 @@ export function TopicsBrowser({ topics, inList = NONE }: { topics: Topic[]; inLi
 
       {selected && (
         <TopicResourcesDialog
-          key={`${selected.section}|${selected.name}`}
+          key={selected.id}
           entry={{ ...selected, inList: inListSet.has(reviewKey(selected.name, selected.syllabusTopic)) }}
-          onClose={() => setSelected(null)}
+          onClose={() => setSelected((s) => (s?.id === selected.id ? null : s))}
           onResult={setStatus}
         />
       )}
