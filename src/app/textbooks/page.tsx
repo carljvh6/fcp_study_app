@@ -30,7 +30,9 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
     );
   }
 
-  const src = `/api/textbooks/${current.slug}`;
+  // ?v= is the file's size and modified time: a new URL for a new file. It also skips any copy the
+  // browser cached before the PDF route stopped crashing on cancelled requests.
+  const src = `/api/textbooks/${current.slug}?v=${current.version}`;
   // ?page= opens the PDF at that page (the PDF's own page number, not the printed one).
   const page = Number(Array.isArray(rawPage) ? rawPage[0] : rawPage);
   const frameSrc = current.slug === requested && Number.isInteger(page) && page > 0 ? `${src}#page=${page}` : src;

@@ -1,6 +1,41 @@
-import { createReadStream } from "node:fs";
-import { Readable } from "node:stream";
+import { open } from "node:fs/promises";
 import { textbookPath } from "@/lib/textbooks";
+
+const CHUNK = 256 * 1024;
+
+/**
+ * Reads bytes start..end (inclusive) of a file as a web stream, one chunk per pull.
+ * Built by hand instead of Readable.toWeb(createReadStream()) because on Node 20 that throws an
+ * uncaught "Invalid state: Controller is already closed" when the browser's PDF viewer cancels a
+ * request part-way, which it does all the time while you scroll.
+ */
+function fileStream(filePath: string, start: number, end: number): ReadableStream<Uint8Array> {
+  let position = start;
+  const handle = open(filePath, "r");
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const file = await handle;
+      const length = Math.min(CHUNK, end - position + 1);
+      if (length <= 0) {
+        await file.close();
+        controller.close();
+        return;
+      }
+      const buffer = new Uint8Array(length);
+      const { bytesRead } = await file.read(buffer, 0, length, position);
+      if (bytesRead === 0) {
+        await file.close();
+        controller.close();
+        return;
+      }
+      position += bytesRead;
+      controller.enqueue(bytesRead === length ? buffer : buffer.subarray(0, bytesRead));
+    },
+    async cancel() {
+      await (await handle).close().catch(() => {});
+    },
+  });
+}
 
 /**
  * Streams a textbook PDF from docs/. Supports HTTP range requests so the browser's PDF viewer
@@ -31,11 +66,9 @@ export async function GET(request: Request, ctx: RouteContext<"/api/textbooks/[s
     }
     headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
     headers.set("Content-Length", String(end - start + 1));
-    const stream = createReadStream(found.filePath, { start, end });
-    return new Response(Readable.toWeb(stream) as ReadableStream, { status: 206, headers });
+    return new Response(fileStream(found.filePath, start, end), { status: 206, headers });
   }
 
   headers.set("Content-Length", String(size));
-  const stream = createReadStream(found.filePath);
-  return new Response(Readable.toWeb(stream) as ReadableStream, { status: 200, headers });
+  return new Response(fileStream(found.filePath, 0, size - 1), { status: 200, headers });
 }

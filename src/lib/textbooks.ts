@@ -20,6 +20,8 @@ export type Textbook = {
   title: string;
   fileName: string;
   sizeBytes: number;
+  /** Changes when the file changes. Added to the PDF's URL so the browser never reuses a stale copy. */
+  version: string;
 };
 
 export async function listTextbooks(): Promise<Textbook[]> {
@@ -43,6 +45,7 @@ export async function listTextbooks(): Promise<Textbook[]> {
           title: edition ? `${book.title} (${ordinal(Number(edition))} ed.)` : book.title,
           fileName,
           sizeBytes: info.size,
+          version: `${info.size}-${Math.round(info.mtimeMs)}`,
         } satisfies Textbook;
       }),
   );
