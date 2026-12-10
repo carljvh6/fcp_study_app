@@ -19,6 +19,7 @@ Node 20.9 or newer is needed.
 |---|---|---|
 | Part II topics | `/topics` | `docs/fcp-part-2-syllabus.md` |
 | Priority topics | `/priorities` | `data/priority-topics.json` (local, git-ignored) |
+| Podcasts | `/podcasts` | `docs/podcast_topics.md` + each show's RSS feed |
 | Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
 
 - **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
@@ -26,6 +27,7 @@ Node 20.9 or newer is needed.
   condition (or a whole topic) to add it to the top or bottom of your review list.
 - **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
   and tick items off as reviewed. It's saved as JSON on your computer.
+- **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
 - **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer.
 
 ## Layout
