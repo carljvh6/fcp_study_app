@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
+import { Suspense } from "react";
+import { TabNav, TabNavFallback } from "@/components/TabNav";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "FCP Study Buddy",
+    template: "%s · FCP Study Buddy",
+  },
+  description: "Study and revision for the CMSA FCP(SA) examinations",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en-ZA"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+        <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
+          <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
+            <Link href="/" className="text-lg font-semibold tracking-tight">
+              FCP Study Buddy
+            </Link>
+            <div className="mt-2">
+              <Suspense fallback={<TabNavFallback />}>
+                <TabNav />
+              </Suspense>
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+      </body>
+    </html>
+  );
+}
