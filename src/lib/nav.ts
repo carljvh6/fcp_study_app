@@ -14,4 +14,14 @@ export const navTabs: NavTab[] = [
     label: "Part II topics",
     description: "The FCP(SA) Part II core syllabus, by system",
   },
+  {
+    href: "/priorities",
+    label: "Priority topics",
+    description: "Your review list of topics to prioritise, with notes",
+  },
+  {
+    href: "/textbooks",
+    label: "Textbooks",
+    description: "Read Kumar & Clark and Harrison's from the docs folder",
+  },
 ];

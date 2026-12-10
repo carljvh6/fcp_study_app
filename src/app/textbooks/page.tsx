@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { listTextbooks } from "@/lib/textbooks";
+
+export const metadata: Metadata = {
+  title: "Textbooks",
+};
+
+function formatSize(bytes: number) {
+  return bytes >= 1024 ** 3
+    ? `${(bytes / 1024 ** 3).toFixed(1)} GB`
+    : `${Math.round(bytes / 1024 ** 2)} MB`;
+}
+
+async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">["searchParams"] }) {
+  await connection(); // the PDFs are local files that can change, so list them per request
+  const books = await listTextbooks();
+  const { book: requested } = await searchParams;
+  const current = books.find((b) => b.slug === requested) ?? books[0];
+
+  if (books.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        No textbooks found. Put the Kumar &amp; Clark or Harrison&apos;s PDF in the{" "}
+        <code>docs/</code> folder of this project (with &ldquo;Kumar&rdquo; or &ldquo;Harrison&rdquo;
+        in the file name), then reload.
+      </div>
+    );
+  }
+
+  const src = `/api/textbooks/${current.slug}`;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {books.map((b) => (
+          <Link
+            key={b.slug}
+            href={`/textbooks?book=${b.slug}`}
+            aria-current={b.slug === current.slug ? "page" : undefined}
+            className={`rounded-md border px-3 py-1.5 text-sm ${
+              b.slug === current.slug
+                ? "border-teal-600 bg-teal-50 font-medium text-teal-800 dark:bg-teal-950 dark:text-teal-200"
+                : "border-zinc-300 bg-white hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+            }`}
+          >
+            {b.title}
+            <span className="ml-2 text-xs text-zinc-500">{formatSize(b.sizeBytes)}</span>
+          </Link>
+        ))}
+        <a
+          href={src}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto text-sm text-teal-700 hover:underline dark:text-teal-300"
+        >
+          Open in new tab ↗
+        </a>
+      </div>
+      <iframe
+        key={current.slug}
+        src={src}
+        title={current.title}
+        className="h-[calc(100vh-14rem)] min-h-[32rem] w-full rounded-lg border border-zinc-200 bg-white dark:border-zinc-800"
+      />
+    </div>
+  );
+}
+
+export default function TextbooksPage(props: PageProps<"/textbooks">) {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Textbooks</h1>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          Read the textbook PDFs from this project&apos;s <code className="text-xs">docs/</code>{" "}
+          folder. Use the viewer&apos;s own search and page controls to find your way around.
+        </p>
+      </div>
+      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
+        <Reader searchParams={props.searchParams} />
+      </Suspense>
+    </div>
+  );
+}

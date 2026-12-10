@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ActionResult } from "@/app/priorities/actions";
+import { reviewKey } from "@/lib/priorities/types";
 import type { GroupKind, Topic, TopicGroup } from "@/lib/syllabus/types";
+import { AddToReviewList } from "./AddToReviewList";
 
 const GROUP_STYLES: Record<GroupKind, string> = {
   presentations: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
@@ -42,8 +45,25 @@ function countConditions(topic: Topic, kind: GroupKind) {
     .reduce((n, g) => n + g.blocks.reduce((m, b) => m + b.items.length, 0), 0);
 }
 
-export function TopicsBrowser({ topics }: { topics: Topic[] }) {
+type ReviewProps = {
+  /** reviewKey()s of the syllabus entries already on the review list. */
+  inList: Set<string>;
+  onResult: (result: ActionResult) => void;
+};
+
+const NONE: string[] = [];
+
+export function TopicsBrowser({ topics, inList = NONE }: { topics: Topic[]; inList?: string[] }) {
   const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<ActionResult | null>(null);
+  const inListSet = useMemo(() => new Set(inList), [inList]);
+  const review: ReviewProps = { inList: inListSet, onResult: setStatus };
+
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(null), 4000);
+    return () => clearTimeout(timer);
+  }, [status]);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const q = query.trim().toLowerCase();
   const visible = useMemo(() => filterTopics(topics, q), [topics, q]);
@@ -109,21 +129,40 @@ export function TopicsBrowser({ topics }: { topics: Topic[] }) {
           <TopicCard
             key={topic.slug}
             topic={topic}
+            review={review}
             expanded={q !== "" || open.has(topic.slug)}
             onToggle={() => toggle(topic.slug)}
           />
         ))}
       </section>
+
+      {status && (
+        <div
+          role="status"
+          className={`fixed bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-md px-4 py-2 text-sm text-white shadow-lg ${
+            status.ok ? "bg-zinc-900 dark:bg-zinc-700" : "bg-rose-600"
+          }`}
+        >
+          {status.ok ? status.message : status.error}{" "}
+          {status.ok && (
+            <a href="/priorities" className="ml-2 font-medium text-teal-300 hover:underline">
+              View list
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 function TopicCard({
   topic,
+  review,
   expanded,
   onToggle,
 }: {
   topic: Topic;
+  review: ReviewProps;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -172,13 +211,26 @@ function TopicCard({
 
       {expanded && (
         <div className="space-y-5 border-t border-zinc-200 px-4 py-4 dark:border-zinc-800">
+          <p className="text-xs text-zinc-500">
+            Click any condition to add it to your review list, or{" "}
+            <AddToReviewList
+              title={topic.title}
+              syllabusTopic={topic.slug}
+              inList={review.inList.has(reviewKey(topic.title, topic.slug))}
+              onResult={review.onResult}
+              className="font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              add this whole topic
+            </AddToReviewList>
+            .
+          </p>
           {topic.notes.map((note) => (
             <p key={note} className="text-sm italic text-zinc-600 dark:text-zinc-400">
               {note}
             </p>
           ))}
           {topic.groups.map((group) => (
-            <GroupSection key={group.label} group={group} />
+            <GroupSection key={group.label} group={group} topicSlug={topic.slug} review={review} />
           ))}
         </div>
       )}
@@ -186,7 +238,15 @@ function TopicCard({
   );
 }
 
-function GroupSection({ group }: { group: TopicGroup }) {
+function GroupSection({
+  group,
+  topicSlug,
+  review,
+}: {
+  group: TopicGroup;
+  topicSlug: string;
+  review: ReviewProps;
+}) {
   return (
     <div>
       <h3 className="mb-2">
@@ -212,7 +272,14 @@ function GroupSection({ group }: { group: TopicGroup }) {
                 <li key={item.text} className="flex gap-2">
                   <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-400" />
                   <span>
-                    {item.text}
+                    <AddToReviewList
+                      title={item.text}
+                      syllabusTopic={topicSlug}
+                      inList={review.inList.has(reviewKey(item.text, topicSlug))}
+                      onResult={review.onResult}
+                    >
+                      {item.text}
+                    </AddToReviewList>
                     {item.children.length > 0 && (
                       <span className="block text-xs text-zinc-500">
                         {item.children.join(" · ")}

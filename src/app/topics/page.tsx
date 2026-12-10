@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { TopicsBrowser } from "@/components/topics/TopicsBrowser";
+import { listPriorityTopics } from "@/lib/priorities/store";
+import { reviewKey } from "@/lib/priorities/types";
 import { part2Topics } from "@/lib/syllabus/part2";
 
 export const metadata: Metadata = {
   title: "Part II topics",
 };
+
+/** Marks the entries already on the review list. Read per request, since the list changes. */
+async function TopicsWithReviewList() {
+  await connection();
+  const inList = (await listPriorityTopics()).map((i) => reviewKey(i.title, i.syllabusTopic));
+  return <TopicsBrowser topics={part2Topics} inList={inList} />;
+}
 
 export default function TopicsPage() {
   return (
@@ -18,7 +29,9 @@ export default function TopicsPage() {
           recognise</strong> conditions need recognition, initial care and referral.
         </p>
       </div>
-      <TopicsBrowser topics={part2Topics} />
+      <Suspense fallback={<TopicsBrowser topics={part2Topics} />}>
+        <TopicsWithReviewList />
+      </Suspense>
     </div>
   );
 }

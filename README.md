@@ -18,15 +18,22 @@ Node 20.9 or newer is needed.
 | Tab | Route | Source |
 |---|---|---|
 | Part II topics | `/topics` | `docs/fcp-part-2-syllabus.md` |
+| Priority topics | `/priorities` | `data/priority-topics.json` (local, git-ignored) |
+| Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
 
-The topics tab reads the Part II syllabus Markdown at build time and lists each system with its
-"must know" and "must recognise" conditions, procedures and test interpretation. You can search
-across all topics and conditions.
+- **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
+  conditions, procedures and test interpretation. Search across everything, and click any
+  condition (or a whole topic) to add it to the top or bottom of your review list.
+- **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
+  and tick items off as reviewed. It's saved as JSON on your computer.
+- **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer.
 
 ## Layout
 
 - `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`.
 - `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
+- `src/lib/priorities/` stores the review list (`store.ts`); `src/app/priorities/actions.ts` has the server actions that change it.
+- `src/lib/textbooks.ts` and `src/app/api/textbooks/[slug]/route.ts` list and stream the PDFs.
 - `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).
 - `src/components/` holds shared UI: the tab bar and the topics browser.
 - `docs/` holds the syllabi as Markdown. See [docs/README.md](docs/README.md).
