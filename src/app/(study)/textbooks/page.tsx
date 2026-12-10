@@ -41,7 +41,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   return (
     <div className="flex flex-col gap-3">
       <TextbookSearch books={books.map((b) => ({ slug: b.slug, title: b.title }))} />
-      <div className="flex flex-wrap items-center gap-2">
+      <PdfFrame key={frameSrc} src={frameSrc} title={current.title}>
         {books.map((b) => (
           <Link
             key={b.slug}
@@ -65,8 +65,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
         >
           Open in new tab ↗
         </a>
-      </div>
-      <PdfFrame key={frameSrc} src={frameSrc} title={current.title} />
+      </PdfFrame>
     </div>
   );
 }
