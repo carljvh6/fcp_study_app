@@ -20,6 +20,11 @@ export const navTabs: NavTab[] = [
     description: "Your review list of topics to prioritise, with notes",
   },
   {
+    href: "/reviews",
+    label: "Reviews",
+    description: "What you've reviewed, how deeply, and what's due next",
+  },
+  {
     href: "/podcasts",
     label: "Podcasts",
     description: "Curbsiders, CPSolvers and CardioNerds episodes, by topic, with a player",
