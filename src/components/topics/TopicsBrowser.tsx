@@ -5,6 +5,7 @@ import type { ActionResult } from "@/app/priorities/actions";
 import { reviewKey } from "@/lib/priorities/types";
 import type { GroupKind, Topic, TopicGroup } from "@/lib/syllabus/types";
 import { AddToReviewList } from "./AddToReviewList";
+import { TopicResourcesBox, type SelectedTopic } from "./TopicResourcesBox";
 
 const GROUP_STYLES: Record<GroupKind, string> = {
   presentations: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
@@ -49,6 +50,7 @@ type ReviewProps = {
   /** reviewKey()s of the syllabus entries already on the review list. */
   inList: Set<string>;
   onResult: (result: ActionResult) => void;
+  onSelect: (topic: SelectedTopic) => void;
 };
 
 const NONE: string[] = [];
@@ -57,7 +59,8 @@ export function TopicsBrowser({ topics, inList = NONE }: { topics: Topic[]; inLi
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ActionResult | null>(null);
   const inListSet = useMemo(() => new Set(inList), [inList]);
-  const review: ReviewProps = { inList: inListSet, onResult: setStatus };
+  const [selected, setSelected] = useState<SelectedTopic | null>(null);
+  const review: ReviewProps = { inList: inListSet, onResult: setStatus, onSelect: setSelected };
 
   useEffect(() => {
     if (!status) return;
@@ -136,6 +139,15 @@ export function TopicsBrowser({ topics, inList = NONE }: { topics: Topic[]; inLi
         ))}
       </section>
 
+      {selected && (
+        <TopicResourcesBox
+          topic={selected}
+          inList={inListSet.has(reviewKey(selected.name, selected.topicSlug))}
+          onClose={() => setSelected(null)}
+          onResult={setStatus}
+        />
+      )}
+
       {status && (
         <div
           role="status"
@@ -212,7 +224,7 @@ function TopicCard({
       {expanded && (
         <div className="space-y-5 border-t border-zinc-200 px-4 py-4 dark:border-zinc-800">
           <p className="text-xs text-zinc-500">
-            Click any condition to add it to your review list, or{" "}
+            Click any condition to see its textbook pages and podcast episodes, or{" "}
             <AddToReviewList
               title={topic.title}
               syllabusTopic={topic.slug}
@@ -230,7 +242,7 @@ function TopicCard({
             </p>
           ))}
           {topic.groups.map((group) => (
-            <GroupSection key={group.label} group={group} topicSlug={topic.slug} review={review} />
+            <GroupSection key={group.label} group={group} topic={topic} review={review} />
           ))}
         </div>
       )}
@@ -240,13 +252,14 @@ function TopicCard({
 
 function GroupSection({
   group,
-  topicSlug,
+  topic,
   review,
 }: {
   group: TopicGroup;
-  topicSlug: string;
+  topic: Topic;
   review: ReviewProps;
 }) {
+  const topicSlug = topic.slug;
   return (
     <div>
       <h3 className="mb-2">
@@ -272,14 +285,30 @@ function GroupSection({
                 <li key={item.text} className="flex gap-2">
                   <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-400" />
                   <span>
-                    <AddToReviewList
-                      title={item.text}
-                      syllabusTopic={topicSlug}
-                      inList={review.inList.has(reviewKey(item.text, topicSlug))}
-                      onResult={review.onResult}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        review.onSelect({
+                          name: item.text,
+                          section: topic.sourceTitle,
+                          topicSlug,
+                          topicTitle: topic.title,
+                          kind: group.kind,
+                          groupLabel: group.label,
+                        })
+                      }
+                      title="Show textbook pages and podcast episodes"
+                      className={`rounded text-left underline-offset-2 hover:text-teal-700 hover:underline dark:hover:text-teal-300 ${
+                        review.inList.has(reviewKey(item.text, topicSlug)) ? "text-teal-700 dark:text-teal-300" : ""
+                      }`}
                     >
                       {item.text}
-                    </AddToReviewList>
+                      {review.inList.has(reviewKey(item.text, topicSlug)) && (
+                        <span aria-label="on review list" className="ml-1 text-xs">
+                          ✓
+                        </span>
+                      )}
+                    </button>
                     {item.children.length > 0 && (
                       <span className="block text-xs text-zinc-500">
                         {item.children.join(" · ")}

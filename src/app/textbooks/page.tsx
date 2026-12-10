@@ -17,7 +17,8 @@ function formatSize(bytes: number) {
 async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">["searchParams"] }) {
   await connection(); // the PDFs are local files that can change, so list them per request
   const books = await listTextbooks();
-  const { book: requested } = await searchParams;
+  const { book: requested, page } = await searchParams;
+  const pageNumber = typeof page === "string" && /^\d+$/.test(page) ? page : null;
   const current = books.find((b) => b.slug === requested) ?? books[0];
 
   if (books.length === 0) {
@@ -59,8 +60,8 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
         </a>
       </div>
       <iframe
-        key={current.slug}
-        src={src}
+        key={`${current.slug}-${pageNumber ?? ""}`}
+        src={pageNumber ? `${src}#page=${pageNumber}` : src}
         title={current.title}
         className="h-[calc(100vh-14rem)] min-h-[32rem] w-full rounded-lg border border-zinc-200 bg-white dark:border-zinc-800"
       />
