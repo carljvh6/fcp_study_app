@@ -30,6 +30,23 @@ Node 20.9 or newer is needed.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
 - **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer.
 
+## Resources database
+
+`db/fcp_resources.sqlite` links every Part II syllabus topic to its resources. Rebuild it after changing any of the source files in `docs/`:
+
+```bash
+python3 scripts/build_resources_db.py
+```
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `topics` | syllabus topic | `name`, `chapter` (e.g. Cardiology), `category` (presentation, must_know, must_recognise, procedure, interpretation, topic) |
+| `textbook_refs` | Harrison's or Kumar & Clark reference for a topic | `book`, `ref_type` (`chapter` or `mention`), chapter, book pages, PDF pages |
+| `podcast_episodes` | podcast episode | `podcast`, `title`, `date`, `url`, `tags` |
+| `podcast_refs` | episode that addresses a topic | `topic_id`, `episode_id`, `matched_term` |
+
+The `topic_resource_counts` view gives the number of references per topic. Harrison's references come from `docs/fcp-part-2-harrison-pages.md`: the main chapters are `chapter`, and the extra index pages are `mention`. Kumar & Clark references come from `docs/fcp-part-2-kumar-clark-pages.md`, which only covers conditions, not procedures. A reference spanning 3 or more pages counts as `chapter` (a dedicated chapter or section), and shorter ones count as `mention`. Episodes are matched to a topic when the episode title contains the topic's name, a US spelling of it, or a common synonym (listed in the script), so check `matched_term` when a match looks odd.
+
 ## Layout
 
 - `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`.

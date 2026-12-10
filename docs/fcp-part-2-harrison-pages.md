@@ -587,6 +587,7 @@
 - **Diabetic renal disease**: Ch 417 *Diabetes Mellitus: Complications*, pp. 3221–3230 (PDF 3264–3273); Ch 326 *Glomerular Diseases*, pp. 2411–2430 (PDF 2454–2473); see also p. 3224–3226 (PDF 3267–3269); 2423–2424 (PDF 2466–2467)
 - **Drug handling in renal disease**: Ch 71 *Principles of Clinical Pharmacology*, pp. 483–491 (PDF 526–534)
 - **Drug-induced renal injury**: Ch 321 *Acute Kidney Injury*, pp. 2372–2385 (PDF 2415–2428); Ch 328 *Tubulointerstitial Diseases of the Kidney*, pp. 2437–2444 (PDF 2480–2487)
+- **End stage renal disease**: Ch 322 *Chronic Kidney Disease*, pp. 2385–2398 (PDF 2428–2441); Ch 323 *Dialysis in the Treatment of Kidney Failure*, pp. 2398–2402 (PDF 2441–2445); Ch 325 *Kidney Transplantation*, pp. 2405–2411 (PDF 2448–2454)
 - **Fluid and electrolyte disturbances**: Ch 56 *Fluid and Electrolyte Disturbances*, pp. 344–362 (PDF 387–405); Ch 57 *Hypercalcemia and Hypocalcemia*, pp. 362–366 (PDF 405–409)
 - **Glomerulonephritis**: Ch 326 *Glomerular Diseases*, pp. 2411–2430 (PDF 2454–2473)
 - **Hypertensive renal disease**: Ch 288 *Hypertension*, pp. 2133–2150 (PDF 2176–2193); Ch 329 *Thrombotic Renovascular Disorders*, pp. 2444–2448 (PDF 2487–2491)
