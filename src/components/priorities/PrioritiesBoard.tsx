@@ -8,7 +8,7 @@ import {
   setPriorityTopicDoneAction,
   updatePriorityTopicAction,
   type ActionResult,
-} from "@/app/priorities/actions";
+} from "@/app/(study)/priorities/actions";
 import {
   PRIORITIES,
   type ListPosition,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { addSyllabusEntryAction, type ActionResult } from "@/app/priorities/actions";
+import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorities/actions";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
 import type { ListPosition } from "@/lib/priorities/types";
 import type { TextbookRef, TopicResources } from "@/lib/resources/types";
@@ -89,6 +89,9 @@ export function TopicResourcesDialog({
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) ref.current?.close(); // click on the backdrop
+        // Following a link in the app (e.g. "Open in reader") leaves the box behind otherwise,
+        // since the topics bar that opened it stays on screen across pages.
+        else if ((e.target as Element).closest('a[href^="/"]')) ref.current?.close();
       }}
       aria-labelledby="topic-resources-title"
       className="m-auto max-h-[85vh] w-[min(44rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"

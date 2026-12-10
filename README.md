@@ -31,6 +31,7 @@ Node 20.9 or newer is needed.
 - **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
   and tick items off as reviewed. It's saved as JSON on your computer.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
+- **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and clicking a condition opens the same resources box. Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
 - **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`.
 
 ## Resources database
@@ -52,9 +53,9 @@ The `topic_resource_counts` view gives the number of references per topic. Harri
 
 ## Layout
 
-- `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`.
+- `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`. The other tabs sit in the `src/app/(study)/` route group (the brackets keep it out of the URL), whose layout adds the Part II topics bar on the left (`src/components/topics/TopicSidebar.tsx`).
 - `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
-- `src/lib/priorities/` stores the review list (`store.ts`); `src/app/priorities/actions.ts` has the server actions that change it.
+- `src/lib/priorities/` stores the review list (`store.ts`); `src/app/(study)/priorities/actions.ts` has the server actions that change it.
 - `src/lib/textbooks.ts` and `src/app/api/textbooks/[slug]/route.ts` list and stream the PDFs.
 - `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).
 - `src/components/` holds shared UI: the tab bar and the topics browser.

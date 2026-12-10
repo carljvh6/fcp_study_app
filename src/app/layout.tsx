@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <PlayerProvider>
-          <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
+          <header data-site-header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
             <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
               <Link href="/" className="text-lg font-semibold tracking-tight">
                 FCP Study Buddy
@@ -44,7 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+          {/* Each section's layout adds the <main> (and, outside Part II topics, the topics bar). */}
+          <div className="flex w-full flex-1">{children}</div>
         </PlayerProvider>
       </body>
     </html>

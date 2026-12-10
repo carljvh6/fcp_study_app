@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { addSyllabusEntryAction, type ActionResult } from "@/app/priorities/actions";
+import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorities/actions";
 import type { ListPosition } from "@/lib/priorities/types";
 
 /**

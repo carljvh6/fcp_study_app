@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ActionResult } from "@/app/priorities/actions";
+import type { ActionResult } from "@/app/(study)/priorities/actions";
 import { reviewKey } from "@/lib/priorities/types";
 import type { GroupKind, Topic, TopicGroup } from "@/lib/syllabus/types";
 import { AddToReviewList } from "./AddToReviewList";
