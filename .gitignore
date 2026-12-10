@@ -1,0 +1,4 @@
+# Local source files (textbooks, PDFs, course zips) are not committed
+docs/**/*.pdf
+docs/**/*.zip
+.DS_Store
