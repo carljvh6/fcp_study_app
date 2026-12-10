@@ -47,3 +47,7 @@ next-env.d.ts
 
 # local study data (priority topics etc.)
 /data/
+
+# Full-text index of the textbook PDFs (their text), built by scripts/build_textbook_index.py
+/db/textbook_search.sqlite
+/db/textbook_search.sqlite.tmp

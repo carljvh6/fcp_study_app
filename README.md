@@ -33,6 +33,11 @@ Node 20.9 or newer is needed.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
 - **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and hovering over a condition shows the same resources box beside the bar (move onto the box to use it; clicking the condition opens it as a full box). Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
 - **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`.
+  A search box finds pages in both books (or one) as you type: every word must be on the page, "quotes" match a phrase, and clicking a result opens the reader at that page. It searches `db/textbook_search.sqlite`, a full-text index of the PDFs' pages. The index holds the books' text, so like the PDFs it's git-ignored and lives only on your computer. Build it once, and again whenever you add or replace a PDF (needs poppler's `pdftotext`: `brew install poppler`; takes about 30 seconds):
+
+  ```bash
+  python3 scripts/build_textbook_index.py
+  ```
 
 ## Resources database
 

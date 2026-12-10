@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PdfFrame } from "@/components/textbooks/PdfFrame";
+import { TextbookSearch } from "@/components/textbooks/TextbookSearch";
 import { listTextbooks } from "@/lib/textbooks";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   const frameSrc = current.slug === requested && Number.isInteger(page) && page > 0 ? `${src}#page=${page}` : src;
   return (
     <div className="flex flex-col gap-3">
+      <TextbookSearch books={books.map((b) => ({ slug: b.slug, title: b.title }))} />
       <div className="flex flex-wrap items-center gap-2">
         {books.map((b) => (
           <Link
@@ -76,7 +78,7 @@ export default function TextbooksPage(props: PageProps<"/textbooks">) {
         <h1 className="text-2xl font-semibold tracking-tight">Textbooks</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           Read the textbook PDFs from this project&apos;s <code className="text-xs">docs/</code>{" "}
-          folder. Use the viewer&apos;s own search and page controls to find your way around.
+          folder. Search both books below, or use the viewer&apos;s own search and page controls inside a book.
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
