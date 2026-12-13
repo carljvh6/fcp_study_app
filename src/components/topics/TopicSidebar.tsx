@@ -133,6 +133,7 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
   const dialog = selected && (
     <TopicResourcesDialog
       key={selected.id}
+      source="sidebar"
       entry={selected}
       onClose={() => setSelected((s) => (s?.id === selected.id ? null : s))}
       onResult={setStatus}

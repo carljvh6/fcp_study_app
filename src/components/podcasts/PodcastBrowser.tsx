@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { PodcastEpisode, PodcastShow } from "@/lib/podcasts/types";
 import { usePlayer } from "./PlayerProvider";
+import { PlaylistButtons } from "./PlaylistButtons";
 
 const PAGE = 100;
 
@@ -99,15 +100,12 @@ export function PodcastBrowser({
       <ul className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
         {filtered.slice(0, limit).map((e) => {
           const isCurrent = current?.id === e.id;
+          const episode = { id: e.id, show: e.show, title: e.title, link: e.link, date: e.date, showName: showName.get(e.show) ?? e.show };
           return (
             <li key={e.id} className={`flex items-start gap-3 px-4 py-3 ${isCurrent ? "bg-teal-50 dark:bg-teal-950/40" : ""}`}>
               <button
                 type="button"
-                onClick={() =>
-                  isCurrent
-                    ? toggle()
-                    : play({ id: e.id, show: e.show, title: e.title, link: e.link, date: e.date, showName: showName.get(e.show) ?? e.show })
-                }
+                onClick={() => (isCurrent ? toggle() : play(episode, "podcasts"))}
                 aria-label={isCurrent && playing ? `Pause ${e.title}` : `Play ${e.title}`}
                 className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal-600 text-xs text-teal-700 hover:bg-teal-600 hover:text-white dark:text-teal-300"
               >
@@ -137,6 +135,7 @@ export function PodcastBrowser({
                     </button>
                   ))}
                 </p>
+                <PlaylistButtons episode={episode} className="mt-1.5" />
               </div>
             </li>
           );

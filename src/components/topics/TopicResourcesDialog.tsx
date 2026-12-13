@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorities/actions";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
+import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
 import { TopicReviews } from "./TopicReviews";
+import { logHistoryEvent } from "@/lib/history/client";
 import type { ListPosition } from "@/lib/priorities/types";
 import type { GroupKind } from "@/lib/syllabus/types";
 import type { TextbookRef, TopicResources } from "@/lib/resources/types";
@@ -42,10 +44,13 @@ export function TopicResourcesDialog({
   entry,
   onClose,
   onResult,
+  source,
 }: {
   entry: SelectedEntry;
   onClose: () => void;
   onResult: (result: ActionResult) => void;
+  /** Where it was opened from, for your history: topics, sidebar, reviews, history... */
+  source?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -81,6 +86,7 @@ export function TopicResourcesDialog({
         onClose={() => ref.current?.close()}
         titleId="topic-resources-title"
         className="max-h-[85vh]"
+        logAs={source ?? "topics"}
       />
     </dialog>
   );
@@ -116,12 +122,15 @@ export function TopicResourcesPanel({
   onClose,
   titleId,
   className = "",
+  logAs,
 }: {
   entry: SelectedEntry;
   onResult: (result: ActionResult) => void;
   onClose: () => void;
   titleId?: string;
   className?: string;
+  /** Record opening it in your history, with this source. Left out for the hover box: hovering isn't opening. */
+  logAs?: string;
 }) {
   const key = `${entry.section}|${entry.kind ?? ""}|${entry.name}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -139,6 +148,15 @@ export function TopicResourcesPanel({
   }, [entry.section, entry.name, entry.kind, key]);
 
   const current = loaded?.key === key ? loaded : null;
+  const topicId = current && "data" in current ? current.data.id : null;
+
+  // Once per box, when we know which topic it is.
+  const logged = useRef<number | null>(null);
+  useEffect(() => {
+    if (!logAs || topicId === null || logged.current === topicId) return;
+    logged.current = topicId;
+    void logHistoryEvent({ kind: "topic", topicId, source: logAs });
+  }, [logAs, topicId]);
 
   const add = (position: ListPosition) =>
     startTransition(async () => {
@@ -248,7 +266,7 @@ function TextbookSection({ refs }: { refs: TextbookRef[] }) {
                     </span>
                     {r.textbookSlug && r.pdfPageStart != null && (
                       <Link
-                        href={`/textbooks?book=${r.textbookSlug}&page=${r.pdfPageStart}`}
+                        href={`/textbooks?book=${r.textbookSlug}&page=${r.pdfPageStart}&from=topic%20box`}
                         className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
                       >
                         Open in reader →
@@ -290,7 +308,7 @@ function PodcastSection({ resources }: { resources: TopicResources }) {
                     onClick={() =>
                       isCurrent
                         ? toggle()
-                        : play({ id: e.id, show: e.show!, title: e.title, link: e.link, date: e.date, showName: e.showName })
+                        : play({ id: e.id, show: e.show!, title: e.title, link: e.link, date: e.date, showName: e.showName }, "topic box")
                     }
                     aria-label={isCurrent && playing ? `Pause ${e.title}` : `Play ${e.title}`}
                     className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs text-white hover:bg-teal-700"
@@ -307,6 +325,12 @@ function PodcastSection({ resources }: { resources: TopicResources }) {
                   <div className="text-xs text-zinc-500">
                     {e.showName} · {e.date} · matched “{e.matchedTerm}”
                   </div>
+                  {e.show && (
+                    <PlaylistButtons
+                      episode={{ id: e.id, show: e.show, title: e.title, link: e.link, date: e.date, showName: e.showName }}
+                      className="mt-1"
+                    />
+                  )}
                 </div>
               </li>
             );

@@ -19,7 +19,7 @@ function formatSize(bytes: number) {
 async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">["searchParams"] }) {
   await connection(); // the PDFs are local files that can change, so list them per request
   const books = await listTextbooks();
-  const { book: requested, page: rawPage } = await searchParams;
+  const { book: requested, page: rawPage, from } = await searchParams;
   const current = books.find((b) => b.slug === requested) ?? books[0];
 
   if (books.length === 0) {
@@ -41,11 +41,20 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   return (
     <div className="flex flex-col gap-3">
       <TextbookSearch books={books.map((b) => ({ slug: b.slug, title: b.title }))} />
-      <PdfFrame key={frameSrc} src={frameSrc} title={current.title}>
+      <PdfFrame
+        key={frameSrc}
+        src={frameSrc}
+        title={current.title}
+        history={{
+          bookSlug: current.slug,
+          pdfPage: frameSrc.includes("#page=") ? page : null,
+          source: typeof from === "string" ? from : requested ? "link" : "textbooks tab",
+        }}
+      >
         {books.map((b) => (
           <Link
             key={b.slug}
-            href={`/textbooks?book=${b.slug}`}
+            href={`/textbooks?book=${b.slug}&from=book%20list`}
             aria-current={b.slug === current.slug ? "page" : undefined}
             className={`rounded-md border px-3 py-1.5 text-sm ${
               b.slug === current.slug

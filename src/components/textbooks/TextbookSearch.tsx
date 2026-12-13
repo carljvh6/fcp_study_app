@@ -56,7 +56,7 @@ export function TextbookSearch({ books }: { books: { slug: string; title: string
   const go = (hit: TextbookHit) => {
     setActive(`${hit.book}:${hit.page}`);
     setOpen(false);
-    router.push(`/textbooks?book=${hit.book}&page=${hit.page}`);
+    router.push(`/textbooks?book=${hit.book}&page=${hit.page}&from=search`);
   };
 
   return (

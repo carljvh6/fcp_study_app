@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { logHistoryEvent } from "@/lib/history/client";
 
 /** Height the frame never shrinks below, in px, so it stays usable on short windows. */
 const MIN_HEIGHT = 320;
@@ -20,9 +21,28 @@ const READ_KEY = "textbook-read-mode";
  * In read mode the same frame covers the whole window: no header, topics bar, search or player,
  * just the PDF. It's the same iframe element restyled, so the PDF doesn't reload and keeps its page.
  */
-export function PdfFrame({ src, title, children }: { src: string; title: string; children?: ReactNode }) {
+export function PdfFrame({
+  src,
+  title,
+  history,
+  children,
+}: {
+  src: string;
+  title: string;
+  /** Opening this book (at this page) goes into your history. */
+  history?: { bookSlug: string; pdfPage: number | null; source: string };
+  children?: ReactNode;
+}) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [reading, setReading] = useState(false);
+
+  // The frame is keyed on its URL, so this runs once per book and page opened.
+  const logged = useRef(false);
+  useEffect(() => {
+    if (!history || logged.current) return;
+    logged.current = true;
+    void logHistoryEvent({ kind: "textbook", ...history });
+  }, [history]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off restore from localStorage

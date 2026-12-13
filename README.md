@@ -21,7 +21,10 @@ Node 20.9 or newer is needed.
 | Priority topics | `/priorities` | `data/priority-topics.json` (local, git-ignored) |
 | Reviews | `/reviews` | `review_events` and `review_schedule` in `db/fcp_resources.sqlite` |
 | Podcasts | `/podcasts` | `docs/podcast_topics.md` + each show's RSS feed |
+| Playlist | `/playlist` | `data/playlist.sqlite` (local, git-ignored) |
 | Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
+| History | `/history` | `data/history.sqlite` (local, git-ignored) |
+| Add resource | `/add-resource` | `data/uploads/` and `data/uploads.sqlite` (local, git-ignored) |
 
 - **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
   conditions, procedures and test interpretation. Search across everything. Click any condition
@@ -33,6 +36,9 @@ Node 20.9 or newer is needed.
   and tick items off as reviewed. It's saved as JSON on your computer.
 - **Reviews** shows everything you've logged. It has totals (topics reviewed, reviews by depth, reviews due now, reviews planned this week), the reviews due and planned (overdue in red), coverage per chapter, every reviewed topic (sortable, e.g. longest since last review), and the full review log (filter by chapter, name or depth; hover a row to delete it). Click any topic to open its box and log another review.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
+- **Playlist** is your podcast up-next queue. Every episode (Podcasts tab, a topic's box, your history) has **⤒ start** and **⤓ end** buttons to add it to the start or end of the playlist (or move it there). Reorder or remove episodes on the Playlist tab. When an episode finishes it leaves the playlist and the next one plays (switch this off on the tab); the player's ⏭ button skips to the next one. The player saves the last episode and where you stopped in every episode (every 10 seconds, on pause and when the page closes), and brings the last episode back, paused at that point, when you open the app.
+- **History** lists everything you've done, by day: topics you opened (clicking a condition; hovering in the topics bar doesn't count), textbook pages you opened (with the book chapter, from the page maps) and podcasts you listened to (from where to where). Filter by kind or search it, click an entry to go back to it, hover to delete one, or clear it all. Opening the same thing again within a minute isn't logged twice.
+- **Add resource** uploads a file or takes a photo (on a phone, the phone's camera; on a computer, the webcam), files it under one or more syllabus topics, with an optional title and notes and a **Contains PII** tick box saved with it. Your resources are listed below the form. **TODO: decide where uploads are stored.** For now they're only on this computer, not in git and not backed up; see `docs/hosting-options.md`.
 - **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and hovering over a condition shows the same resources box beside the bar (move onto the box to use it; clicking the condition opens it as a full box). Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
 - **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`. **Read mode** (button above the viewer) shows only the PDF, filling the window, with no header, topics bar or player; it keeps your page, stays on until you leave it (Esc or the button at the bottom right), and has a full-screen button to hide the browser bars too.
   A search box finds pages in both books (or one) as you type: every word must be on the page, "quotes" match a phrase, and clicking a result opens the reader at that page. It searches `db/textbook_search.sqlite`, a full-text index of the PDFs' pages. The index holds the books' text, so like the PDFs it's git-ignored and lives only on your computer. Build it once, and again whenever you add or replace a PDF (needs poppler's `pdftotext`: `brew install poppler`; takes about 30 seconds):
@@ -75,6 +81,26 @@ It's stored in `db/fcp_resources.sqlite`, linked to the `topics` table (see the 
 ```bash
 sqlite3 db/fcp_resources.sqlite "SELECT chapter, name, review_count, last_reviewed_on, last_depth, next_review_on FROM topic_review_status WHERE review_count > 0 OR next_review_on IS NOT NULL;"
 ```
+
+## Your data in data/
+
+The app creates these the first time they're needed. They're git-ignored, so they stay on this computer (and aren't backed up):
+
+| File | Tables |
+|---|---|
+| `data/history.sqlite` | `history_events`: one row per topic opened, textbook page opened or podcast listened to (`kind`, `occurred_at` in UTC, `source` = where in the app, then the topic, book or episode details; topic ids are `topics.id` in `db/fcp_resources.sqlite`) |
+| `data/playlist.sqlite` | `episodes` (every episode you've played or queued, with `position_seconds` where you stopped), `playlist_items` (the playlist, in `sort_key` order), `player_state` (the last episode and playback speed) |
+| `data/uploads.sqlite` | `uploaded_resources` (file details, title, notes, `contains_pii`), `uploaded_resource_topics` (which topics each one is filed under) |
+| `data/uploads/` | the uploaded files themselves |
+
+```bash
+sqlite3 data/history.sqlite "SELECT occurred_at, kind, coalesce(topic_name, book_chapter, episode_title) FROM history_events ORDER BY id DESC LIMIT 20;"
+```
+
+## TODO
+
+- Decide where uploaded resources are stored (they're local only for now), and how resources marked "Contains PII" are handled.
+- Hosting: see `docs/hosting-options.md`.
 
 ## Layout
 

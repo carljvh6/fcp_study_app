@@ -30,8 +30,23 @@ export const navTabs: NavTab[] = [
     description: "Curbsiders, CPSolvers and CardioNerds episodes, by topic, with a player",
   },
   {
+    href: "/playlist",
+    label: "Playlist",
+    description: "Your podcast up-next queue, and where you stopped",
+  },
+  {
     href: "/textbooks",
     label: "Textbooks",
     description: "Read Kumar & Clark and Harrison's from the docs folder",
+  },
+  {
+    href: "/history",
+    label: "History",
+    description: "Every topic, textbook page and podcast you've opened",
+  },
+  {
+    href: "/add-resource",
+    label: "Add resource",
+    description: "Upload a file or take a photo and file it under topics",
   },
 ];

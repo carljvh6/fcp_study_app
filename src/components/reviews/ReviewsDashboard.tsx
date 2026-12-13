@@ -374,6 +374,7 @@ export function ReviewsDashboard({ overview }: { overview: ReviewOverview }) {
       {selected && (
         <TopicResourcesDialog
           key={selected.id}
+          source="reviews"
           entry={selected}
           onClose={() => {
             setSelected((s) => (s?.id === selected.id ? null : s));
