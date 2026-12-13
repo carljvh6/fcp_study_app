@@ -97,7 +97,7 @@ function InboxItem({
             <label className={label} htmlFor={`url-${r.id}`}>
               Link {r.kind === "podcast" && "(optional)"}
             </label>
-            <input id={`url-${r.id}`} type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={inputClass} />
+            <input id={`url-${r.id}`} type="text" inputMode="url" autoCapitalize="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={inputClass} />
           </div>
         )}
         <div>

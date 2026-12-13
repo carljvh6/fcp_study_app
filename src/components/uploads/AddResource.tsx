@@ -251,11 +251,15 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
             </label>
             <input
               id="resource-url"
-              type="url"
+              // Not type="url": the browser would refuse "www.example.com"; cleanUrl adds https://.
+              type="text"
               inputMode="url"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://…"
+              placeholder="e.g. www.nejm.org/… or https://…"
               className={inputClass}
             />
           </div>
