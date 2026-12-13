@@ -37,7 +37,7 @@ export const navTabs: NavTab[] = [
   {
     href: "/textbooks",
     label: "Textbooks",
-    description: "Read Kumar & Clark and Harrison's from the docs folder",
+    description: "Read Kumar & Clark and Harrison's, online or downloaded",
   },
   {
     href: "/history",
@@ -47,6 +47,11 @@ export const navTabs: NavTab[] = [
   {
     href: "/add-resource",
     label: "Add resource",
-    description: "Upload a file or take a photo and file it under topics",
+    description: "Add a file, photo, link, podcast or feature request",
+  },
+  {
+    href: "/inbox",
+    label: "Inbox",
+    description: "Resources to sort under topics, and your feature requests",
   },
 ];

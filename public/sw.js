@@ -11,13 +11,13 @@
  *
  * Bump VERSION to drop everything cached by an older worker.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const STATIC_LIMIT = 400;
 
 // Every tab of the app (src/lib/nav.ts). Saved at install, with the build files they load.
-const PAGES = ["/topics", "/priorities", "/reviews", "/podcasts", "/playlist", "/textbooks", "/history", "/add-resource"];
+const PAGES = ["/topics", "/priorities", "/reviews", "/podcasts", "/playlist", "/textbooks", "/history", "/add-resource", "/inbox"];
 const ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",

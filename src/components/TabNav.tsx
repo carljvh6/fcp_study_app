@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navTabs } from "@/lib/nav";
+import { useUploads } from "@/lib/uploads/client";
 
 export function TabNav() {
   const pathname = usePathname();
@@ -16,7 +17,14 @@ export function TabNavFallback() {
   return <TabList isActive={() => false} />;
 }
 
+/** How many resources wait in the Inbox (null while loading). */
+function useInboxCount() {
+  const { data } = useUploads();
+  return data ? data.filter((u) => u.status === "inbox").length : null;
+}
+
 function TabList({ isActive }: { isActive: (href: string) => boolean }) {
+  const inboxCount = useInboxCount();
   return (
     <nav aria-label="Study tools" className="-mb-px flex gap-1 overflow-x-auto">
       {navTabs.map((tab) => {
@@ -34,6 +42,14 @@ function TabList({ isActive }: { isActive: (href: string) => boolean }) {
             }`}
           >
             {tab.label}
+            {tab.href === "/inbox" && !!inboxCount && (
+              <span
+                className="ml-1.5 rounded-full bg-teal-600 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white"
+                aria-label={`${inboxCount} to sort`}
+              >
+                {inboxCount}
+              </span>
+            )}
           </Link>
         );
       })}
