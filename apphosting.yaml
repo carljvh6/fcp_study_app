@@ -1,0 +1,15 @@
+# Firebase App Hosting settings for the Next.js app.
+# https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  minInstances: 0
+  maxInstances: 1
+
+env:
+  # Only this Firebase Auth UID gets past the sign-in screen. Keep it the same as the owner UID in
+  # firestore.rules and storage.rules.
+  - variable: NEXT_PUBLIC_OWNER_UID
+    value: BJmncRojHCWie8a5Lr2kRVrurtF3
+    availability:
+      - BUILD
+      - RUNTIME
