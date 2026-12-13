@@ -51,3 +51,6 @@ next-env.d.ts
 # Full-text index of the textbook PDFs (their text), built by scripts/build_textbook_index.py
 /db/textbook_search.sqlite
 /db/textbook_search.sqlite.tmp
+
+# PDF.js worker and data, copied from node_modules by scripts/copy-pdfjs-assets.mjs
+/public/pdfjs/

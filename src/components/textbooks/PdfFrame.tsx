@@ -1,7 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { logHistoryEvent } from "@/lib/history/client";
+
+// PDF.js is big: load it (and its worker) only here, in the browser.
+const PdfViewer = dynamic(() => import("./PdfViewer"), {
+  ssr: false,
+  loading: () => <p className="p-4 text-sm text-zinc-500">Loading the reader…</p>,
+});
 
 /** Height the frame never shrinks below, in px, so it stays usable on short windows. */
 const MIN_HEIGHT = 320;
@@ -11,29 +18,33 @@ const BOTTOM_SPACE = 24;
 const READ_KEY = "textbook-read-mode";
 
 /**
- * The PDF viewer, with a toolbar row above it (the book buttons, passed in as children) and a
- * Read mode button.
+ * The PDF reader (PdfViewer, PDF.js), with a toolbar row above it (the book buttons, passed in as
+ * children) and a Read mode button.
  *
  * Normally the frame is sized so the whole Textbooks page fits in the window, ending just above
  * the podcast player bar. (A fixed CSS height left the bottom of the viewer under the player bar,
  * out of reach, because the wheel scrolls the PDF rather than the page.)
  *
  * In read mode the same frame covers the whole window: no header, topics bar, search or player,
- * just the PDF. It's the same iframe element restyled, so the PDF doesn't reload and keeps its page.
+ * just the PDF. It's the same element restyled, so the book doesn't reload and keeps its page.
  */
 export function PdfFrame({
-  src,
+  book,
+  page,
   title,
   history,
   children,
 }: {
-  src: string;
+  /** Textbook slug (src/lib/textbooks.ts). */
+  book: string;
+  /** Page to open at (the PDF's own page number), if any. */
+  page: number | null;
   title: string;
   /** Opening this book (at this page) goes into your history. */
   history?: { bookSlug: string; bookTitle: string; pdfPage: number | null; bookChapter: string | null; source: string };
   children?: ReactNode;
 }) {
-  const ref = useRef<HTMLIFrameElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [reading, setReading] = useState(false);
 
   // The frame is keyed on its URL, so this runs once per book and page opened.
@@ -118,18 +129,20 @@ export function PdfFrame({
           Read mode
         </button>
       </div>
-      <iframe
+      <div
         ref={ref}
-        src={src}
-        title={title}
+        role="document"
+        aria-label={title}
         className={
           reading
-            ? "fixed inset-0 z-[60] h-full w-full border-0 bg-white"
-            : "h-[calc(100dvh-16rem)] w-full rounded-lg border border-zinc-200 bg-white dark:border-zinc-800"
+            ? "fixed inset-0 z-[60] h-full w-full overflow-hidden border-0 bg-white dark:bg-zinc-900"
+            : "h-[calc(100dvh-16rem)] w-full overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
         }
-      />
+      >
+        <PdfViewer slug={book} initialPage={page} />
+      </div>
       {reading && (
-        // Bottom right, clear of the PDF viewer's own toolbar along the top. Faded until hovered.
+        // Bottom right, clear of the reader's toolbar along the top. Faded until hovered.
         <div className="fixed bottom-4 right-4 z-[61] flex items-center gap-1 rounded-full bg-zinc-900/80 p-1 text-sm text-white opacity-50 shadow-lg backdrop-blur transition-opacity hover:opacity-100">
           <button
             type="button"

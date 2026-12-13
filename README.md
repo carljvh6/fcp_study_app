@@ -22,7 +22,7 @@ Node 20.9 or newer is needed.
 | Reviews | `/reviews` | Firestore: `users/{uid}/reviewEvents`, `reviewSchedule` |
 | Podcasts | `/podcasts` | `docs/podcast_topics.md` + each show's RSS feed |
 | Playlist | `/playlist` | Firestore: `users/{uid}/state/player`, `episodes` |
-| Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
+| Textbooks | `/textbooks` | PDFs in Firebase Storage under `books/` (private), optionally kept on the device |
 | History | `/history` | Firestore: `users/{uid}/history` |
 | Add resource | `/add-resource` | `data/uploads/` and `data/uploads.sqlite` (local, git-ignored) |
 
@@ -40,7 +40,7 @@ Node 20.9 or newer is needed.
 - **History** lists everything you've done, by day: topics you opened (clicking a condition; hovering in the topics bar doesn't count), textbook pages you opened (with the book chapter, from the page maps) and podcasts you listened to (from where to where). Filter by kind or search it, click an entry to go back to it, hover to delete one, or clear it all. Opening the same thing again within a minute isn't logged twice.
 - **Add resource** uploads a file or takes a photo (on a phone, the phone's camera; on a computer, the webcam), files it under one or more syllabus topics, with an optional title and notes and a **Contains PII** tick box saved with it. Your resources are listed below the form. **TODO: decide where uploads are stored.** For now they're only on this computer, not in git and not backed up. Hosting is moving to Firebase (Firestore + Cloud Storage).
 - **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and hovering over a condition shows the same resources box beside the bar (move onto the box to use it; clicking the condition opens it as a full box). Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
-- **Textbooks** opens the textbook PDFs from `docs/` in the browser's built-in PDF viewer, at a given PDF page with `?page=`. **Read mode** (button above the viewer) shows only the PDF, filling the window, with no header, topics bar or player; it keeps your page, stays on until you leave it (Esc or the button at the bottom right), and has a full-screen button to hide the browser bars too.
+- **Textbooks** reads Harrison's and Kumar & Clark with PDF.js, opened at a given PDF page with `?page=` (the links from topic boxes, search and history do this). The PDFs are in the private Firebase Storage bucket under `books/`; the app finds each book's file there by name ("harrison", "kumar"; see `src/lib/textbooks.ts`, where `storagePath` pins an exact file). Online, the reader loads only the parts of the file it needs, as you (Firebase ID token, so `storage.rules` decide), so opening page 1100 of Kumar & Clark fetches about 2 MB of its 60 MB. **Download for offline** (next to the book buttons) keeps the whole book on this device (Cache API, with `navigator.storage.persist()`), shows its size and has a **Remove** button; the reader then opens that copy, also offline once the app is loaded. Only pages near the screen are drawn. The reader has page jump and zoom; there's no text selection or find-in-page (use the search box). **Read mode** (button above the reader) shows only the book, filling the window, with no header, topics bar or player; it keeps your page, stays on until you leave it (Esc or the button at the bottom right), and has a full-screen button to hide the browser bars too.
   A search box finds pages in both books (or one) as you type: every word must be on the page, "quotes" match a phrase, and clicking a result opens the reader at that page. It searches `db/textbook_search.sqlite`, a full-text index of the PDFs' pages. The index holds the books' text, so like the PDFs it's git-ignored and lives only on your computer. Build it once, and again whenever you add or replace a PDF (needs poppler's `pdftotext`: `brew install poppler`; takes about 30 seconds):
 
   ```bash
@@ -99,7 +99,7 @@ The app is moving to Firebase (project `fcp-study-app`). Sign-in, the security r
 - **Owner only:** if `NEXT_PUBLIC_OWNER_UID` is set (in `.env.local` locally, in `apphosting.yaml` on App Hosting), any other Google account sees "This account doesn't have access". Find your UID in the Firebase console under Authentication → Users.
 - **Security rules:** `firestore.rules` (only the owner, only under `/users/{uid}/…`) and `storage.rules` (only the owner), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
 - **Owner UID:** `BJmncRojHCWie8a5Lr2kRVrurtF3` (not a secret) is set in `firestore.rules`, `storage.rules` and `apphosting.yaml`. If it ever changes, update all three and redeploy the rules. For local dev put `NEXT_PUBLIC_OWNER_UID=BJmncRojHCWie8a5Lr2kRVrurtF3` in `.env.local`.
-- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (textbook PDFs, search, podcasts, uploads) don't check who's asking yet, and uploads and the textbook search index still live in local SQLite files. Don't roll the app out on App Hosting until the later steps add server-side checks and move those.
+- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (textbook search, podcasts, uploads) don't check who's asking yet, and uploads and the textbook search index still live in local SQLite files. Don't roll the app out on App Hosting until the later steps add server-side checks and move those.
 
 ### Your data in Firestore
 
@@ -140,7 +140,7 @@ Running it again is safe. Imported reviews and history entries get fixed ids (`s
 - `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
 - `src/lib/priorities/client.ts`, `src/lib/reviews/client.ts`, `src/lib/history/client.ts` and `src/lib/playlist/client.ts` read and write your data in Firestore (see [Your data in Firestore](#your-data-in-firestore)).
 - `src/lib/resources/reference.ts` loads the reference data (topics, textbook and podcast references) from `src/data/reference/*.json`; `topic-resources.ts` builds a topic's resources box from it.
-- `src/lib/textbooks.ts` and `src/app/api/textbooks/[slug]/route.ts` list and stream the PDFs.
+- `src/lib/textbooks.ts` lists the books; `src/lib/textbook-storage.ts` reads them from Storage and keeps offline copies; `src/components/textbooks/PdfViewer.tsx` is the PDF.js reader (loaded only on the Textbooks page). PDF.js's worker, fonts and character maps are copied to `public/pdfjs/` (git-ignored) by `scripts/copy-pdfjs-assets.mjs` on `npm install`, `npm run dev` and `npm run build`.
 - `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).
 - `src/components/` holds shared UI: the tab bar and the topics browser.
 - `docs/` holds the syllabi as Markdown. See [docs/README.md](docs/README.md).

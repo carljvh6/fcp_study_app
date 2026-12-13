@@ -6,12 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "node scripts/copy-pdfjs-assets.mjs",
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",
     "firebase": "^13.5.0",
     "next": "16.5.1",
+    "pdfjs-dist": "^5.6.205",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1"
