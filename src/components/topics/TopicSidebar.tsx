@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ActionResult } from "@/app/(study)/priorities/actions";
+import type { ActionResult } from "@/lib/priorities/types";
 import type { GroupKind } from "@/lib/syllabus/types";
 import { TopicResourcesDialog, TopicResourcesPanel, type SelectedEntry } from "./TopicResourcesDialog";
 

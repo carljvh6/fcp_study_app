@@ -30,7 +30,7 @@ export function PdfFrame({
   src: string;
   title: string;
   /** Opening this book (at this page) goes into your history. */
-  history?: { bookSlug: string; pdfPage: number | null; source: string };
+  history?: { bookSlug: string; bookTitle: string; pdfPage: number | null; bookChapter: string | null; source: string };
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLIFrameElement>(null);

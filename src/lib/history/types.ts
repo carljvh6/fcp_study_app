@@ -6,10 +6,23 @@ export type HistoryInput =
   | {
       kind: "topic";
       topicId: number;
+      topicName: string;
+      chapter: string;
+      category: string;
+      /** Syllabus section heading, as in the reference topics. */
+      syllabusSection: string;
       /** Where it was opened from, e.g. "topics", "sidebar", "reviews". */
       source?: string;
     }
-  | { kind: "textbook"; bookSlug: string; pdfPage: number | null; source?: string }
+  | {
+      kind: "textbook";
+      bookSlug: string;
+      bookTitle: string;
+      pdfPage: number | null;
+      /** The book chapter containing that page, from the page maps. */
+      bookChapter: string | null;
+      source?: string;
+    }
   | {
       kind: "podcast";
       episodeId: string;
@@ -23,9 +36,13 @@ export type HistoryInput =
       source?: string;
     };
 
-/** One row of the history, as the History tab shows it. */
+/**
+ * One entry of the history, as the History tab shows it. Stored in Firestore as
+ * users/{uid}/history/{id} with every field but id.
+ */
 export type HistoryEvent = {
-  id: number;
+  /** Firestore document id. */
+  id: string;
   kind: HistoryKind;
   /** ISO timestamp, UTC. */
   occurredAt: string;

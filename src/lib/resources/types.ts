@@ -32,6 +32,8 @@ export type TopicResources = {
   chapter: string;
   category: string;
   procedureLevel: string | null;
+  /** Syllabus section heading the topic is under. */
+  syllabusSection: string;
   textbooks: TextbookRef[];
   podcasts: PodcastRef[];
 };

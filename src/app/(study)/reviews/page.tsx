@@ -1,17 +1,34 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { Suspense } from "react";
-import { ReviewsDashboard } from "@/components/reviews/ReviewsDashboard";
-import { getReviewOverview } from "@/lib/reviews/store";
+import { ReviewsLive } from "@/components/reviews/ReviewsDashboard";
+import { topics } from "@/lib/resources/reference";
+import type { ReviewTopic } from "@/lib/reviews/types";
+import { part2Topics } from "@/lib/syllabus/part2";
 
 export const metadata: Metadata = {
   title: "Reviews",
 };
 
-async function ReviewsData() {
-  await connection(); // reviews change as you log them, so read them on every request
-  return <ReviewsDashboard overview={getReviewOverview()} />;
-}
+const KIND_FOR_CATEGORY: Record<string, string> = {
+  presentation: "presentations",
+  must_know: "must-know",
+  must_recognise: "must-recognise",
+  procedure: "procedures",
+  interpretation: "interpretation",
+  topic: "other",
+};
+
+// Every syllabus topic, in syllabus order, with what's needed to open its resources box. Your reviews
+// are joined to these in the browser.
+const slugFor = new Map(part2Topics.map((t) => [t.sourceTitle, t.slug]));
+const reviewTopics: ReviewTopic[] = topics.map((t) => ({
+  id: t.id,
+  name: t.name,
+  chapter: t.chapter,
+  category: t.category,
+  section: t.syllabusSection,
+  kind: KIND_FOR_CATEGORY[t.category] ?? "other",
+  syllabusTopic: slugFor.get(t.syllabusSection) ?? "",
+}));
 
 export default function ReviewsPage() {
   return (
@@ -20,14 +37,11 @@ export default function ReviewsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Reviews</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
           Everything you&apos;ve logged: what&apos;s due, how much of each chapter you&apos;ve covered, every reviewed
-          topic and the full review log. Click a topic to open its resources and log another review. Stored in the{" "}
-          <code className="text-xs">review_events</code> and <code className="text-xs">review_schedule</code> tables of{" "}
-          <code className="text-xs">db/fcp_resources.sqlite</code>.
+          topic and the full review log. Click a topic to open its resources and log another review. Saved to your
+          account in Firestore.
         </p>
       </div>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
-        <ReviewsData />
-      </Suspense>
+      <ReviewsLive topics={reviewTopics} />
     </div>
   );
 }

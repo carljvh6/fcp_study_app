@@ -2,15 +2,16 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import {
-  createPriorityTopicAction,
-  deletePriorityTopicAction,
-  movePriorityTopicAction,
-  setPriorityTopicDoneAction,
-  updatePriorityTopicAction,
-  type ActionResult,
-} from "@/app/(study)/priorities/actions";
+  createPriorityTopic,
+  deletePriorityTopic,
+  movePriorityTopic,
+  setPriorityTopicDone,
+  updatePriorityTopic,
+  usePriorityTopics,
+} from "@/lib/priorities/client";
 import {
   PRIORITIES,
+  type ActionResult,
   type ListPosition,
   type MoveDirection,
   type Priority,
@@ -32,6 +33,14 @@ const buttonClass =
   "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800";
 const primaryButtonClass =
   "rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50";
+
+/** The review list from Firestore, kept up to date. */
+export function PrioritiesLive({ syllabusTopics }: { syllabusTopics: SyllabusOption[] }) {
+  const { data: items, error } = usePriorityTopics();
+  if (error) return <p className="text-sm text-rose-600">Couldn&apos;t load your review list: {error}</p>;
+  if (!items) return <p className="text-sm text-zinc-500">Loading…</p>;
+  return <PrioritiesBoard items={items} syllabusTopics={syllabusTopics} />;
+}
 
 export function PrioritiesBoard({
   items,
@@ -90,7 +99,7 @@ export function PrioritiesBoard({
         <TopicForm
           syllabusTopics={syllabusTopics}
           positions
-          onSubmit={(input, position) => createPriorityTopicAction(input, position ?? "top")}
+          onSubmit={(input, position) => createPriorityTopic(input, position ?? "top")}
           onDone={() => setAdding(false)}
         />
       )}
@@ -157,7 +166,7 @@ function TopicItem({
         <TopicForm
           initial={item}
           syllabusTopics={syllabusTopics}
-          onSubmit={(input) => updatePriorityTopicAction(item.id, input)}
+          onSubmit={(input) => updatePriorityTopic(item.id, input)}
           onDone={() => setEditing(false)}
         />
       </li>
@@ -181,7 +190,7 @@ function TopicItem({
           checked={done}
           onChange={(e) => {
             const checked = e.target.checked;
-            act(() => setPriorityTopicDoneAction(item.id, checked), checked);
+            act(() => setPriorityTopicDone(item.id, checked), checked);
           }}
           className="mt-1.5 h-4 w-4 accent-teal-600"
         />
@@ -214,7 +223,7 @@ function TopicItem({
                 type="button"
                 disabled={pending}
                 className="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
-                onClick={() => act(() => deletePriorityTopicAction(item.id))}
+                onClick={() => act(() => deletePriorityTopic(item.id))}
               >
                 Delete
               </button>
@@ -228,7 +237,7 @@ function TopicItem({
                 disabled={pending}
                 isFirst={index === 0}
                 isLast={index === total - 1}
-                onMove={(direction) => act(() => movePriorityTopicAction(item.id, direction))}
+                onMove={(direction) => act(() => movePriorityTopic(item.id, direction))}
               />
               <button type="button" className={buttonClass} onClick={() => setEditing(true)}>
                 Edit

@@ -14,7 +14,7 @@ export default function PlaylistPage() {
           Your up-next queue. Add episodes with the <strong className="font-medium">⤒ start</strong> and{" "}
           <strong className="font-medium">⤓ end</strong> buttons next to any episode (Podcasts tab, a topic&apos;s box, your
           history). When an episode finishes it leaves the playlist and the next one starts. The player remembers the last
-          episode and where you stopped in every episode. Saved in <code className="text-xs">data/playlist.sqlite</code>.
+          episode and where you stopped in every episode. Saved to your account in Firestore.
         </p>
       </div>
       <PlaylistView />

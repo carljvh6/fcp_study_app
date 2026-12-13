@@ -18,12 +18,12 @@ Node 20.9 or newer is needed.
 | Tab | Route | Source |
 |---|---|---|
 | Part II topics | `/topics` | `docs/fcp-part-2-syllabus.md` |
-| Priority topics | `/priorities` | `data/priority-topics.json` (local, git-ignored) |
-| Reviews | `/reviews` | `review_events` and `review_schedule` in `db/fcp_resources.sqlite` |
+| Priority topics | `/priorities` | Firestore: `users/{uid}/state/priorities` |
+| Reviews | `/reviews` | Firestore: `users/{uid}/reviewEvents`, `reviewSchedule` |
 | Podcasts | `/podcasts` | `docs/podcast_topics.md` + each show's RSS feed |
-| Playlist | `/playlist` | `data/playlist.sqlite` (local, git-ignored) |
+| Playlist | `/playlist` | Firestore: `users/{uid}/state/player`, `episodes` |
 | Textbooks | `/textbooks` | PDFs in `docs/` with "Kumar" or "Harrison" in the name (local, git-ignored) |
-| History | `/history` | `data/history.sqlite` (local, git-ignored) |
+| History | `/history` | Firestore: `users/{uid}/history` |
 | Add resource | `/add-resource` | `data/uploads/` and `data/uploads.sqlite` (local, git-ignored) |
 
 - **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
@@ -33,10 +33,10 @@ Node 20.9 or newer is needed.
   and buttons to add it to the top or bottom of your review list. The box reads
   the reference data in `src/data/reference/` through `/api/topics/resources`. You can still add a whole topic too.
 - **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
-  and tick items off as reviewed. It's saved as JSON on your computer.
+  and tick items off as reviewed. It's saved to your account in Firestore.
 - **Reviews** shows everything you've logged. It has totals (topics reviewed, reviews by depth, reviews due now, reviews planned this week), the reviews due and planned (overdue in red), coverage per chapter, every reviewed topic (sortable, e.g. longest since last review), and the full review log (filter by chapter, name or depth; hover a row to delete it). Click any topic to open its box and log another review.
 - **Podcasts** lists every Curbsiders, CPSolvers and CardioNerds episode with search and topic filters, and plays them in a player that stays open across tabs and remembers where you stopped. `/api/podcasts/audio` finds each episode's audio in the show's RSS feed (Audioboom's direct MP3 link for The Curbsiders).
-- **Playlist** is your podcast up-next queue. Every episode (Podcasts tab, a topic's box, your history) has **⤒ start** and **⤓ end** buttons to add it to the start or end of the playlist (or move it there). Reorder or remove episodes on the Playlist tab. When an episode finishes it leaves the playlist and the next one plays (switch this off on the tab); the player's ⏭ button skips to the next one. The player saves the last episode and where you stopped in every episode (every 10 seconds, on pause and when the page closes), and brings the last episode back, paused at that point, when you open the app.
+- **Playlist** is your podcast up-next queue. Every episode (Podcasts tab, a topic's box, your history) has **⤒ start** and **⤓ end** buttons to add it to the start or end of the playlist (or move it there). Reorder or remove episodes on the Playlist tab. When an episode finishes it leaves the playlist and the next one plays (switch this off on the tab); the player's ⏭ button skips to the next one. The player saves the last episode and where you stopped in every episode (every 15 seconds, on pause and when the tab is hidden or closed), and brings the last episode back, paused at that point, when you open the app.
 - **History** lists everything you've done, by day: topics you opened (clicking a condition; hovering in the topics bar doesn't count), textbook pages you opened (with the book chapter, from the page maps) and podcasts you listened to (from where to where). Filter by kind or search it, click an entry to go back to it, hover to delete one, or clear it all. Opening the same thing again within a minute isn't logged twice.
 - **Add resource** uploads a file or takes a photo (on a phone, the phone's camera; on a computer, the webcam), files it under one or more syllabus topics, with an optional title and notes and a **Contains PII** tick box saved with it. Your resources are listed below the form. **TODO: decide where uploads are stored.** For now they're only on this computer, not in git and not backed up. Hosting is moving to Firebase (Firestore + Cloud Storage).
 - **Topics bar:** every tab except Part II topics shows the syllabus as a left bar. Systems start collapsed and open on click, a filter box narrows the list, and hovering over a condition shows the same resources box beside the bar (move onto the box to use it; clicking the condition opens it as a full box). Hide it with ‹ and bring it back with the Topics tab on the left edge; it remembers which you chose.
@@ -78,36 +78,56 @@ The `topic_resource_counts` view gives the number of references per topic. Harri
 
 Every resources box (click a condition, or hover it in the topics bar) has a **Your reviews** section: log a review as brief, medium or thorough on a date, see past reviews (hover one to delete it), and set the date of the next review (or +3 days / +1 week / +1 month).
 
-It's stored in `db/fcp_resources.sqlite`, linked to the `topics` table (see the tables above). The `topic_review_status` view gives each topic's review count, last review and depth, and next review:
-
-```bash
-sqlite3 db/fcp_resources.sqlite "SELECT chapter, name, review_count, last_reviewed_on, last_depth, next_review_on FROM topic_review_status WHERE review_count > 0 OR next_review_on IS NOT NULL;"
-```
+It's stored in Firestore (`reviewEvents` and `reviewSchedule`, see [Firebase](#firebase)), keyed on the stable topic ids from `src/data/reference/topics.json`. Older reviews in the `review_events` and `review_schedule` tables of `db/fcp_resources.sqlite` are copied over by the one-time import.
 
 ## Your data in data/
 
-The app creates these the first time they're needed. They're git-ignored, so they stay on this computer (and aren't backed up):
+Uploads are the only thing still kept on this computer (git-ignored, not backed up) until they move to Cloud Storage:
 
 | File | Tables |
 |---|---|
-| `data/history.sqlite` | `history_events`: one row per topic opened, textbook page opened or podcast listened to (`kind`, `occurred_at` in UTC, `source` = where in the app, then the topic, book or episode details; topic ids are `topics.id` in `db/fcp_resources.sqlite`) |
-| `data/playlist.sqlite` | `episodes` (every episode you've played or queued, with `position_seconds` where you stopped), `playlist_items` (the playlist, in `sort_key` order), `player_state` (the last episode and playback speed) |
 | `data/uploads.sqlite` | `uploaded_resources` (file details, title, notes, `contains_pii`), `uploaded_resource_topics` (which topics each one is filed under) |
 | `data/uploads/` | the uploaded files themselves |
 
-```bash
-sqlite3 data/history.sqlite "SELECT occurred_at, kind, coalesce(topic_name, book_chapter, episode_title) FROM history_events ORDER BY id DESC LIMIT 20;"
-```
+`data/history.sqlite`, `data/playlist.sqlite` and `data/priority-topics.json` (and the review tables in `db/fcp_resources.sqlite`) are no longer used by the app. Keep them until you've run the one-time import below and checked your data in the app.
 
 ## Firebase
 
-The app is moving to Firebase (project `fcp-study-app`). So far only sign-in and the security rules are in place.
+The app is moving to Firebase (project `fcp-study-app`). Sign-in, the security rules and your study data in Firestore are in place; uploads, server-side checks and hosting are still to come.
 
 - **Signing in:** the app shows a "Sign in with Google" screen until you sign in. Locally, run `npm run dev` and sign in at http://localhost:3000 (`localhost` is an authorised domain in Firebase Auth by default). Your photo, name and **Sign out** are at the top right. The web config is in `src/lib/firebase/config.ts`; it isn't secret.
 - **Owner only:** if `NEXT_PUBLIC_OWNER_UID` is set (in `.env.local` locally, in `apphosting.yaml` on App Hosting), any other Google account sees "This account doesn't have access". Find your UID in the Firebase console under Authentication → Users.
 - **Security rules:** `firestore.rules` (only the owner, only under `/users/{uid}/…`) and `storage.rules` (only the owner), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
 - **Owner UID:** `BJmncRojHCWie8a5Lr2kRVrurtF3` (not a secret) is set in `firestore.rules`, `storage.rules` and `apphosting.yaml`. If it ever changes, update all three and redeploy the rules. For local dev put `NEXT_PUBLIC_OWNER_UID=BJmncRojHCWie8a5Lr2kRVrurtF3` in `.env.local`.
-- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (textbook PDFs, search, podcasts, server actions) don't check who's asking yet, and the data still lives in local SQLite files. Don't roll the app out on App Hosting until the later steps add server-side checks and move the data.
+- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (textbook PDFs, search, podcasts, uploads) don't check who's asking yet, and uploads and the textbook search index still live in local SQLite files. Don't roll the app out on App Hosting until the later steps add server-side checks and move those.
+
+### Your data in Firestore
+
+Everything you save is under `users/{uid}/` (the rules allow nothing else), written from the browser with the Firestore SDK as the signed-in user. Firestore keeps an offline cache in the browser (IndexedDB, shared by open tabs): the app works offline, and changes made offline are sent when you're back online. Topic ids are the stable ids from `src/data/reference/topics.json`.
+
+| Path | One document per | Fields |
+|---|---|---|
+| `reviewEvents/{id}` | review you logged | `topicId`, `depth` (brief, medium, thorough), `reviewedOn` (YYYY-MM-DD), `notes`, `createdAt` (ISO) |
+| `reviewSchedule/{topicId}` | topic with a planned review | `nextReviewOn` (YYYY-MM-DD), `updatedAt` |
+| `state/priorities` | (one document) | `items`: the review list in order (`id`, `title`, `notes`, `priority`, `syllabusTopic`, `done`, `createdAt`, `updatedAt`), `updatedAt` |
+| `history/{id}` | topic opened, textbook page opened or podcast listened to | `kind` (topic, textbook, podcast), `occurredAt` (ISO, orders the list), `source`, then the topic, book or episode details as before (`topicId`, `topicName`, `chapter`, `bookSlug`, `pdfPage`, `bookChapter`, `episodeId`, `startSeconds`, `endSeconds`, …) |
+| `state/player` | (one document) | `playlist`: the up-next queue in order (episode details + `addedAt`), `lastEpisodeId`, `rate`, `updatedAt` |
+| `episodes/{episodeKey}` | episode you've played | episode details, `positionSeconds` (where you stopped), `durationSeconds`, `finishedAt`, `updatedAt`. `episodeKey` is the episode id URI-encoded (ids contain a URL) |
+
+Positions are kept per episode (not just for the current one) because the player resumes any episode where you left it. While playing, your place is saved every 15 seconds and when you pause, finish, switch episode or hide the tab, so about four writes a minute of listening.
+
+The code is in `src/lib/firebase/firestore.ts` (setup, `users/{uid}` paths) and one `client.ts` per feature: `src/lib/reviews/`, `src/lib/priorities/`, `src/lib/history/`, `src/lib/playlist/`.
+
+### One-time import of your local data
+
+`/dev/import` copies your reviews, review list, history, playlist, podcast positions, last episode and speed from the local files into your account. It only exists under `npm run dev` (`page.dev.tsx` is only a page in dev; production builds don't have the route). The dev server reads the files, and your signed-in browser writes them to Firestore, so no service-account key is needed.
+
+1. `npm run dev`, open http://localhost:3000 and sign in with Google.
+2. Go to http://localhost:3000/dev/import. The table shows what's in the local files and what's in Firestore now.
+3. Click **Import into Firestore**. The "after" column should then match or exceed the local files.
+4. Check the Reviews, Priority topics, History and Playlist tabs.
+
+Running it again is safe. Imported reviews and history entries get fixed ids (`sqlite-<row id>`) and planned reviews and episodes are keyed on topic and episode ids, so a second run overwrites the same documents. The review list and playlist keep what's already in your account and add the local items it doesn't have. The local files aren't changed. Uploads aren't imported yet.
 
 ## TODO
 
@@ -118,7 +138,7 @@ The app is moving to Firebase (project `fcp-study-app`). So far only sign-in and
 
 - `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`. The other tabs sit in the `src/app/(study)/` route group (the brackets keep it out of the URL), whose layout adds the Part II topics bar on the left (`src/components/topics/TopicSidebar.tsx`).
 - `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
-- `src/lib/priorities/` stores the review list (`store.ts`); `src/app/(study)/priorities/actions.ts` has the server actions that change it.
+- `src/lib/priorities/client.ts`, `src/lib/reviews/client.ts`, `src/lib/history/client.ts` and `src/lib/playlist/client.ts` read and write your data in Firestore (see [Your data in Firestore](#your-data-in-firestore)).
 - `src/lib/resources/reference.ts` loads the reference data (topics, textbook and podcast references) from `src/data/reference/*.json`; `topic-resources.ts` builds a topic's resources box from it.
 - `src/lib/textbooks.ts` and `src/app/api/textbooks/[slug]/route.ts` list and stream the PDFs.
 - `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).

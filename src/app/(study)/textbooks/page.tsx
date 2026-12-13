@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PdfFrame } from "@/components/textbooks/PdfFrame";
 import { TextbookSearch } from "@/components/textbooks/TextbookSearch";
+import { bookChapterFor } from "@/lib/resources/reference";
 import { listTextbooks } from "@/lib/textbooks";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   // ?page= opens the PDF at that page (the PDF's own page number, not the printed one).
   const page = Number(Array.isArray(rawPage) ? rawPage[0] : rawPage);
   const frameSrc = current.slug === requested && Number.isInteger(page) && page > 0 ? `${src}#page=${page}` : src;
+  const openedPage = frameSrc.includes("#page=") ? page : null;
   return (
     <div className="flex flex-col gap-3">
       <TextbookSearch books={books.map((b) => ({ slug: b.slug, title: b.title }))} />
@@ -47,7 +49,11 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
         title={current.title}
         history={{
           bookSlug: current.slug,
-          pdfPage: frameSrc.includes("#page=") ? page : null,
+          bookTitle: current.title,
+          pdfPage: openedPage,
+          bookChapter: openedPage
+            ? bookChapterFor(/harrison/i.test(current.title) ? "Harrison 22e" : "Kumar & Clark 9e", openedPage)
+            : null,
           source: typeof from === "string" ? from : requested ? "link" : "textbooks tab",
         }}
       >

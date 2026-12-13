@@ -23,12 +23,6 @@ export type PlayerSnapshot = {
   rate: number;
 };
 
-export type PlaylistAction =
-  | { action: "add"; episode: EpisodeRef; at: "start" | "end" }
-  | { action: "remove"; episodeId: string }
-  | { action: "move"; episodeId: string; to: "up" | "down" | "start" | "end" }
-  | { action: "clear" };
-
 export function isEpisodeRef(value: unknown): value is EpisodeRef {
   if (!value || typeof value !== "object") return false;
   const e = value as Record<string, unknown>;

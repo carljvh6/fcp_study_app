@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ActionResult } from "@/app/(study)/priorities/actions";
+import type { ActionResult } from "@/lib/priorities/types";
+import { usePriorityTopics } from "@/lib/priorities/client";
 import { reviewKey } from "@/lib/priorities/types";
 import type { GroupKind, Topic, TopicGroup } from "@/lib/syllabus/types";
 import { AddToReviewList } from "./AddToReviewList";
@@ -54,12 +55,15 @@ type ReviewProps = {
   onSelect: (entry: SelectedEntry) => void;
 };
 
-const NONE: string[] = [];
-
-export function TopicsBrowser({ topics, inList = NONE }: { topics: Topic[]; inList?: string[] }) {
+export function TopicsBrowser({ topics }: { topics: Topic[] }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ActionResult | null>(null);
-  const inListSet = useMemo(() => new Set(inList), [inList]);
+  // Marks the entries already on your review list, live from Firestore.
+  const { data: reviewList } = usePriorityTopics();
+  const inListSet = useMemo(
+    () => new Set((reviewList ?? []).map((i) => reviewKey(i.title, i.syllabusTopic))),
+    [reviewList],
+  );
   // Each click opens a fresh box (a new id), so a late close event from the previous box
   // can't close the new one.
   const [selected, setSelected] = useState<(SelectedEntry & { id: number }) | null>(null);

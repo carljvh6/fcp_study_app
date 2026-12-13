@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Files named *.dev.tsx are pages only under `next dev`: the one-time import at /dev/import
+  // (src/app/dev/import/page.dev.tsx) doesn't exist in production builds.
+  pageExtensions: process.env.NODE_ENV === "development" ? ["dev.tsx", "tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js"],
   partialPrefetching: true,
   experimental: {
     instantInsights: {
