@@ -1,11 +1,12 @@
 "use client";
 
-import { getCountFromServer, getDoc, writeBatch, type DocumentReference } from "firebase/firestore";
+import { getCountFromServer, getDoc, getDocFromServer, writeBatch, type DocumentReference } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import type { LocalData } from "@/lib/dev-import/types";
 import { getDb, userCollection, userDoc, withoutUndefined } from "@/lib/firebase/firestore";
 import { episodeKey, type StoredPlaylistEntry } from "@/lib/playlist/client";
 import type { PriorityTopic } from "@/lib/priorities/types";
+import { startUpload } from "@/lib/uploads/client";
 
 type Counts = {
   reviewEvents: number;
@@ -14,6 +15,7 @@ type Counts = {
   history: number;
   episodes: number;
   playlist: number;
+  uploads: number;
 };
 
 const LABELS: Record<keyof Counts, string> = {
@@ -23,6 +25,7 @@ const LABELS: Record<keyof Counts, string> = {
   history: "History entries",
   episodes: "Episodes with a saved position",
   playlist: "Playlist episodes",
+  uploads: "Uploaded resources (files to Storage)",
 };
 
 function localCounts(local: LocalData): Counts {
@@ -33,21 +36,24 @@ function localCounts(local: LocalData): Counts {
     history: local.history.length,
     episodes: local.episodes.length,
     playlist: local.playlist.length,
+    uploads: local.uploads.length,
   };
 }
 
 /** What's in your Firestore account now, counted on the server (not the offline cache). */
 async function firestoreCounts(): Promise<Counts> {
   const count = async (name: string) => (await getCountFromServer(userCollection(name))).data().count;
-  const [reviewEvents, reviewSchedule, history, episodes, priorities, player] = await Promise.all([
+  const [reviewEvents, reviewSchedule, history, episodes, priorities, player, uploads] = await Promise.all([
     count("reviewEvents"),
     count("reviewSchedule"),
     count("history"),
     count("episodes"),
     getDoc(userDoc("state", "priorities")),
     getDoc(userDoc("state", "player")),
+    count("uploads"),
   ]);
   return {
+    uploads,
     reviewEvents,
     reviewSchedule,
     history,
@@ -110,7 +116,32 @@ async function importAll(local: LocalData, progress: (message: string) => void) 
     });
   }
   await writeAll(writes, (done) => progress(`Wrote ${done} of ${writes.length} documents…`));
-  return writes.length;
+
+  // Uploads: each file goes to Storage, then its details to Firestore, with a fixed id per old
+  // row. One that's already in Firestore is skipped, so running this again adds no copies.
+  let uploaded = 0;
+  for (const [i, u] of local.uploads.entries()) {
+    if ((await getDocFromServer(userDoc("uploads", u.docId))).exists()) continue;
+    const bytes = Uint8Array.from(atob(u.base64), (c) => c.charCodeAt(0));
+    const { done } = startUpload(
+      {
+        file: new Blob([bytes], { type: u.contentType }),
+        fileName: u.fileName,
+        title: u.title,
+        notes: u.notes,
+        containsPii: u.containsPii,
+        source: u.source,
+        topics: u.topics,
+        uploadId: u.docId,
+        createdAt: u.createdAt,
+      },
+      () => {},
+    );
+    progress(`Uploading file ${i + 1} of ${local.uploads.length}: ${u.fileName}…`);
+    await done;
+    uploaded++;
+  }
+  return writes.length + uploaded;
 }
 
 export function ImportToFirestore({ local }: { local: LocalData }) {
@@ -193,7 +224,7 @@ export function ImportToFirestore({ local }: { local: LocalData }) {
       <p className="text-xs text-zinc-500">
         Reviews, planned reviews, history entries and episode positions from the files overwrite the same documents
         each time. The review list and playlist keep what&apos;s already in your account and add the local items that
-        aren&apos;t there yet.
+        aren&apos;t there yet. Uploads already in your account are skipped; the others are uploaded to Storage.
       </p>
     </div>
   );
