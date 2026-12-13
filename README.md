@@ -86,13 +86,22 @@ The app no longer uses anything in `data/`. `data/uploads.sqlite` and `data/uplo
 
 ## Firebase
 
-The app is moving to Firebase (project `fcp-study-app`). Sign-in, the security rules, your study data in Firestore, the textbooks and your uploads in Storage are in place; server-side checks and hosting are still to come.
+The app is moving to Firebase (project `fcp-study-app`). Sign-in, the security rules, your study data in Firestore, the textbooks and uploads in Storage, server-side checks and the installable app are in place; going live on App Hosting is the last step (see [Going live](#going-live)).
 
 - **Signing in:** the app shows a "Sign in with Google" screen until you sign in. Locally, run `npm run dev` and sign in at http://localhost:3000 (`localhost` is an authorised domain in Firebase Auth by default). Your photo, name and **Sign out** are at the top right. The web config is in `src/lib/firebase/config.ts`; it isn't secret.
 - **Owner only:** if `NEXT_PUBLIC_OWNER_UID` is set (in `.env.local` locally, in `apphosting.yaml` on App Hosting), any other Google account sees "This account doesn't have access". Find your UID in the Firebase console under Authentication → Users.
 - **Security rules:** `firestore.rules` (only the owner, only under `/users/{uid}/…`) and `storage.rules` (only the owner; files under `uploads/{uid}/` only in your own folder and at most 25 MB), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
 - **Owner UID:** `BJmncRojHCWie8a5Lr2kRVrurtF3` (not a secret) is set in `firestore.rules`, `storage.rules` and `apphosting.yaml`. If it ever changes, update all three and redeploy the rules. For local dev put `NEXT_PUBLIC_OWNER_UID=BJmncRojHCWie8a5Lr2kRVrurtF3` in `.env.local`.
-- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (podcasts, topic resources) don't check who's asking yet. Don't roll the app out on App Hosting until the later steps add server-side checks and move those.
+- **Server routes check who's asking.** The app's two remaining API routes (`/api/topics/resources` for the topic boxes, `/api/podcasts/audio` to find an episode's audio file) need your Firebase ID token (`Authorization: Bearer …`, sent by `authFetch` in `src/lib/firebase/auth-fetch.ts`) and verify it with firebase-admin against `NEXT_PUBLIC_OWNER_UID` (`src/lib/firebase/admin.ts`). Without it they answer 401 (403 for another account). The pages themselves hold no private data: everything of yours is loaded in the browser through Firestore and Storage, behind the rules.
+- **Instant-navigation check:** `experimental.instantInsights.validationLevel` stays at `manual-warning` in `next.config.ts`. The pages only render after sign-in, in the browser (AuthGate), so the dev check would flag every route as "dropped". Revisit if auth ever moves to the server.
+
+### Installable app and offline
+
+The app is a PWA: in Chrome or Edge use **Install** in the address bar (on Android: ⋮ → **Add to Home screen**; on iPhone, Safari's Share → **Add to Home Screen**). It opens in its own window, starting on Topics.
+
+- `src/app/manifest.ts` is the web app manifest; the icons are in `public/icons/`.
+- `public/sw.js` is a small service worker (registered by `src/components/ServiceWorker.tsx`, production builds only). On install it saves every tab's page and the build files they load. Pages are network first, falling back to the saved copy offline; build files, icons and the PDF.js and SQLite files are cache first. It never caches the API routes, React Server Component requests, or anything from another origin (Firebase Auth, Firestore, Storage), so book PDFs, the search index and uploads stay in their own device stores (Download for offline, Download search index). Bump `VERSION` in `sw.js` to clear what an older worker cached.
+- Offline, the app opens and you stay signed in (Firebase Auth keeps your session on the device); Firestore serves your data from its offline cache, downloaded books and the search index work, and topic boxes and podcasts need the network.
 
 ### Your data in Firestore
 
@@ -122,6 +131,18 @@ The code is in `src/lib/firebase/firestore.ts` (setup, `users/{uid}` paths) and 
 4. Check the Reviews, Priority topics, History, Playlist and Add resource tabs.
 
 Running it again is safe. Imported reviews and history entries get fixed ids (`sqlite-<row id>`) and planned reviews and episodes are keyed on topic and episode ids, so a second run overwrites the same documents. The review list and playlist keep what's already in your account and add the local items it doesn't have. Old uploads get fixed ids too (`sqlite-<row id>`); one already in your account is skipped, so files aren't uploaded twice. Files over 25 MB are listed as problems and not imported. The local files aren't changed.
+
+## Going live
+
+App Hosting builds from GitHub (the backend is connected to this repo). Nothing in the build reads `data/` or `db/`: the only files the server reads at run time are `docs/fcp-part-2-syllabus.md` and `docs/podcast_topics.md` (committed), and the reference data is committed JSON. To go live:
+
+1. Merge the Firebase branches into `main` (or whichever branch the App Hosting backend rolls out from) and push. App Hosting starts a rollout; follow it in the Firebase console under App Hosting.
+2. Deploy the rules if they changed: `firebase deploy --only firestore:rules,storage --project fcp-study-app`.
+3. Set the bucket's CORS once (see Textbooks above): `gcloud storage buckets update gs://fcp-study-app.firebasestorage.app --cors-file=cors.json`.
+4. Upload the books to `books/` and `db/textbook_search.sqlite` to `index/` in Storage, if they aren't there yet.
+5. Open the backend's URL (`https://<backend>--fcp-study-app.<region>.hosted.app`). If "Sign in with Google" fails with `auth/unauthorized-domain`, add that host under Authentication → Settings → Authorized domains (Firebase's docs don't say whether App Hosting adds it for you, so check the list after the first rollout).
+6. Sign in, then run nothing else: `/dev/import` only exists in `npm run dev`, so do the one-time import locally before or after (it writes to the same Firestore).
+7. Install it on your phone and computer (see [Installable app and offline](#installable-app-and-offline)).
 
 ## TODO
 

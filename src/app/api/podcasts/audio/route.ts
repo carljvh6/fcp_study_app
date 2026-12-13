@@ -1,19 +1,22 @@
+import { requireOwner } from "@/lib/firebase/admin";
 import { resolveEpisodeAudio } from "@/lib/podcasts/audio";
 
 /**
- * Redirects to an episode's audio file, found in the show's RSS feed. The browser's audio
- * element follows the redirect and streams straight from the podcast host.
+ * GET /api/podcasts/audio?show=&link= → { url }: the episode's audio file, found in the show's
+ * RSS feed. The player then streams straight from the podcast host. Owner only.
  */
 export async function GET(request: Request) {
+  const denied = await requireOwner(request);
+  if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const show = searchParams.get("show") ?? "";
   const link = searchParams.get("link") ?? "";
   try {
     const audio = await resolveEpisodeAudio(show, link);
-    if (!audio) return new Response("Audio not found for this episode", { status: 404 });
-    return Response.redirect(audio, 302);
+    if (!audio) return Response.json({ error: "Audio not found for this episode." }, { status: 404 });
+    return Response.json({ url: audio }, { headers: { "Cache-Control": "private, max-age=3600" } });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Could not load the podcast feed";
-    return new Response(message, { status: 502 });
+    const message = err instanceof Error ? err.message : "Could not load the podcast feed.";
+    return Response.json({ error: message }, { status: 502 });
   }
 }

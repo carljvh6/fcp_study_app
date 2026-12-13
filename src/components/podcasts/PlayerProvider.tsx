@@ -15,7 +15,31 @@ import {
   usePlayerData,
 } from "@/lib/playlist/client";
 import type { EpisodeRef, PlaylistItem } from "@/lib/playlist/types";
-import { audioSrc } from "@/lib/podcasts/types";
+import { authFetch } from "@/lib/firebase/auth-fetch";
+import { audioLookupUrl } from "@/lib/podcasts/types";
+
+/** The current episode's audio file URL, asked of the server (which checks your sign-in). */
+function useAudioUrl(episode: EpisodeRef | null) {
+  const [found, setFound] = useState<{ id: string; url: string | null; error: string | null } | null>(null);
+  useEffect(() => {
+    if (!episode) return;
+    let live = true;
+    authFetch(audioLookupUrl(episode))
+      .then(async (res) => {
+        const body = (await res.json()) as { url?: string; error?: string };
+        if (!res.ok || !body.url) throw new Error(body.error ?? `HTTP ${res.status}`);
+        return body.url;
+      })
+      .then(
+        (url) => live && setFound({ id: episode.id, url, error: null }),
+        (err: unknown) => live && setFound({ id: episode.id, url: null, error: err instanceof Error ? err.message : String(err) }),
+      );
+    return () => {
+      live = false;
+    };
+  }, [episode]);
+  return found && episode && found.id === episode.id ? found : null;
+}
 
 type PlayerState = {
   current: EpisodeRef | null;
@@ -68,6 +92,7 @@ export function formatTime(seconds: number) {
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [current, setCurrent] = useState<EpisodeRef | null>(null);
+  const audioFile = useAudioUrl(current);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(NaN);
@@ -306,10 +331,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
           </div>
+          {audioFile?.error && (
+            <p className="mx-auto max-w-6xl px-4 pb-2 text-xs text-rose-600 sm:px-6">Couldn&apos;t load this episode&apos;s audio: {audioFile.error}</p>
+          )}
           <audio
             ref={audioRef}
             key={current.id}
-            src={audioSrc(current)}
+            src={audioFile?.url ?? undefined}
             preload="metadata"
             onLoadedMetadata={async (e) => {
               const audio = e.currentTarget;
