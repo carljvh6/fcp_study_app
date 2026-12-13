@@ -27,3 +27,6 @@ export type MoveDirection = ListPosition | "up" | "down";
 export function reviewKey(title: string, syllabusTopic: string | null): string {
   return `${syllabusTopic ?? ""}::${title.trim().toLowerCase()}`;
 }
+
+/** What a change to your lists reports back: ok with an optional message, or an error. */
+export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };

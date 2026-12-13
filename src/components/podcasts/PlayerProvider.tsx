@@ -1,9 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { logHistoryEvent, updateListenPosition } from "@/lib/history/client";
-import type { EpisodeRef, PlayerSnapshot, PlaylistAction, PlaylistItem } from "@/lib/playlist/types";
+import {
+  addToPlaylist,
+  clearLastEpisode,
+  clearPlaylist,
+  getPosition,
+  moveInPlaylist,
+  removeFromPlaylist,
+  saveProgress as saveEpisodeProgress,
+  setPlaybackRate,
+  usePlayerData,
+} from "@/lib/playlist/client";
+import type { EpisodeRef, PlaylistItem } from "@/lib/playlist/types";
 import { audioSrc } from "@/lib/podcasts/types";
 
 type PlayerState = {
@@ -36,14 +47,10 @@ export function usePlayer() {
   return ctx;
 }
 
-// Before data/playlist.sqlite, the player kept its state in localStorage. Moved over once, then removed.
-const OLD_POSITION_KEY = "podcast-positions";
-const OLD_LAST_KEY = "podcast-last-episode";
-const OLD_RATE_KEY = "podcast-rate";
 const AUTO_NEXT_KEY = "podcast-auto-next";
 const RATES = [1, 1.25, 1.5, 1.75, 2];
-/** How often to save your position while listening. */
-const SAVE_EVERY_SECONDS = 10;
+/** How often to save your position while listening (each save is a Firestore write). */
+const SAVE_EVERY_SECONDS = 15;
 
 export function formatTime(seconds: number) {
   if (!Number.isFinite(seconds)) return "--:--";
@@ -53,40 +60,10 @@ export function formatTime(seconds: number) {
   return h ? `${h}:${m.toString().padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
-function post(url: string, body: unknown, keepalive = false) {
-  return fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    keepalive,
-  });
-}
-
-/** Moves the player's old localStorage state into data/playlist.sqlite. */
-async function migrateLocalStorage(snapshot: PlayerSnapshot): Promise<{ last: EpisodeRef | null; rate: number | null }> {
-  let last: EpisodeRef | null = null;
-  let rate: number | null = null;
-  try {
-    const positions = localStorage.getItem(OLD_POSITION_KEY);
-    if (positions) await post("/api/player", { importPositions: JSON.parse(positions) });
-    const oldLast = localStorage.getItem(OLD_LAST_KEY);
-    if (oldLast && !snapshot.last) last = { showName: "", ...JSON.parse(oldLast) } as EpisodeRef;
-    const oldRate = Number(localStorage.getItem(OLD_RATE_KEY));
-    if (RATES.includes(oldRate) && oldRate !== snapshot.rate) {
-      rate = oldRate;
-      await post("/api/player", { rate });
-    }
-  } catch {
-    /* ignore bad saved state */
-  }
-  for (const key of [OLD_POSITION_KEY, OLD_LAST_KEY, OLD_RATE_KEY]) localStorage.removeItem(key);
-  return { last, rate };
-}
-
 /**
  * Holds the podcast player in the root layout, so playback carries on while you move between
  * tabs. Your playlist, where you stopped in each episode, the last episode and your speed are saved
- * in data/playlist.sqlite, and each listen goes into your history.
+ * to Firestore (src/lib/playlist/client.ts), and each listen goes into your history.
  */
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -96,71 +73,64 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [duration, setDuration] = useState(NaN);
   const [rate, setRate] = useState(1);
   const [error, setError] = useState<string | null>(null);
-  const [playlist, setPlaylist] = useState<PlaylistItem[]>([]);
+  const { data: saved } = usePlayerData();
+  const playlist = useMemo<PlaylistItem[]>(() => saved?.playlist ?? [], [saved]);
   const [autoNext, setAutoNextState] = useState(true);
   const autoplay = useRef(false);
   /** Where to start the episode that's loading: a number, or a lookup of its saved position. */
   const startAt = useRef<number | Promise<number>>(0);
   const lastSaved = useRef(0);
-  /** History row of the current listen, if it's been logged. */
-  const listenId = useRef<number | null>(null);
+  /** History entry of the current listen: its id once logged, "pending" while logging. */
+  const listenId = useRef<string | null>(null);
   const playSource = useRef<string | undefined>(undefined);
 
-  // Bring back the last episode (paused, where you stopped), the playlist and your speed.
+  // Once your saved state has loaded: bring back the last episode (paused, where you stopped) and
+  // your speed. Later changes to it (from another tab, say) only update the playlist.
+  const restored = useRef(false);
   useEffect(() => {
-    let live = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/player");
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const snapshot = (await res.json()) as PlayerSnapshot;
-        const migrated = await migrateLocalStorage(snapshot);
-        if (!live) return;
-        setPlaylist(snapshot.playlist);
-        setRate(migrated.rate ?? (RATES.includes(snapshot.rate) ? snapshot.rate : 1));
-        if (snapshot.last) {
-          startAt.current = snapshot.last.positionSeconds;
-          setCurrent(snapshot.last.episode);
-        } else if (migrated.last) {
-          startAt.current = fetchPosition(migrated.last.id);
-          setCurrent(migrated.last);
-        }
-      } catch (err) {
-        console.warn("Couldn't load the player's saved state:", err);
-      }
-      if (live) setAutoNextState(localStorage.getItem(AUTO_NEXT_KEY) !== "0");
-    })();
-    return () => {
-      live = false;
-    };
-  }, []);
+    if (!saved || restored.current) return;
+    restored.current = true;
+    setRate(RATES.includes(saved.rate) ? saved.rate : 1);
+    // Unless you've already started something in the meantime (the player's audio element exists).
+    if (saved.last && !audioRef.current) {
+      startAt.current = saved.last.positionSeconds;
+      setCurrent(saved.last.episode);
+    }
+    setAutoNextState(localStorage.getItem(AUTO_NEXT_KEY) !== "0");
+  }, [saved]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
   }, [rate, current]);
 
   const saveProgress = useCallback(
-    (seconds: number, finished = false, keepalive = false) => {
+    (seconds: number, finished = false) => {
       if (!current) return;
       const audio = audioRef.current;
       const durationSeconds = audio && Number.isFinite(audio.duration) ? audio.duration : null;
       lastSaved.current = seconds;
-      void post("/api/player", { progress: { episode: current, positionSeconds: seconds, durationSeconds, finished } }, keepalive).catch(
-        () => {},
-      );
-      if (listenId.current && listenId.current > 0) updateListenPosition(listenId.current, seconds);
+      saveEpisodeProgress(current, seconds, durationSeconds, finished);
+      if (listenId.current && listenId.current !== "pending") updateListenPosition(listenId.current, seconds);
     },
     [current],
   );
 
-  // Save your place if the tab is closed or reloaded mid-episode.
+  // Save your place when the tab is hidden, closed or reloaded mid-episode. (Firestore keeps the
+  // write in its offline cache if it can't be sent before the page goes.)
   useEffect(() => {
     const onHide = () => {
       const audio = audioRef.current;
-      if (audio && current && audio.currentTime > 0) saveProgress(audio.currentTime, false, true);
+      if (audio && current && audio.currentTime > 0 && audio.currentTime !== lastSaved.current) saveProgress(audio.currentTime);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") onHide();
     };
     window.addEventListener("pagehide", onHide);
-    return () => window.removeEventListener("pagehide", onHide);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [current, saveProgress]);
 
   const play = useCallback(
@@ -176,7 +146,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (audio && current && audio.currentTime > 0 && !audio.ended) saveProgress(audio.currentTime);
       autoplay.current = true;
       listenId.current = null;
-      startAt.current = fetchPosition(episode.id);
+      startAt.current = getPosition(episode.id);
       setCurrent(episode);
       setTime(0);
       setDuration(NaN);
@@ -189,13 +159,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!audio) return;
     if (audio.paused) void audio.play();
     else audio.pause();
-  }, []);
-
-  const playlistAction = useCallback(async (action: PlaylistAction) => {
-    const res = await post("/api/playlist", action);
-    const body = (await res.json()) as { playlist?: PlaylistItem[]; error?: string };
-    if (!res.ok || !body.playlist) throw new Error(body.error ?? "Couldn't update the playlist.");
-    setPlaylist(body.playlist);
   }, []);
 
   /** The episode after the current one in the playlist, or the first if the current one isn't in it. */
@@ -215,7 +178,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     saveProgress(audioRef.current?.duration ?? 0, true);
     const next = nextInPlaylist();
     // A finished episode leaves the playlist.
-    if (playlist.some((p) => p.id === current.id)) await playlistAction({ action: "remove", episodeId: current.id }).catch(() => {});
+    if (playlist.some((p) => p.id === current.id)) await removeFromPlaylist(current.id).catch(() => {});
     if (autoNext && next) play(next, "playlist");
   };
 
@@ -231,10 +194,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     toggle,
     playlist,
     inPlaylist: new Set(playlist.map((p) => p.id)),
-    addToPlaylist: (episode, at) => playlistAction({ action: "add", episode, at }),
-    removeFromPlaylist: (episodeId) => playlistAction({ action: "remove", episodeId }),
-    moveInPlaylist: (episodeId, to) => playlistAction({ action: "move", episodeId, to }),
-    clearPlaylist: () => playlistAction({ action: "clear" }),
+    addToPlaylist,
+    removeFromPlaylist,
+    moveInPlaylist,
+    clearPlaylist,
     autoNext,
     setAutoNext: (v) => {
       setAutoNextState(v);
@@ -316,7 +279,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 onChange={(e) => {
                   const r = Number(e.target.value);
                   setRate(r);
-                  void post("/api/player", { rate: r }).catch(() => {});
+                  setPlaybackRate(r);
                 }}
                 className="rounded border border-zinc-300 bg-white px-1 py-0.5 dark:border-zinc-700 dark:bg-zinc-900"
               >
@@ -335,7 +298,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                   if (audio && audio.currentTime > 0) saveProgress(audio.currentTime);
                   audio?.pause();
                   setCurrent(null);
-                  void post("/api/player", { close: true }).catch(() => {});
+                  clearLastEpisode();
                 }}
                 className="rounded px-1.5 py-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
@@ -372,7 +335,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               setPlaying(true);
               // The first play of this episode since it was opened is a listen in your history.
               if (listenId.current === null) {
-                listenId.current = -1; // logging
+                listenId.current = "pending";
                 const audio = e.currentTarget;
                 void logHistoryEvent({
                   kind: "podcast",
@@ -403,13 +366,4 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       )}
     </PlayerContext.Provider>
   );
-}
-
-async function fetchPosition(episodeId: string): Promise<number> {
-  try {
-    const res = await fetch(`/api/player?position=${encodeURIComponent(episodeId)}`);
-    return res.ok ? ((await res.json()) as { positionSeconds: number }).positionSeconds : 0;
-  } catch {
-    return 0;
-  }
 }

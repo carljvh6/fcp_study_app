@@ -98,6 +98,7 @@ export async function getTopicResources(
     chapter: topic.chapter,
     category: topic.category,
     procedureLevel: topic.procedureLevel,
+    syllabusSection: topic.syllabusSection,
     textbooks,
     podcasts,
   };

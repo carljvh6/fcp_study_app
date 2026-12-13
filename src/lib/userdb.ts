@@ -4,9 +4,9 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Your own study data lives in data/ (git-ignored), one SQLite file per feature:
- * data/history.sqlite, data/playlist.sqlite and data/uploads.sqlite. Unlike
- * db/fcp_resources.sqlite they're created by the app itself, the first time they're used.
+ * Local SQLite files in data/ (git-ignored), created by the app the first time they're used. Only
+ * uploads (data/uploads.sqlite) still use this; reviews, the review list, history and the player
+ * moved to Firestore. TODO(firebase): uploads move to Cloud Storage + Firestore in a later step.
  */
 export const DATA_DIR = path.join(process.cwd(), "data");
 

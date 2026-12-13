@@ -1,14 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import {
-  deleteReviewAction,
-  getReviewStatusAction,
-  logReviewAction,
-  setNextReviewAction,
-  type ReviewResult,
-} from "@/app/actions/reviews";
-import { REVIEW_DEPTHS, type ReviewDepth, type TopicReviewStatus } from "@/lib/reviews/types";
+import { useState, useTransition } from "react";
+import { deleteReview, logReview, setNextReview, useTopicReviewStatus, type ReviewResult } from "@/lib/reviews/client";
+import { REVIEW_DEPTHS, type ReviewDepth } from "@/lib/reviews/types";
 
 /** A date as YYYY-MM-DD in local time. */
 function isoDate(d: Date) {
@@ -47,31 +41,21 @@ const PLAN_SHORTCUTS = [
 ];
 
 /**
- * Your review history for one topic (review_events and review_schedule in db/fcp_resources.sqlite): log a review at a depth, see past
- * reviews, and plan the next one.
+ * Your review history for one topic (reviewEvents and reviewSchedule in Firestore): log a review at a depth,
+ * see past reviews, and plan the next one. Updates live.
  */
 export function TopicReviews({ topicId }: { topicId: number }) {
-  const [status, setStatus] = useState<TopicReviewStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data: status, error: loadError } = useTopicReviewStatus(topicId);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const error = actionError ?? loadError;
   const [reviewedOn, setReviewedOn] = useState(() => isoDate(new Date()));
   const [pending, startTransition] = useTransition();
 
-  const apply = (result: ReviewResult) => {
-    if (result.ok) {
-      setStatus(result.status);
-      setError(null);
-    } else setError(result.error);
-  };
-
-  useEffect(() => {
-    let live = true;
-    getReviewStatusAction(topicId).then((r) => live && apply(r));
-    return () => {
-      live = false;
-    };
-  }, [topicId]);
-
-  const act = (fn: () => Promise<ReviewResult>) => startTransition(async () => apply(await fn()));
+  const act = (fn: () => Promise<ReviewResult>) =>
+    startTransition(async () => {
+      const result = await fn();
+      setActionError(result.ok ? null : result.error);
+    });
 
   const last = status?.events[0];
   const today = isoDate(new Date());
@@ -111,7 +95,7 @@ export function TopicReviews({ topicId }: { topicId: number }) {
                 key={depth}
                 type="button"
                 disabled={pending || !reviewedOn}
-                onClick={() => act(() => logReviewAction(topicId, depth, reviewedOn))}
+                onClick={() => act(() => logReview(topicId, depth, reviewedOn))}
                 title={`Log a ${depth} review`}
                 className={`rounded px-2 py-1 text-xs font-medium capitalize hover:opacity-80 disabled:opacity-50 ${DEPTH_STYLES[depth]}`}
               >
@@ -127,7 +111,7 @@ export function TopicReviews({ topicId }: { topicId: number }) {
             <input
               type="date"
               value={status.nextReviewOn ?? ""}
-              onChange={(e) => act(() => setNextReviewAction(topicId, e.target.value || null))}
+              onChange={(e) => act(() => setNextReview(topicId, e.target.value || null))}
               aria-label="Date of the next review"
               className="rounded border border-zinc-300 bg-white px-2 py-0.5 text-sm dark:border-zinc-700 dark:bg-zinc-950"
             />
@@ -137,7 +121,7 @@ export function TopicReviews({ topicId }: { topicId: number }) {
                 key={s.days}
                 type="button"
                 disabled={pending}
-                onClick={() => act(() => setNextReviewAction(topicId, addDays(s.days)))}
+                onClick={() => act(() => setNextReview(topicId, addDays(s.days)))}
                 className="rounded border border-zinc-300 px-1.5 py-0.5 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
               >
                 +{s.label}
@@ -147,7 +131,7 @@ export function TopicReviews({ topicId }: { topicId: number }) {
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => act(() => setNextReviewAction(topicId, null))}
+                onClick={() => act(() => setNextReview(topicId, null))}
                 className="text-xs text-zinc-500 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
               >
                 Clear
@@ -164,7 +148,7 @@ export function TopicReviews({ topicId }: { topicId: number }) {
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() => act(() => deleteReviewAction(topicId, e.id))}
+                    onClick={() => act(() => deleteReview(e.id))}
                     aria-label={`Delete the ${e.depth} review on ${e.reviewedOn}`}
                     title="Delete this review"
                     className="invisible text-zinc-400 hover:text-rose-600 group-hover:visible"

@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import type { ActionResult } from "@/app/(study)/priorities/actions";
-import { deleteReviewAction } from "@/app/actions/reviews";
+import type { ActionResult } from "@/lib/priorities/types";
+import { deleteReview, useAllReviews } from "@/lib/reviews/client";
+import { buildReviewOverview } from "@/lib/reviews/overview";
 import { TopicResourcesDialog, type SelectedEntry } from "@/components/topics/TopicResourcesDialog";
 import {
   REVIEW_DEPTHS,
@@ -65,9 +65,17 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "syllabus", label: "Syllabus order" },
 ];
 
+/** The Reviews tab with your reviews from Firestore, kept up to date. topics: every syllabus topic, in order. */
+export function ReviewsLive({ topics }: { topics: ReviewTopic[] }) {
+  const { data, error } = useAllReviews();
+  const overview = useMemo(() => (data ? buildReviewOverview(topics, data) : null), [topics, data]);
+  if (error) return <p className="text-sm text-rose-600">Couldn&apos;t load your reviews: {error}</p>;
+  if (!overview) return <p className="text-sm text-zinc-500">Loading…</p>;
+  return <ReviewsDashboard overview={overview} />;
+}
+
 /** The Reviews tab: what's due, coverage per chapter, every reviewed topic, and the full log. */
 export function ReviewsDashboard({ overview }: { overview: ReviewOverview }) {
-  const router = useRouter();
   const [selected, setSelected] = useState<(SelectedEntry & { id: number }) | null>(null);
   const [status, setStatus] = useState<ActionResult | null>(null);
   const nextId = useRef(0);
@@ -119,11 +127,10 @@ export function ReviewsDashboard({ overview }: { overview: ReviewOverview }) {
     return [...list].sort(by[sort]);
   }, [topics, sort]);
 
-  const remove = (topicId: number, eventId: number) =>
+  const remove = (eventId: string) =>
     startTransition(async () => {
-      const result = await deleteReviewAction(topicId, eventId);
+      const result = await deleteReview(eventId);
       if (!result.ok) setStatus({ ok: false, error: result.error });
-      router.refresh();
     });
 
   const filteredLog = log.filter((e) => matches(e) && (!depth || e.depth === depth));
@@ -355,7 +362,7 @@ export function ReviewsDashboard({ overview }: { overview: ReviewOverview }) {
                     <button
                       type="button"
                       disabled={pending}
-                      onClick={() => remove(e.id, e.eventId)}
+                      onClick={() => remove(e.eventId)}
                       title="Delete this review"
                       aria-label={`Delete the ${e.depth} review of ${e.name} on ${e.reviewedOn}`}
                       className="invisible text-zinc-400 hover:text-rose-600 group-hover:visible"
@@ -378,7 +385,6 @@ export function ReviewsDashboard({ overview }: { overview: ReviewOverview }) {
           entry={selected}
           onClose={() => {
             setSelected((s) => (s?.id === selected.id ? null : s));
-            router.refresh(); // pick up reviews logged in the box
           }}
           onResult={setStatus}
         />

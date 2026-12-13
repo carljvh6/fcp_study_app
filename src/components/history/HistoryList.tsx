@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
-import { clearHistoryAction, deleteHistoryAction } from "@/app/actions/history";
+import { clearHistory, deleteHistoryEvent, HISTORY_LIMIT, useHistory } from "@/lib/history/client";
 import { formatTime, usePlayer } from "@/components/podcasts/PlayerProvider";
 import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
 import { TopicResourcesDialog, type SelectedEntry } from "@/components/topics/TopicResourcesDialog";
@@ -67,6 +66,14 @@ function searchText(e: HistoryEvent) {
     .toLowerCase();
 }
 
+/** The History tab, with your history from Firestore, kept up to date. */
+export function HistoryLive({ slugForSection }: { slugForSection: Record<string, string> }) {
+  const { data: events, error } = useHistory();
+  if (error) return <p className="text-sm text-rose-600">Couldn&apos;t load your history: {error}</p>;
+  if (!events) return <p className="text-sm text-zinc-500">Loading…</p>;
+  return <HistoryList events={events} slugForSection={slugForSection} />;
+}
+
 /** The History tab: everything you did, by day, with filters and a way back to each thing. */
 export function HistoryList({
   events,
@@ -75,7 +82,6 @@ export function HistoryList({
   events: HistoryEvent[];
   slugForSection: Record<string, string>;
 }) {
-  const router = useRouter();
   const { current, playing, play, toggle } = usePlayer();
   const [kinds, setKinds] = useState<Set<HistoryKind>>(new Set(["topic", "textbook", "podcast"]));
   const [query, setQuery] = useState("");
@@ -122,17 +128,12 @@ export function HistoryList({
     });
   };
 
-  const remove = (id: number) =>
-    startTransition(async () => {
-      await deleteHistoryAction(id);
-      router.refresh();
-    });
+  const remove = (id: string) => startTransition(() => deleteHistoryEvent(id));
 
   const clearAll = () => {
     if (!confirm(`Delete all ${events.length} entries of your history? This can't be undone.`)) return;
     startTransition(async () => {
-      await clearHistoryAction();
-      router.refresh();
+      await clearHistory();
     });
   };
 
@@ -278,7 +279,9 @@ export function HistoryList({
           </ul>
         </section>
       ))}
-      {events.length >= 2000 && <p className="text-xs text-zinc-500">Showing your latest 2000 entries.</p>}
+      {events.length >= HISTORY_LIMIT && (
+        <p className="text-xs text-zinc-500">Showing your latest {HISTORY_LIMIT} entries.</p>
+      )}
 
       {selected && (
         <TopicResourcesDialog
@@ -287,7 +290,6 @@ export function HistoryList({
           source="history"
           onClose={() => {
             setSelected((s) => (s?.id === selected.id ? null : s));
-            router.refresh(); // show this visit too
           }}
           onResult={() => {}}
         />

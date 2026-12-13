@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorities/actions";
-import type { ListPosition } from "@/lib/priorities/types";
+import { addSyllabusEntry } from "@/lib/priorities/client";
+import type { ActionResult, ListPosition } from "@/lib/priorities/types";
 
 /**
  * Wraps a syllabus entry so clicking it offers "Add to top" / "Add to bottom" of the review list
@@ -28,7 +28,7 @@ export function AddToReviewList({
 
   const add = (position: ListPosition) =>
     startTransition(async () => {
-      const result = await addSyllabusEntryAction(title, syllabusTopic, position);
+      const result = await addSyllabusEntry(title, syllabusTopic, position);
       onResult(result);
       if (result.ok) setOpen(false);
     });

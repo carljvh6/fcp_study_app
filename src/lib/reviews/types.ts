@@ -3,7 +3,8 @@ export type ReviewDepth = (typeof REVIEW_DEPTHS)[number];
 
 /** One time you reviewed a topic. */
 export type ReviewEvent = {
-  id: number;
+  /** Firestore document id in users/{uid}/reviewEvents. */
+  id: string;
   depth: ReviewDepth;
   /** YYYY-MM-DD */
   reviewedOn: string;
@@ -45,7 +46,7 @@ export type ReviewTopicStatus = ReviewTopic & {
 };
 
 export type ReviewLogEntry = ReviewTopic & {
-  eventId: number;
+  eventId: string;
   depth: ReviewDepth;
   reviewedOn: string;
   notes: string | null;
@@ -66,4 +67,15 @@ export type ReviewOverview = {
   /** Every review, newest first. */
   log: ReviewLogEntry[];
   chapters: ChapterCoverage[];
+};
+
+/** A review as stored in users/{uid}/reviewEvents/{id}. */
+export type StoredReviewEvent = {
+  topicId: number;
+  depth: ReviewDepth;
+  /** YYYY-MM-DD */
+  reviewedOn: string;
+  notes: string | null;
+  /** ISO time it was logged; orders reviews on the same day. */
+  createdAt: string;
 };

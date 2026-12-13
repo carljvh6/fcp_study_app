@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { addSyllabusEntryAction, type ActionResult } from "@/app/(study)/priorities/actions";
+import { addSyllabusEntry } from "@/lib/priorities/client";
+import type { ActionResult } from "@/lib/priorities/types";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
 import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
 import { TopicReviews } from "./TopicReviews";
@@ -148,19 +149,27 @@ export function TopicResourcesPanel({
   }, [entry.section, entry.name, entry.kind, key]);
 
   const current = loaded?.key === key ? loaded : null;
-  const topicId = current && "data" in current ? current.data.id : null;
+  const topic = current && "data" in current ? current.data : null;
 
   // Once per box, when we know which topic it is.
   const logged = useRef<number | null>(null);
   useEffect(() => {
-    if (!logAs || topicId === null || logged.current === topicId) return;
-    logged.current = topicId;
-    void logHistoryEvent({ kind: "topic", topicId, source: logAs });
-  }, [logAs, topicId]);
+    if (!logAs || !topic || logged.current === topic.id) return;
+    logged.current = topic.id;
+    void logHistoryEvent({
+      kind: "topic",
+      topicId: topic.id,
+      topicName: topic.name,
+      chapter: topic.chapter,
+      category: topic.category,
+      syllabusSection: topic.syllabusSection,
+      source: logAs,
+    });
+  }, [logAs, topic]);
 
   const add = (position: ListPosition) =>
     startTransition(async () => {
-      const result = await addSyllabusEntryAction(entry.name, entry.syllabusTopic, position);
+      const result = await addSyllabusEntry(entry.name, entry.syllabusTopic, position);
       onResult(result);
     });
 
