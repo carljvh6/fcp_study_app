@@ -38,7 +38,7 @@ type Loaded = { key: string; data: TopicResources } | { key: string; error: stri
 
 /**
  * A box that opens when you click a syllabus entry: its textbook chapters and mentions in
- * Harrison's and Kumar & Clark, and the podcast episodes that cover it, from db/fcp_resources.sqlite.
+ * Harrison's and Kumar & Clark, and the podcast episodes that cover it, from the reference data in src/data/reference/.
  */
 export function TopicResourcesDialog({
   entry,

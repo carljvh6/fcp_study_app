@@ -22,9 +22,13 @@ Re-running updates the database in place; it never deletes the file:
 Sources (all in docs/): fcp-part-2-syllabus.md, fcp-part-2-harrison-pages.md,
 fcp-part-2-kumar-clark-pages.md + kumar-clark-9e-contents.md, podcast_topics.md.
 
+Afterwards it exports the reference tables (not your reviews) to JSON in src/data/reference/,
+which is what the app reads: see scripts/export_reference_json.py. Commit those JSON files.
+
 Usage: python3 scripts/build_resources_db.py [database path]
 """
 import os, re, sqlite3, sys, unicodedata
+from export_reference_json import export as export_reference_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -373,7 +377,7 @@ def terms_for(name):
             v = norm(v)
             if v:
                 terms.add(v)
-    return sorted(terms, key=len, reverse=True)
+    return sorted(terms, key=lambda t: (-len(t), t))  # longest first; ties alphabetical, so runs are reproducible
 
 
 def match_podcasts(topics, episodes):
@@ -580,6 +584,7 @@ def main():
     print("review_events:", q("SELECT count(*) FROM review_events")[0][0],
           "| review_schedule:", q("SELECT count(*) FROM review_schedule")[0][0])
     db.close()
+    export_reference_json(OUT)
 
 
 if __name__ == "__main__":

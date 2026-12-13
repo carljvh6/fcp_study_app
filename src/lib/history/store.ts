@@ -1,5 +1,5 @@
 import "server-only";
-import { openResourcesDb } from "@/lib/resources/db";
+import { bookChapterFor as chapterForPage, getTopic } from "@/lib/resources/reference";
 import { listTextbooks } from "@/lib/textbooks";
 import { openUserDb } from "@/lib/userdb";
 import type { HistoryEvent, HistoryInput, HistoryKind } from "./types";
@@ -58,18 +58,7 @@ function recentDuplicate(kind: HistoryKind, column: string, value: unknown, extr
 
 /** Book chapter containing a PDF page, from the textbook page maps. */
 function bookChapterFor(bookTitle: string, pdfPage: number) {
-  const book = /harrison/i.test(bookTitle) ? "Harrison 22e" : "Kumar & Clark 9e";
-  const row = openResourcesDb()
-    .prepare(
-      `SELECT chapter_number, chapter_title FROM textbook_refs
-       WHERE book = ? AND ref_type = 'chapter' AND chapter_title IS NOT NULL
-         AND pdf_page_start <= ? AND coalesce(pdf_page_end, pdf_page_start) >= ?
-       ORDER BY coalesce(pdf_page_end, pdf_page_start) - pdf_page_start
-       LIMIT 1`,
-    )
-    .get(book, pdfPage, pdfPage) as { chapter_number: string | null; chapter_title: string } | undefined;
-  if (!row) return null;
-  return row.chapter_number ? `Ch ${row.chapter_number} ${row.chapter_title}` : row.chapter_title;
+  return chapterForPage(/harrison/i.test(bookTitle) ? "Harrison 22e" : "Kumar & Clark 9e", pdfPage);
 }
 
 /** Record something you did. Returns the row id (also for a repeat folded into an earlier row). */
@@ -77,11 +66,7 @@ export async function logHistory(input: HistoryInput): Promise<number | null> {
   const source = input.source?.slice(0, 40) ?? null;
 
   if (input.kind === "topic") {
-    const topic = openResourcesDb()
-      .prepare("SELECT id, name, chapter, category, syllabus_section FROM topics WHERE id = ?")
-      .get(input.topicId) as
-      | { id: number; name: string; chapter: string; category: string; syllabus_section: string }
-      | undefined;
+    const topic = getTopic(input.topicId);
     if (!topic) return null;
     const repeat = recentDuplicate("topic", "topic_id", topic.id);
     if (repeat) return repeat.id;
@@ -91,7 +76,7 @@ export async function logHistory(input: HistoryInput): Promise<number | null> {
           `INSERT INTO history_events (kind, source, topic_id, topic_name, chapter, category, syllabus_section)
            VALUES ('topic', ?, ?, ?, ?, ?, ?)`,
         )
-        .run(source, topic.id, topic.name, topic.chapter, topic.category, topic.syllabus_section).lastInsertRowid,
+        .run(source, topic.id, topic.name, topic.chapter, topic.category, topic.syllabusSection).lastInsertRowid,
     );
   }
 
