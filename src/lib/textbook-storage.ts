@@ -104,31 +104,51 @@ export async function offlineCopySize(book: Textbook): Promise<number | null> {
   return length > 0 ? length : (await res.blob()).size;
 }
 
+const DOWNLOAD_CHUNK = 8 * 1024 * 1024;
+
+/** One range of the book, retried a couple of times if the connection drops. */
+async function fetchChunk(path: string, begin: number, end: number, signal: AbortSignal) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetchRange(path, begin, end, signal);
+    } catch (err) {
+      if (signal.aborted || attempt >= 3) throw err;
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
+  }
+}
+
 /**
  * Download the whole book to this device. Asks the browser to keep the site's storage
  * (navigator.storage.persist()) so it isn't cleared when space runs low.
+ *
+ * The book is fetched in 8 MB ranges (each retried on a dropped connection) and saved only once
+ * it's complete: streaming one big response into cache.put fails as a whole on any hiccup.
  */
 export async function downloadForOffline(book: Textbook, onProgress: (bytes: number, total: number | null) => void, signal: AbortSignal) {
   if (!cacheAvailable()) throw new Error("This browser can't keep files for offline use.");
   await navigator.storage?.persist?.().catch(() => false);
-  const res = await authorizedFetch(await resolveBookPath(book), { signal });
-  if (!res.body) throw new Error("The download didn't start.");
-  const total = Number(res.headers.get("Content-Length")) || null;
-  let received = 0;
-  const counted = res.body.pipeThrough(
-    new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        received += chunk.byteLength;
-        onProgress(received, total);
-        controller.enqueue(chunk);
-      },
-    }),
+  const path = await resolveBookPath(book);
+  const first = await fetchChunk(path, 0, DOWNLOAD_CHUNK, signal);
+  const total = first.total;
+  const parts: Blob[] = [new Blob([first.data as BlobPart])];
+  let received = first.data.byteLength;
+  onProgress(received, total);
+  while (received < total) {
+    const { data } = await fetchChunk(path, received, Math.min(total, received + DOWNLOAD_CHUNK), signal);
+    if (data.byteLength === 0) throw new Error("The download stopped early.");
+    parts.push(new Blob([data as BlobPart]));
+    received += data.byteLength;
+    onProgress(received, total);
+  }
+  const blob = new Blob(parts, { type: "application/pdf" });
+  if (blob.size !== total) throw new Error(`The download is incomplete (${blob.size} of ${total} bytes).`);
+  signal.throwIfAborted();
+  await (await caches.open(CACHE)).put(
+    cacheKey(book),
+    new Response(blob, { headers: { "Content-Type": "application/pdf", "Content-Length": String(blob.size) } }),
   );
-  const headers: Record<string, string> = { "Content-Type": "application/pdf" };
-  if (total) headers["Content-Length"] = String(total);
-  // cache.put only completes once the whole stream has been read and stored.
-  await (await caches.open(CACHE)).put(cacheKey(book), new Response(counted, { headers }));
-  return received;
+  return blob.size;
 }
 
 export async function removeOfflineCopy(book: Textbook) {
