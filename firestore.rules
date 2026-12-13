@@ -1,13 +1,13 @@
 rules_version = '2';
 
 // Default deny: only the owner may read or write, and only under their own /users/{uid}.
-// Replace OWNER_UID_PLACEHOLDER with the owner's Firebase Auth UID before deploying.
+// The owner is the Firebase Auth UID below (Authentication → Users in the Firebase console).
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
-        && uid == 'OWNER_UID_PLACEHOLDER';
+        && uid == 'BJmncRojHCWie8a5Lr2kRVrurtF3';
     }
   }
 }
