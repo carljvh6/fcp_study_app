@@ -90,7 +90,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!saved || restored.current) return;
     restored.current = true;
-    /* eslint-disable react-hooks/set-state-in-effect -- one-off restore of saved state */
     setRate(RATES.includes(saved.rate) ? saved.rate : 1);
     // Unless you've already started something in the meantime (the player's audio element exists).
     if (saved.last && !audioRef.current) {
@@ -98,7 +97,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setCurrent(saved.last.episode);
     }
     setAutoNextState(localStorage.getItem(AUTO_NEXT_KEY) !== "0");
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, [saved]);
 
   useEffect(() => {
