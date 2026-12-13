@@ -6,10 +6,10 @@ runConfig:
   maxInstances: 1
 
 env:
-  # Only this Firebase Auth UID gets past the sign-in screen. Replace the placeholder with the
-  # owner's UID (also in firestore.rules and storage.rules) before going live.
+  # Only this Firebase Auth UID gets past the sign-in screen. Keep it the same as the owner UID in
+  # firestore.rules and storage.rules.
   - variable: NEXT_PUBLIC_OWNER_UID
-    value: OWNER_UID_PLACEHOLDER
+    value: BJmncRojHCWie8a5Lr2kRVrurtF3
     availability:
       - BUILD
       - RUNTIME

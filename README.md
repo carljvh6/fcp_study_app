@@ -106,7 +106,7 @@ The app is moving to Firebase (project `fcp-study-app`). So far only sign-in and
 - **Signing in:** the app shows a "Sign in with Google" screen until you sign in. Locally, run `npm run dev` and sign in at http://localhost:3000 (`localhost` is an authorised domain in Firebase Auth by default). Your photo, name and **Sign out** are at the top right. The web config is in `src/lib/firebase/config.ts`; it isn't secret.
 - **Owner only:** if `NEXT_PUBLIC_OWNER_UID` is set (in `.env.local` locally, in `apphosting.yaml` on App Hosting), any other Google account sees "This account doesn't have access". Find your UID in the Firebase console under Authentication → Users.
 - **Security rules:** `firestore.rules` (only the owner, only under `/users/{uid}/…`) and `storage.rules` (only the owner), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
-- **Before going live,** replace `OWNER_UID_PLACEHOLDER` with your UID in `firestore.rules`, `storage.rules` and `apphosting.yaml`.
+- **Owner UID:** `BJmncRojHCWie8a5Lr2kRVrurtF3` (not a secret) is set in `firestore.rules`, `storage.rules` and `apphosting.yaml`. If it ever changes, update all three and redeploy the rules. For local dev put `NEXT_PUBLIC_OWNER_UID=BJmncRojHCWie8a5Lr2kRVrurtF3` in `.env.local`.
 - **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (textbook PDFs, search, podcasts, server actions) don't check who's asking yet, and the data still lives in local SQLite files. Don't roll the app out on App Hosting until the later steps add server-side checks and move the data.
 
 ## TODO
