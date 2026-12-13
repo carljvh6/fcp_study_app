@@ -53,7 +53,21 @@ async function authorizedFetch(path: string, init: RequestInit = {}) {
   if (!user) throw new Error("You're not signed in.");
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Firebase ${await user.getIdToken()}`);
-  const res = await fetch(objectUrl(path), { ...init, headers });
+  let res: Response;
+  try {
+    res = await fetch(objectUrl(path), { ...init, headers });
+  } catch (err) {
+    // A network error, or the browser blocking the response because the bucket's CORS setting
+    // doesn't allow this origin, Range or Authorization (fetch gives a TypeError either way).
+    if (err instanceof TypeError) {
+      throw new Error(
+        navigator.onLine
+          ? "Couldn't fetch the book (check the bucket's CORS setting, see README)."
+          : "Couldn't fetch the book: you're offline.",
+      );
+    }
+    throw err;
+  }
   if (res.status === 403) throw new Error("Firebase Storage refused access to this book (check storage.rules and your sign-in).");
   if (res.status === 404) throw new Error(`${path} isn't in Firebase Storage.`);
   if (!res.ok && res.status !== 206) throw new Error(`Couldn't load the book: HTTP ${res.status}.`);
