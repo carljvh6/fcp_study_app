@@ -12,8 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // PDF.js files copied from node_modules by scripts/copy-pdfjs-assets.mjs:
+    // Files copied from node_modules by scripts/copy-browser-assets.mjs:
     "public/pdfjs/**",
+    "public/sqlite-wasm/**",
   ]),
 ]);
 

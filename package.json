@@ -7,11 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "node scripts/copy-pdfjs-assets.mjs",
-    "predev": "node scripts/copy-pdfjs-assets.mjs",
-    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
+    "postinstall": "node scripts/copy-browser-assets.mjs",
+    "predev": "node scripts/copy-browser-assets.mjs",
+    "prebuild": "node scripts/copy-browser-assets.mjs"
   },
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "better-sqlite3": "^12.11.1",
     "firebase": "^13.5.0",
     "next": "16.5.1",

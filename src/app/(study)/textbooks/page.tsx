@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { OfflineBook } from "@/components/textbooks/OfflineBook";
 import { PdfFrame } from "@/components/textbooks/PdfFrame";
+import { SearchIndexDownload } from "@/components/textbooks/SearchIndexDownload";
 import { TextbookSearch } from "@/components/textbooks/TextbookSearch";
 import { bookChapterFor } from "@/lib/resources/reference";
 import { findTextbook, TEXTBOOKS } from "@/lib/textbooks";
@@ -50,8 +51,9 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
             {b.title}
           </Link>
         ))}
-        <span className="ml-auto">
+        <span className="ml-auto flex flex-wrap items-center gap-3">
           <OfflineBook slug={current.slug} />
+          <SearchIndexDownload />
         </span>
       </PdfFrame>
     </div>
