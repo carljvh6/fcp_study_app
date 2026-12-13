@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { PlayerProvider } from "@/components/podcasts/PlayerProvider";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { TabNav, TabNavFallback } from "@/components/TabNav";
 import "./globals.css";
 
@@ -24,6 +25,16 @@ export const metadata: Metadata = {
     template: "%s · FCP Study Buddy",
   },
   description: "Study and revision for the CMSA FCP(SA) examinations",
+  applicationName: "FCP Study Buddy",
+  appleWebApp: { capable: true, title: "FCP Study", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+        <ServiceWorker />
         <AuthGate>
           <PlayerProvider>
             <header data-site-header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">

@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/firebase/auth-fetch";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { addSyllabusEntry } from "@/lib/priorities/client";
@@ -102,7 +103,7 @@ function loadResources(section: string, name: string, kind?: GroupKind) {
   if (!promise) {
     const params = new URLSearchParams({ section, name });
     if (kind) params.set("kind", kind);
-    promise = fetch(`/api/topics/resources?${params}`).then(async (res) => {
+    promise = authFetch(`/api/topics/resources?${params}`).then(async (res) => {
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Could not load resources.");
       return body as TopicResources;

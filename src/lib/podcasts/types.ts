@@ -14,7 +14,7 @@ export type PodcastEpisode = {
   tags: string[];
 };
 
-/** URL the player streams from. The server looks the audio file up in the show's RSS feed. */
-export function audioSrc(episode: Pick<PodcastEpisode, "show" | "link">) {
+/** The app's API URL that looks the episode's audio file up in the show's RSS feed ({ url }). */
+export function audioLookupUrl(episode: Pick<PodcastEpisode, "show" | "link">) {
   return `/api/podcasts/audio?show=${encodeURIComponent(episode.show)}&link=${encodeURIComponent(episode.link)}`;
 }
