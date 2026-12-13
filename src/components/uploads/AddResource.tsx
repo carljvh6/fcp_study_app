@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
+import { addFeatureRequest } from "@/lib/feature-requests/client";
 import { saveNote, startUpload, useUploads } from "@/lib/uploads/client";
 import { cleanUrl, MAX_UPLOAD_BYTES, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import {
@@ -17,13 +18,14 @@ import {
   useOpenResource,
 } from "./shared";
 
-type Kind = "file" | "link" | "podcast";
+type Kind = "file" | "link" | "podcast" | "feature";
 type Picked = { file: File; source: "file" | "camera" };
 
 const KINDS: { kind: Kind; label: string }[] = [
   { kind: "file", label: "📄 File or photo" },
   { kind: "link", label: "🔗 Link" },
   { kind: "podcast", label: "🎧 Podcast" },
+  { kind: "feature", label: "💡 Feature request" },
 ];
 
 /**
@@ -96,7 +98,9 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   const linkUrl = url.trim() ? cleanUrl(url) : null;
   const problem =
-    kind === "file"
+    kind === "feature"
+      ? !title.trim() && "Say what the app should do."
+      : kind === "file"
       ? !picked && "Choose a file or take a photo."
       : kind === "link"
         ? !url.trim()
@@ -107,8 +111,14 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           : url.trim() && !linkUrl && "The episode link should be a web link (http or https).";
 
   const saved = (name: string) => {
-    const inbox = chosen.length === 0;
-    setMessage({ ok: true, inbox, text: inbox ? `Saved “${name}” to your Inbox to sort later.` : `Saved “${name}”.` });
+    const inbox = chosen.length === 0 || kind === "feature";
+    const text =
+      kind === "feature"
+        ? `Saved your feature request “${name}”. It's under Feature requests in the Inbox.`
+        : inbox
+          ? `Saved “${name}” to your Inbox to sort later.`
+          : `Saved “${name}”.`;
+    setMessage({ ok: true, inbox, text });
     reset();
   };
 
@@ -119,6 +129,11 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
       return;
     }
     setMessage(null);
+    if (kind === "feature") {
+      addFeatureRequest(title, notes);
+      saved(title.trim());
+      return;
+    }
     if (kind !== "file") {
       const name = title.trim() || (kind === "podcast" ? [podcastName.trim(), episodeName.trim()].filter(Boolean).join(": ") : linkUrl ?? "");
       saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen });
@@ -244,7 +259,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           </div>
         )}
 
-        {kind !== "file" && (
+        {(kind === "link" || kind === "podcast") && (
           <div>
             <label htmlFor="resource-url" className={label}>
               {kind === "link" ? "Link" : <>Link to the episode {optional}</>}
@@ -267,24 +282,40 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
         <div>
           <label htmlFor="resource-title" className={label}>
-            Title {optional}
+            {kind === "feature" ? "What should the app do?" : <>Title {optional}</>}
           </label>
           <input
             id="resource-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder={kind === "file" ? "e.g. ECG: anterior STEMI" : kind === "link" ? "e.g. ESC heart failure guideline 2023" : "Defaults to the podcast and episode"}
+            placeholder={
+              kind === "file"
+                ? "e.g. ECG: anterior STEMI"
+                : kind === "link"
+                  ? "e.g. ESC heart failure guideline 2023"
+                  : kind === "podcast"
+                    ? "Defaults to the podcast and episode"
+                    : "e.g. Show my uploads in the topic boxes"
+            }
             className={inputClass}
           />
         </div>
 
         <div>
           <label htmlFor="resource-notes" className={label}>
-            Notes {optional}
+            {kind === "feature" ? "Details" : "Notes"} {optional}
           </label>
-          <textarea id="resource-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputClass} />
+          <textarea
+            id="resource-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={kind === "feature" ? 5 : 3}
+            placeholder={kind === "feature" ? "Why you want it, where in the app, how it should work…" : undefined}
+            className={inputClass}
+          />
         </div>
 
+        {kind !== "feature" && (
         <div>
           {showTopics || chosen.length > 0 ? (
             <>
@@ -300,8 +331,9 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
             </p>
           )}
         </div>
+        )}
 
-        <PiiCheckbox checked={pii} onChange={setPii} />
+        {kind !== "feature" && <PiiCheckbox checked={pii} onChange={setPii} />}
 
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -309,7 +341,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
             disabled={busy}
             className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
           >
-            {busy ? "Saving…" : chosen.length > 0 ? "Save resource" : "Save to Inbox"}
+            {busy ? "Saving…" : kind === "feature" ? "Save request" : chosen.length > 0 ? "Save resource" : "Save to Inbox"}
           </button>
           {progress && (
             <span className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">

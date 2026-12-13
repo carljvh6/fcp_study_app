@@ -2,12 +2,31 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import {
+  deleteFeatureRequest,
+  updateFeatureRequest,
+  useFeatureRequests,
+  type FeatureRequest,
+} from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
 import { cleanUrl, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import { confirmDelete, inputClass, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, TopicPicker, useOpenResource } from "./shared";
 
-/** The resources you've added but not filed yet: review each, add topics, then mark it sorted. */
+/** The Inbox: resources to sort, then your feature requests for the app. */
 export function Inbox({ topics }: { topics: UploadTopic[] }) {
+  return (
+    <div className="space-y-10">
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">To sort</h2>
+        <ResourcesToSort topics={topics} />
+      </section>
+      <FeatureRequests />
+    </div>
+  );
+}
+
+/** The resources you've added but not filed yet: review each, add topics, then mark it sorted. */
+function ResourcesToSort({ topics }: { topics: UploadTopic[] }) {
   const { data, error } = useUploads();
   const { open, problem, setProblem } = useOpenResource();
   // Oldest first: work through them in the order you added them.
@@ -133,6 +152,119 @@ function InboxItem({
           </button>
           {warning && <p className="w-full text-sm text-rose-600">{warning}</p>}
         </div>
+      </div>
+    </li>
+  );
+}
+
+/** Ideas for the app: open ones newest first, then the done ones folded away. */
+function FeatureRequests() {
+  const { data, error } = useFeatureRequests();
+  const open = (data ?? []).filter((f) => f.status !== "done");
+  const done = (data ?? []).filter((f) => f.status === "done");
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold">
+        💡 Feature requests {data && <span className="text-sm font-normal text-zinc-500">({open.length} open)</span>}
+      </h2>
+      {error ? (
+        <p className="text-sm text-rose-600">Couldn&apos;t load your feature requests: {error}</p>
+      ) : !data ? (
+        <p className="text-sm text-zinc-500">Loading…</p>
+      ) : (
+        <>
+          {open.length === 0 ? (
+            <p className="text-sm text-zinc-500">
+              No open requests. Add one on <Link href="/add-resource" className="text-teal-700 hover:underline dark:text-teal-300">Add resource</Link> (💡 Feature request).
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {open.map((f) => (
+                <FeatureItem key={f.id} request={f} />
+              ))}
+            </ul>
+          )}
+          {done.length > 0 && (
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm text-zinc-600 dark:text-zinc-400">Done ({done.length})</summary>
+              <ul className="mt-2 space-y-2">
+                {done.map((f) => (
+                  <FeatureItem key={f.id} request={f} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function FeatureItem({ request: f }: { request: FeatureRequest }) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(f.title);
+  const [details, setDetails] = useState(f.details ?? "");
+  const isDone = f.status === "done";
+  const date = new Date(f.createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" });
+  const button = "text-sm text-zinc-500 hover:underline";
+
+  if (editing) {
+    return (
+      <li className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Feature request" className={inputClass} />
+        <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} aria-label="Details" placeholder="Details" className={inputClass} />
+        <div className="flex gap-3">
+          <button
+            type="button"
+            disabled={!title.trim()}
+            onClick={() => {
+              updateFeatureRequest(f.id, { title, details });
+              setEditing(false);
+            }}
+            className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTitle(f.title);
+              setDetails(f.details ?? "");
+              setEditing(false);
+            }}
+            className={button}
+          >
+            Cancel
+          </button>
+        </div>
+      </li>
+    );
+  }
+  return (
+    <li className="flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="min-w-0 flex-1">
+        <p className={`font-medium ${isDone ? "text-zinc-500 line-through" : ""}`}>{f.title}</p>
+        {f.details && <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-600 dark:text-zinc-400">{f.details}</p>}
+        <p className="mt-1 text-xs text-zinc-500">{date}</p>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
+        <button
+          type="button"
+          onClick={() => updateFeatureRequest(f.id, { status: isDone ? "open" : "done" })}
+          className={isDone ? button : "rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700"}
+        >
+          {isDone ? "Reopen" : "✓ Mark done"}
+        </button>
+        <button type="button" onClick={() => setEditing(true)} className={button}>
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={() => confirm(`Delete “${f.title}”?`) && deleteFeatureRequest(f.id)}
+          className="text-sm text-zinc-500 hover:text-rose-600 hover:underline"
+        >
+          Delete
+        </button>
       </div>
     </li>
   );

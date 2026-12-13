@@ -47,11 +47,11 @@ export const navTabs: NavTab[] = [
   {
     href: "/add-resource",
     label: "Add resource",
-    description: "Add a file, photo, link or podcast; topics now or later",
+    description: "Add a file, photo, link, podcast or feature request",
   },
   {
     href: "/inbox",
     label: "Inbox",
-    description: "Resources you've added but not sorted under topics yet",
+    description: "Resources to sort under topics, and your feature requests",
   },
 ];

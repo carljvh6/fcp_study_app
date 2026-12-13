@@ -13,7 +13,8 @@ export default function InboxPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Inbox</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
           Resources you&apos;ve added but not filed yet, oldest first. Open each one, add the topics it falls under, tidy
-          the title and notes, and mark it sorted: it then shows with your other resources on Add resource.
+          the title and notes, and mark it sorted: it then shows with your other resources on Add resource. Your feature
+          requests for the app are below.
         </p>
       </div>
       <Inbox topics={topics.map(({ id, name, chapter, category }) => ({ id, name, chapter, category }))} />
