@@ -1,51 +1,63 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
-import { deleteUpload, openUpload, startUpload, uploadBlob, useUploads } from "@/lib/uploads/client";
-import { MAX_UPLOAD_BYTES, type UploadTopic, type UploadedResource } from "@/lib/uploads/types";
+import { saveNote, startUpload, useUploads } from "@/lib/uploads/client";
+import { cleanUrl, MAX_UPLOAD_BYTES, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import {
+  confirmDelete,
+  formatSize,
+  inputClass,
+  PiiBadge,
+  PiiCheckbox,
+  ResourcePreview,
+  resourceMeta,
+  TopicPicker,
+  useOpenResource,
+} from "./shared";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  presentation: "Presentation",
-  must_know: "Must know",
-  must_recognise: "Must recognise",
-  procedure: "Procedure",
-  interpretation: "Interpretation",
-  topic: "Topic",
-};
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 ** 2) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-}
-
+type Kind = "file" | "link" | "podcast";
 type Picked = { file: File; source: "file" | "camera" };
 
-/** The Add resource tab: the upload form and the resources you've added. */
+const KINDS: { kind: Kind; label: string }[] = [
+  { kind: "file", label: "📄 File or photo" },
+  { kind: "link", label: "🔗 Link" },
+  { kind: "podcast", label: "🎧 Podcast" },
+];
+
+/**
+ * The Add resource tab: a quick form for a file or photo, a link or a podcast (topics optional:
+ * without them it goes to your Inbox to sort later), and the resources you've filed.
+ */
 export function AddResource({ topics }: { topics: UploadTopic[] }) {
+  const [kind, setKind] = useState<Kind>("file");
   const [picked, setPicked] = useState<Picked | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
+  const [url, setUrl] = useState("");
+  const [podcastName, setPodcastName] = useState("");
+  const [episodeName, setEpisodeName] = useState("");
   const [chosen, setChosen] = useState<UploadTopic[]>([]);
+  const [showTopics, setShowTopics] = useState(false);
   const [pii, setPii] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
   const task = useRef<UploadTask | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string; inbox?: boolean } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const phoneCamera = useRef<HTMLInputElement>(null);
 
   // A preview of the picked image.
   useEffect(() => {
     if (!picked || !picked.file.type.startsWith("image/")) return;
-    const url = URL.createObjectURL(picked.file);
+    const objectUrl = URL.createObjectURL(picked.file);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- object URL has to be made and revoked here
-    setPreview(url);
+    setPreview(objectUrl);
     return () => {
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(objectUrl);
       setPreview(null);
     };
   }, [picked]);
@@ -72,26 +84,49 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     setPicked(null);
     setTitle("");
     setNotes("");
+    setUrl("");
+    setPodcastName("");
+    setEpisodeName("");
     setChosen([]);
+    setShowTopics(false);
     setPii(false);
     if (fileInput.current) fileInput.current.value = "";
     if (phoneCamera.current) phoneCamera.current.value = "";
   };
 
-  const problem = !picked
-    ? "Choose a file or take a photo."
-    : chosen.length === 0
-      ? "Pick at least one topic."
-      : null;
+  const linkUrl = url.trim() ? cleanUrl(url) : null;
+  const problem =
+    kind === "file"
+      ? !picked && "Choose a file or take a photo."
+      : kind === "link"
+        ? !url.trim()
+          ? "Paste the link."
+          : !linkUrl && "That doesn't look like a web link (http or https)."
+        : !podcastName.trim()
+          ? "Give the podcast's name."
+          : url.trim() && !linkUrl && "The episode link should be a web link (http or https).";
+
+  const saved = (name: string) => {
+    const inbox = chosen.length === 0;
+    setMessage({ ok: true, inbox, text: inbox ? `Saved “${name}” to your Inbox to sort later.` : `Saved “${name}”.` });
+    reset();
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (problem || !picked) {
-      setMessage({ ok: false, text: problem ?? "" });
+    if (problem) {
+      setMessage({ ok: false, text: problem });
       return;
     }
-    setBusy(true);
     setMessage(null);
+    if (kind !== "file") {
+      const name = title.trim() || (kind === "podcast" ? [podcastName.trim(), episodeName.trim()].filter(Boolean).join(": ") : linkUrl ?? "");
+      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen });
+      saved(name);
+      return;
+    }
+    if (!picked) return;
+    setBusy(true);
     setProgress({ sent: 0, total: picked.file.size });
     const shownTitle = title.trim() || picked.file.name;
     try {
@@ -109,8 +144,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
       );
       task.current = upload.task;
       await upload.done;
-      setMessage({ ok: true, text: `Saved “${shownTitle}”.` });
-      reset();
+      saved(shownTitle);
     } catch (err) {
       const cancelled = (err as { code?: string })?.code === "storage/canceled";
       setMessage({ ok: false, text: cancelled ? "Upload cancelled." : err instanceof Error ? err.message : "Couldn't save it." });
@@ -122,93 +156,156 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   };
 
   const label = "mb-1 block text-sm font-medium";
-  const input =
-    "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-900";
+  const optional = <span className="font-normal text-zinc-500">(optional)</span>;
 
   return (
     <div className="space-y-10">
       <form onSubmit={submit} className="max-w-3xl space-y-5 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <div>
-          <span className={label}>File or photo</span>
-          <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="What to add" className="flex flex-wrap gap-1 rounded-md bg-zinc-100 p-1 dark:bg-zinc-950">
+          {KINDS.map((k) => (
             <button
+              key={k.kind}
               type="button"
-              onClick={() => fileInput.current?.click()}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              role="tab"
+              aria-selected={kind === k.kind}
+              onClick={() => {
+                setKind(k.kind);
+                setMessage(null);
+              }}
+              className={`flex-1 rounded px-3 py-1.5 text-sm font-medium ${
+                kind === k.kind ? "bg-white shadow-sm dark:bg-zinc-800" : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
             >
-              📄 Upload a file
+              {k.label}
             </button>
-            <button
-              type="button"
-              onClick={takePhoto}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-            >
-              📷 Take a picture
-            </button>
-            <input ref={fileInput} type="file" className="hidden" onChange={(e) => pick(e.target.files?.[0], "file")} />
+          ))}
+        </div>
+
+        {kind === "file" && (
+          <div>
+            <span className={label}>File or photo</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              >
+                📄 Upload a file
+              </button>
+              <button
+                type="button"
+                onClick={takePhoto}
+                className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              >
+                📷 Take a picture
+              </button>
+              <input ref={fileInput} type="file" className="hidden" onChange={(e) => pick(e.target.files?.[0], "file")} />
+              <input
+                ref={phoneCamera}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => pick(e.target.files?.[0], "camera")}
+              />
+            </div>
+            {picked && (
+              <div className="mt-3 flex items-start gap-3 rounded-md bg-zinc-50 p-3 text-sm dark:bg-zinc-950">
+                {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a picked file */}
+                {preview && <img src={preview} alt="Preview" className="h-28 w-auto rounded border border-zinc-200 object-contain dark:border-zinc-800" />}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{picked.file.name}</p>
+                  <p className="text-xs text-zinc-500">
+                    {picked.file.type || "unknown type"} · {formatSize(picked.file.size)} · {picked.source === "camera" ? "photo" : "file"}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setPicked(null)} className="text-xs text-zinc-500 hover:text-rose-600">
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {kind === "podcast" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="resource-podcast" className={label}>
+                Podcast
+              </label>
+              <input id="resource-podcast" value={podcastName} onChange={(e) => setPodcastName(e.target.value)} placeholder="e.g. The Curbsiders" className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="resource-episode" className={label}>
+                Episode {optional}
+              </label>
+              <input id="resource-episode" value={episodeName} onChange={(e) => setEpisodeName(e.target.value)} placeholder="e.g. #412 Hyponatraemia" className={inputClass} />
+            </div>
+          </div>
+        )}
+
+        {kind !== "file" && (
+          <div>
+            <label htmlFor="resource-url" className={label}>
+              {kind === "link" ? "Link" : <>Link to the episode {optional}</>}
+            </label>
             <input
-              ref={phoneCamera}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => pick(e.target.files?.[0], "camera")}
+              id="resource-url"
+              type="url"
+              inputMode="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://…"
+              className={inputClass}
             />
           </div>
-          {picked && (
-            <div className="mt-3 flex items-start gap-3 rounded-md bg-zinc-50 p-3 text-sm dark:bg-zinc-950">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a picked file */}
-              {preview && <img src={preview} alt="Preview" className="h-28 w-auto rounded border border-zinc-200 object-contain dark:border-zinc-800" />}
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{picked.file.name}</p>
-                <p className="text-xs text-zinc-500">
-                  {picked.file.type || "unknown type"} · {formatSize(picked.file.size)} · {picked.source === "camera" ? "photo" : "file"}
-                </p>
-              </div>
-              <button type="button" onClick={() => setPicked(null)} className="text-xs text-zinc-500 hover:text-rose-600">
-                Remove
-              </button>
-            </div>
-          )}
-        </div>
+        )}
 
         <div>
           <label htmlFor="resource-title" className={label}>
-            Title
+            Title {optional}
           </label>
-          <input id="resource-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. ECG: anterior STEMI" className={input} />
-        </div>
-
-        <div>
-          <span className={label}>Topics it falls under</span>
-          <TopicPicker topics={topics} chosen={chosen} onChange={setChosen} inputClass={input} />
+          <input
+            id="resource-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={kind === "file" ? "e.g. ECG: anterior STEMI" : kind === "link" ? "e.g. ESC heart failure guideline 2023" : "Defaults to the podcast and episode"}
+            className={inputClass}
+          />
         </div>
 
         <div>
           <label htmlFor="resource-notes" className={label}>
-            Notes <span className="font-normal text-zinc-500">(optional)</span>
+            Notes {optional}
           </label>
-          <textarea id="resource-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={input} />
+          <textarea id="resource-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputClass} />
         </div>
 
-        <label className={`flex items-start gap-2 rounded-md border px-3 py-2 ${pii ? "border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40" : "border-zinc-200 dark:border-zinc-800"}`}>
-          <input type="checkbox" checked={pii} onChange={(e) => setPii(e.target.checked)} className="mt-1 accent-rose-600" />
-          <span>
-            <span className={`text-sm font-medium ${pii ? "text-rose-700 dark:text-rose-300" : ""}`}>Contains PII</span>
-            <span className="block text-xs text-zinc-500">
-              Tick if it has personally identifiable information: a patient&apos;s name, ID or folder number, date of birth,
-              face, address… It&apos;s saved with the resource so it can be handled carefully.
-            </span>
-          </span>
-        </label>
+        <div>
+          {showTopics || chosen.length > 0 ? (
+            <>
+              <span className={label}>Topics it falls under {optional}</span>
+              <TopicPicker topics={topics} chosen={chosen} onChange={setChosen} inputClass={inputClass} />
+            </>
+          ) : (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              No topics needed now: it goes to your <Link href="/inbox" className="font-medium text-teal-700 hover:underline dark:text-teal-300">Inbox</Link> to sort later.{" "}
+              <button type="button" onClick={() => setShowTopics(true)} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
+                Add topics now
+              </button>
+            </p>
+          )}
+        </div>
 
-        <div className="flex items-center gap-3">
+        <PiiCheckbox checked={pii} onChange={setPii} />
+
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={busy}
             className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
           >
-            {busy ? "Saving…" : "Save resource"}
+            {busy ? "Saving…" : chosen.length > 0 ? "Save resource" : "Save to Inbox"}
           </button>
           {progress && (
             <span className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -219,11 +316,23 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
               </button>
             </span>
           )}
-          {message && <p className={`text-sm ${message.ok ? "text-teal-700 dark:text-teal-300" : "text-rose-600"}`}>{message.text}</p>}
+          {message && (
+            <p className={`text-sm ${message.ok ? "text-teal-700 dark:text-teal-300" : "text-rose-600"}`}>
+              {message.text}
+              {message.inbox && (
+                <>
+                  {" "}
+                  <Link href="/inbox" className="font-medium underline">
+                    Open Inbox
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
         </div>
       </form>
 
-      <UploadList />
+      <SortedList />
 
       {camera && (
         <CameraDialog
@@ -242,114 +351,92 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   );
 }
 
-/** Type to search the 592 syllabus topics; pick one or more. */
-function TopicPicker({
-  topics,
-  chosen,
-  onChange,
-  inputClass,
-}: {
-  topics: UploadTopic[];
-  chosen: UploadTopic[];
-  onChange: (topics: UploadTopic[]) => void;
-  inputClass: string;
-}) {
+/** Resources you've filed (the Inbox has the rest). */
+function SortedList() {
+  const { data, error } = useUploads();
+  const sorted = (data ?? []).filter((u) => u.status === "sorted");
+  const inboxCount = (data ?? []).length - sorted.length;
+  const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const { open, problem, setProblem } = useOpenResource();
   const q = query.trim().toLowerCase();
-  const matches = useMemo(() => {
-    if (!q) return [];
-    const words = q.split(/\s+/);
-    return topics
-      .filter((t) => !chosen.some((c) => c.id === t.id))
-      .filter((t) => words.every((w) => `${t.name} ${t.chapter}`.toLowerCase().includes(w)))
-      .sort((a, b) => Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)))
-      .slice(0, 12);
-  }, [topics, chosen, q]);
+  const shown = sorted.filter(
+    (u) =>
+      !q ||
+      [u.title, u.notes, u.fileName, u.url, u.podcastName, u.episodeName, ...u.topics.map((t) => t.name)]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+  );
 
-  const choose = (t: UploadTopic) => {
-    onChange([...chosen, t]);
-    setQuery("");
-    setActive(0);
-  };
+  const remove = (u: UploadedResource) => startTransition(() => confirmDelete(u, setProblem));
 
   return (
-    <div>
-      {chosen.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {chosen.map((t) => (
-            <span key={t.id} className="flex items-center gap-1 rounded-full bg-teal-50 py-0.5 pl-2.5 pr-1 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-200">
-              {t.name}
-              <span className="text-xs text-teal-700/70 dark:text-teal-300/70">· {t.chapter}</span>
-              <button
-                type="button"
-                onClick={() => onChange(chosen.filter((c) => c.id !== t.id))}
-                aria-label={`Remove ${t.name}`}
-                className="rounded-full px-1 hover:bg-teal-100 dark:hover:bg-teal-900"
-              >
-                ✕
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="relative">
-        <input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setActive((a) => Math.min(a + 1, matches.length - 1));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setActive((a) => Math.max(a - 1, 0));
-            } else if (e.key === "Enter" && matches[active]) {
-              e.preventDefault();
-              choose(matches[active]);
-            }
-          }}
-          placeholder={chosen.length ? "Add another topic" : "Search topics, e.g. heart failure"}
-          aria-label="Search topics"
-          role="combobox"
-          aria-controls="topic-picker-list"
-          aria-expanded={open && matches.length > 0}
-          className={inputClass}
-        />
-        {open && matches.length > 0 && (
-          <ul id="topic-picker-list" role="listbox" className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-zinc-200 bg-white py-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
-            {matches.map((t, i) => (
-              <li
-                key={t.id}
-                role="option"
-                aria-selected={i === active}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  choose(t);
-                }}
-                onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-3 py-1.5 ${i === active ? "bg-teal-50 dark:bg-teal-950" : ""}`}
-              >
-                {t.name}
-                <span className="ml-2 text-xs text-zinc-500">
-                  {t.chapter} · {CATEGORY_LABELS[t.category] ?? t.category}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {open && q && matches.length === 0 && (
-          <p className="mt-1 text-xs text-zinc-500">No topic matches “{query}”.</p>
+    <section>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="flex-1 text-lg font-semibold">
+          Your resources <span className="text-sm font-normal text-zinc-500">({sorted.length})</span>
+          {inboxCount > 0 && (
+            <Link href="/inbox" className="ml-3 text-sm font-normal text-teal-700 hover:underline dark:text-teal-300">
+              {inboxCount} in your Inbox to sort
+            </Link>
+          )}
+        </h2>
+        {sorted.length > 0 && (
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter"
+            aria-label="Filter your resources"
+            className="w-56 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+          />
         )}
       </div>
-    </div>
+      {problem && <p className="mb-2 text-sm text-rose-600">{problem}</p>}
+      {error ? (
+        <p className="text-sm text-rose-600">Couldn&apos;t load your resources: {error}</p>
+      ) : !data ? (
+        <p className="text-sm text-zinc-500">Loading…</p>
+      ) : sorted.length === 0 ? (
+        <p className="text-sm text-zinc-500">Nothing filed yet.</p>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((u) => (
+            <li key={u.id} className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <ResourcePreview resource={u} onOpen={() => open(u)} />
+              <div className="flex-1 space-y-1.5 p-3 text-sm">
+                <div className="flex items-start gap-2">
+                  <button type="button" onClick={() => open(u)} className="flex-1 text-left font-medium hover:underline">
+                    {u.title}
+                  </button>
+                  {u.containsPii && <PiiBadge />}
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {u.topics.map((t) => (
+                    <span key={t.id} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      {t.name}
+                    </span>
+                  ))}
+                </div>
+                {u.notes && <p className="text-xs text-zinc-600 dark:text-zinc-400">{u.notes}</p>}
+                <p className="flex items-center text-xs text-zinc-500">
+                  <span className="flex-1">{resourceMeta(u)}</span>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => remove(u)}
+                    className="invisible text-zinc-400 hover:text-rose-600 group-hover:visible"
+                  >
+                    Delete
+                  </button>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -454,151 +541,3 @@ function CameraDialog({
   );
 }
 
-function UploadList() {
-  const { data, error } = useUploads();
-  const uploads = data ?? [];
-  const [pending, startTransition] = useTransition();
-  const [query, setQuery] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const q = query.trim().toLowerCase();
-  const shown = uploads.filter(
-    (u) => !q || [u.title, u.notes, u.fileName, ...u.topics.map((t) => t.name)].join(" ").toLowerCase().includes(q),
-  );
-
-  const remove = (u: UploadedResource) => {
-    if (!confirm(`Delete “${u.title}”? The file is deleted too.`)) return;
-    startTransition(async () => {
-      await deleteUpload(u).catch((err: unknown) => setProblem(`Couldn't delete it: ${err instanceof Error ? err.message : String(err)}`));
-    });
-  };
-
-  const open = (u: UploadedResource) => {
-    setProblem(null);
-    openUpload(u).catch((err: unknown) => setProblem(`Couldn't open it: ${err instanceof Error ? err.message : String(err)}`));
-  };
-
-  return (
-    <section>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 text-lg font-semibold">
-          Your resources <span className="text-sm font-normal text-zinc-500">({uploads.length})</span>
-        </h2>
-        {uploads.length > 0 && (
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter"
-            aria-label="Filter your resources"
-            className="w-56 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          />
-        )}
-      </div>
-      {problem && <p className="mb-2 text-sm text-rose-600">{problem}</p>}
-      {error ? (
-        <p className="text-sm text-rose-600">Couldn&apos;t load your resources: {error}</p>
-      ) : !data ? (
-        <p className="text-sm text-zinc-500">Loading…</p>
-      ) : uploads.length === 0 ? (
-        <p className="text-sm text-zinc-500">Nothing added yet.</p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((u) => (
-            <li key={u.id} className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <button type="button" onClick={() => open(u)} className="block bg-zinc-100 dark:bg-zinc-950">
-                {u.contentType.startsWith("image/") && u.contentType !== "image/heic" ? (
-                  <Thumbnail upload={u} />
-                ) : (
-                  <div className="flex h-40 items-center justify-center text-3xl text-zinc-400">
-                    {u.contentType === "application/pdf" ? "PDF" : "📄"}
-                  </div>
-                )}
-              </button>
-              <div className="flex-1 space-y-1.5 p-3 text-sm">
-                <div className="flex items-start gap-2">
-                  <button type="button" onClick={() => open(u)} className="flex-1 text-left font-medium hover:underline">
-                    {u.title}
-                  </button>
-                  {u.containsPii && (
-                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-300" title="Contains personally identifiable information">
-                      PII
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {u.topics.map((t) => (
-                    <span key={t.id} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                      {t.name}
-                    </span>
-                  ))}
-                </div>
-                {u.notes && <p className="text-xs text-zinc-600 dark:text-zinc-400">{u.notes}</p>}
-                <p className="flex items-center text-xs text-zinc-500">
-                  <span className="flex-1">
-                    {new Date(u.createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })} ·{" "}
-                    {formatSize(u.size)} · {u.source === "camera" ? "photo" : u.fileName}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => remove(u)}
-                    className="invisible text-zinc-400 hover:text-rose-600 group-hover:visible"
-                  >
-                    Delete
-                  </button>
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-/** An image upload's picture, read through the Storage SDK with your sign-in (no public link). */
-function Thumbnail({ upload }: { upload: UploadedResource }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let live = true;
-    let made: string | null = null;
-    // Load only once it's near the screen.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        uploadBlob(upload).then(
-          (blob) => {
-            if (!live) return;
-            made = URL.createObjectURL(blob);
-            setUrl(made);
-          },
-          () => live && setFailed(true),
-        );
-      },
-      { rootMargin: "300px" },
-    );
-    if (box.current) observer.observe(box.current);
-    return () => {
-      live = false;
-      observer.disconnect();
-      if (made) URL.revokeObjectURL(made);
-    };
-  }, [upload]);
-
-  return (
-    <div ref={box} className="flex h-40 w-full items-center justify-center text-sm text-zinc-400">
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a private file read with your sign-in
-        <img src={url} alt={upload.title} className="h-40 w-full object-cover" />
-      ) : failed ? (
-        "Couldn’t load the picture"
-      ) : (
-        "…"
-      )}
-    </div>
-  );
-}

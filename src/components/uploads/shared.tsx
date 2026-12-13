@@ -1,0 +1,271 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { deleteUpload, openUpload, uploadBlob } from "@/lib/uploads/client";
+import { isFileResource, type FileResource, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  presentation: "Presentation",
+  must_know: "Must know",
+  must_recognise: "Must recognise",
+  procedure: "Procedure",
+  interpretation: "Interpretation",
+  topic: "Topic",
+};
+
+export function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 ** 2) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+}
+
+export const inputClass =
+  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-900";
+
+/** Type to search the 592 syllabus topics; pick one or more. */
+export function TopicPicker({
+  topics,
+  chosen,
+  onChange,
+  inputClass,
+}: {
+  topics: UploadTopic[];
+  chosen: UploadTopic[];
+  onChange: (topics: UploadTopic[]) => void;
+  inputClass: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const [active, setActive] = useState(0);
+  const q = query.trim().toLowerCase();
+  const matches = useMemo(() => {
+    if (!q) return [];
+    const words = q.split(/\s+/);
+    return topics
+      .filter((t) => !chosen.some((c) => c.id === t.id))
+      .filter((t) => words.every((w) => `${t.name} ${t.chapter}`.toLowerCase().includes(w)))
+      .sort((a, b) => Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)))
+      .slice(0, 12);
+  }, [topics, chosen, q]);
+
+  const choose = (t: UploadTopic) => {
+    onChange([...chosen, t]);
+    setQuery("");
+    setActive(0);
+  };
+
+  return (
+    <div>
+      {chosen.length > 0 && (
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {chosen.map((t) => (
+            <span key={t.id} className="flex items-center gap-1 rounded-full bg-teal-50 py-0.5 pl-2.5 pr-1 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-200">
+              {t.name}
+              <span className="text-xs text-teal-700/70 dark:text-teal-300/70">· {t.chapter}</span>
+              <button
+                type="button"
+                onClick={() => onChange(chosen.filter((c) => c.id !== t.id))}
+                aria-label={`Remove ${t.name}`}
+                className="rounded-full px-1 hover:bg-teal-100 dark:hover:bg-teal-900"
+              >
+                ✕
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="relative">
+        <input
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((a) => Math.min(a + 1, matches.length - 1));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((a) => Math.max(a - 1, 0));
+            } else if (e.key === "Enter" && matches[active]) {
+              e.preventDefault();
+              choose(matches[active]);
+            }
+          }}
+          placeholder={chosen.length ? "Add another topic" : "Search topics, e.g. heart failure"}
+          aria-label="Search topics"
+          role="combobox"
+          aria-controls={listId}
+          aria-expanded={open && matches.length > 0}
+          className={inputClass}
+        />
+        {open && matches.length > 0 && (
+          <ul id={listId} role="listbox" className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-zinc-200 bg-white py-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+            {matches.map((t, i) => (
+              <li
+                key={t.id}
+                role="option"
+                aria-selected={i === active}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  choose(t);
+                }}
+                onMouseEnter={() => setActive(i)}
+                className={`cursor-pointer px-3 py-1.5 ${i === active ? "bg-teal-50 dark:bg-teal-950" : ""}`}
+              >
+                {t.name}
+                <span className="ml-2 text-xs text-zinc-500">
+                  {t.chapter} · {CATEGORY_LABELS[t.category] ?? t.category}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {open && q && matches.length === 0 && (
+          <p className="mt-1 text-xs text-zinc-500">No topic matches “{query}”.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const KIND_ICON = { file: "📄", link: "🔗", podcast: "🎧" } as const;
+
+/** Opens a resource: a file through the Storage SDK, a link or podcast link in a new tab. */
+export function useOpenResource() {
+  const [problem, setProblem] = useState<string | null>(null);
+  const open = (r: UploadedResource) => {
+    setProblem(null);
+    if (isFileResource(r)) {
+      openUpload(r).catch((err: unknown) => setProblem(`Couldn't open it: ${err instanceof Error ? err.message : String(err)}`));
+    } else if (r.url) {
+      window.open(r.url, "_blank", "noopener,noreferrer");
+    }
+  };
+  return { open, problem, setProblem };
+}
+
+export const canOpen = (r: UploadedResource) => isFileResource(r) || !!r.url;
+
+/** The top of a resource card: picture, file type, or link / podcast icon. Click to open. */
+export function ResourcePreview({ resource, onOpen }: { resource: UploadedResource; onOpen: () => void }) {
+  const r = resource;
+  const body = isFileResource(r) ? (
+    r.contentType.startsWith("image/") && r.contentType !== "image/heic" ? (
+      <Thumbnail upload={r} />
+    ) : (
+      <div className="flex h-40 items-center justify-center text-3xl text-zinc-400">{r.contentType === "application/pdf" ? "PDF" : "📄"}</div>
+    )
+  ) : (
+    <div className="flex h-40 flex-col items-center justify-center gap-2 px-4 text-center">
+      <span className="text-4xl">{KIND_ICON[r.kind]}</span>
+      {r.kind === "podcast" && r.podcastName && <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300">{r.podcastName}</span>}
+      {r.url && <span className="max-w-full truncate text-xs text-zinc-500">{hostOf(r.url)}</span>}
+    </div>
+  );
+  return canOpen(r) ? (
+    <button type="button" onClick={onOpen} className="block w-full bg-zinc-100 dark:bg-zinc-950" title={r.url ?? "Open"}>
+      {body}
+    </button>
+  ) : (
+    <div className="bg-zinc-100 dark:bg-zinc-950">{body}</div>
+  );
+}
+
+export function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/** "13 Dec 2026 · 1.2 MB · scan.pdf", "13 Dec 2026 · link · nejm.org", ... */
+export function resourceMeta(r: UploadedResource) {
+  const date = new Date(r.createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" });
+  if (isFileResource(r)) return `${date} · ${formatSize(r.size)} · ${r.source === "camera" ? "photo" : r.fileName}`;
+  if (r.kind === "podcast") return [date, "podcast", r.podcastName, r.episodeName].filter(Boolean).join(" · ");
+  return [date, "link", r.url ? hostOf(r.url) : null].filter(Boolean).join(" · ");
+}
+
+/** The "Contains PII" tick box. */
+export function PiiCheckbox({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className={`flex items-start gap-2 rounded-md border px-3 py-2 ${checked ? "border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40" : "border-zinc-200 dark:border-zinc-800"}`}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 accent-rose-600" />
+      <span>
+        <span className={`text-sm font-medium ${checked ? "text-rose-700 dark:text-rose-300" : ""}`}>Contains PII</span>
+        <span className="block text-xs text-zinc-500">
+          Tick if it has personally identifiable information: a patient&apos;s name, ID or folder number, date of birth,
+          face, address… It&apos;s saved with the resource so it can be handled carefully.
+        </span>
+      </span>
+    </label>
+  );
+}
+
+export function PiiBadge() {
+  return (
+    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-300" title="Contains personally identifiable information">
+      PII
+    </span>
+  );
+}
+
+/** Ask, then delete a resource (and its file). */
+export async function confirmDelete(r: UploadedResource, onError: (message: string) => void) {
+  if (!confirm(`Delete “${r.title}”?${isFileResource(r) ? " The file is deleted too." : ""}`)) return;
+  await deleteUpload(r).catch((err: unknown) => onError(`Couldn't delete it: ${err instanceof Error ? err.message : String(err)}`));
+}
+
+/** An image upload's picture, read through the Storage SDK with your sign-in (no public link). */
+function Thumbnail({ upload }: { upload: FileResource }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let live = true;
+    let made: string | null = null;
+    // Load only once it's near the screen.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        uploadBlob(upload).then(
+          (blob) => {
+            if (!live) return;
+            made = URL.createObjectURL(blob);
+            setUrl(made);
+          },
+          () => live && setFailed(true),
+        );
+      },
+      { rootMargin: "300px" },
+    );
+    if (box.current) observer.observe(box.current);
+    return () => {
+      live = false;
+      observer.disconnect();
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [upload]);
+
+  return (
+    <div ref={box} className="flex h-40 w-full items-center justify-center text-sm text-zinc-400">
+      {url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a private file read with your sign-in
+        <img src={url} alt={upload.title} className="h-40 w-full object-cover" />
+      ) : failed ? (
+        "Couldn’t load the picture"
+      ) : (
+        "…"
+      )}
+    </div>
+  );
+}

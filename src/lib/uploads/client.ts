@@ -1,21 +1,45 @@
 "use client";
 
-import { deleteDoc, doc, onSnapshot, orderBy, query, setDoc } from "firebase/firestore";
+import { deleteDoc, doc, onSnapshot, orderBy, query, setDoc, updateDoc } from "firebase/firestore";
 import { deleteObject, getBlob, getStorage, ref, uploadBytesResumable, type UploadTask } from "firebase/storage";
 import { getFirebaseApp } from "@/lib/firebase/client";
 import { currentUid, userCollection, userDoc } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { bucketFor, UPLOADS_FOLDER } from "./config";
-import { MAX_UPLOAD_BYTES, type StoredUpload, type UploadedResource, type UploadTopic } from "./types";
+import {
+  isFileResource,
+  MAX_UPLOAD_BYTES,
+  normaliseResource,
+  type FileResource,
+  type ResourceStatus,
+  type StoredUpload,
+  type UploadedResource,
+  type UploadTopic,
+} from "./types";
 
 /**
- * Resources you add yourself, straight from the browser: the file goes to Firebase Storage
- * (uploads/{uid}/{uploadId}/{file name}) and its details to Firestore
- * (users/{uid}/uploads/{uploadId}). Nothing passes through the app's server.
+ * Resources you add yourself, straight from the browser: files and photos go to Firebase Storage
+ * (uploads/{uid}/{uploadId}/{file name}); every resource (file, link or podcast) has its details in
+ * Firestore (users/{uid}/uploads/{uploadId}). Nothing passes through the app's server.
+ *
+ * Topics are optional when you add something: without them it starts in your Inbox
+ * (status "inbox") until you file it.
  */
 
 const storageFor = (bucket: string) => getStorage(getFirebaseApp(), `gs://${bucket}`);
-const fileRef = (u: Pick<StoredUpload, "bucket" | "storagePath">) => ref(storageFor(u.bucket), u.storagePath);
+const fileRef = (u: { bucket: string; storagePath: string }) => ref(storageFor(u.bucket), u.storagePath);
+
+const now = () => new Date().toISOString();
+const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
+
+/** Topics without duplicates, with just the fields we keep. */
+const cleanTopics = (topics: UploadTopic[]) => [
+  ...new Map(topics.map((t) => [t.id, { id: t.id, name: t.name, chapter: t.chapter, category: t.category }])).values(),
+];
+
+/** New resources without topics wait in the Inbox. */
+const statusFor = (topics: UploadTopic[]): { status: ResourceStatus; sortedAt: string | null } =>
+  topics.length > 0 ? { status: "sorted", sortedAt: now() } : { status: "inbox", sortedAt: null };
 
 /** Your uploads, newest first, kept up to date. */
 export function useUploads() {
@@ -23,7 +47,7 @@ export function useUploads() {
     (next, fail) =>
       onSnapshot(
         query(userCollection("uploads"), orderBy("createdAt", "desc")),
-        (snap) => next(snap.docs.map((d) => ({ id: d.id, ...(d.data() as StoredUpload) }))),
+        (snap) => next(snap.docs.map((d) => normaliseResource(d.id, d.data() as StoredUpload))),
         fail,
       ),
     [],
@@ -43,7 +67,7 @@ export type UploadInput = {
   notes: string | null;
   containsPii: boolean;
   source: "file" | "camera";
-  /** The topics it's about (from the topic picker, which gets them from the server). */
+  /** The topics it's about (from the topic picker, which gets them from the server). May be empty. */
   topics: UploadTopic[];
   /** Fixed id (the dev import uses one per old row, so running it twice doesn't add copies). */
   uploadId?: string;
@@ -56,8 +80,7 @@ export type UploadInput = {
  */
 export function startUpload(input: UploadInput, onProgress: (sent: number, total: number) => void): { task: UploadTask; done: Promise<string> } {
   if (input.file.size > MAX_UPLOAD_BYTES) throw new Error(`That file is over ${MAX_UPLOAD_BYTES / 1024 ** 2} MB.`);
-  const topics = [...new Map(input.topics.map((t) => [t.id, { id: t.id, name: t.name, chapter: t.chapter, category: t.category }])).values()];
-  if (topics.length === 0) throw new Error("Pick at least one topic.");
+  const topics = cleanTopics(input.topics);
   const uid = currentUid();
   const uploadId = input.uploadId ?? doc(userCollection("uploads")).id;
   const fileName = safeFileName(input.fileName);
@@ -75,6 +98,8 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
       reject,
       () => {
         const data: StoredUpload = {
+          kind: "file",
+          ...statusFor(topics),
           topicIds: topics.map((t) => t.id),
           topics,
           title: input.title.trim().slice(0, 300) || fileName,
@@ -96,9 +121,66 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
   return { task, done };
 }
 
-/** Delete the details and the file. */
+export type NoteInput = {
+  kind: "link" | "podcast";
+  title: string;
+  notes: string | null;
+  url: string | null;
+  podcastName?: string | null;
+  episodeName?: string | null;
+  containsPii: boolean;
+  topics: UploadTopic[];
+};
+
+/**
+ * Save a link or a podcast. Not awaited for the server, so it also works offline (Firestore sends
+ * it when you're back online). Returns the new resource's id.
+ */
+export function saveNote(input: NoteInput): string {
+  const topics = cleanTopics(input.topics);
+  const docRef = doc(userCollection("uploads"));
+  const title = input.title.trim() || (input.kind === "podcast" ? [input.podcastName, input.episodeName].filter(Boolean).join(": ") : input.url) || "Untitled";
+  const data: StoredUpload = {
+    kind: input.kind,
+    ...statusFor(topics),
+    topicIds: topics.map((t) => t.id),
+    topics,
+    title: title.slice(0, 300),
+    notes: input.notes?.trim().slice(0, 5000) || null,
+    url: input.url,
+    podcastName: input.kind === "podcast" ? input.podcastName?.trim().slice(0, 300) || null : null,
+    episodeName: input.kind === "podcast" ? input.episodeName?.trim().slice(0, 300) || null : null,
+    containsPii: input.containsPii,
+    createdAt: now(),
+  };
+  setDoc(docRef, data).catch(logFailure("save the resource"));
+  return docRef.id;
+}
+
+export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName">> & {
+  topics?: UploadTopic[];
+  status?: ResourceStatus;
+};
+
+/** Edit a resource (title, notes, topics, PII, done sorting...). Works offline too. */
+export function updateResource(id: string, changes: ResourceChanges) {
+  const patch: Record<string, unknown> = { ...changes, updatedAt: now() };
+  if (changes.topics) {
+    const topics = cleanTopics(changes.topics);
+    patch.topics = topics;
+    patch.topicIds = topics.map((t) => t.id);
+  }
+  if (changes.status) patch.sortedAt = changes.status === "sorted" ? now() : null;
+  if (typeof changes.title === "string") patch.title = changes.title.trim().slice(0, 300) || "Untitled";
+  if (changes.notes !== undefined) patch.notes = changes.notes?.trim().slice(0, 5000) || null;
+  updateDoc(userDoc("uploads", id), patch).catch(logFailure("update the resource"));
+}
+
+/** Delete the details and, for a file, the file. */
 export async function deleteUpload(u: UploadedResource) {
-  await deleteDoc(userDoc("uploads", u.id));
+  // Not awaited for the server, so deleting works offline too (the file waits until you're online).
+  deleteDoc(userDoc("uploads", u.id)).catch(logFailure("delete the resource"));
+  if (!isFileResource(u)) return;
   await deleteObject(fileRef(u)).catch((err: { code?: string }) => {
     if (err?.code !== "storage/object-not-found") throw err;
   });
@@ -108,13 +190,13 @@ export async function deleteUpload(u: UploadedResource) {
 const INLINE = /^(image\/(jpeg|png|webp|gif|avif)|application\/pdf|text\/plain|audio\/[\w.+-]+|video\/[\w.+-]+)$/;
 
 /** The file's bytes, read with your ID token through the Storage SDK (no shareable link is made). */
-export async function uploadBlob(u: StoredUpload): Promise<Blob> {
+export async function uploadBlob(u: FileResource): Promise<Blob> {
   const blob = await getBlob(fileRef(u));
   return new Blob([blob], { type: INLINE.test(u.contentType) ? u.contentType : "application/octet-stream" });
 }
 
 /** Open the file in a new tab (or download it, for types that shouldn't be shown). */
-export async function openUpload(u: StoredUpload) {
+export async function openUpload(u: FileResource) {
   const inline = INLINE.test(u.contentType);
   // Open the tab now, while the click still counts as a user action, then point it at the file.
   const win = inline ? window.open("", "_blank") : null;
