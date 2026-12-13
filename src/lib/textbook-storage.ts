@@ -22,11 +22,17 @@ export async function resolveBookPath(book: Textbook): Promise<string> {
   if (book.storagePath) return book.storagePath;
   const remembered = JSON.parse(localStorage.getItem(PATHS_KEY) ?? "{}") as Record<string, string>;
   if (remembered[book.slug]) return remembered[book.slug];
-  const { items } = await listAll(ref(getStorage(getFirebaseApp()), BOOKS_FOLDER));
+  const top = await listAll(ref(getStorage(getFirebaseApp()), BOOKS_FOLDER));
+  // Also look one folder down (books/<something>/<file>.pdf).
+  const nested = await Promise.all(top.prefixes.map((p) => listAll(p).then((r) => r.items)));
+  const items = [...top.items, ...nested.flat()];
   const found = items.find((item) => item.name.toLowerCase().endsWith(".pdf") && book.match.test(item.name));
   if (!found) {
+    const names = items.map((i) => i.fullPath);
     throw new Error(
-      `No PDF for this book in ${BOOKS_FOLDER}/ in Firebase Storage (looked for a name matching ${book.match}). Upload it there.`,
+      `No PDF for this book in ${BOOKS_FOLDER}/ in Firebase Storage (looked for a .pdf whose name matches ${book.match}). ` +
+        (names.length ? `Found: ${names.join(", ")}.` : `${BOOKS_FOLDER}/ is empty.`) +
+        " If it's still uploading, reload when it's done.",
     );
   }
   localStorage.setItem(PATHS_KEY, JSON.stringify({ ...remembered, [book.slug]: found.fullPath }));
