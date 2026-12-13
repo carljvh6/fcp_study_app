@@ -1,4 +1,4 @@
-import { getTopicResources } from "@/lib/resources/db";
+import { getTopicResources } from "@/lib/resources/topic-resources";
 import type { GroupKind } from "@/lib/syllabus/types";
 
 /** GET /api/topics/resources?section=<syllabus heading>&name=<bullet text>[&kind=<group kind>] */

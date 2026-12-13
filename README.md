@@ -31,7 +31,7 @@ Node 20.9 or newer is needed.
   to open a box with its Harrison's and Kumar & Clark chapters and mentions (each opens the PDF
   at that page in the Textbooks tab), the podcast episodes that cover it (play them in place),
   and buttons to add it to the top or bottom of your review list. The box reads
-  `db/fcp_resources.sqlite` through `/api/topics/resources`. You can still add a whole topic too.
+  the reference data in `src/data/reference/` through `/api/topics/resources`. You can still add a whole topic too.
 - **Priority topics** is the review list: add, edit, delete, reorder, set a priority, write notes
   and tick items off as reviewed. It's saved as JSON on your computer.
 - **Reviews** shows everything you've logged. It has totals (topics reviewed, reviews by depth, reviews due now, reviews planned this week), the reviews due and planned (overdue in red), coverage per chapter, every reviewed topic (sortable, e.g. longest since last review), and the full review log (filter by chapter, name or depth; hover a row to delete it). Click any topic to open its box and log another review.
@@ -54,6 +54,8 @@ Node 20.9 or newer is needed.
 ```bash
 python3 scripts/build_resources_db.py
 ```
+
+**The app reads the reference data from JSON, not from this database.** After updating the database, the script runs `scripts/export_reference_json.py`, which writes the topics, textbook references and podcast references (never your reviews) to `src/data/reference/` (`topics.json`, `textbook-refs.json`, `podcast-refs.json`). Commit those files: they are bundled with the app and read by `src/lib/resources/reference.ts`, so the deployed app doesn't need the SQLite file for them. They hold only titles, page numbers, ids, short index notes, podcast metadata and links, no textbook text (the repo is public). Topic ids are the same as `topics.id`. The database is still used for your review history until that moves to Firestore. To re-export without rebuilding: `python3 scripts/export_reference_json.py`.
 
 | Table | One row per | Key columns |
 |---|---|---|
@@ -117,6 +119,7 @@ The app is moving to Firebase (project `fcp-study-app`). So far only sign-in and
 - `src/app/` holds the routes. Each tab is its own route folder, such as `src/app/topics/`. The other tabs sit in the `src/app/(study)/` route group (the brackets keep it out of the URL), whose layout adds the Part II topics bar on the left (`src/components/topics/TopicSidebar.tsx`).
 - `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
 - `src/lib/priorities/` stores the review list (`store.ts`); `src/app/(study)/priorities/actions.ts` has the server actions that change it.
+- `src/lib/resources/reference.ts` loads the reference data (topics, textbook and podcast references) from `src/data/reference/*.json`; `topic-resources.ts` builds a topic's resources box from it.
 - `src/lib/textbooks.ts` and `src/app/api/textbooks/[slug]/route.ts` list and stream the PDFs.
 - `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).
 - `src/components/` holds shared UI: the tab bar and the topics browser.

@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { openResourcesDb } from "@/lib/resources/db";
+import { getTopic, topics } from "@/lib/resources/reference";
 import { DATA_DIR, openUserDb } from "@/lib/userdb";
 import type { UploadTopic, UploadedResource } from "./types";
 
@@ -48,9 +48,7 @@ const db = () => openUserDb("uploads.sqlite", SCHEMA);
 
 /** Every syllabus topic, for the topic picker. */
 export function listAllTopics(): UploadTopic[] {
-  return openResourcesDb()
-    .prepare("SELECT id, name, chapter, category FROM topics ORDER BY sort_order")
-    .all() as UploadTopic[];
+  return topics.map(({ id, name, chapter, category }) => ({ id, name, chapter, category }));
 }
 
 const EXTENSIONS: Record<string, string> = {
@@ -70,13 +68,10 @@ export async function saveUpload(input: {
   source: "file" | "camera";
   topicIds: number[];
 }): Promise<number> {
-  const topicRows = input.topicIds.length
-    ? (openResourcesDb()
-        .prepare(
-          `SELECT id, name, chapter, category FROM topics WHERE id IN (${input.topicIds.map(() => "?").join(",")})`,
-        )
-        .all(...input.topicIds) as UploadTopic[])
-    : [];
+  const topicRows: UploadTopic[] = [...new Set(input.topicIds)].flatMap((id) => {
+    const t = getTopic(id);
+    return t ? [{ id: t.id, name: t.name, chapter: t.chapter, category: t.category }] : [];
+  });
   if (topicRows.length === 0) throw new Error("Pick at least one topic.");
 
   const bytes = Buffer.from(await input.file.arrayBuffer());
