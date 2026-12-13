@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { deleteUploadAction } from "@/app/actions/uploads";
+import type { UploadTask } from "firebase/storage";
+import { deleteUpload, openUpload, startUpload, uploadBlob, useUploads } from "@/lib/uploads/client";
 import { MAX_UPLOAD_BYTES, type UploadTopic, type UploadedResource } from "@/lib/uploads/types";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -23,8 +23,7 @@ function formatSize(bytes: number) {
 type Picked = { file: File; source: "file" | "camera" };
 
 /** The Add resource tab: the upload form and the resources you've added. */
-export function AddResource({ topics, uploads }: { topics: UploadTopic[]; uploads: UploadedResource[] }) {
-  const router = useRouter();
+export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
@@ -33,6 +32,8 @@ export function AddResource({ topics, uploads }: { topics: UploadTopic[]; upload
   const [chosen, setChosen] = useState<UploadTopic[]>([]);
   const [pii, setPii] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
+  const task = useRef<UploadTask | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const phoneCamera = useRef<HTMLInputElement>(null);
@@ -91,23 +92,31 @@ export function AddResource({ topics, uploads }: { topics: UploadTopic[]; upload
     }
     setBusy(true);
     setMessage(null);
-    const form = new FormData();
-    form.set("file", picked.file, picked.file.name);
-    form.set("title", title.trim() || picked.file.name);
-    form.set("notes", notes);
-    form.set("topicIds", JSON.stringify(chosen.map((t) => t.id)));
-    form.set("containsPii", pii ? "1" : "0");
-    form.set("source", picked.source);
+    setProgress({ sent: 0, total: picked.file.size });
+    const shownTitle = title.trim() || picked.file.name;
     try {
-      const res = await fetch("/api/uploads", { method: "POST", body: form });
-      const body = (await res.json()) as { id?: number; error?: string };
-      if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-      setMessage({ ok: true, text: `Saved “${title.trim() || picked.file.name}”.` });
+      const upload = startUpload(
+        {
+          file: picked.file,
+          fileName: picked.file.name || (picked.source === "camera" ? "photo.jpg" : "file"),
+          title: shownTitle,
+          notes,
+          containsPii: pii,
+          source: picked.source,
+          topics: chosen,
+        },
+        (sent, total) => setProgress({ sent, total }),
+      );
+      task.current = upload.task;
+      await upload.done;
+      setMessage({ ok: true, text: `Saved “${shownTitle}”.` });
       reset();
-      router.refresh();
     } catch (err) {
-      setMessage({ ok: false, text: err instanceof Error ? err.message : "Couldn't save it." });
+      const cancelled = (err as { code?: string })?.code === "storage/canceled";
+      setMessage({ ok: false, text: cancelled ? "Upload cancelled." : err instanceof Error ? err.message : "Couldn't save it." });
     } finally {
+      task.current = null;
+      setProgress(null);
       setBusy(false);
     }
   };
@@ -201,11 +210,20 @@ export function AddResource({ topics, uploads }: { topics: UploadTopic[]; upload
           >
             {busy ? "Saving…" : "Save resource"}
           </button>
+          {progress && (
+            <span className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <progress value={progress.sent} max={progress.total || 1} className="h-2 w-32 accent-teal-600" />
+              {formatSize(progress.sent)} of {formatSize(progress.total)}
+              <button type="button" onClick={() => task.current?.cancel()} className="text-zinc-500 hover:underline">
+                Cancel
+              </button>
+            </span>
+          )}
           {message && <p className={`text-sm ${message.ok ? "text-teal-700 dark:text-teal-300" : "text-rose-600"}`}>{message.text}</p>}
         </div>
       </form>
 
-      <UploadList uploads={uploads} />
+      <UploadList />
 
       {camera && (
         <CameraDialog
@@ -436,21 +454,27 @@ function CameraDialog({
   );
 }
 
-function UploadList({ uploads }: { uploads: UploadedResource[] }) {
-  const router = useRouter();
+function UploadList() {
+  const { data, error } = useUploads();
+  const uploads = data ?? [];
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
   const q = query.trim().toLowerCase();
   const shown = uploads.filter(
-    (u) => !q || [u.title, u.notes, u.originalName, ...u.topics.map((t) => t.name)].join(" ").toLowerCase().includes(q),
+    (u) => !q || [u.title, u.notes, u.fileName, ...u.topics.map((t) => t.name)].join(" ").toLowerCase().includes(q),
   );
 
   const remove = (u: UploadedResource) => {
     if (!confirm(`Delete “${u.title}”? The file is deleted too.`)) return;
     startTransition(async () => {
-      await deleteUploadAction(u.id);
-      router.refresh();
+      await deleteUpload(u).catch((err: unknown) => setProblem(`Couldn't delete it: ${err instanceof Error ? err.message : String(err)}`));
     });
+  };
+
+  const open = (u: UploadedResource) => {
+    setProblem(null);
+    openUpload(u).catch((err: unknown) => setProblem(`Couldn't open it: ${err instanceof Error ? err.message : String(err)}`));
   };
 
   return (
@@ -470,27 +494,31 @@ function UploadList({ uploads }: { uploads: UploadedResource[] }) {
           />
         )}
       </div>
-      {uploads.length === 0 ? (
+      {problem && <p className="mb-2 text-sm text-rose-600">{problem}</p>}
+      {error ? (
+        <p className="text-sm text-rose-600">Couldn&apos;t load your resources: {error}</p>
+      ) : !data ? (
+        <p className="text-sm text-zinc-500">Loading…</p>
+      ) : uploads.length === 0 ? (
         <p className="text-sm text-zinc-500">Nothing added yet.</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((u) => (
             <li key={u.id} className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <a href={`/api/uploads/${u.id}`} target="_blank" rel="noreferrer" className="block bg-zinc-100 dark:bg-zinc-950">
-                {u.mimeType.startsWith("image/") && u.mimeType !== "image/heic" ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- served by our own route, private
-                  <img src={`/api/uploads/${u.id}`} alt={u.title} loading="lazy" className="h-40 w-full object-cover" />
+              <button type="button" onClick={() => open(u)} className="block bg-zinc-100 dark:bg-zinc-950">
+                {u.contentType.startsWith("image/") && u.contentType !== "image/heic" ? (
+                  <Thumbnail upload={u} />
                 ) : (
                   <div className="flex h-40 items-center justify-center text-3xl text-zinc-400">
-                    {u.mimeType === "application/pdf" ? "PDF" : "📄"}
+                    {u.contentType === "application/pdf" ? "PDF" : "📄"}
                   </div>
                 )}
-              </a>
+              </button>
               <div className="flex-1 space-y-1.5 p-3 text-sm">
                 <div className="flex items-start gap-2">
-                  <a href={`/api/uploads/${u.id}`} target="_blank" rel="noreferrer" className="flex-1 font-medium hover:underline">
+                  <button type="button" onClick={() => open(u)} className="flex-1 text-left font-medium hover:underline">
                     {u.title}
-                  </a>
+                  </button>
                   {u.containsPii && (
                     <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-300" title="Contains personally identifiable information">
                       PII
@@ -507,8 +535,8 @@ function UploadList({ uploads }: { uploads: UploadedResource[] }) {
                 {u.notes && <p className="text-xs text-zinc-600 dark:text-zinc-400">{u.notes}</p>}
                 <p className="flex items-center text-xs text-zinc-500">
                   <span className="flex-1">
-                    {new Date(u.uploadedAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })} ·{" "}
-                    {formatSize(u.sizeBytes)} · {u.source === "camera" ? "photo" : u.originalName}
+                    {new Date(u.createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })} ·{" "}
+                    {formatSize(u.size)} · {u.source === "camera" ? "photo" : u.fileName}
                   </span>
                   <button
                     type="button"
@@ -525,5 +553,52 @@ function UploadList({ uploads }: { uploads: UploadedResource[] }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** An image upload's picture, read through the Storage SDK with your sign-in (no public link). */
+function Thumbnail({ upload }: { upload: UploadedResource }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let live = true;
+    let made: string | null = null;
+    // Load only once it's near the screen.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        uploadBlob(upload).then(
+          (blob) => {
+            if (!live) return;
+            made = URL.createObjectURL(blob);
+            setUrl(made);
+          },
+          () => live && setFailed(true),
+        );
+      },
+      { rootMargin: "300px" },
+    );
+    if (box.current) observer.observe(box.current);
+    return () => {
+      live = false;
+      observer.disconnect();
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [upload]);
+
+  return (
+    <div ref={box} className="flex h-40 w-full items-center justify-center text-sm text-zinc-400">
+      {url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a private file read with your sign-in
+        <img src={url} alt={upload.title} className="h-40 w-full object-cover" />
+      ) : failed ? (
+        "Couldn’t load the picture"
+      ) : (
+        "…"
+      )}
+    </div>
   );
 }

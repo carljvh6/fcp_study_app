@@ -29,11 +29,13 @@ export default function ImportPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Import local data into Firestore</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Copies your reviews, review list, history, playlist and podcast positions from the files on this computer
+          Copies your reviews, review list, history, playlist, podcast positions from the files on this computer
           (<code className="text-xs">db/fcp_resources.sqlite</code>, <code className="text-xs">data/priority-topics.json</code>,{" "}
-          <code className="text-xs">data/history.sqlite</code>, <code className="text-xs">data/playlist.sqlite</code>) to your
+          <code className="text-xs">data/history.sqlite</code>, <code className="text-xs">data/playlist.sqlite</code>), and your
+          uploads (<code className="text-xs">data/uploads.sqlite</code> and the files in <code className="text-xs">data/uploads/</code>, to
+          Firebase Storage) to your
           account. Safe to run again: imported rows keep fixed ids, so a second run overwrites them rather than adding
-          copies. Your uploads aren&apos;t included yet. The local files aren&apos;t changed.
+          copies. The local files aren&apos;t changed.
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Reading local files…</p>}>

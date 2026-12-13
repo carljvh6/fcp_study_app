@@ -5,7 +5,8 @@ import path from "node:path";
 import type { HistoryKind } from "@/lib/history/types";
 import type { PriorityTopic } from "@/lib/priorities/types";
 import type { ReviewDepth } from "@/lib/reviews/types";
-import type { LocalData } from "./types";
+import { MAX_UPLOAD_BYTES } from "@/lib/uploads/types";
+import type { LocalData, LocalUpload } from "./types";
 
 /**
  * Reads the old local data files for the one-time import into Firestore. Only the dev-only
@@ -21,6 +22,8 @@ const FILES = {
   priorities: path.join(ROOT, "data", "priority-topics.json"),
   history: path.join(ROOT, "data", "history.sqlite"),
   playlist: path.join(ROOT, "data", "playlist.sqlite"),
+  uploads: path.join(ROOT, "data", "uploads.sqlite"),
+  uploadsDir: path.join(ROOT, "data", "uploads"),
 };
 
 type Row = Record<string, unknown>;
@@ -146,5 +149,46 @@ export async function readLocalData(): Promise<LocalData> {
     { episodes: [], playlist: [], player: null },
   );
 
-  return { ...reviews, priorities, history, ...playlist, problems };
+  const uploadRows = await withDb(
+    FILES.uploads,
+    problems,
+    (all) => {
+      const links = all("SELECT resource_id, topic_id, topic_name, chapter, category FROM uploaded_resource_topics");
+      return all("SELECT * FROM uploaded_resources ORDER BY id").map((r) => ({
+        row: r,
+        topics: links
+          .filter((l) => l.resource_id === r.id)
+          .map((l) => ({ id: Number(l.topic_id), name: String(l.topic_name), chapter: String(l.chapter), category: String(l.category) })),
+      }));
+    },
+    [] as { row: Row; topics: LocalUpload["topics"] }[],
+  );
+  const uploads: LocalUpload[] = [];
+  for (const { row, topics } of uploadRows) {
+    const stored = String(row.stored_name);
+    const size = Number(row.size_bytes);
+    if (size > MAX_UPLOAD_BYTES) {
+      problems.push(`data/uploads/${stored} (“${String(row.title)}”) is over ${MAX_UPLOAD_BYTES / 1024 ** 2} MB, the new limit: not imported.`);
+      continue;
+    }
+    try {
+      const bytes = await readFile(/*turbopackIgnore: true*/ path.join(FILES.uploadsDir, path.basename(stored)));
+      uploads.push({
+        docId: `sqlite-${row.id}`,
+        fileName: String(row.original_name),
+        contentType: String(row.mime_type),
+        base64: bytes.toString("base64"),
+        title: String(row.title),
+        notes: str(row.notes),
+        containsPii: Number(row.contains_pii) === 1,
+        source: row.source === "camera" ? "camera" : "file",
+        createdAt: iso(row.uploaded_at),
+        topics,
+      });
+    } catch (err) {
+      problems.push(`data/uploads/${stored}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  return { ...reviews, priorities, history, ...playlist, uploads, problems };
 }
