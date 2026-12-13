@@ -74,7 +74,7 @@ export async function searchTextbooks(query: string, bookSlug?: string): Promise
   }[];
   const bookFor = new Map(
     indexed.flatMap((b) => {
-      const book = books.find((t) => t.fileName === b.file_name);
+      const book = books.find((t) => t.match.test(b.file_name));
       return book ? [[b.id, { slug: book.slug, label: b.label }] as const] : [];
     }),
   );

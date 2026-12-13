@@ -58,10 +58,7 @@ export async function getTopicResources(
   if (!topic) return null;
 
   const books = await listTextbooks();
-  const slugFor = (book: string) => {
-    const word = book.toLowerCase().startsWith("harrison") ? "harrison" : "kumar";
-    return books.find((b) => b.fileName.toLowerCase().includes(word))?.slug ?? null;
-  };
+  const slugFor = (book: string) => books.find((b) => b.refBook === book)?.slug ?? null;
 
   const textbooks = textbookRefsFor(topic.id).map(
     (r): TextbookRef => ({
