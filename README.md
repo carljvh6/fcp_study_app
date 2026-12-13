@@ -48,7 +48,8 @@ Node 20.9 or newer is needed.
   ```
 
   Check it with `gcloud storage buckets describe gs://fcp-study-app.firebasestorage.app --format="default(cors_config)"`. Origin `*` is fine here: every read still needs your Firebase sign-in, and the rules allow only you.
-  A search box finds pages in both books (or one) as you type: every word must be on the page, "quotes" match a phrase, and clicking a result opens the reader at that page. It searches `db/textbook_search.sqlite`, a full-text index of the PDFs' pages. The index holds the books' text, so like the PDFs it's git-ignored and lives only on your computer. Build it once, and again whenever you add or replace a PDF (needs poppler's `pdftotext`: `brew install poppler`; takes about 30 seconds):
+
+  A search box finds pages in both books (or one) as you type: every word must be on the page, "quotes" match a phrase, and clicking a result opens the reader at that page. The search runs on your device, not the server: **Download search index** (next to the book buttons, about 58 MB, once per device) copies the full-text index from the bucket's `index/` folder into the browser's private storage, where SQLite (WebAssembly, in a background worker) searches it, also offline. When the index in the bucket is rebuilt, an **Update** link appears; **Remove** deletes it from the device. The index holds the books' text, so it's git-ignored and never part of the deployed app. Build it on your computer whenever you add or replace a PDF (needs poppler's `pdftotext`: `brew install poppler`; takes about 30 seconds), then upload `db/textbook_search.sqlite` to `index/` in Firebase Storage (the app uses the first `.sqlite` file there):
 
   ```bash
   python3 scripts/build_textbook_index.py
@@ -106,7 +107,7 @@ The app is moving to Firebase (project `fcp-study-app`). Sign-in, the security r
 - **Owner only:** if `NEXT_PUBLIC_OWNER_UID` is set (in `.env.local` locally, in `apphosting.yaml` on App Hosting), any other Google account sees "This account doesn't have access". Find your UID in the Firebase console under Authentication → Users.
 - **Security rules:** `firestore.rules` (only the owner, only under `/users/{uid}/…`) and `storage.rules` (only the owner), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
 - **Owner UID:** `BJmncRojHCWie8a5Lr2kRVrurtF3` (not a secret) is set in `firestore.rules`, `storage.rules` and `apphosting.yaml`. If it ever changes, update all three and redeploy the rules. For local dev put `NEXT_PUBLIC_OWNER_UID=BJmncRojHCWie8a5Lr2kRVrurtF3` in `.env.local`.
-- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (textbook search, podcasts, uploads) don't check who's asking yet, and uploads and the textbook search index still live in local SQLite files. Don't roll the app out on App Hosting until the later steps add server-side checks and move those.
+- **Not yet safe to roll out.** The sign-in screen only hides the UI. The Next.js server routes (podcasts, uploads) don't check who's asking yet, and uploads still live in a local SQLite file. Don't roll the app out on App Hosting until the later steps add server-side checks and move those.
 
 ### Your data in Firestore
 
@@ -147,7 +148,8 @@ Running it again is safe. Imported reviews and history entries get fixed ids (`s
 - `src/lib/nav.ts` lists the tabs shown in the header. To add a tab, create its route and add an entry here.
 - `src/lib/priorities/client.ts`, `src/lib/reviews/client.ts`, `src/lib/history/client.ts` and `src/lib/playlist/client.ts` read and write your data in Firestore (see [Your data in Firestore](#your-data-in-firestore)).
 - `src/lib/resources/reference.ts` loads the reference data (topics, textbook and podcast references) from `src/data/reference/*.json`; `topic-resources.ts` builds a topic's resources box from it.
-- `src/lib/textbooks.ts` lists the books; `src/lib/textbook-storage.ts` reads them from Storage and keeps offline copies; `src/components/textbooks/PdfViewer.tsx` is the PDF.js reader (loaded only on the Textbooks page). PDF.js's worker, fonts and character maps are copied to `public/pdfjs/` (git-ignored) by `scripts/copy-pdfjs-assets.mjs` on `npm install`, `npm run dev` and `npm run build`.
+- `src/lib/textbooks.ts` lists the books; `src/lib/textbook-storage.ts` reads them from Storage and keeps offline copies; `src/components/textbooks/PdfViewer.tsx` is the PDF.js reader (loaded only on the Textbooks page). PDF.js's worker, fonts and character maps are copied to `public/pdfjs/` (git-ignored) by `scripts/copy-browser-assets.mjs` on `npm install`, `npm run dev` and `npm run build`; the same script copies SQLite's `sqlite3.wasm` to `public/sqlite-wasm/`.
+- `src/lib/device-search/` is the on-device textbook search: `search.worker.ts` (SQLite with FTS5 in a Web Worker, index kept in OPFS via the opfs-sahpool VFS), `client.ts` (finds and downloads the index from Storage, tracks its version) and `shared.ts` (query syntax, result types).
 - `src/lib/syllabus/` parses the syllabus Markdown into typed topics (`parse.ts`, `types.ts`) and loads the Part II file (`part2.ts`).
 - `src/components/` holds shared UI: the tab bar and the topics browser.
 - `docs/` holds the syllabi as Markdown. See [docs/README.md](docs/README.md).

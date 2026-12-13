@@ -2,12 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { TextbookHit, TextbookSearchResult } from "@/lib/textbook-search";
+import { INDEX_CHANGED } from "@/components/textbooks/SearchIndexDownload";
+import { MATCH_END, MATCH_START, type TextbookHit, type TextbookSearchResult } from "@/lib/device-search/shared";
 
-// Same markers as MATCH_START / MATCH_END in lib/textbook-search (a server-only module).
-const MATCH = /\u0001(.*?)\u0002/g;
+const MATCH = new RegExp(`${MATCH_START}(.*?)${MATCH_END}`, "g");
 
-/** Search box for the Textbooks tab: finds pages in the PDFs and opens the reader at a result. */
+/**
+ * Search box for the Textbooks tab: finds pages in the books and opens the reader at a result.
+ * Searching runs on this device, in the downloaded search index (see SearchIndexDownload).
+ */
 export function TextbookSearch({ books }: { books: { slug: string; title: string }[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -17,26 +20,31 @@ export function TextbookSearch({ books }: { books: { slug: string; title: string
   const [active, setActive] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
+  // Bumped when the search index is downloaded or removed, to search again.
+  const [indexVersion, setIndexVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setIndexVersion((v) => v + 1);
+    window.addEventListener(INDEX_CHANGED, bump);
+    return () => window.removeEventListener(INDEX_CHANGED, bump);
+  }, []);
+
   const q = query.trim();
-  const key = `${book}|${q}`;
+  const key = `${book}|${q}|${indexVersion}`;
 
   // Search as you type, a moment after the typing stops.
   useEffect(() => {
     if (q.length < 2) return;
-    const controller = new AbortController();
+    let live = true;
     const timer = setTimeout(() => {
-      const params = new URLSearchParams({ q });
-      if (book) params.set("book", book);
-      fetch(`/api/textbooks/search?${params}`, { signal: controller.signal })
-        .then((res) => res.json())
-        .then((data: TextbookSearchResult) => setResult({ key, data }))
-        .catch((err) => {
-          if (!controller.signal.aborted) setResult({ key, data: { ok: false, error: String(err) } });
-        });
-    }, 250);
+      // The search code (and SQLite's WebAssembly) loads on the first search.
+      import("@/lib/device-search/client")
+        .then(({ searchOnDevice }) => searchOnDevice(q, book || undefined))
+        .then((data) => live && setResult({ key, data }))
+        .catch((err: unknown) => live && setResult({ key, data: { ok: false, error: String(err) } }));
+    }, 150);
     return () => {
+      live = false;
       clearTimeout(timer);
-      controller.abort();
     };
   }, [q, book, key]);
 

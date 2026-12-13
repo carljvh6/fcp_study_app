@@ -54,3 +54,4 @@ next-env.d.ts
 
 # PDF.js worker and data, copied from node_modules by scripts/copy-pdfjs-assets.mjs
 /public/pdfjs/
+/public/sqlite-wasm/

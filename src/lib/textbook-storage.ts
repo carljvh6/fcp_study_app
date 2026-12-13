@@ -51,7 +51,7 @@ export async function remoteBookSize(book: Textbook): Promise<number> {
   return (await getMetadata(ref(getStorage(getFirebaseApp()), await resolveBookPath(book)))).size;
 }
 
-const objectUrl = (path: string) =>
+export const objectUrl = (path: string) =>
   `https://firebasestorage.googleapis.com/v0/b/${firebaseConfig.storageBucket}/o/${encodeURIComponent(path)}?alt=media`;
 
 async function authorizedFetch(path: string, init: RequestInit = {}) {
