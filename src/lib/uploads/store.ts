@@ -13,7 +13,7 @@ import type { UploadTopic, UploadedResource } from "./types";
  * TODO(storage): decide where uploads should really live. For now the files are in
  * data/uploads/ and their details in data/uploads.sqlite, on this computer only (git-ignored,
  * not backed up). Anything marked contains_pii needs particular care when this moves: access
- * control, encryption, where it's hosted (POPIA). See docs/hosting-options.md.
+ * control, encryption, where it's hosted (POPIA). Hosting is moving to Firebase (Cloud Storage), see the README.
  */
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 

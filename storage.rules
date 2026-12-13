@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Default deny: only the owner may read or write files.
+// Replace OWNER_UID_PLACEHOLDER with the owner's Firebase Auth UID before deploying.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == 'OWNER_UID_PLACEHOLDER';
+    }
+  }
+}
