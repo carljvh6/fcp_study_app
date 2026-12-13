@@ -1,0 +1,420 @@
+# Kumar & Clark’s Clinical Medicine, 9th edition — contents
+
+> Extracted from the contents list and outline of `docs/(Kumar & Clark’s) Tien - Kumar & Clark’s Clinical Medicine 9e (2016).pdf` (Kumar P, Clark M, eds. *Kumar & Clark’s Clinical Medicine*. 9th ed. Elsevier, 2017).
+>
+> **Book page** is the printed page number used in the book (the number in the chapter contents and the index). **PDF page** is the page in this file. The scan has no visible page numbers in the margin, and the file has more pages than the printed book, so the two numbers are not the same. In a PDF reader, go to the PDF page.
+
+## Front matter
+
+- **Title Page** — PDF p. 2
+- **Table of Contents** — PDF p. 3
+- **Copyright** — PDF p. 19
+- **Acknowledgements** — PDF p. 21
+- **Online Special Topics** — PDF p. 23
+- **Contributors** — PDF p. 26
+- **Online contributors** — PDF p. 33
+- **International Advisory Board** — PDF p. 35
+- **Preface to the Ninth Edition** — PDF p. 39
+  - How to Use This Book — PDF p. 39
+
+## Contents
+
+  - **How to Use This Book** — book p. 1 · PDF p. 39
+- **Section 1 Good medical practice** — PDF p. 42
+  - **1 Ethics, law and communication** — book p. 1 · PDF p. 43
+    - Ethics and the Law — book p. 1 · PDF p. 43
+    - Communication — book p. 8 · PDF p. 59
+  - **2 Clinical pharmacology** — book p. 17 · PDF p. 84
+    - Introduction — book p. 17 · PDF p. 84
+    - Why Do Patients Need Drugs? — book p. 17 · PDF p. 85
+    - The Choice of Drug — book p. 17 · PDF p. 86
+    - The Dose — book p. 18 · PDF p. 87
+    - Pharmacokinetics — book p. 19 · PDF p. 88
+    - Pharmacodynamics — book p. 20 · PDF p. 91
+    - Affordability and Cost-Effectiveness — book p. 20 · PDF p. 91
+    - Prescribing in Special Populations — book p. 21 · PDF p. 93
+    - Monitoring Drug Therapy — book p. 22 · PDF p. 95
+    - Adverse Drug Reactions — book p. 22 · PDF p. 97
+    - Drug Interactions — book p. 24 · PDF p. 100
+    - Inter-Individual Variability in Drug Response — book p. 25 · PDF p. 102
+    - Evidence-Based Medicine — book p. 26 · PDF p. 105
+    - Statistical Analyses — book p. 29 · PDF p. 112
+    - Information Sources — book p. 30 · PDF p. 115
+    - Significant websites — book p. 30 · PDF p. 116
+  - **3 Palliative medicine and symptom control** — book p. 31 · PDF p. 117
+    - Introduction and General Aspects — book p. 31 · PDF p. 117
+    - Symptom Control — book p. 32 · PDF p. 120
+    - Extending Palliative Care to People with Non-Malignant Disease — book p. 36 · PDF p. 131
+    - Palliative Care of the Frail Elderly — book p. 39 · PDF p. 137
+    - Care of the Dying — book p. 41 · PDF p. 143
+    - Further reading — book p. 42 · PDF p. 145
+    - Bibliography — book p. 42 · PDF p. 145
+    - Significant websites — book p. 42 · PDF p. 145
+  - **4 Global health** — book p. 43 · PDF p. 147
+    - Introduction — book p. 43 · PDF p. 147
+    - Millennium Development Goals — book p. 43 · PDF p. 148
+    - Global Burden of Disease — book p. 44 · PDF p. 152
+    - Poverty — book p. 46 · PDF p. 153
+    - Water and Sanitation — book p. 47 · PDF p. 155
+    - Organizations and the Global Health Agenda — book p. 47 · PDF p. 156
+    - Education — book p. 47 · PDF p. 158
+    - Maternal Health and Child Health — book p. 48 · PDF p. 158
+    - Mental Health — book p. 48 · PDF p. 160
+    - Accidents and Trauma — book p. 49 · PDF p. 161
+    - Conflict and Catastrophe — book p. 49 · PDF p. 162
+    - Economics and Politics in Global Health — book p. 49 · PDF p. 162
+    - Social Determinants of Health — book p. 49 · PDF p. 163
+    - Human Rights and the Value of Engagement in Global Health — book p. 50 · PDF p. 163
+    - Bibliography — book p. 51 · PDF p. 165
+  - **5 Environmental medicine** — book p. 51 · PDF p. 166
+    - Disease and the Environment — book p. 51 · PDF p. 167
+    - Environmental Temperature — book p. 51 · PDF p. 167
+    - Heat Injury — book p. 51 · PDF p. 168
+    - Cold Injury — book p. 52 · PDF p. 170
+    - High Altitude — book p. 54 · PDF p. 174
+    - Diving — book p. 55 · PDF p. 177
+    - Drowning — book p. 56 · PDF p. 179
+    - Air Pollution — book p. 56 · PDF p. 180
+    - Ionizing Radiation — book p. 57 · PDF p. 182
+    - Electric Shock — book p. 59 · PDF p. 186
+    - Lightning Strike — book p. 59 · PDF p. 186
+    - Smoke — book p. 59 · PDF p. 187
+    - Noise — book p. 59 · PDF p. 187
+    - Bioterrorism/Biowarfare — book p. 60 · PDF p. 187
+    - Travel — book p. 60 · PDF p. 190
+    - Building-Related Illnesses — book p. 61 · PDF p. 191
+  - **6 Poisoning** — book p. 63 · PDF p. 193
+    - Introduction — book p. 63 · PDF p. 194
+    - Clinical approach to the poisoned patient — book p. 63 · PDF p. 196
+    - Principles of Management of Poisoning — book p. 66 · PDF p. 202
+    - Specific Poisons — book p. 70 · PDF p. 212
+    - Significant websites — book p. 86 · PDF p. 252
+- **Section 2 Clinical sciences** — PDF p. 253
+  - **7 Molecular cell biology and human genetics** — book p. 87 · PDF p. 254
+    - Cell Biology — book p. 87 · PDF p. 255
+    - Human Genetics — book p. 106 · PDF p. 297
+    - Bibliography — book p. 121 · PDF p. 330
+    - Significant websites — book p. 121 · PDF p. 330
+  - **8 The immune system and disease** — book p. 121 · PDF p. 331
+    - Anatomy and Principles of the Immune System — book p. 121 · PDF p. 332
+    - Innate Immune System — book p. 123 · PDF p. 337
+    - Adaptive Immune System — book p. 128 · PDF p. 349
+    - Cell Migration — book p. 133 · PDF p. 359
+    - HLA Molecules and Antigen Presentation — book p. 134 · PDF p. 362
+    - The Immune System in Concert — book p. 136 · PDF p. 368
+    - Laboratory Investigations of the Immune System — book p. 138 · PDF p. 372
+    - Clinical Immunodeficiency — book p. 138 · PDF p. 373
+    - Type I (Immediate) Hypersensitivity and Allergic Disease — book p. 142 · PDF p. 381
+    - Autoimmune Disease — book p. 144 · PDF p. 387
+    - Organ Rejection in Clinical Transplantation — book p. 146 · PDF p. 392
+    - Immune-Based Therapies — book p. 146 · PDF p. 393
+  - **9 Water, electrolytes and acid–base balance** — book p. 149 · PDF p. 397
+    - Water and Electrolytes — book p. 149 · PDF p. 397
+    - Acid–Base Disorders — book p. 174 · PDF p. 459
+    - Further reading — book p. 183 · PDF p. 479
+    - Bibliography — book p. 183 · PDF p. 479
+  - **10 Nutrition** — book p. 183 · PDF p. 480
+    - Introduction — book p. 183 · PDF p. 481
+    - Water and Electrolyte Balance — book p. 184 · PDF p. 482
+    - Dietary Requirements — book p. 184 · PDF p. 482
+    - Protein–Energy Malnutrition — book p. 189 · PDF p. 495
+    - Vitamins — book p. 194 · PDF p. 508
+    - Minerals — book p. 202 · PDF p. 528
+    - Nutrition and Ageing — book p. 204 · PDF p. 533
+    - Obesity — book p. 206 · PDF p. 537
+    - Nutritional Support — book p. 212 · PDF p. 552
+    - Food Allergy and Food Intolerance — book p. 216 · PDF p. 563
+    - Alcohol — book p. 217 · PDF p. 565
+    - Bibliography — book p. 220 · PDF p. 569
+    - Significant websites — book p. 221 · PDF p. 570
+- **Section 3 Clinical practice** — PDF p. 571
+  - **11 Infectious diseases and tropical medicine** — book p. 222 · PDF p. 572
+    - Infection and Infectious Disease — book p. 222 · PDF p. 577
+    - Viral Infections — book p. 246 · PDF p. 641
+    - Transmissible Spongiform Encephalopathies (Prion Diseases) — book p. 267 · PDF p. 690
+    - Bacterial Infections — book p. 268 · PDF p. 691
+    - Fungal Infections — book p. 294 · PDF p. 757
+    - Protozoal Infections — book p. 297 · PDF p. 765
+    - Helminthic Infections — book p. 307 · PDF p. 790
+    - Arthropod Ectoparasites — book p. 316 · PDF p. 810
+  - **12 Sexually transmitted infections and human immunodeficiency virus** — book p. 317 · PDF p. 812
+    - Sexually Transmitted Infections — book p. 317 · PDF p. 813
+    - Human Immunodeficiency Virus and Acquired Immunodeficiency Syndrome — book p. 332 · PDF p. 850
+    - Bibliography — book p. 357 · PDF p. 910
+  - **13 Gastrointestinal disease** — book p. 357 · PDF p. 911
+    - Introduction — book p. 357 · PDF p. 913
+    - Clinical Approach to the Patient with Gastrointestinal Disease — book p. 359 · PDF p. 914
+    - The Mouth — book p. 363 · PDF p. 927
+    - The Salivary Glands — book p. 365 · PDF p. 931
+    - The Pharynx and Oesophagus — book p. 365 · PDF p. 932
+    - The Stomach and Duodenum — book p. 376 · PDF p. 961
+    - Acute and Chronic Gastrointestinal Bleeding — book p. 384 · PDF p. 981
+    - The Small Intestine — book p. 388 · PDF p. 991
+    - Inflammatory Bowel Disease — book p. 404 · PDF p. 1028
+    - The Colon and Rectum — book p. 415 · PDF p. 1055
+    - Diarrhoea — book p. 425 · PDF p. 1085
+    - Functional Gastrointestinal Disorders — book p. 428 · PDF p. 1090
+    - The Acute Abdomen — book p. 432 · PDF p. 1101
+    - The Peritoneum — book p. 435 · PDF p. 1110
+    - Bibliography — book p. 436 · PDF p. 1112
+    - Significant websites — book p. 436 · PDF p. 1113
+  - **14 Liver disease** — book p. 437 · PDF p. 1114
+    - Introduction — book p. 437 · PDF p. 1115
+    - Anatomy of the Liver and Biliary System — book p. 440 · PDF p. 1118
+    - Functions of the Liver — book p. 441 · PDF p. 1120
+    - Clinical Approach to the Patient with Liver Disease — book p. 443 · PDF p. 1126
+    - Jaundice — book p. 448 · PDF p. 1139
+    - Hepatitis — book p. 451 · PDF p. 1145
+    - Acute Hepatic Failure — book p. 462 · PDF p. 1172
+    - Autoimmune Hepatitis — book p. 463 · PDF p. 1176
+    - Drug-Induced Chronic Hepatitis — book p. 464 · PDF p. 1179
+    - Chronic Hepatitis of Unknown Cause — book p. 464 · PDF p. 1179
+    - Non-Alcoholic Fatty Liver Disease — book p. 465 · PDF p. 1179
+    - Cirrhosis — book p. 465 · PDF p. 1182
+    - Alcoholic Liver Disease — book p. 480 · PDF p. 1220
+    - Budd–Chiari Syndrome — book p. 482 · PDF p. 1225
+    - Hepatic Sinusoidal Obstruction Syndrome — book p. 482 · PDF p. 1227
+    - Fibropolycystic Diseases — book p. 483 · PDF p. 1227
+    - Liver Abscess — book p. 483 · PDF p. 1228
+    - Other Infections of the Liver — book p. 484 · PDF p. 1230
+    - Liver Disease in Pregnancy — book p. 485 · PDF p. 1233
+    - Liver Tumours — book p. 485 · PDF p. 1233
+    - Miscellaneous Conditions of the Liver — book p. 486 · PDF p. 1236
+    - Drugs and the Liver — book p. 487 · PDF p. 1238
+    - Bibliography — book p. 489 · PDF p. 1242
+  - **15 Biliary tract and pancreatic disease** — book p. 489 · PDF p. 1243
+    - The Gall Bladder and Biliary System — book p. 489 · PDF p. 1244
+    - The Pancreas — book p. 499 · PDF p. 1268
+  - **16 Haematological disease** — book p. 517 · PDF p. 1305
+    - The Red Cell — book p. 519 · PDF p. 1312
+    - The Spleen — book p. 552 · PDF p. 1393
+    - Blood Transfusion — book p. 553 · PDF p. 1396
+    - The White Cell — book p. 562 · PDF p. 1415
+    - Haemostasis and Thrombosis — book p. 564 · PDF p. 1420
+    - Bibliography — book p. 582 · PDF p. 1463
+    - Significant websites — book p. 583 · PDF p. 1464
+  - **17 Malignant disease** — book p. 583 · PDF p. 1465
+    - Cancer Treatment — book p. 594 · PDF p. 1491
+    - Acute Oncology — book p. 604 · PDF p. 1514
+    - Haematological Malignancies — book p. 606 · PDF p. 1521
+    - Common Solid Tumour Treatment — book p. 629 · PDF p. 1577
+  - **18 Rheumatic disease** — book p. 645 · PDF p. 1619
+    - Introduction — book p. 645 · PDF p. 1621
+    - Anatomy and Physiology of the Normal Joint — book p. 647 · PDF p. 1622
+    - Clinical Approach to the Patient with Rheumatic Disease — book p. 648 · PDF p. 1625
+    - Common Regional Musculoskeletal Problems — book p. 652 · PDF p. 1635
+    - Chronic Pain Syndromes — book p. 663 · PDF p. 1668
+    - Analgesic and Anti-Inflammatory Drugs for Musculoskeletal Problems — book p. 665 · PDF p. 1672
+    - Disorders of collagen — book p. 666 · PDF p. 1675
+    - Osteoarthritis — book p. 667 · PDF p. 1677
+    - Inflammatory Arthritis — book p. 671 · PDF p. 1688
+    - Rheumatoid arthritis — book p. 672 · PDF p. 1690
+    - Infections of Joints — book p. 690 · PDF p. 1734
+    - Autoimmune Rheumatic Diseases — book p. 692 · PDF p. 1740
+    - Systemic Inflammatory Vasculitis — book p. 699 · PDF p. 1758
+    - Arthritis in Children — book p. 702 · PDF p. 1766
+    - Rheumatological Problems Seen in Other Diseases — book p. 704 · PDF p. 1771
+    - Miscellaneous Arthropathies — book p. 705 · PDF p. 1774
+  - **19 Bone disease** — book p. 707 · PDF p. 1776
+    - Anatomy and Physiology of Bone — book p. 707 · PDF p. 1776
+    - Clinical Approach to the Patient with Bone Disease — book p. 708 · PDF p. 1782
+    - Osteoporosis — book p. 711 · PDF p. 1785
+    - Osteonecrosis — book p. 715 · PDF p. 1796
+    - Paget's Disease of Bone — book p. 715 · PDF p. 1796
+    - Rickets and Osteomalacia — book p. 717 · PDF p. 1799
+    - Bone Infections — book p. 718 · PDF p. 1802
+    - Neoplastic Disease Of Bone — book p. 718 · PDF p. 1803
+    - Other Bone Disorders — book p. 719 · PDF p. 1805
+    - Bibliography — book p. 719 · PDF p. 1805
+    - Significant websites — book p. 721 · PDF p. 1806
+  - **20 Kidney and urinary tract disease** — book p. 723 · PDF p. 1807
+    - Anatomy and Physiology of the Kidney and Urinary Tract — book p. 723 · PDF p. 1808
+    - Clinical Approach to the Patient with Kidney and Urinary Tract Disease — book p. 730 · PDF p. 1824
+    - The Glomerulus and Glomerular Disease — book p. 733 · PDF p. 1833
+    - Kidney Involvement in Other Diseases — book p. 749 · PDF p. 1874
+    - Hypertension and the Kidney — book p. 751 · PDF p. 1878
+    - Other Vascular Disorders of the Kidney — book p. 753 · PDF p. 1884
+    - Renal Calculi and Nephrocalcinosis — book p. 754 · PDF p. 1885
+    - Urinary Tract Obstruction — book p. 758 · PDF p. 1895
+    - Drugs and the Kidney — book p. 761 · PDF p. 1904
+    - Urinary Tract Infection — book p. 762 · PDF p. 1907
+    - Tubulointerstitial Nephritis — book p. 767 · PDF p. 1918
+    - Acute Kidney Injury — book p. 769 · PDF p. 1925
+    - Chronic Kidney Disease — book p. 774 · PDF p. 1938
+    - Cystic Renal Disease — book p. 789 · PDF p. 1974
+    - Tumours of the Kidney and Genitourinary Tract — book p. 791 · PDF p. 1978
+    - Diseases of the Prostate Gland — book p. 792 · PDF p. 1981
+    - The Urinary Tract in the Elderly — book p. 793 · PDF p. 1983
+    - Bibliography — book p. 796 · PDF p. 1985
+    - Significant websites — book p. 796 · PDF p. 1985
+  - **21 Neurological disease** — book p. 797 · PDF p. 1986
+    - Introduction — book p. 797 · PDF p. 1989
+    - Clinical Approach to the Patient with Neurological Disease — book p. 797 · PDF p. 1990
+    - Functional Neuroanatomy — book p. 798 · PDF p. 1996
+    - Cranial Nerves — book p. 802 · PDF p. 2003
+    - Motor Control Systems — book p. 811 · PDF p. 2028
+    - Lower Motor Neurone Lesions — book p. 815 · PDF p. 2039
+    - Sensory Pathways and Pain — book p. 815 · PDF p. 2041
+    - Bladder Control and Sexual Dysfunction — book p. 820 · PDF p. 2053
+    - Investigation of Neurological Disease — book p. 821 · PDF p. 2055
+    - Unconsciousness and Coma — book p. 825 · PDF p. 2065
+    - Stroke — book p. 829 · PDF p. 2077
+    - Intracranial haemorrhage — book p. 838 · PDF p. 2101
+    - Headache, Migraine and Facial Pain — book p. 841 · PDF p. 2110
+    - Epilepsy and Loss of Consciousness — book p. 846 · PDF p. 2122
+    - Movement Disorders — book p. 852 · PDF p. 2139
+    - Neuroinflammatory Disorders — book p. 857 · PDF p. 2153
+    - Nervous System Infection — book p. 862 · PDF p. 2165
+    - Brain Tumours — book p. 868 · PDF p. 2179
+    - Hydrocephalus — book p. 870 · PDF p. 2185
+    - Traumatic Brain Injury — book p. 871 · PDF p. 2187
+    - Spinal Cord Disease — book p. 872 · PDF p. 2190
+    - Neurodegenerative Diseases — book p. 874 · PDF p. 2196
+    - Congenital Disorders — book p. 880 · PDF p. 2212
+    - Neurogenetic Disorders — book p. 880 · PDF p. 2213
+    - Paraneoplastic Syndromes — book p. 881 · PDF p. 2216
+    - Peripheral Nerve Disease — book p. 881 · PDF p. 2216
+    - Muscle Diseases — book p. 888 · PDF p. 2234
+    - Bibliography — book p. 893 · PDF p. 2244
+    - Significant websites — book p. 893 · PDF p. 2244
+  - **22 Psychological medicine** — book p. 893 · PDF p. 2245
+    - Introduction — book p. 893 · PDF p. 2246
+    - Clinical Approach to the Patient with a Psychiatric Disorder — book p. 893 · PDF p. 2247
+    - Classification of Psychiatric Disorders — book p. 897 · PDF p. 2257
+    - Aetiology of Psychiatric Disorders — book p. 898 · PDF p. 2258
+    - Psychiatric Aspects of Physical Diseases — book p. 898 · PDF p. 2258
+    - The Sick Role and Illness Behaviour — book p. 899 · PDF p. 2261
+    - Functional Somatic Syndromes — book p. 899 · PDF p. 2261
+    - Somatoform Disorders — book p. 902 · PDF p. 2270
+    - Dissociative/Conversion Disorders — book p. 903 · PDF p. 2271
+    - Sleep Difficulties — book p. 904 · PDF p. 2275
+    - Mood (Affective) Disorders — book p. 906 · PDF p. 2279
+    - Suicide and Self-Harm — book p. 915 · PDF p. 2302
+    - Anxiety Disorders — book p. 915 · PDF p. 2305
+    - Alcohol Misuse and Dependence — book p. 920 · PDF p. 2316
+    - Drug Misuse and Dependence — book p. 922 · PDF p. 2323
+    - Schizophrenia — book p. 924 · PDF p. 2328
+    - Organic Mental Disorders — book p. 926 · PDF p. 2334
+    - Eating Disorders — book p. 927 · PDF p. 2337
+    - Sexual Disorders — book p. 928 · PDF p. 2341
+    - Personality Disorders — book p. 929 · PDF p. 2344
+    - Involuntary Detention or Commitment — book p. 929 · PDF p. 2346
+    - Mental Capacity Act — book p. 930 · PDF p. 2347
+    - Further reading — book p. 932 · PDF p. 2348
+    - Significant websites — book p. 932 · PDF p. 2348
+  - **23 Cardiovascular disease** — book p. 933 · PDF p. 2349
+    - Cardiac Arrhythmias — book p. 962 · PDF p. 2420
+    - Heart Failure — book p. 980 · PDF p. 2464
+    - Coronary Artery Disease — book p. 991 · PDF p. 2490
+    - Valvular Heart Disease — book p. 1006 · PDF p. 2525
+    - Infective Endocarditis — book p. 1017 · PDF p. 2553
+    - Congenital Heart Disease — book p. 1021 · PDF p. 2561
+    - Marfan Syndrome — book p. 1028 · PDF p. 2576
+    - Pulmonary Heart Disease — book p. 1029 · PDF p. 2579
+    - Myocardial and Endocardial Disease — book p. 1035 · PDF p. 2594
+    - Pericardial Disease — book p. 1042 · PDF p. 2613
+    - Systemic Hypertension — book p. 1046 · PDF p. 2622
+    - Peripheral Vascular Disease — book p. 1049 · PDF p. 2634
+    - Significant websites — book p. 1056 · PDF p. 2649
+  - **24 Respiratory disease** — book p. 1057 · PDF p. 2650
+    - Introduction — book p. 1057 · PDF p. 2652
+    - Anatomy of the Respiratory System — book p. 1059 · PDF p. 2653
+    - Physiology of the Respiratory System — book p. 1061 · PDF p. 2657
+    - Clinical Approach to the Patient with Respiratory Disease — book p. 1066 · PDF p. 2669
+    - Smoking — book p. 1074 · PDF p. 2689
+    - Diseases of the Upper Respiratory Tract — book p. 1075 · PDF p. 2693
+    - Diseases of the Lower Respiratory Tract — book p. 1079 · PDF p. 2702
+    - Asthma — book p. 1090 · PDF p. 2732
+    - Pneumonia — book p. 1100 · PDF p. 2755
+    - Tuberculosis — book p. 1106 · PDF p. 2770
+    - Diffuse Parenchymal Lung Diseases — book p. 1113 · PDF p. 2787
+    - Occupational Lung Disease — book p. 1125 · PDF p. 2813
+    - Lung Cysts — book p. 1127 · PDF p. 2818
+    - Tumours of the Respiratory Tract — book p. 1127 · PDF p. 2818
+    - Disorders of the Chest Wall and Pleura — book p. 1134 · PDF p. 2832
+    - Disorders of the Diaphragm — book p. 1137 · PDF p. 2839
+    - Mediastinal Lesions — book p. 1138 · PDF p. 2840
+    - Significant websites — book p. 1139 · PDF p. 2842
+  - **25 Critical care medicine** — book p. 1139 · PDF p. 2843
+    - Introduction — book p. 1139 · PDF p. 2843
+    - Clinical Approach to the Critically Ill Patient — book p. 1139 · PDF p. 2845
+    - Applied Cardiorespiratory Physiology — book p. 1142 · PDF p. 2850
+    - Disturbances of Acid–Base Balance — book p. 1149 · PDF p. 2870
+    - Shock, Sepsis and Acute Disturbances of Haemodynamic Function — book p. 1150 · PDF p. 2872
+    - Respiratory Failure — book p. 1161 · PDF p. 2899
+    - Acute Respiratory Distress Syndrome — book p. 1167 · PDF p. 2916
+    - Acute Kidney Injury — book p. 1169 · PDF p. 2921
+    - Neurocritical Care — book p. 1170 · PDF p. 2922
+    - Outcomes — book p. 1171 · PDF p. 2926
+    - Bibliography — book p. 1174 · PDF p. 2929
+    - Significant websites — book p. 1174 · PDF p. 2929
+  - **26 Endocrine disease** — book p. 1175 · PDF p. 2930
+    - Introduction — book p. 1175 · PDF p. 2933
+    - Clinical Approach to the Patient with Endocrine Disease — book p. 1175 · PDF p. 2933
+    - The Pituitary Gland and Hypothalamus — book p. 1182 · PDF p. 2949
+    - The Thyroid Axis — book p. 1199 · PDF p. 2987
+    - Reproduction and Sex — book p. 1212 · PDF p. 3018
+    - The Adrenal Axis — book p. 1224 · PDF p. 3046
+    - The Thirst Axis — book p. 1232 · PDF p. 3069
+    - Disorders of Calcium Metabolism — book p. 1235 · PDF p. 3077
+    - Other Endocrine Disorders — book p. 1239 · PDF p. 3087
+    - Bibliography — book p. 1241 · PDF p. 3092
+    - Significant websites — book p. 1241 · PDF p. 3092
+  - **27 Diabetes mellitus** — book p. 1241 · PDF p. 3093
+    - Introduction — book p. 1241 · PDF p. 3096
+    - Classification of Diabetes — book p. 1245 · PDF p. 3101
+    - Clinical Approach to the Patient with Diabetes — book p. 1250 · PDF p. 3113
+    - Management of Diabetes — book p. 1252 · PDF p. 3116
+    - Diabetic Metabolic Emergencies — book p. 1261 · PDF p. 3139
+    - Complications of Diabetes — book p. 1264 · PDF p. 3149
+    - Special Situations in Diabetes — book p. 1273 · PDF p. 3169
+    - Hypoglycaemia in the Non-Diabetic Patient — book p. 1275 · PDF p. 3173
+    - Significant websites — book p. 1276 · PDF p. 3176
+  - **28 Lipid and metabolic disorders** — book p. 1277 · PDF p. 3178
+    - Disorders of Lipid Metabolism — book p. 1277 · PDF p. 3178
+    - Inborn Errors of Carbohydrate Metabolism — book p. 1284 · PDF p. 3196
+    - Inborn Errors of Amino Acid Metabolism — book p. 1285 · PDF p. 3199
+    - Lysosomal Storage Diseases — book p. 1287 · PDF p. 3202
+    - Amyloidosis — book p. 1288 · PDF p. 3204
+    - The Porphyrias — book p. 1289 · PDF p. 3207
+    - Bibliography — book p. 1292 · PDF p. 3212
+    - Significant websites — book p. 1292 · PDF p. 3212
+  - **29 Women's health** — book p. 1293 · PDF p. 3213
+    - Introduction — book p. 1293 · PDF p. 3214
+    - The Life Course Approach — book p. 1293 · PDF p. 3215
+    - Miscarriage — book p. 1298 · PDF p. 3224
+    - Heavy Menstrual Bleeding — book p. 1299 · PDF p. 3227
+    - Abortion/Termination of Pregnancy — book p. 1300 · PDF p. 3230
+    - Urinary Incontinence — book p. 1301 · PDF p. 3231
+    - Domestic Abuse and Violence — book p. 1301 · PDF p. 3231
+    - Medical Problems in Pregnancy — book p. 1302 · PDF p. 3233
+    - Prescribing in Pregnancy — book p. 1309 · PDF p. 3254
+  - **30 Ear, nose and throat and eye disease** — book p. 1312 · PDF p. 3256
+    - Disorders of the Ear — book p. 1312 · PDF p. 3257
+    - Disorders of the Nose — book p. 1317 · PDF p. 3270
+    - Disorders of the Throat — book p. 1319 · PDF p. 3276
+    - Disorders of the Eye — book p. 1323 · PDF p. 3284
+  - **31 Skin disease** — book p. 1337 · PDF p. 3318
+    - Introduction — book p. 1337 · PDF p. 3320
+    - Structure and Function of the Skin — book p. 1337 · PDF p. 3320
+    - Clinical Approach to the Patient with Skin Disease — book p. 1339 · PDF p. 3324
+    - Infections — book p. 1341 · PDF p. 3326
+    - Papulo-Squamous/Inflammatory Rashes — book p. 1348 · PDF p. 3345
+    - Facial Rashes — book p. 1359 · PDF p. 3371
+    - Photodermatology — book p. 1361 · PDF p. 3377
+    - Erythroderma — book p. 1362 · PDF p. 3380
+    - Cutaneous Signs of Systemic Disease — book p. 1363 · PDF p. 3382
+    - Bullous Disease — book p. 1368 · PDF p. 3396
+    - Skin Tumours — book p. 1371 · PDF p. 3403
+    - Disorders of Blood Vessels and Lymphatics — book p. 1375 · PDF p. 3414
+    - Disorders of Collagen and Elastic Tissue — book p. 1378 · PDF p. 3420
+    - Disorders of Pigmentation — book p. 1378 · PDF p. 3422
+    - Disorders of the Nails — book p. 1379 · PDF p. 3425
+    - Disorders of Hair — book p. 1380 · PDF p. 3426
+    - Birth Marks/Neonatal Rashes — book p. 1381 · PDF p. 3430
+    - Drug Eruptions — book p. 1382 · PDF p. 3433
+    - Human Immunodeficiency Virus and the Skin — book p. 1384 · PDF p. 3438
+    - Principles of Topical Therapy — book p. 1385 · PDF p. 3441
+    - Bibliography — book p. 1385 · PDF p. 3442
+    - Significant Websites — book p. 1385 · PDF p. 3443
+- **Index** — PDF p. 3444
