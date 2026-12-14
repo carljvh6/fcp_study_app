@@ -83,7 +83,17 @@ async function openBook(slug: string, signal: AbortSignal): Promise<Loaded> {
   return { doc, source, aspect: first.height / first.width };
 }
 
-export default function PdfViewer({ slug, initialPage }: { slug: string; initialPage: number | null }) {
+export default function PdfViewer({
+  slug,
+  initialPage,
+  onPageChange,
+}: {
+  slug: string;
+  /** Page to open at; null for page 1; undefined while that's still being worked out. */
+  initialPage: number | null | undefined;
+  /** Called with the page in view, once the book is open at its first page and as you scroll. */
+  onPageChange?: (page: number) => void;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ slug: string; value?: Loaded; error?: string } | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -136,7 +146,7 @@ export default function PdfViewer({ slug, initialPage }: { slug: string; initial
   const opened = useRef<string | null>(null);
   useEffect(() => {
     const el = scroller.current;
-    if (!el || !book || !slot || opened.current === slug) return;
+    if (!el || !book || !slot || initialPage === undefined || opened.current === slug) return;
     opened.current = slug;
     const page = initialPage && initialPage >= 1 && initialPage <= numPages ? initialPage : 1;
     el.scrollTop = (page - 1) * slot;
@@ -160,6 +170,17 @@ export default function PdfViewer({ slug, initialPage }: { slug: string; initial
   }, [scrollTop, size.height, slot, numPages]);
 
   const currentPage = slot ? Math.min(numPages, Math.floor((scrollTop + size.height / 3) / slot) + 1) : 1;
+
+  // Report the page in view. Not before the book is open at its first page, which would report page 1.
+  const onPage = useRef(onPageChange);
+  useEffect(() => {
+    onPage.current = onPageChange;
+  }, [onPageChange]);
+  useEffect(() => {
+    if (book && numPages && opened.current === slug && scroller.current?.scrollTop === scrollTop) {
+      onPage.current?.(currentPage);
+    }
+  }, [book, numPages, slug, slot, scrollTop, currentPage]);
 
   const goTo = (page: number) => {
     const el = scroller.current;

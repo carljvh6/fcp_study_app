@@ -56,6 +56,8 @@ Node 20.9 or newer is needed.
   ```bash
   python3 scripts/build_textbook_index.py
   ```
+- **Chapters** (button above the reader) lists every chapter of the selected book, grouped by part and section: 505 in Harrison's, 31 in Kumar & Clark. Mark each chapter's importance (High, Medium, Low or None; click again to clear) and whether you've not started, are reading or have finished it. Filter by importance, status or title; a summary shows how many you've finished, overall and per importance. Clicking a chapter opens the reader at its first page. The lists are in `src/data/chapters.json`, made from the PDFs' bookmarks by `node scripts/build_chapter_lists.mjs` (titles and page numbers only).
+- **Last read**: while you read, the page you're on is saved (at most every 5 seconds, and when you leave). The Textbooks tab shows "Last read" for each book (chapter and page, click to go back), and a book opened without a `?page=` opens where you left off.
 
 ## Resources database
 
@@ -126,11 +128,13 @@ Everything you save is under `users/{uid}/` (the rules allow nothing else), writ
 | `state/player` | (one document) | `playlist`: the up-next queue in order (episode details + `addedAt`), `lastEpisodeId`, `rate`, `updatedAt` |
 | `uploads/{uploadId}` | resource you added | `kind` (file, link, podcast; missing means file), `status` (inbox, sorted; missing means sorted if it has topics), `sortedAt`, `topicIds`, `topics` (id, name, chapter, category; may be empty), `title`, `notes`, `containsPii`, `createdAt`, `updatedAt`; files: `fileName`, `contentType`, `size`, `storagePath`, `bucket`, `source` (file, camera); links and podcasts: `url`; podcasts: `podcastName`, `episodeName` |
 | `featureRequests/{id}` | idea for the app | `title`, `details`, `status` (open, done), `createdAt`, `doneAt`, `updatedAt` |
+| `chapterProgress/{bookSlug}__{chapterId}` | textbook chapter you've marked | `bookSlug`, `chapterId` (the chapter number), `importance` (high, medium, low, none; null until set), `status` (not_started, in_progress, finished), `updatedAt` |
+| `state/reader` | (one document) | `books`: per book slug, where you were: `page` (PDF page), `chapterId`, `at` (ISO) |
 | `episodes/{episodeKey}` | episode you've played | episode details, `positionSeconds` (where you stopped), `durationSeconds`, `finishedAt`, `updatedAt`. `episodeKey` is the episode id URI-encoded (ids contain a URL) |
 
 Positions are kept per episode (not just for the current one) because the player resumes any episode where you left it. While playing, your place is saved every 15 seconds and when you pause, finish, switch episode or hide the tab, so about four writes a minute of listening.
 
-The code is in `src/lib/firebase/firestore.ts` (setup, `users/{uid}` paths) and one `client.ts` per feature: `src/lib/reviews/`, `src/lib/priorities/`, `src/lib/history/`, `src/lib/playlist/`, `src/lib/uploads/`.
+The code is in `src/lib/firebase/firestore.ts` (setup, `users/{uid}` paths) and one `client.ts` per feature: `src/lib/reviews/`, `src/lib/priorities/`, `src/lib/history/`, `src/lib/playlist/`, `src/lib/uploads/`, `src/lib/chapters/`.
 
 ### One-time import of your local data
 

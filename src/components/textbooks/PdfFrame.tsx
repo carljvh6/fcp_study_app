@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { getReaderPosition, saveReaderPosition } from "@/lib/chapters/client";
+import { chapterAt } from "@/lib/chapters/data";
 import { logHistoryEvent } from "@/lib/history/client";
 
 // PDF.js is big: load it (and its worker) only here, in the browser.
@@ -14,6 +16,8 @@ const PdfViewer = dynamic(() => import("./PdfViewer"), {
 const MIN_HEIGHT = 320;
 /** main's bottom padding (py-6), so the page ends at the bottom of the window. */
 const BOTTOM_SPACE = 24;
+/** Where you are in a book is saved at most this often (and when you leave the page). */
+const SAVE_EVERY_MS = 5000;
 /** Read mode is remembered, so opening another page or book (or a search result) stays in it. */
 const READ_KEY = "textbook-read-mode";
 
@@ -46,6 +50,49 @@ export function PdfFrame({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [reading, setReading] = useState(false);
+
+  // Without a ?page, open where you were last time (undefined while that's being looked up).
+  const [resumePage, setResumePage] = useState<number | null | undefined>(page ?? undefined);
+  useEffect(() => {
+    if (page) return;
+    let cancelled = false;
+    void getReaderPosition(book).then((position) => {
+      if (!cancelled) setResumePage(position?.page ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [book, page]);
+
+  // Remember the page in view, throttled, and once more when leaving.
+  const pending = useRef<number | null>(null);
+  const saved = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flush = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    const p = pending.current;
+    if (p === null || p === saved.current) return;
+    saved.current = p;
+    saveReaderPosition(book, p, chapterAt(book, p)?.id ?? null);
+  }, [book]);
+  const onPageChange = useCallback(
+    (p: number) => {
+      pending.current = p;
+      if (!timer.current) timer.current = setTimeout(flush, SAVE_EVERY_MS);
+    },
+    [flush],
+  );
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      flush();
+    };
+  }, [flush]);
 
   // The frame is keyed on its URL, so this runs once per book and page opened.
   const logged = useRef(false);
@@ -139,7 +186,7 @@ export function PdfFrame({
             : "h-[calc(100dvh-16rem)] w-full overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
         }
       >
-        <PdfViewer slug={book} initialPage={page} />
+        <PdfViewer slug={book} initialPage={resumePage} onPageChange={onPageChange} />
       </div>
       {reading && (
         // Bottom right, clear of the reader's toolbar along the top. Faded until hovered.
