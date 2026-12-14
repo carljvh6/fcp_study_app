@@ -1,7 +1,9 @@
 "use client";
 
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { requestAccess, subscribeOwnRequest } from "@/lib/access/client";
+import { MAX_ACCESS_MESSAGE, ownerUid, type Access, type AccessRequest } from "@/lib/access/types";
 import { getAuth } from "@/lib/firebase/client";
 
 type AuthState = {
@@ -9,6 +11,8 @@ type AuthState = {
   user: User | null;
   /** True until Firebase has said whether someone is signed in. */
   loading: boolean;
+  /** What the user may do (owner, approved, pending, …). The app's tabs only render for owner and approved. */
+  access: Access;
   signOut: () => Promise<void>;
 };
 
@@ -21,16 +25,29 @@ export function useAuth(): AuthState {
   return value;
 }
 
+/** True for the owner (the Access tab and other owner-only things). */
+export const useIsOwner = () => useAuth().access.kind === "owner";
+
+/** Whether the signed-in user may read the textbooks (owner, or approved with "Can read textbooks"). */
+export function useCanReadBooks() {
+  const { access } = useAuth();
+  return access.kind === "owner" || (access.kind === "approved" && access.canReadBooks);
+}
+
 /**
- * Shows the app only to a signed-in user. Signed out, it shows a "Sign in with Google" screen.
- * If NEXT_PUBLIC_OWNER_UID is set, only that user gets in; anyone else sees "no access".
+ * Shows the app only to a signed-in user who may use it. Signed out, it shows "Sign in with
+ * Google". The owner (NEXT_PUBLIC_OWNER_UID) always gets in; anyone else gets in once the owner
+ * approves their access request (access/{uid} in Firestore, see src/lib/access/), and until then
+ * sees a "Request access" screen, then "pending" or "denied".
  *
  * This only hides the UI. Real protection is in the Firebase security rules, and the Next.js
- * server routes still need their own checks.
+ * server routes check the same thing (src/lib/firebase/admin.ts).
  */
 export function AuthGate({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // The signed-in user's own access request, tagged with whose it is (null request: none).
+  const [own, setOwn] = useState<{ uid: string; request: AccessRequest | null; error: string | null } | null>(null);
 
   useEffect(
     () =>
@@ -41,13 +58,34 @@ export function AuthGate({ children }: { children: ReactNode }) {
     [],
   );
 
-  const doSignOut = useCallback(() => signOut(getAuth()), []);
-  const value = useMemo(() => ({ user, loading, signOut: doSignOut }), [user, loading, doSignOut]);
+  const owner = ownerUid();
+  const isOwner = !!user && !!owner && user.uid === owner;
+  const uid = user?.uid ?? null;
 
-  const ownerUid = process.env.NEXT_PUBLIC_OWNER_UID;
+  useEffect(() => {
+    if (!uid || isOwner) return;
+    return subscribeOwnRequest(
+      uid,
+      (request) => setOwn({ uid, request, error: null }),
+      (err) => setOwn({ uid, request: null, error: err.message }),
+    );
+  }, [uid, isOwner]);
+
+  const access: Access = useMemo(() => {
+    if (!user) return { kind: "loading" };
+    if (isOwner) return { kind: "owner", canReadBooks: true };
+    if (!own || own.uid !== user.uid) return { kind: "loading" };
+    const r = own.request;
+    if (!r) return { kind: "none" };
+    if (r.status === "approved") return { kind: "approved", canReadBooks: r.canReadBooks, request: r };
+    return { kind: r.status, request: r };
+  }, [user, isOwner, own]);
+
+  const doSignOut = useCallback(() => signOut(getAuth()), []);
+  const value = useMemo(() => ({ user, loading, access, signOut: doSignOut }), [user, loading, access, doSignOut]);
 
   let content: ReactNode;
-  if (loading) {
+  if (loading || (user && access.kind === "loading")) {
     content = (
       <CenteredScreen>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading…</p>
@@ -55,23 +93,124 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   } else if (!user) {
     content = <SignInScreen />;
-  } else if (ownerUid && user.uid !== ownerUid) {
+  } else if (!owner) {
     content = (
-      <CenteredScreen>
-        <h1 className="text-lg font-semibold">This account doesn&apos;t have access</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Signed in as {user.email ?? user.displayName ?? user.uid}.
-        </p>
-        <button type="button" onClick={doSignOut} className={buttonClass}>
-          Sign out
-        </button>
-      </CenteredScreen>
+      <NoAccessScreen user={user} signOut={doSignOut} title="This app isn't set up yet">
+        No owner is configured (NEXT_PUBLIC_OWNER_UID).
+      </NoAccessScreen>
+    );
+  } else if (access.kind === "owner" || access.kind === "approved") {
+    content = children;
+  } else if (access.kind === "pending") {
+    content = (
+      <NoAccessScreen user={user} signOut={doSignOut} title="Your request is waiting">
+        You asked for access{access.request.requestedAt ? ` on ${new Date(access.request.requestedAt).toLocaleDateString()}` : ""}.
+        This page opens the app by itself once it&apos;s approved.
+      </NoAccessScreen>
+    );
+  } else if (access.kind === "denied" || access.kind === "revoked") {
+    content = (
+      <NoAccessScreen
+        user={user}
+        signOut={doSignOut}
+        title={access.kind === "denied" ? "Your request wasn't approved" : "Your access was removed"}
+      >
+        Ask the app&apos;s owner if you think this is a mistake.
+      </NoAccessScreen>
     );
   } else {
-    content = children;
+    content = <RequestAccessScreen user={user} signOut={doSignOut} loadError={own?.error ?? null} />;
   }
 
   return <AuthContext.Provider value={value}>{content}</AuthContext.Provider>;
+}
+
+function NoAccessScreen({
+  user,
+  signOut,
+  title,
+  children,
+}: {
+  user: User;
+  signOut: () => void;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <CenteredScreen>
+      <h1 className="text-lg font-semibold">{title}</h1>
+      <p className="max-w-md text-sm text-zinc-600 dark:text-zinc-300">{children}</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">Signed in as {user.email ?? user.displayName ?? user.uid}.</p>
+      <button type="button" onClick={signOut} className={buttonClass}>
+        Sign out
+      </button>
+    </CenteredScreen>
+  );
+}
+
+function RequestAccessScreen({ user, signOut, loadError }: { user: User; signOut: () => void; loadError: string | null }) {
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await requestAccess(user, message);
+      // The live subscription in AuthGate switches to the "waiting" screen.
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't send the request.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <CenteredScreen>
+      <h1 className="text-2xl font-semibold tracking-tight">FCP Study Buddy</h1>
+      <p className="max-w-md text-sm text-zinc-600 dark:text-zinc-300">
+        This is a private study app. Ask for access and the owner will let you in. You&apos;ll get your own private
+        space: your reviews, lists, history and uploads are only yours.
+      </p>
+      <form onSubmit={submit} className="flex w-full max-w-md flex-col gap-3 text-left">
+        <div className="flex items-center gap-3 rounded-md border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+          {user.photoURL && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.photoURL} alt="" width={32} height={32} referrerPolicy="no-referrer" className="h-8 w-8 rounded-full" />
+          )}
+          <div className="min-w-0">
+            <p className="truncate font-medium">{user.displayName ?? "Your Google account"}</p>
+            <p className="truncate text-zinc-500 dark:text-zinc-400">{user.email}</p>
+          </div>
+        </div>
+        <label className="text-sm font-medium">
+          Message <span className="font-normal text-zinc-500">(optional)</span>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            maxLength={MAX_ACCESS_MESSAGE}
+            rows={3}
+            placeholder="Who you are, e.g. “Thandi, FCP Part II 2027”"
+            className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-900"
+          />
+        </label>
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={busy}
+            className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 disabled:opacity-50"
+          >
+            {busy ? "Sending…" : "Request access"}
+          </button>
+          <button type="button" onClick={signOut} className={buttonClass}>
+            Sign out
+          </button>
+        </div>
+        {(error || loadError) && <p className="text-sm text-red-600 dark:text-red-400">{error ?? loadError}</p>}
+      </form>
+    </CenteredScreen>
+  );
 }
 
 const buttonClass =
