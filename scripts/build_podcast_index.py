@@ -74,6 +74,7 @@ def parse_items(xml_bytes):
         enclosure = it.find("enclosure")
         audio = (enclosure.get("url") if enclosure is not None else "") or ""
         link = (it.findtext("link") or "").strip() or audio.strip()
+        link = re.sub(r"[\s\u200b-\u200f\u2060\ufeff]+", "", link)  # stray spaces and invisible marks
         if not link.startswith("http"):
             continue  # the app needs a link to identify and play the episode
         desc = strip_html(it.findtext(ITUNES + "summary") or it.findtext("description") or "")

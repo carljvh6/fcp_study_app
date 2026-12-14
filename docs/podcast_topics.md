@@ -2469,7 +2469,7 @@ Feed: <https://feeds.redcircle.com/2c03e755-c428-4b8e-9150-95ef1ed2492b>
 | 2021-06-02 | [#87 Penicillin Allergy: 5 Pearls Segment](https://www.coreimpodcast.com/2021/06/02/5-pearls-on-penicillin-allergy/) | Allergy & immunology |
 | 2021-05-08 | [#86 Quality Improvement: Careers Series](https://www.coreimpodcast.com/2021/05/08/quality-improvement-careers-series/) | Ethics, communication & practice |
 | 2021-04-07 | [#85 Dual Antiplatelet Therapy: 5 Pearls Segment](https://www.coreimpodcast.com/2021/04/07/5-pearls-on-dual-antiplatelet-therapy/) | Haematology & oncology |
-| 2021-03-17 | [#84 Supporting Surrogates: At the Bedside Segment](https://www.coreimpodcast.com/2021/03/17/supporting-surrogates/ ‎) | — |
+| 2021-03-17 | [#84 Supporting Surrogates: At the Bedside Segment](https://www.coreimpodcast.com/2021/03/17/supporting-surrogates/) | — |
 | 2021-02-24 | [#83 Public Health: Careers Series](https://www.coreimpodcast.com/2021/02/24/public-health-careers-in-gim-series/) | Ethics, communication & practice |
 | 2021-01-13 | [#81 Treating Friends & Family: At the Bedside Segment](https://www.coreimpodcast.com/2021/01/13/treating-friends-family/) | — |
 | 2020-12-27 | [#80 Medical Education Paths: Careers Series](https://www.coreimpodcast.com/2020/12/27/medical-education-paths-careers-series/) | Ethics, communication & practice |
