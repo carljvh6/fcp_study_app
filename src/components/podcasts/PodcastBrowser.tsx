@@ -1,24 +1,44 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { setEpisodeTopics, useEpisodeTopicTags } from "@/lib/podcasts/topic-tags";
 import type { PodcastEpisode, PodcastShow } from "@/lib/podcasts/types";
+import type { EpisodeRef } from "@/lib/playlist/types";
+import type { UploadTopic } from "@/lib/uploads/types";
+import { inputClass, TopicPicker } from "@/components/uploads/shared";
 import { usePlayer } from "./PlayerProvider";
 import { PlaylistButtons } from "./PlaylistButtons";
 
 const PAGE = 100;
+/** Tag filter value for the episodes you've given topics yourself. */
+const MINE = "__mine";
 
 export function PodcastBrowser({
   shows,
   episodes,
+  topics,
 }: {
   shows: PodcastShow[];
   episodes: PodcastEpisode[];
+  /** Every syllabus topic, for tagging episodes yourself. */
+  topics: UploadTopic[];
 }) {
   const { current, playing, play, toggle } = usePlayer();
   const [query, setQuery] = useState("");
   const [show, setShow] = useState("all");
   const [tag, setTag] = useState("all");
   const [limit, setLimit] = useState(PAGE);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const { data: myTags } = useEpisodeTopicTags();
+  const mine = (id: string) => myTags?.get(id) ?? [];
+
+  const saveTopics = (episode: EpisodeRef, chosen: UploadTopic[]) => {
+    setSaveError(null);
+    setEpisodeTopics(episode, chosen).catch((err: unknown) =>
+      setSaveError(err instanceof Error ? err.message : "Couldn't save the topics."),
+    );
+  };
 
   const showName = useMemo(() => new Map(shows.map((s) => [s.slug, s.name])), [shows]);
   const tagCounts = useMemo(() => {
@@ -34,11 +54,14 @@ export function PodcastBrowser({
         .filter(
           (e) =>
             (show === "all" || e.show === show) &&
-            (tag === "all" || e.tags.includes(tag)) &&
-            (!q || e.title.toLowerCase().includes(q) || e.tags.some((t) => t.toLowerCase().includes(q))),
+            (tag === "all" || (tag === MINE ? (myTags?.get(e.id)?.length ?? 0) > 0 : e.tags.includes(tag))) &&
+            (!q ||
+              e.title.toLowerCase().includes(q) ||
+              e.tags.some((t) => t.toLowerCase().includes(q)) ||
+              (myTags?.get(e.id) ?? []).some((t) => t.name.toLowerCase().includes(q))),
         )
         .sort((a, b) => b.date.localeCompare(a.date)),
-    [episodes, show, tag, q],
+    [episodes, show, tag, q, myTags],
   );
 
   const reset = () => setLimit(PAGE);
@@ -85,6 +108,7 @@ export function PodcastBrowser({
           className={selectClass}
         >
           <option value="all">All topics</option>
+          <option value={MINE}>Tagged by you ({myTags?.size ?? 0})</option>
           {tagCounts.map(([t, n]) => (
             <option key={t} value={t}>
               {t} ({n})
@@ -96,6 +120,7 @@ export function PodcastBrowser({
       <p className="text-xs text-zinc-500">
         {filtered.length} episode{filtered.length === 1 ? "" : "s"}
       </p>
+      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
 
       <ul className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
         {filtered.slice(0, limit).map((e) => {
@@ -134,7 +159,34 @@ export function PodcastBrowser({
                       {t}
                     </button>
                   ))}
+                  {mine(e.id).map((t) => (
+                    <span
+                      key={t.id}
+                      title={`${t.chapter} · tagged by you`}
+                      className="rounded-full bg-teal-50 px-2 py-0.5 text-teal-900 dark:bg-teal-950 dark:text-teal-200"
+                    >
+                      {t.name}
+                    </span>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setEditing(editing === e.id ? null : e.id)}
+                    aria-expanded={editing === e.id}
+                    className="rounded-full border border-dashed border-teal-500 px-2 py-0.5 text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950"
+                  >
+                    {editing === e.id ? "Done" : mine(e.id).length ? "Edit topics" : "＋ Topic"}
+                  </button>
                 </p>
+                {editing === e.id && (
+                  <div className="mt-2 max-w-xl">
+                    <TopicPicker
+                      topics={topics}
+                      chosen={mine(e.id)}
+                      onChange={(chosen) => saveTopics(episode, chosen)}
+                      inputClass={inputClass}
+                    />
+                  </div>
+                )}
                 <PlaylistButtons episode={episode} className="mt-1.5" />
               </div>
             </li>

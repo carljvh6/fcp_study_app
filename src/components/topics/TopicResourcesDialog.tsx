@@ -7,11 +7,12 @@ import { addSyllabusEntry } from "@/lib/priorities/client";
 import type { ActionResult } from "@/lib/priorities/types";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
 import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
+import { useTaggedEpisodes } from "@/lib/podcasts/topic-tags";
 import { TopicReviews } from "./TopicReviews";
 import { logHistoryEvent } from "@/lib/history/client";
 import type { ListPosition } from "@/lib/priorities/types";
 import type { GroupKind } from "@/lib/syllabus/types";
-import type { TextbookRef, TopicResources } from "@/lib/resources/types";
+import type { PodcastRef, TextbookRef, TopicResources } from "@/lib/resources/types";
 
 export type SelectedEntry = {
   /** Bullet text as written in the syllabus. */
@@ -297,15 +298,26 @@ function TextbookSection({ refs }: { refs: TextbookRef[] }) {
 function PodcastSection({ resources }: { resources: TopicResources }) {
   const { current, playing, play, toggle } = usePlayer();
   const [showAll, setShowAll] = useState(false);
-  const episodes = showAll ? resources.podcasts : resources.podcasts.slice(0, PODCASTS_SHOWN);
+  const { data: tagged } = useTaggedEpisodes(resources.id);
+  // Episodes you tagged with this topic come first; an automatic match for the same episode is dropped.
+  const mine: PodcastRef[] = (tagged ?? []).map((e) => ({ ...e, matchedTerm: "" }));
+  const mineIds = new Set(mine.map((e) => e.id));
+  const all = [...mine, ...resources.podcasts.filter((e) => !mineIds.has(e.id))];
+  const episodes = showAll ? all : all.slice(0, PODCASTS_SHOWN);
 
   return (
     <section>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-        Podcast episodes ({resources.podcasts.length})
+        Podcast episodes ({all.length})
       </h3>
-      {resources.podcasts.length === 0 ? (
-        <p className="text-sm text-zinc-500">No episode titles in the index mention this topic.</p>
+      {all.length === 0 ? (
+        <p className="text-sm text-zinc-500">
+          No episode titles in the index mention this topic. You can tag episodes with it in the{" "}
+          <Link href="/podcasts" className="font-medium text-teal-700 hover:underline dark:text-teal-300">
+            Podcasts
+          </Link>{" "}
+          tab.
+        </p>
       ) : (
         <ul className="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
           {episodes.map((e) => {
@@ -333,7 +345,7 @@ function PodcastSection({ resources }: { resources: TopicResources }) {
                     {e.title}
                   </a>
                   <div className="text-xs text-zinc-500">
-                    {e.showName} · {e.date} · matched “{e.matchedTerm}”
+                    {e.showName} · {e.date} · {mineIds.has(e.id) ? "tagged by you" : `matched “${e.matchedTerm}”`}
                   </div>
                   {e.show && (
                     <PlaylistButtons
@@ -347,13 +359,13 @@ function PodcastSection({ resources }: { resources: TopicResources }) {
           })}
         </ul>
       )}
-      {resources.podcasts.length > PODCASTS_SHOWN && (
+      {all.length > PODCASTS_SHOWN && (
         <button
           type="button"
           onClick={() => setShowAll((s) => !s)}
           className="mt-2 text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
         >
-          {showAll ? "Show fewer" : `Show all ${resources.podcasts.length} episodes`}
+          {showAll ? "Show fewer" : `Show all ${all.length} episodes`}
         </button>
       )}
     </section>
