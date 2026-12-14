@@ -14,7 +14,7 @@ Then rebuild the topic links: python3 scripts/build_resources_db.py
 
 Usage: python3 scripts/build_podcast_index.py "Show name=https://feed.url" ...
 """
-import datetime, html, os, re, sys, urllib.error, urllib.request, xml.etree.ElementTree as ET
+import datetime, html, os, re, subprocess, sys, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,9 +47,9 @@ ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (FCP study app podcast index)"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+    # curl rather than urllib: python.org builds of Python on macOS often can't verify TLS certificates.
+    return subprocess.run(["curl", "-sSfL", "--max-time", "60", "-A", "Mozilla/5.0 (FCP study app podcast index)", url],
+                          check=True, capture_output=True).stdout
 
 
 def strip_html(s):
@@ -93,7 +93,7 @@ def episodes(feed_url):
         sep = "&" if "?" in feed_url else "?"
         try:
             more, _ = parse_items(fetch(f"{feed_url}{sep}paged={page}"))
-        except (OSError, ET.ParseError):  # URLError and HTTPError are OSErrors
+        except (subprocess.CalledProcessError, ET.ParseError):
             break
         new = [e for e in more if e[2] not in seen]
         if not new:
@@ -101,8 +101,16 @@ def episodes(feed_url):
         seen.update(e[2] for e in new)
         items += new
         page += 1
-    items.sort(key=lambda e: e[0], reverse=True)
-    return items
+    # Feeds repeat episodes (reruns, re-posts): keep the first of each link, and of each date + title.
+    unique, keys = [], set()
+    for e in items:
+        key2 = (e[0], e[1].lower())
+        if e[2] in keys or key2 in keys:
+            continue
+        keys.update((e[2], key2))
+        unique.append(e)
+    unique.sort(key=lambda e: e[0], reverse=True)
+    return unique
 
 
 def md_escape(s):
