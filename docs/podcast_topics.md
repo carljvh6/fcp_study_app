@@ -1,6 +1,6 @@
 # Podcast episodes by topic
 
-> Every episode of The Curbsiders, The Clinical Problem Solvers (CPSolvers) and CardioNerds, taken from each podcast’s public RSS feed (for The Curbsiders, whose feed stops at 500 episodes, from its Audioboom channel listing). Newest first.
+> Every episode of each podcast below, taken from its public RSS feed (for The Curbsiders, whose feed stops at 500 episodes, from its Audioboom channel listing). Newest first. To add or refresh a show, run `python3 scripts/build_podcast_index.py "Show name=feed URL"`, then `python3 scripts/build_resources_db.py`.
 >
 > **Tags** are assigned automatically from keywords in the episode title (or, if the title has none, the start of the show notes). They follow the systems of the FCP(SA) Part II syllabus, plus a few cross-cutting tags such as *Clinical reasoning & cases* and *Ethics, communication & practice*. Treat them as a guide: a keyword match can miss or mislabel an episode.
 

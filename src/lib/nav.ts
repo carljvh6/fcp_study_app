@@ -29,7 +29,7 @@ export const navTabs: NavTab[] = [
   {
     href: "/podcasts",
     label: "Podcasts",
-    description: "Curbsiders, CPSolvers and CardioNerds episodes, by topic, with a player",
+    description: "Internal medicine, critical care and emergency medicine podcast episodes, by topic, with a player",
   },
   {
     href: "/playlist",
