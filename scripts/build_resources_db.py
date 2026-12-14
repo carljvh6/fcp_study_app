@@ -380,6 +380,16 @@ def terms_for(name):
     return sorted(terms, key=lambda t: (-len(t), t))  # longest first; ties alphabetical, so runs are reproducible
 
 
+# Acronyms that are also everyday words ("All things phosphate", "Top Ten", "Bowel Prep"):
+# these match only when written with at least two capitals, as in ALL, PrEP or PE.
+WORD_ACRONYMS = {"all", "ten", "cap", "prep", "pad", "pe", "af"}
+
+
+def written_as_acronym(term, title):
+    return any(sum(c.isupper() for c in m.group(0)) >= 2
+               for m in re.finditer(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", title, re.I))
+
+
 def match_podcasts(topics, episodes):
     norm_titles = [" " + norm(e["title"]) + " " for e in episodes]
     pairs = []
@@ -389,6 +399,8 @@ def match_podcasts(topics, episodes):
             # Very short terms (acronyms) must match exactly as words; longer ones may be plural.
             for ei, title in enumerate(norm_titles):
                 if needle in title or (len(term) >= 5 and f" {term}s " in title):
+                    if term in WORD_ACRONYMS and not written_as_acronym(term, episodes[ei]["title"]):
+                        continue
                     pairs.append((ti, ei, term))
     seen, out = set(), []
     for ti, ei, term in pairs:

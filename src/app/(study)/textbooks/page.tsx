@@ -9,7 +9,7 @@ import { PdfFrame } from "@/components/textbooks/PdfFrame";
 import { SearchIndexDownload } from "@/components/textbooks/SearchIndexDownload";
 import { TextbookSearch } from "@/components/textbooks/TextbookSearch";
 import { bookChapterFor } from "@/lib/resources/reference";
-import { findTextbook, TEXTBOOKS } from "@/lib/textbooks";
+import { DEFAULT_TEXTBOOK, findTextbook, TEXTBOOKS } from "@/lib/textbooks";
 
 export const metadata: Metadata = {
   title: "Textbooks",
@@ -20,7 +20,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   const requestedSlug = Array.isArray(requested) ? requested[0] : requested;
   // Older links used slugs made from the PDF's file name; findTextbook still understands them.
   const found = findTextbook(requestedSlug);
-  const current = found ?? TEXTBOOKS[0];
+  const current = found ?? DEFAULT_TEXTBOOK;
   // ?page= opens the book at that page (the PDF's own page number, not the printed one).
   const page = Number(Array.isArray(rawPage) ? rawPage[0] : rawPage);
   const openedPage = found && Number.isInteger(page) && page > 0 ? page : null;

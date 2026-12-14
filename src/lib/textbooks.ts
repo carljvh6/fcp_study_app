@@ -34,6 +34,9 @@ export const TEXTBOOKS: readonly Textbook[] = [
   },
 ];
 
+/** The book the Textbooks tab opens when no book is asked for. */
+export const DEFAULT_TEXTBOOK: Textbook = TEXTBOOKS.find((b) => b.slug === "kumar-clark-9e") ?? TEXTBOOKS[0];
+
 /** The folder in the Storage bucket that holds the PDFs. */
 export const BOOKS_FOLDER = "books";
 

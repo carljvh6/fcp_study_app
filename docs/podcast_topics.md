@@ -1,6 +1,6 @@
 # Podcast episodes by topic
 
-> Every episode of The Curbsiders, The Clinical Problem Solvers (CPSolvers) and CardioNerds, taken from each podcast’s public RSS feed (for The Curbsiders, whose feed stops at 500 episodes, from its Audioboom channel listing). Newest first.
+> Every episode of each podcast below, taken from its public RSS feed (for The Curbsiders, whose feed stops at 500 episodes, from its Audioboom channel listing). Newest first. To add or refresh a show, run `python3 scripts/build_podcast_index.py "Show name=feed URL"`, then `python3 scripts/build_resources_db.py`.
 >
 > **Tags** are assigned automatically from keywords in the episode title (or, if the title has none, the start of the show notes). They follow the systems of the FCP(SA) Part II syllabus, plus a few cross-cutting tags such as *Clinical reasoning & cases* and *Ethics, communication & practice*. Treat them as a guide: a keyword match can miss or mislabel an episode.
 
@@ -9,8 +9,13 @@
 | The Curbsiders | 631 | 2016-02-17 – 2026-12-07 |
 | The Clinical Problem Solvers (CPSolvers) | 474 | 2018-12-09 – 2026-12-05 |
 | CardioNerds | 480 | 2019-12-09 – 2026-12-10 |
+| The Internet Book of Critical Care (IBCC) | 136 | 2018-09-06 – 2023-05-13 |
+| EMCrit | 129 | 2009-03-01 – 2026-12-12 |
+| Emergency Medicine Cases (EM Cases) | 407 | 2010-03-09 – 2026-12-01 |
+| Core IM | 227 | 2017-10-13 – 2026-12-09 |
+| St Emlyn's | 303 | 2014-06-02 – 2026-12-08 |
 
-Retrieved: 2026-12-10
+Retrieved: 2026-12-14
 
 ## The Curbsiders
 
@@ -762,7 +767,7 @@ Feed: <https://clinicalproblemsolving.com/category/episodes/feed/>
 | 2025-02-21 | [Episode 380: Schema Episode – Neuropathy](https://clinicalproblemsolving.com/2025/02/21/episode-380-schema-episode-neuropathy/) | Neurology, Clinical reasoning & cases |
 | 2025-02-14 | [Episode 379: Neurology VMR – Double Vision for One Day](https://clinicalproblemsolving.com/2025/02/14/episode-379-neurology-vmr-double-vision-for-one-day/) | Neurology, Clinical reasoning & cases |
 | 2025-02-11 | [Episode 378 – #IDLove – Staph Bacteremia](https://clinicalproblemsolving.com/2025/02/11/idlove-staph-bacteremia/) | Infectious diseases |
-| 2025-02-07 | [Episode 377 – Spaced Learning Series – Cachexia & Irregular Eye Movements](https://clinicalproblemsolving.com/2025/02/07/episode-377-spaced-learning-series-cachexia-irregular-eye-movements/) | Gastroenterology & hepatology, Endocrinology & metabolism, Rheumatology & musculoskeletal |
+| 2025-02-07 | [Episode 377 – Spaced Learning Series – Cachexia & Irregular Eye Movements](https://clinicalproblemsolving.com/2025/02/07/episode-377-spaced-learning-series-cachexia-irregular-eye-movements/) | Gastroenterology & hepatology, Endocrinology & metabolism, Haematology & oncology |
 | 2025-02-03 | [Episode 376 – RLR – The Same Start but a different end](https://clinicalproblemsolving.com/2025/02/03/episode-376-rlr-the-same-start-but-a-different-end/) | Clinical reasoning & cases |
 | 2025-01-30 | [Episode 375 – Clinical Unknown Series – Mark presented a case to Debora and Noah](https://clinicalproblemsolving.com/2025/01/30/episode-375-clinical-unknown-series-in-the-first-case-of-the-year-mark-presented-a-case-to-deb-and-noah/) | Clinical reasoning & cases |
 | 2025-01-23 | [Episode 374: WDx #34: It’s Not a Meritocracy](https://clinicalproblemsolving.com/2025/01/23/episode-374-wdx-34-its-not-a-meritocracy/) | Women's & men's health, Ethics, communication & practice, Perioperative & hospital medicine |
@@ -819,7 +824,7 @@ Feed: <https://clinicalproblemsolving.com/category/episodes/feed/>
 | 2024-03-19 | [Episode 325: Rafael Medina Subspecialty Series – Facial Swelling](https://clinicalproblemsolving.com/2024/03/19/episode-325-rafael-medina-subspecialty-series-facial-swelling/) | Ethics, communication & practice, Clinical reasoning & cases |
 | 2024-03-13 | [Episode 324: Schema Episode – Joint Pain](https://clinicalproblemsolving.com/2024/03/13/episode-324-schema-episode-joint-pain/) | Rheumatology & musculoskeletal, Clinical reasoning & cases |
 | 2024-03-07 | [Episode 323: Neurology VMR – Visual Hallucinations](https://clinicalproblemsolving.com/2024/03/07/episode-323-neurology-vmr-hallucinations/) | Neurology, Clinical reasoning & cases |
-| 2024-03-04 | [Episode 322: Antiracism in Medicine – Episode 24 – Leveraging Narrative Medicine to Cultivate Antiracist Praxis](https://clinicalproblemsolving.com/2024/03/04/episode-322-antiracism-in-medicine-episode-24-leveraging-narrative-medicine-to-cultivate-antiracist-praxis/) | Ethics, communication & practice |
+| 2024-03-04 | [Episode 322: Antiracism in Medicine – Episode 24 – Leveraging Narrative Medicine to Cultivate Antiracist Praxis](https://clinicalproblemsolving.com/2024/03/04/episode-322-antiracism-in-medicine-episode-24-leveraging-narrative-medicine-to-cultivate-antiracist-praxis/) | Geriatrics, Ethics, communication & practice |
 | 2024-02-28 | [Episode 321: Spaced Learning Series – AKI, Eosinophilia and Organomegaly](https://clinicalproblemsolving.com/2024/02/28/episode-321-spaced-learning-series-aki-eosinophilia-and-organomegaly/) | Nephrology, fluids & electrolytes, Allergy & immunology |
 | 2024-02-15 | [Episode 320: WDx #27: “There is No Innocent Eye”](https://clinicalproblemsolving.com/2024/02/15/episode-320-wdx-27-there-is-no-innocent-eye/) | Ethics, communication & practice |
 | 2024-02-05 | [Episode 319 – RLR – Profound Fatigue](https://clinicalproblemsolving.com/2024/02/05/episode-319-rlr-profound-fatigue/) | Clinical reasoning & cases |
@@ -1617,3 +1622,1240 @@ Feed: <https://www.cardionerds.com/feed/podcast/>
 | 2019-12-11 | [2. Imaging and TAVR for Aortic Stenosis with Drs. Sneha Vakamudi and Rani Hasan​](https://www.cardionerds.com/aortic-stenosis-pulse-check-cn_002/) | Cardiology |
 | 2019-12-11 | [1. Aortic Stenosis: Case Discussion](https://www.cardionerds.com/1-aortic-stenosis-part-1-case-discussion%e2%80%8b/) | Cardiology, Clinical reasoning & cases |
 | 2019-12-09 | [0. Introducing The CardioNerds](https://www.cardionerds.com/introducing-the-cardionerds-cn001/) | Cardiology |
+
+## The Internet Book of Critical Care (IBCC)
+
+Feed: <https://ibccpodcast.libsyn.com/rss>
+
+| Date | Episode | Tags |
+|---|---|---|
+| 2023-05-13 | [IBCC Episode 128 - ABG, VBG and Pulse Oximetry](https://ibccpodcast.libsyn.com/ibcc-episode-128-abg-vbg-and-pulse-oximetry) | Respiratory, Gastroenterology & hepatology |
+| 2023-04-28 | [IBCC Episode 127 - Spontaneous Bacterial Peritonitis (SBP)](https://ibccpodcast.libsyn.com/ibcc-episode-127-spontaneous-bacterial-peritonitis-sbp) | Infectious diseases |
+| 2022-12-02 | [IBCC Episode 126 - Myocardial Ischemia](https://ibccpodcast.libsyn.com/ibcc-episode-126-myocardial-ischemia) | Cardiology |
+| 2022-08-02 | [IBCC Episode 125 - Left Ventricular Outflow Tract Obstruction](https://ibccpodcast.libsyn.com/ibcc-episode-125-left-ventricular-outflow-tract-obstruction) | Cardiology |
+| 2022-04-09 | [IBCC Episode 124- Neuroprognostication After Cardiac Death](https://ibccpodcast.libsyn.com/ibcc-episode-124-neuroprognostication-after-cardiac-death) | Cardiology, Neurology |
+| 2022-03-07 | [IBCC Episode 123 - Respiratory Alkalosis](https://ibccpodcast.libsyn.com/ibcc-ep-123-respiratory-alkalosis) | Respiratory, Nephrology, fluids & electrolytes |
+| 2022-03-01 | [IBCC Episode 122 - Respiratory Acidosis](https://ibccpodcast.libsyn.com/ibcc-episode-122-respiratory-acidosis) | Respiratory, Nephrology, fluids & electrolytes |
+| 2022-02-21 | [IBCC Episode 121 - Pneumocystis Jiroveci Pneumonia](https://ibccpodcast.libsyn.com/ibcc-episode-121-pneumocystis-jiroveci-pneumonia) | Respiratory, Infectious diseases |
+| 2021-12-15 | [IBCC Episode 120 - Tamponade](https://ibccpodcast.libsyn.com/ibcc-episode-120-tamponade) | Cardiology |
+| 2021-12-01 | [IBCC Episode 119 - Sympathomimetic Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-119-sympathomimetic-toxicity) | Psychiatry & substance use, Emergency & critical care |
+| 2021-10-28 | [IBCC Episode 118 - Necrotising Fasciitis](https://ibccpodcast.libsyn.com/ibcc-episode-118-necrotising-fasciitis) | Infectious diseases, Dermatology, Perioperative & hospital medicine |
+| 2021-10-25 | [IBCC Episode 117- SCAPE](https://ibccpodcast.libsyn.com/ibcc-episode-117-scape) | Respiratory, Nephrology, fluids & electrolytes, Dermatology |
+| 2021-08-16 | [IBCC Episode 116 - Hepatorenal Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-116-hepatorenal-syndrome) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes |
+| 2021-06-29 | [IBCC Episode 115 - Invasive Candidiasis](https://ibccpodcast.libsyn.com/ibcc-episode-115-invasive-candidiasis) | Infectious diseases |
+| 2021-06-21 | [IBCC Episode 114 - Atrial Fibrillation](https://ibccpodcast.libsyn.com/ibcc-episode-114-atrial-fibrillation) | Cardiology |
+| 2021-06-03 | [IBCC Episode 113 - Sodium Channel Blocker Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-113-sodium-channel-blocker-toxicity) | Nephrology, fluids & electrolytes |
+| 2021-05-10 | [IBCC Episode 112 - Valproic Acid Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-112-valproic-acid-toxicity) | — |
+| 2021-03-11 | [IBCC COVID-19 Update #8](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-8) | Infectious diseases |
+| 2021-02-19 | [IBCC Episode 111- Purpura Fulminans](https://ibccpodcast.libsyn.com/ibcc-episode-111-purpura-fulminans) | Cardiology, Haematology & oncology, Nutrition & lifestyle |
+| 2021-01-18 | [IBCC Episode 110 - Disseminated Intravascular Coagulation](https://ibccpodcast.libsyn.com/ibcc-episode-110-disseminated-intravascular-coagulation) | Cardiology, Haematology & oncology |
+| 2021-01-14 | [IBCC Episode 109 - Lithium Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-109-lithium-toxicity) | Nephrology, fluids & electrolytes |
+| 2020-12-23 | [IBCC Episode 108 - Toxic Shock Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-108-toxic-shock-syndrome) | Cardiology, Emergency & critical care |
+| 2020-12-15 | [IBCC Episode 107 - BRASH Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-107-brash-syndrome) | Dermatology |
+| 2020-12-11 | [IBCC Episode 106 - Massive Transfusion Protocol](https://ibccpodcast.libsyn.com/ibcc-episode-106-massive-transfusion-protocol) | Haematology & oncology |
+| 2020-12-04 | [IBCC COVID-19 Update #7](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-7) | Infectious diseases |
+| 2020-12-01 | [IBCC Episode 105 - Ventilator Associated Pneumonia](https://ibccpodcast.libsyn.com/ibcc-episode-105-ventilator-associated-pneumonia) | Respiratory, Infectious diseases, Emergency & critical care |
+| 2020-11-28 | [IBCC Episode 104 - Hemophagocytic LymphoHistiocytosis (HLH)](https://ibccpodcast.libsyn.com/ibcc-episode-104-hemophagocytic-lymphohistiocytosis-hlh) | Haematology & oncology |
+| 2020-11-16 | [IBCC Episode 103 - Gastrointestinal hypomotility in critical care](https://ibccpodcast.libsyn.com/ibcc-episode-103-gastrointestinal-hypomotility-in-critical-care) | Gastroenterology & hepatology, Emergency & critical care |
+| 2020-10-23 | [IBCC Episode 102 - Cerebral Venous Thrombosis](https://ibccpodcast.libsyn.com/ibcc-episode-102-cerebral-venous-thrombosis) | Haematology & oncology |
+| 2020-10-19 | [IBCC Episode 101 - Stress Hyperglycemia in the ICU](https://ibccpodcast.libsyn.com/ibcc-episode-101-stress-hyperglycemia-in-the-icu) | Endocrinology & metabolism, Emergency & critical care |
+| 2020-10-16 | [IBCC Episode 100 - Wernicke encephalopathy](https://ibccpodcast.libsyn.com/ibcc-episode-100-wernicke-encephalopathy) | Neurology |
+| 2020-10-13 | [IBCC Episode 99 - Hypertriglyceridemic Pancreatitis](https://ibccpodcast.libsyn.com/ibcc-episode-99-hypertriglyceridemic-pancreatitis) | Gastroenterology & hepatology, Endocrinology & metabolism |
+| 2020-09-14 | [IBCC Episode 98 - Antifungal Agents](https://ibccpodcast.libsyn.com/ibcc-episode-98-antifungal-agents) | Infectious diseases |
+| 2020-09-12 | [IBCC Episode 97 - Nausea & antiemetics](https://ibccpodcast.libsyn.com/ibcc-episode-97-nausea-antiemetics) | Emergency & critical care, Clinical reasoning & cases |
+| 2020-08-28 | [IBCC Episode 96 - Analgesia for the critically ill patient](https://ibccpodcast.libsyn.com/ibcc-episode-96-analgesia-for-the-critically-ill-patient) | — |
+| 2020-08-08 | [IBCC Episode 95 - Inhaled Pulmonary Vasodilators](https://ibccpodcast.libsyn.com/ibcc-episode-95-inhaled-pulmonary-vasodilators) | Respiratory |
+| 2020-08-06 | [IBCC Episode 94 - Hyperosmolar Hyperglycemic State](https://ibccpodcast.libsyn.com/ibcc-episode-94-hyperosmolar-hyperglycemic-state) | Endocrinology & metabolism |
+| 2020-07-28 | [IBCC Episode 93 - Guillain-Barre Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-93-guillain-barre-syndrome) | Neurology |
+| 2020-07-23 | [IBCC Episode 92 - Intracranial hemorrhage](https://ibccpodcast.libsyn.com/ibcc-episode-92-intracranial-hemorrhage) | Cardiology |
+| 2020-07-22 | [IBCC Episode 91 - Catastrophic Antiphospholipid Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-91-catastrophic-antiphospholipid-syndrome) | Cardiology, Nephrology, fluids & electrolytes |
+| 2020-07-18 | [IBCC Episode 90 - Fever](https://ibccpodcast.libsyn.com/ibcc-episode-90-fever) | Infectious diseases |
+| 2020-07-10 | [IBCC Episode 89 - CAUTI](https://ibccpodcast.libsyn.com/ibcc-episode-88-cauti) | Cardiology, Nephrology, fluids & electrolytes, Infectious diseases |
+| 2020-07-08 | [IBCC Episode 88 - Sickle Cell Acute Chest Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-88-sickle-cell-acute-chest-syndrome) | Haematology & oncology |
+| 2020-07-02 | [IBCC Episode 87 - Epiglottitis](https://ibccpodcast.libsyn.com/ibcc-episode-87-epiglottitis) | Infectious diseases, Emergency & critical care |
+| 2020-06-29 | [IBCC Episode 86 - PJP Pneumonia](https://ibccpodcast.libsyn.com/ibcc-episode-85-pjp-pneumonia) | Respiratory, Infectious diseases |
+| 2020-06-22 | [IBCC Episode 85 - Vocal Cord Dysfunction](https://ibccpodcast.libsyn.com/ibcc-episode-84-vocal-cord-dysfunction) | — |
+| 2020-06-15 | [IBCC Episode 84 - Invasive pulmonary aspergillosis](https://ibccpodcast.libsyn.com/ibcc-episode-84-invasive-pulmonary-aspergillosis) | Respiratory, Infectious diseases |
+| 2020-06-08 | [IBCC Episode 83 - Refeeding Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-83-refeeding-syndrome) | Endocrinology & metabolism |
+| 2020-06-01 | [IBCC Episode 82 - Takotsubo Cardiomyopathy](https://ibccpodcast.libsyn.com/ibcc-episode-82-takotsubo-cardiomyopathy) | Cardiology |
+| 2020-05-26 | [IBCC Episode 81 - Unfractionated heparin (UFH), LMWH, fondaparinux, argatroban, and bivalirudin](https://ibccpodcast.libsyn.com/ibcc-episode-81-unfractionated-heparin-ufh-lmwh-fondaparinux-argatroban-and-bivalirudin) | Cardiology, Haematology & oncology, Emergency & critical care |
+| 2020-05-19 | [IBCC Episode 80 - Acute Exacerbation of COPD](https://ibccpodcast.libsyn.com/ibcc-episode-80-acute-exacerbation-of-copd) | Respiratory |
+| 2020-05-17 | [IBCC COVID-19 Update #6](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-6) | Infectious diseases |
+| 2020-05-06 | [IBCC COVID-19 Update #5](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-5) | Infectious diseases |
+| 2020-04-21 | [IBCC COVID-19 Update #4](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-4) | Infectious diseases |
+| 2020-04-13 | [IBCC COVID-19 Update #3](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-3) | Infectious diseases |
+| 2020-03-30 | [IBCC COVID-19 Update #2](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-2) | Infectious diseases |
+| 2020-03-22 | [IBCC COVID-19 Update # 1](https://ibccpodcast.libsyn.com/ibcc-covid-19-update-1) | Infectious diseases |
+| 2020-03-11 | [IBCC Episode 79 - COVID-19](https://ibccpodcast.libsyn.com/ibcc-episode-79-covid-19) | Infectious diseases |
+| 2020-02-20 | [IBCC Episode 78 - Vasoactive Agents](https://ibccpodcast.libsyn.com/ibcc-episode-78-vasoactive-agents) | Emergency & critical care |
+| 2020-02-17 | [IBCC Episode 77 - Anaphylaxis](https://ibccpodcast.libsyn.com/ibcc-episode-77-anaphylaxis) | Emergency & critical care, Allergy & immunology |
+| 2020-02-10 | [IBCC Episode 76 - Status Epilepticus](https://ibccpodcast.libsyn.com/ibcc-episode-76-status-epilepticus) | Neurology, Emergency & critical care |
+| 2020-01-31 | [IBCC Episode 75 - Hypocalcemia](https://ibccpodcast.libsyn.com/ibcc-episode-75-hypocalcemia) | Nephrology, fluids & electrolytes |
+| 2020-01-27 | [IBCC Episode 74 - Toxic Alcohols](https://ibccpodcast.libsyn.com/ibcc-episode-74-toxic-alcohols) | Psychiatry & substance use |
+| 2020-01-14 | [IBCC Episode 73 - Line Infection](https://ibccpodcast.libsyn.com/ibcc-episode-73-line-infection) | Infectious diseases |
+| 2020-01-09 | [IBCC Episode 72 - Dominating the Diuresis](https://ibccpodcast.libsyn.com/ibcc-episode-72-dominating-the-diuresis) | Nephrology, fluids & electrolytes, Haematology & oncology |
+| 2020-01-02 | [IBCC Episode 71 - Myxedema Coma](https://ibccpodcast.libsyn.com/ibcc-episode-71-myxedema-coma) | Neurology |
+| 2019-12-28 | [IBCC Episode 70 - Non-Invasive Respiratory Support](https://ibccpodcast.libsyn.com/ibcc-episode-70-non-invasive-respiratory-support) | Respiratory |
+| 2019-12-19 | [IBCC Episode 69 - Acute Promyelocytic Leukemia](https://ibccpodcast.libsyn.com/ibcc-episode-69-acute-promyelocytic-leukemia) | Haematology & oncology |
+| 2019-12-12 | [IBCC Episode 68 - Hyponatremia](https://ibccpodcast.libsyn.com/ibcc-episode-68-hyponatremia) | Nephrology, fluids & electrolytes |
+| 2019-12-05 | [IBCC Episode 67 - Hypokalemia](https://ibccpodcast.libsyn.com/ibcc-episode-67-hypokalemia) | Nephrology, fluids & electrolytes |
+| 2019-11-28 | [IBCC Episode 66 - Brain Death](https://ibccpodcast.libsyn.com/ibcc-episode-66-brain-death) | — |
+| 2019-11-21 | [IBCC Episode 65 - Hypothermia](https://ibccpodcast.libsyn.com/ibcc-episode-65-hypothermia) | Emergency & critical care |
+| 2019-11-14 | [IBCC Episode 64 - Bupropion Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-64-bupropion-toxicity) | Gastroenterology & hepatology, Emergency & critical care |
+| 2019-11-12 | [IBCC Episode 63 - Acalculus Cholecystitis](https://ibccpodcast.libsyn.com/ibcc-episode-63-acalculus-cholecystitis) | Gastroenterology & hepatology |
+| 2019-11-10 | [IBCC Episode 62 - Carbon Monoxide Poisoning](https://ibccpodcast.libsyn.com/ibcc-episode-62-carbon-monoxide-poisoning) | Emergency & critical care |
+| 2019-10-24 | [IBCC Episode 61 - Post MI Complications](https://ibccpodcast.libsyn.com/ibcc-episode-61-post-mi-complications) | Cardiology, Clinical reasoning & cases |
+| 2019-10-15 | [IBCC EP 60 - Methemoglobinemia](https://ibccpodcast.libsyn.com/ibcc-ep-60-methemoglobinemia) | Clinical reasoning & cases |
+| 2019-10-10 | [IBCC EP 59 Diffuse Alveolar Hemorrhage & Pulmonary Vasculitis](https://ibccpodcast.libsyn.com/ibcc-ep-59-diffuse-alveolar-hemorrhage-pulmonary-vasculitis) | Respiratory, Rheumatology & musculoskeletal |
+| 2019-10-08 | [IBCC Episode 58 - Asthma](https://ibccpodcast.libsyn.com/ibcc-episode-58-asthma) | Respiratory |
+| 2019-09-26 | [IBCC Episode 57 - Metabolic Alkalosis](https://ibccpodcast.libsyn.com/ibcc-episode-57-metabolic-alkalosis) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2019-09-19 | [IBCC Episode 56 - NAGMA](https://ibccpodcast.libsyn.com/ibcc-episode-56-nagma) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2019-09-17 | [IBCC Episode 55 - AGMA](https://ibccpodcast.libsyn.com/ibcc-episode-55-agma) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2019-09-12 | [IBCC Episode 54 - Approach to Acid Base Disorders](https://ibccpodcast.libsyn.com/ibcc-episode-54-approach-to-acid-base-disorders) | Nephrology, fluids & electrolytes |
+| 2019-09-10 | [IBCC Episode 53 - Submassive & Massive Pulmonary Embolism](https://ibccpodcast.libsyn.com/ibcc-episode-53-submassive-massive-pulmonary-embolism) | Respiratory |
+| 2019-08-29 | [IBCC Episode 52 Anticoagulation Reversal](https://ibccpodcast.libsyn.com/ibcc-episode-52-anticoagulation-reversal) | Cardiology, Haematology & oncology |
+| 2019-08-22 | [IBCC Episode 51 - Tumor Lysis Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-51-tumor-lysis-syndrome) | Haematology & oncology |
+| 2019-08-15 | [IBCC Episode 50 - Hyper and Hypomagnesemia](https://ibccpodcast.libsyn.com/ibcc-episode-50-hyper-and-hypomagnesemia) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2019-08-08 | [IBCC Episode 49 - Septic Shock](https://ibccpodcast.libsyn.com/ibcc-episode-49-septic-shock) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2019-08-01 | [IBCC Episode 48 Angioedema](https://ibccpodcast.libsyn.com/ibcc-episode-48-angioedema) | Allergy & immunology |
+| 2019-07-31 | [IBCC Episode 47 Hyperthermia](https://ibccpodcast.libsyn.com/ibcc-episode-47-hyperthermia) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2019-07-25 | [IBCC Episode 46 - Massive Hemoptysis](https://ibccpodcast.libsyn.com/ibcc-episode-46-massive-hemoptysis) | Respiratory |
+| 2019-07-20 | [IBCC Episode 45 ETOH Withdrawal](https://ibccpodcast.libsyn.com/ibcc-episode-45-etoh-withdrawal) | Psychiatry & substance use |
+| 2019-07-11 | [IBCC Episode 44 - Community Acquired Biliary Sepsis](https://ibccpodcast.libsyn.com/ibcc-episode-44-community-acquired-biliary-sepsis) | Gastroenterology & hepatology, Infectious diseases, Emergency & critical care |
+| 2019-07-05 | [IBCC Episode 43 Clostridium Difficile](https://ibccpodcast.libsyn.com/ibcc-episode-43-clostridium-difficile) | Infectious diseases |
+| 2019-06-27 | [IBCC Episode 42 Fluid Selection & pH Guided Resuscitation](https://ibccpodcast.libsyn.com/ibcc-episode-42-fluid-selection-ph-guided-resuscitation) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2019-06-20 | [IBCC Episode 41 - Hypercalcemia](https://ibccpodcast.libsyn.com/ibcc-episode-41-hypercalcemia) | Nephrology, fluids & electrolytes |
+| 2019-06-13 | [IBCC Episode 40 - Serotonin Syndrome / Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-40-serotonin-syndrome-toxicity) | — |
+| 2019-06-06 | [IBCC Episode 39 - TickBorne Illness](https://ibccpodcast.libsyn.com/ibcc-episode-39-tickborne-illness) | Infectious diseases |
+| 2019-05-30 | [IBCC Episode 38 - Hepatic Encephalopathy](https://ibccpodcast.libsyn.com/ibcc-episode-38-hepatic-encephalopathy) | Gastroenterology & hepatology, Neurology |
+| 2019-05-16 | [IBCC Episode 37 - Rhabdomyolysis](https://ibccpodcast.libsyn.com/ibcc-episode-37-rhabdomyolysis) | — |
+| 2019-05-09 | [IBCC Episode 36 - All things Phosphate](https://ibccpodcast.libsyn.com/ibcc-episode-36-all-things-phosphate) | Nephrology, fluids & electrolytes |
+| 2019-05-02 | [IBCC Episode 35 - Contrast Induced Nephropathy](https://ibccpodcast.libsyn.com/ibcc-episode-35-contrast-induced-nephropathy) | Nephrology, fluids & electrolytes |
+| 2019-04-25 | [IBCC Episode 34 - Endocarditis](https://ibccpodcast.libsyn.com/ibcc-episode-34-endocarditis) | Cardiology, Infectious diseases |
+| 2019-04-19 | [IBCC Episode 33 - VF/VT Storm](https://ibccpodcast.libsyn.com/ibcc-episode-33-vfvt-storm) | Emergency & critical care |
+| 2019-04-11 | [IBCC Episode 32 - Metformin Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-32-metformin-toxicity) | Emergency & critical care |
+| 2019-04-04 | [IBCC Episode 31 - Penicillin Allergy](https://ibccpodcast.libsyn.com/ibcc-episode-31-penicillin-allergy) | Allergy & immunology |
+| 2019-03-30 | [IBCC Episode 30 - Pre-Eclampsia](https://ibccpodcast.libsyn.com/ibcc-episode-30-pre-eclampsia) | Cardiology, Nephrology, fluids & electrolytes, Haematology & oncology |
+| 2019-03-23 | [IBCC Episode 29 - Hypertensive Emergency](https://ibccpodcast.libsyn.com/ibcc-episode-29-hypertensive-emergency) | Cardiology, Emergency & critical care |
+| 2019-03-14 | [IBCC Episode 28 - Abdominal Compartment Syndrome](https://ibccpodcast.libsyn.com/ibcc-episode-28-abdominal-compartment-syndrome) | Emergency & critical care |
+| 2019-03-07 | [IBCC Episode 27 - Myasthenia Gravis Crisis](https://ibccpodcast.libsyn.com/ibcc-episode-27-myasthenia-gravis-crisis) | Neurology |
+| 2019-02-28 | [IBCC Episode 26 - Acetaminophen Toxicity](https://ibccpodcast.libsyn.com/ibcc-episode-26-acetaminophen-toxicity) | — |
+| 2019-02-21 | [IBCC Episode 25 - Hypernatremia](https://ibccpodcast.libsyn.com/ibcc-episode-25-hypernatremia) | Nephrology, fluids & electrolytes |
+| 2019-02-17 | [IBCC Episode 24 - Salicylate intoxication](https://ibccpodcast.libsyn.com/ibcc-episode-24-salicylate-intoxication) | Emergency & critical care |
+| 2019-02-11 | [IBCC Episode 23 - Thyroid Storm](https://ibccpodcast.libsyn.com/ibcc-episode-23-thyroid-storm) | Endocrinology & metabolism |
+| 2019-01-31 | [IBCC Episode 22 - Thrombocytopenia](https://ibccpodcast.libsyn.com/ibcc-episode-22-thrombocytopenia) | Haematology & oncology |
+| 2019-01-27 | [IBCC Episode 21 - Antibiotics](https://ibccpodcast.libsyn.com/ibcc-episode-21-antibiotics) | Infectious diseases |
+| 2019-01-17 | [IBCC Episode 20 - Shock](https://ibccpodcast.libsyn.com/ibcc-episode-20-shock) | Cardiology, Emergency & critical care |
+| 2019-01-10 | [IBCC Episode 19 - Severe Influenza](https://ibccpodcast.libsyn.com/ibcc-episode-19-severe-influenza) | Infectious diseases |
+| 2019-01-03 | [IBCC Episode 18 - Acute Kidney Injury](https://ibccpodcast.libsyn.com/ibcc-episode-18-acute-kidney-injury) | Nephrology, fluids & electrolytes |
+| 2018-12-26 | [IBCC Episode 17 - Community Acquired Urosepsis](https://ibccpodcast.libsyn.com/ibcc-episode-17-community-onset-urosepsis) | Infectious diseases, Emergency & critical care |
+| 2018-12-19 | [IBCC Episode 16 - Immune Checkpoint Inhibitors](https://ibccpodcast.libsyn.com/ibcc-episode-16-immune-checkpoint-inhibitors) | Haematology & oncology |
+| 2018-12-12 | [IBCC Episode 15 Adrenal Crisis](https://ibccpodcast.libsyn.com/ibcc-episode-15-adrenal-crisis) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2018-12-05 | [IBCC Episode 14 Post Cardiac Arrest Management](https://ibccpodcast.libsyn.com/ibcc-episode-14-post-cardiac-arrest-management) | Cardiology, Emergency & critical care |
+| 2018-11-28 | [IBCC Episode 13 Meningitis](https://ibccpodcast.libsyn.com/ibcc-episode-13-meningitis) | Infectious diseases |
+| 2018-11-21 | [IBCC Episode 12 - Torsades De Pointes](https://ibccpodcast.libsyn.com/ibcc-ep12-torsades-de-pointes) | Cardiology |
+| 2018-11-14 | [IBCC Episode 11 Hyperkalemia](https://ibccpodcast.libsyn.com/ibcc-ep11-hyperkalemia) | Nephrology, fluids & electrolytes |
+| 2018-11-07 | [IBCC Episode 10 - Delirium](https://ibccpodcast.libsyn.com/ibcc-episode-10-delirium) | Neurology |
+| 2018-10-31 | [IBCC Episode 9 - Anemia](https://ibccpodcast.libsyn.com/ibcc-ep9-anemia) | Haematology & oncology |
+| 2018-10-25 | [IBCC Episode 8 - Pancreatitis](https://ibccpodcast.libsyn.com/ibcc-episode-8-pancreatitis) | Gastroenterology & hepatology |
+| 2018-10-17 | [IBCC Episode 7 - Cardiogenic Shock & Severe LV Dysfunction](https://ibccpodcast.libsyn.com/ibcc-ep6-cardiogenic-shock-severe-lv-dysfunction) | Cardiology, Emergency & critical care |
+| 2018-10-10 | [IBCC Episode 6 - Hypoglycemia](https://ibccpodcast.libsyn.com/ibcc-ep6-hypoglycemia) | Endocrinology & metabolism |
+| 2018-10-03 | [IBCC Episode 5 - Bradycardia](https://ibccpodcast.libsyn.com/ibcc-ep5-bradycardia) | Cardiology |
+| 2018-09-26 | [IBCC Episode 4 - Community Onset Pneumonia](https://ibccpodcast.libsyn.com/ibcc-episode-4-community-onset-pneumonia) | Respiratory, Infectious diseases |
+| 2018-09-19 | [IBCC Episode 3 - Approach to the GI Bleed](https://ibccpodcast.libsyn.com/ibcc-episode-3-approach-to-the-gi-bleed) | Gastroenterology & hepatology |
+| 2018-09-12 | [IBCC Episode 2 - Ischemic Evaluation in the Non-Cardiac Patient](https://ibccpodcast.libsyn.com/ibcc-ep2-ischemic-evaluation-in-the-non-cardiac-patient) | Cardiology |
+| 2018-09-06 | [IBCC Episode 1 - DKA](https://ibccpodcast.libsyn.com/ibcc-episode-1-dka) | Endocrinology & metabolism, Emergency & critical care |
+
+## EMCrit
+
+Feed: <https://emcrit.org/feed/podcast/>
+
+| Date | Episode | Tags |
+|---|---|---|
+| 2026-12-12 | [EMCrit 440 - Compartment Syndrome](https://emcrit.org/440) | — |
+| 2026-11-30 | [EMCrit Wee - The PITSTOP Studies (Antibiotics & Fluids)](https://emcrit.org/pitstop) | Nephrology, fluids & electrolytes, Infectious diseases |
+| 2026-11-28 | [EMCrit 439 - An Airway Discussion with Nick Chrimes](https://emcrit.org/439) | — |
+| 2026-10-21 | [EMCrit Wee - Pre-PreCare - Prehospital ECPR with Nat & Bri from Sydney HEMS](https://emcrit.org/qhop) | — |
+| 2026-10-18 | [EMCrit 436 - When you RSI Shocked Patients, they Tend to Die](https://emcrit.org/436) | Cardiology, Emergency & critical care |
+| 2026-09-05 | [EMCrit 433 - HALO (High Acuity, Low Occurrence) Procedural Philosophy](https://emcrit.org/433) | — |
+| 2026-08-31 | [CV-EMCrit Wee - Q&A 1](https://emcrit.org/n31p) | — |
+| 2026-08-07 | [EMCrit 431 - OBEMCrit - Post-Partum Hemorrhage](https://emcrit.org/431) | — |
+| 2026-07-26 | [EMCrit 430 - Members Q&A Episode 004](https://emcrit.org/430) | — |
+| 2026-06-27 | [EMCrit 428 - A Few Things (ARISE Fluids, Bicarb Studies & More)](https://emcrit.org/428) | Nephrology, fluids & electrolytes |
+| 2026-05-23 | [EMCrit Wee - Compassion in Medicine](https://emcrit.org/compassionomics) | — |
+| 2026-05-14 | [EMCrit 425 - Sort of the Airway Triage Debate](https://emcrit.org/425) | — |
+| 2026-04-09 | [EMCrit Wee - You Don't Understand Dizziness and Vertigo - But You Need To!!!](https://emcrit.org/dizzy) | Neurology |
+| 2026-03-29 | [EMCrit 422 - SSC 2026 Guidelines: The good, the Bad, and the UGLY](https://emcrit.org/422) | — |
+| 2026-03-23 | [1:1 Nursing 008 – The Stroke Show](https://emcrit.org/1to1-008) | Neurology |
+| 2026-03-19 | [EMCrit 421 - A Friendly Debate on the Role of ED Pharmacists - I want their minds, not their hands!](https://emcrit.org/421) | — |
+| 2026-03-15 | [EMCrit Wee - An Airway Discussion with Jonathan St George of the Protected Airway Collaborative](https://emcrit.org/y6ud) | — |
+| 2026-03-08 | [EMCrit 420 - Dynamic Left Ventricular Outflow Tract Obstruction (LVOTO)](https://emcrit.org/420) | — |
+| 2026-01-25 | [EMCrit 417 - The Antibiotics Show - Community Edition with David Talan](https://emcrit.org/417) | Infectious diseases |
+| 2026-01-17 | [CV-EMCrit Wee - Electrical Storm: Surviving the Storm Part II - Storm on VA-ECMO](https://emcrit.org/storm-va) | — |
+| 2026-01-11 | [EMCrit 416 - JanuAIRWAY - State of the Airway 2026](http://emcrit.org) | — |
+| 2025-12-12 | [EMCrit 414 - HyperCRITical - Farkas on BICARICU-2 and EVERDAC](https://emcrit.org/414) | — |
+| 2025-12-09 | [EMCrit Wee - The RSI Trial](https://emcrit.org/rsi-trial) | — |
+| 2025-11-15 | [EMCrit 412 - 2025 AHA ACLS Guidelines with Shel Cheskes](https://emcrit.org/412) | — |
+| 2025-11-04 | [EMCrit Wee - ANDROMEDA-SHOCK-2 Explosion](https://emcrit.org/as2-investigators) | Cardiology, Emergency & critical care |
+| 2025-10-30 | [EMCrit 411 - You Need to Understand the Andromeda-Shock-2 RCT for Septic Shock](https://emcrit.org/411) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2025-10-23 | [EMCrit 1:1 Nursing 006 - Post-Cardiac Arrest (Post-Arrest) Care](https://emcrit.org/1to1-006) | Cardiology, Emergency & critical care |
+| 2025-10-19 | [EMCrit 410 - What PulmToilet Taught Me About Views on SCAPE (Sigh...)](https://emcrit.org/410) | — |
+| 2025-09-25 | [CV-EMCrit Wee - Electrical Storm: Surviving the Storm Part I](https://emcrit.org/electrical-storm-1) | — |
+| 2025-09-18 | [EMCrit 1:1 Nursing 005 - Medical Cardiac Arrest](https://emcrit.org/1to1-005) | Cardiology, Emergency & critical care |
+| 2025-08-17 | [EMCrit 406 - Awake NasoTracheal Intubation (AFOI)](https://emcrit.org/406) | Emergency & critical care |
+| 2025-08-02 | [EMCrit 405 - Paracentesis - the EMCrit (Easy) Way](https://emcrit.org/405) | — |
+| 2025-07-10 | [CV-EMCrit Wee - Mastering Persistent Air Leaks: Navigating the Management of Pleural Fistulae from Conservative Care to VV ECMO](https://emcrit.org/paf) | Respiratory |
+| 2025-07-02 | [ODR 014 - UnBurnable Series - Inner Voice](https://emcrit.org/odr/inner-voice/) | — |
+| 2025-06-12 | [EMCrit Wee - Ketamine for Early Status Epilepticus Debate](https://emcrit.org/ketamine-status) | Neurology, Emergency & critical care |
+| 2025-06-07 | [EMCrit 401 - Pediatric FONA / Tracheostomy with Cliff Reid](https://emcrit.org/401) | — |
+| 2025-05-24 | [EMCrit 400 - Mind of the Resuscitationist](https://emcrit.org/400) | Emergency & critical care |
+| 2025-05-21 | [EMCrit Wee - All Things Defibrillation Follow-Up Ep](https://emcrit.org/defib2) | — |
+| 2025-05-15 | [EMCrit 1:1 Nursing 001 - An Easy Case of Sepsis](https://emcrit.org/11-001) | Infectious diseases, Emergency & critical care, Clinical reasoning & cases |
+| 2025-05-10 | [EMCrit Ghali Grills 003 - Further Disambiguating "PEA"](https://emcrit.org/esk1) | — |
+| 2025-05-01 | [EMCrit Wee - Neuroleptic Malignant Syndrome (NMS) Explosion](https://emcrit.org/xayd) | Haematology & oncology, Neurology |
+| 2025-04-24 | [EMCrit Shadowboxing Case 9 - Spinal Cord Injury?](https://emcrit.org/53s3) | Neurology, Clinical reasoning & cases |
+| 2025-04-14 | [1:1 Nursing Podcast - Episode 0 - The Introduction](https://emcrit.org/z8hk) | — |
+| 2025-03-07 | [EMCrit 396 - Some Philosophy of Surgical Airways (Crics) and What to Do When the Doom is Lower Down (Central Airway Obstruction)](https://emcrit.org/396) | Perioperative & hospital medicine |
+| 2025-02-07 | [EMCrit 394 – CV-EMCrit – Inotrope Basics Part 2 - Specific Scenarios](https://emcrit.org/394) | — |
+| 2025-01-25 | [EMCrit 393 - CV-EMCrit - Inotrope Basics Part 1](https://emcrit.org/393) | — |
+| 2025-01-10 | [EMCrit 392 - All Things Defibrillation with Sheldon Cheskes](https://emcrit.org/392) | — |
+| 2024-12-14 | [EMCrit 390 - Hyperangulated Video Laryngoscopy](https://emcrit.org/390) | — |
+| 2024-11-01 | [EMCrit 387 - Emergency Department Charting for Legal Protection and Patient Safety](https://emcrit.org/387) | Emergency & critical care, Ethics, communication & practice |
+| 2024-10-10 | [EMCrit Wee - Dirty Epi is Dumb, Mildly Messy Epi is OK!](https://emcrit.org/dirtyepi) | — |
+| 2024-09-23 | [EMCrit 384 - The Vascular Guy on Vascular Access](https://emcrit.org/384) | Cardiology |
+| 2024-09-16 | [CV-EMCrit - MCS Minute Series: Differential Gas Exchange on Peripheral Femoral VA ECMO with Trina](https://emcrit.org/20em) | Clinical reasoning & cases |
+| 2024-08-15 | [EMCrit Expert Rounds 1 - Gita Pensa on Doctors and Litigation](https://emcrit.org/litigation) | — |
+| 2024-08-10 | [EMCrit 381 - Penetrating Neck Trauma - Get Out of the Zones!](https://emcrit.org/381) | — |
+| 2024-07-12 | [EMCrit 379 - Procedural Sedation Part IV - the Critically Ill Patient and MidaKet](https://emcrit.org/379) | — |
+| 2024-07-04 | [EMCrit Wee - Don't be so Quick to Blow-Off New-Onset Atrial Fibrillation (A-Fib)](https://emcrit.org/mb9e) | Cardiology |
+| 2024-06-29 | [EMCrit 378 - So NSTI - Necrotizing Fasciitis & Life Threatening Soft Tissue Infections](https://emcrit.org/378) | Infectious diseases |
+| 2024-06-24 | [EMCrit Wee - Adaptive Support Ventilation (ASV)](https://emcrit.org/asv) | Respiratory, Emergency & critical care |
+| 2024-06-15 | [EMCrit Wee - Additional Thoughts on the PREOXI Trial](https://emcrit.org/more-preoxi) | — |
+| 2024-06-13 | [EMCrit 377 - Break News - The PREOXI Trial changes everything about Preoxygenation for Intubations in the Critically Ill](https://emcrit.org/377) | Respiratory, Emergency & critical care |
+| 2024-06-03 | [EMCrit Wee - Controlled Automated Reperfusion of the Whole Body (CARL) ECPR / ECLS Yields Amazing Results](https://emcrit.org/carl) | — |
+| 2024-05-28 | [EMCrit 376 - Do We Need ETCO2 (Capnography) for Procedural Sedation in the ED?](https://emcrit.org/376) | — |
+| 2024-05-25 | [CV-EMCrit - Post-CABG Care](https://emcrit.org/cabg) | — |
+| 2024-05-17 | [EMCrit 375 - Vasopressors for Early Hemorrhage?](https://emcrit.org/375) | Emergency & critical care |
+| 2024-05-11 | [EMCrit Wee - Intraosseous Device Burr Holes (Craniotomy) with Marc Grossman](https://emcrit.org/burrhole) | — |
+| 2024-05-02 | [EMCrit 374 - ShadowBoxing - An AMAXimally Sick Patient](https://emcrit.org/374) | — |
+| 2024-04-18 | [EMCrit 373 - Mike Weinstock with another Critical Care Bounceback: "Asymptomatic Hypertension"](https://emcrit.org/373) | Cardiology, Emergency & critical care |
+| 2024-04-05 | [EMCrit 372 - FoundStab Intubation SOP](https://emcrit.org/372) | Emergency & critical care |
+| 2024-01-31 | [CV-EMCrit Wee - MCS Minute: ECMO and the DO2/VO2 ratio](https://emcrit.org/do2-vo2) | — |
+| 2024-01-27 | [EMCrit 367 - Panel: 4 Quadrant Hemodynamic Ultrasound Integration, IVC Ultrasound and Much More!](https://emcrit.org/367) | — |
+| 2024-01-11 | [EMCrit 366 - Should Delayed Sequence Intubation (DSI) become the Standard for Critical Care Intubations?](https://emcrit.org/366) | Emergency & critical care |
+| 2023-12-22 | [EMCrit Wee - Zero Warning Resuscitation - Mind of the Resuscitationist](https://emcrit.org/zero-warning) | Emergency & critical care |
+| 2023-12-07 | [EMCrit Wee - Jason Bartos on the Minneapolis ECPR Experience](https://emcrit.org/bartos) | — |
+| 2023-11-23 | [EMCrit Shadowboxing Case 6 - A Respiratory Case along with Extra Commentary from Mae West](https://emcrit.org/pulm-case) | Respiratory, Clinical reasoning & cases |
+| 2023-10-21 | [EMCrit 360 - A Taxonomy of Key Performance Errors for Emergency Intubation (Primer)](https://emcrit.org/360) | Emergency & critical care |
+| 2023-10-08 | [EMCrit 359 - FoundStab Project - Foundational Stabilization Guideline for Post-Intubation Sedation](https://emcrit.org/359) | Emergency & critical care |
+| 2023-10-03 | [ODR - Should, Must, Won't](https://ondeeperreflection.com) | — |
+| 2023-09-02 | [EMCrit Shadowboxing Case 5 - NeuroEMCrit Case](https://emcrit.org/w7zs) | Neurology, Clinical reasoning & cases |
+| 2023-07-30 | [EMCrit 354 - Reduced-Dose Systemic Peripheral Fibrinolysis in Massive Pulmonary Embolism](https://emcrit.org/354) | Cardiology, Respiratory |
+| 2023-07-20 | [EMCrit Wee - The Physiology of Oxygenation with Alex of Deranged Physiology](https://emcrit.org/oxphysio) | Respiratory |
+| 2023-07-08 | [EMCrit Wee - Case of Failure of Pulse Ox to Confirm Transcutaneous Pacemaker (TCP) Capture with Mathieu Brunet](https://emcrit.org/3huy) | Cardiology, Clinical reasoning & cases |
+| 2023-06-28 | [EMCrit Shadowboxing - When to Pull the Trigger](https://emcrit.org/1ed6) | — |
+| 2023-06-01 | [EMCrit 350 - Mind of the Resuscitationist - Emergency Teams with Dan Dworkis](https://emcrit.org/350) | Emergency & critical care |
+| 2023-05-04 | [EMCrit 349 - The Burnout Model](https://emcrit.org/349) | Psychiatry & substance use, Ethics, communication & practice |
+| 2023-04-09 | [EMCrit 347 - How to Teach & Learn Laryngoscopy](https://emcrit.org/347) | — |
+| 2023-03-17 | [EMCrit Wee - A New Form of ED Critical Care for Rural Environments - EMSTAT with Eric Klotz](https://emcrit.org/emstat) | Haematology & oncology, Emergency & critical care |
+| 2023-02-09 | [EMCrit 343 - CV-EMCrit: Who to Refer for VV ECMO](https://emcrit.org/343) | — |
+| 2023-01-21 | [EMCrit - Ghali Grills 2 - Should You Tube the Patient in Severe Hemorrhagic Shock if there is a Delay to OR?](https://emcrit.org/gg2) | Cardiology, Emergency & critical care |
+| 2023-01-08 | [EMCrit ShadowBoxing Case - Chicken or the Egg - Which Organ Failed First?](https://emcrit.org/we2s) | Clinical reasoning & cases |
+| 2022-11-18 | [EMCrit 337 - Procedural Deep Dive - Lumbar Puncture (LP)](https://emcrit.org/337) | — |
+| 2022-07-21 | [EMCrit Wee - CardioVascular Critical Care as a New Critical Care Subspecialty](https://emcrit.org/73t3) | Cardiology, Emergency & critical care |
+| 2022-07-01 | [EMCrit 327 - Aortic Stenosis with Trina Augustin [Full Ep Free]](https://emcrit.org/327) | Cardiology |
+| 2022-06-11 | [EMCrit Wee - Follow-up To the Ghali Grills Ep on APRV](https://emcrit.org/hnr5) | — |
+| 2022-06-09 | [EMCrit - Ghali Grills 1- Who Should Get APRV?](https://emcrit.org/gg1) | — |
+| 2022-04-20 | [EMCrit 322 - Shadowboxing 2 - Frack the EJ](https://emcrit.org/322) | — |
+| 2022-04-17 | [EMCrit Wee - Saving EM: Is Less More? with Atikinson and Innes](https://emcrit.org/saving-em) | — |
+| 2022-04-07 | [EMCrit 321 - Valve Disasters - Regurg](https://emcrit.org/321) | Cardiology |
+| 2022-03-28 | [EMCrit 320 - MotR - Tension & Relaxation \| Flow & Burnout](https://emcrit.org/320) | Psychiatry & substance use, Ethics, communication & practice |
+| 2022-03-15 | [EMCrit 319 - Safe and Smart Reversal of Anticoagulation / Anti-platelet Agents in 2022](https://emcrit.org/319) | Cardiology, Haematology & oncology |
+| 2022-03-04 | [On Deeper Reflection 11 - Email Tactics](https://ondeeperreflection.com/productivity/email-tactics/) | — |
+| 2022-02-27 | [EMCrit 318 - Surviving Sepsis Guidelines 2021 and Sepsis Update 2022](https://emcrit.org/318) | Infectious diseases, Emergency & critical care |
+| 2022-01-28 | [EMCrit 316 - Vertigo with Peter John](https://traffic.libsyn.com/emcrit/EMCrit-Podcast-20220128-316-Vertigo-Free.mp3) | Neurology |
+| 2021-12-30 | [EMCrit 314 - Shadowboxing Ep.1 (Free for Learners of all Ilks)](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-20211230-314-Shadowboxing-1-Free.mp3) | — |
+| 2021-12-17 | [EMCrit 313 - Chest Tubes Part 2 - Chest Tube Insertion](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-20211217-313-Chest-Tube-Insertion-NonM.mp3) | — |
+| 2021-12-14 | [FULL FREE EPISODE - On Deeper Reflection - NonViolent Communication](https://traffic.libsyn.com/secure/emcrit/ODR-NVC-EMCrit-Non.mp3) | Ethics, communication & practice |
+| 2021-12-02 | [EMCrit 312 - Chest Tubes Part 1 - Periprocedural Stuff](https://traffic.libsyn.com/secure/emcrit/EMCrit-20211202-312-Chest-Tubes-1-Non.mp3) | — |
+| 2021-11-18 | [EMCrit 311 - Adrenal Crisis with Karin Amrein](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-20211116-311-Adrenal-Crisis-Free.mp3) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2021-11-04 | [EMCrit 310 - Transvenous Pacemakers](https://traffic.libsyn.com/secure/emcrit/EMCrit-20211104-310-Transvenous-Pacemakers-TEASER.mp3) | Cardiology |
+| 2021-10-21 | [EMCrit 309 - Severe DKA](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-20211021-309-DKA-free.mp3) | Endocrinology & metabolism, Emergency & critical care |
+| 2021-10-07 | [EMCrit 308 - PE Treatment, Fibrinolysis, PERT Teams -- Let's See How Many People I Can Piss Off](https://traffic.libsyn.com/secure/emcrit/Public-EMCrit-Podcast-20211007-308-PE-Lysis-PERT.mp3) | Respiratory |
+| 2021-09-22 | [ODR Podcast 1 - Email is Not the Problem](https://traffic.libsyn.com/secure/emcrit/ODR-20210921-1-Email-Part-1-Free.mp3) | — |
+| 2021-09-08 | [EMCrit Teaser for 306 - Severe Anaphylaxis - A discussion of the Dose Forms of Epi for Anaphylaxis](https://traffic.libsyn.com/secure/emcrit/EMCrit-Teaser-20210908-306-Severe-Anaphylaxis.mp3) | Emergency & critical care, Allergy & immunology |
+| 2021-09-02 | [EMCrit Podcast 305 - TEASER: TTM2 Trial with Niklas Nielsen and Josef Dankiewicz](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-305-TTM2-Teaser.mp3) | — |
+| 2021-08-10 | [EMCrit Wee - BaSICS Trial Results](https://traffic.libsyn.com/secure/emcrit/EMCrit-Wee_-BaSICS-auphonic.mp3) | — |
+| 2020-08-09 | [EMCrit Podcast 279 - Dangerous and Disruptive with Reub Strayer](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-20200808-279-Strayer-Dangerous-Disruptive.mp3) | — |
+| 2020-06-10 | [EMCrit Podcast 275 - Neurocritical Care with Neha](https://traffic.libsyn.com/secure/emcrit/EMCrit-Podcast-20200609-275-NeurocriticalCare.mp3) | Neurology, Emergency & critical care |
+| 2019-11-13 | [EMCrit 259 – Cardiogenic Shock — The Next Level & Mechanical Circulatory Support with Jenelle Badulak](https://emcrit.org/?p=468529) | Cardiology, Emergency & critical care |
+| 2019-09-18 | [EMCrit 256 – RUSH Redux with Jacob Avila](https://emcrit.org/?p=467045) | — |
+| 2017-08-07 | [EMCrit Podcast 205 – Push-Dose Pressors Update](http://emcrit.org/?p=443672) | — |
+| 2017-06-25 | [EMCrit 202 – Blood Bank Essentials with Joe Chaffin](http://emcrit.org/?p=437626) | Haematology & oncology |
+| 2017-04-17 | [Podcast 197 – The Logistics of the Administration of Massive Transfusion](http://emcrit.org/?p=440330) | Haematology & oncology |
+| 2015-05-16 | [Podcast 149 – Thyroid Storm](http://emcrit.org/?p=13728) | Endocrinology & metabolism |
+| 2014-06-02 | [Podcast 125 – The New Intra-Arrest (Cardiac Arrest Management)](http://emcrit.org/?p=9246) | Cardiology, Emergency & critical care |
+| 2014-05-28 | [EMCrit Wee – Cricolol by Dr. John Hinds](http://emcrit.org/?p=9170) | — |
+| 2013-09-16 | [Podcast 107 – Peripheral Vasopressor Infusions and Extravasation](http://emcrit.org/?p=5074) | Emergency & critical care |
+| 2012-02-07 | [Podcast 66 – …Until they are warm and dead: Severe Accidental Hypothermia](http://emcrit.org/?p=3166) | Emergency & critical care |
+| 2009-07-10 | [EMCrit Podcast 6 – Push-Dose Pressors](http://emcrit.org/?p=76) | Emergency & critical care |
+| 2009-04-25 | [EMCrit Podcast 1 – Sympathetic Crashing Acute Pulmonary Edema (SCAPE)](http://emcrit.org/?p=17) | Respiratory, Dermatology |
+| 2009-03-01 | [EMCrit Podcast 0 – The Intro](http://emcrit.org/?p=102) | — |
+
+## Emergency Medicine Cases (EM Cases)
+
+Feed: <https://emergencymedicinecases.com/feed/podcast/>
+
+| Date | Episode | Tags |
+|---|---|---|
+| 2026-12-01 | [Ep 225 Continuous Vertigo: A 4-Step Approach](https://emergencymedicinecases.com/continuous-vertigo-4-step-approach/) | Neurology |
+| 2026-11-10 | [EM Quick Hits 74 Non-obstructive ACS with Amal Mattu, Threadworms, NPO Guidelines, Sickle Cell Disease, Coaching the EM Mind Part 4](https://emergencymedicinecases.com/em-quick-hits-74-nov-2026/) | Cardiology, Haematology & oncology, Infectious diseases |
+| 2026-10-20 | [Ep 224 Vertigo Part 1: Approach to Episodic Vertigo](https://emergencymedicinecases.com/episodic-vertigo/) | Neurology |
+| 2026-09-29 | [Ep 223 Epistaxis Management: A Step-Wise Approach](https://emergencymedicinecases.com/epistaxis-management/) | Haematology & oncology |
+| 2026-09-08 | [EM Quick Hits 73 MedMal Case Peds Headache, Phenobarb in Alcohol Withdrawal, Peer Support Programs, Asymptomatic Bacteriuria, Mechanical Ventilation, Coaching the EM Mind Part 3](https://emergencymedicinecases.com/em-quick-hits-73-sept-2026/) | Respiratory, Infectious diseases, Neurology, Psychiatry & substance use, Emergency & critical care, Clinical reasoning & cases |
+| 2026-08-25 | [Ep 222 Imaging Decisions in Emergency Medicine](https://emergencymedicinecases.com/imaging-decisions-emergency-medicine/) | Geriatrics, Emergency & critical care |
+| 2026-08-11 | [Ep 221 EM-Primary Care Health Systems Strategies, Myths, Misperceptions and Solutions](https://emergencymedicinecases.com/em-primary-care-health-systems-strategies/) | Emergency & critical care |
+| 2026-07-21 | [EM Quick Hits 72 EMC²: Peds Neurocritical Care, Pulmonary Hypertension, Cytokine Release Syndrome, Peds Wrist Fracture, Bradycardia ECG Interpretation, Coaching the EM Mind Part 2](https://emergencymedicinecases.com/em-quick-hits-72-july-2026/) | Cardiology, Respiratory, Neurology, Emergency & critical care |
+| 2026-06-30 | [Ep 220 Facial Injuries: Assessment, Management and Disposition](https://emergencymedicinecases.com/facial-injuries-assessment-management-disposition/) | Haematology & oncology, Dermatology, Geriatrics |
+| 2026-06-16 | [Ep 219 Hip Emergencies: Recognition and Management](https://emergencymedicinecases.com/hip-emergencies/) | Emergency & critical care |
+| 2026-06-02 | [Journal Jam 24 Antibiotics for Strep Throat: Evidence, Myths and Misperceptions](https://emergencymedicinecases.com/journal-jam-antibiotics-strep-throat-evidence-myths-misperceptions/) | Infectious diseases |
+| 2026-05-19 | [Ep 218 Substance Use Disorder in the ED – Stigma, Compassion and System Change](https://emergencymedicinecases.com/substance-use-disorder-stigma-compassion-system-change/) | Psychiatry & substance use |
+| 2026-04-28 | [Ep 217 Pediatric Agitation: Assessment and Management](https://emergencymedicinecases.com/pediatric-agitation-assessment-and-management/) | Haematology & oncology, Emergency & critical care |
+| 2026-04-07 | [Ep 216 Cardiac Arrest Update: Beyond the 2025 ACLS Guidelines Part 2 – Medications, Airway, Termination and Post-ROSC Care](https://emergencymedicinecases.com/cardiac-arrest-update-part-2/) | Cardiology, Emergency & critical care |
+| 2026-03-25 | [Ep 215 Cardiac Arrest Update: Beyond the 2025 Guidelines Part 1: CPR, Defibrillation and Ventilation](https://emergencymedicinecases.com/cardiac-arrest-update-cpr-defibrillation-ventilation/) | Cardiology, Respiratory, Emergency & critical care |
+| 2026-03-10 | [EM Quick Hits 71 EMC²: Fever Without a Source, Coaching the EM Mind Part 1, Traumatic Pneumothorax Part 2, PECARN C-spine Rule, Medetomidine Withdrawal, EMS Handover](https://emergencymedicinecases.com/em-quick-hits-march-2026/) | Infectious diseases |
+| 2026-02-25 | [Ep 214 Bridging the Gap in Endometriosis Care: Recognition, Risk Stratification, and ED-Initiated Management](https://emergencymedicinecases.com/ep-214-recognition-ed-management-endometriosis/) | Emergency & critical care, Clinical reasoning & cases |
+| 2026-02-10 | [Ep 213 Update in Management of Status Epilepticus](https://emergencymedicinecases.com/upate-management-status-epilepticus/) | Neurology, Emergency & critical care |
+| 2026-01-27 | [Ep 212 PECARN Febrile Young Infant Prediction Tool: When To Safely Forgo LP and Empiric Antibiotics](https://emergencymedicinecases.com/febrile-infant-pecarn-prediction-tool/) | Infectious diseases |
+| 2026-01-13 | [EM Quick Hits 70 MedMal Cases Upper Back Pain, Traumatic Pneumothorax/Hemothorax Decision Making, Risk Stratification of ICH for Consultation, Post-Circumcision Bleeds, IV Contrast Allergy, Emotional Contagion](https://emergencymedicinecases.com/em-quick-hits-70-jan-2026/) | Gastroenterology & hepatology, Rheumatology & musculoskeletal, Clinical reasoning & cases, Allergy & immunology, Perioperative & hospital medicine |
+| 2025-12-30 | [Ep 211 Thyrotoxicosis and Thyroid Storm: Recognition and Management](https://emergencymedicinecases.com/thyrotoxicosis-thyroid-storm/) | Endocrinology & metabolism |
+| 2025-12-16 | [Ep 210 Decompensated Hypothyroidism Recognition and Management](https://emergencymedicinecases.com/decompensated-hypothyroidism/) | Endocrinology & metabolism |
+| 2025-12-02 | [EM Quick Hits 69 Pediatric Urinary Retention & Acute Transverse Myelitis, Post-Dural Puncture Headache, Med Mal Cases: Clenched Fist Injury, IV Thrombolysis for Minor Stroke, EM Leadership Spotlight #4](https://emergencymedicinecases.com/em-quick-hits-69-pediatric-urinary-retention-acute-transverse-myelitis-post-dural-puncture-headache-med-mal-cases-clenched-fist-injury-iv-thrombolysis-for-minor-stroke-em-leadership-spotlight/) | Nephrology, fluids & electrolytes, Haematology & oncology, Neurology, Ethics, communication & practice, Clinical reasoning & cases |
+| 2025-11-11 | [Ep 209 Nondisabling Stroke Recognition and Management](https://emergencymedicinecases.com/nondisabling-strokes-recognition-management/) | Neurology |
+| 2025-10-28 | [Ep 208 Paradigm Shift in Ischemic Stroke Management Part 1: Disabling Strokes](https://emergencymedicinecases.com/ischemic-stroke-management-disabling-strokes/) | Neurology |
+| 2025-10-07 | [EM Quick Hits 68 Osteomyelitis, Tourniquet Technique, Pediatric Distal Radius Buckle Fractures, DSI RCT, AMS in ESRD & Dialysis, EM Leadership Spotlight #3](https://emergencymedicinecases.com/em-quick-hits-october-2025/) | Nephrology, fluids & electrolytes, Infectious diseases, Ethics, communication & practice |
+| 2025-09-16 | [Ep 207 Sleep Strategies for Shift Work](https://emergencymedicinecases.com/sleep-strategies-shift-work/) | Psychiatry & substance use |
+| 2025-08-26 | [EM Quick Hits 67 Tick Borne Illness Update, Pediatric ECG Interpretation, Nailbed Repair, Closed Loop Communication, ESRD, Leaders in EM Dr. Catherine Varner](https://emergencymedicinecases.com/em-quick-hits-august2025/) | Cardiology, Infectious diseases, Dermatology, Ethics, communication & practice |
+| 2025-08-04 | [Ep 206 Massive Hemorrhage Protocols 2.0 – Update on the 7 Ts](https://emergencymedicinecases.com/massive-hemorrhage-protocols-2-0/) | Haematology & oncology, Women's & men's health |
+| 2025-07-15 | [EM Quick Hits 66 Pediatric Torticollis, Stable Wide Complex Tachydysrhythmias, Post-intubation Neurocritical Care, Hyponatremia Correction Rates, Paronychia Management, Women in EM Leader Series with Judith Tintinalli](https://emergencymedicinecases.com/em-quick-hits-july-2025/) | Nephrology, fluids & electrolytes, Neurology, Women's & men's health, Emergency & critical care |
+| 2025-06-24 | [Ep 205 Leading from the Inside Out: Building Teams, Trust and Purpose in Emergency Medicine](https://emergencymedicinecases.com/leadership-emergency-medicine/) | Emergency & critical care |
+| 2025-06-03 | [EM Quick Hits 65 Occipital Nerve Block, PoCUS in Pulmonary Embolism, Myelopathy, Team Resuscitation, Incidental Neutropenia, Peer Programs](https://emergencymedicinecases.com/em-quick-hits-june-2025/) | Respiratory, Haematology & oncology, Neurology, Emergency & critical care |
+| 2025-05-13 | [Ep 204 High Risk Pulmonary Embolism Management](https://emergencymedicinecases.com/high-risk-pulmonary-embolism-management/) | Respiratory |
+| 2025-04-21 | [EM Quick Hits 64 Whole Blood Transfusions, Calcium Before Diltiazem in Afib, Thoracotomy Pearls, Uterine Casts, OMI Scale & Proportionality](https://emergencymedicinecases.com/em-quick-hits-april-2025/) | Cardiology, Nephrology, fluids & electrolytes, Haematology & oncology |
+| 2025-04-01 | [Ep 203 Intermediate Risk Pulmonary Embolism Risk Stratification, Management and Algorithm](https://emergencymedicinecases.com/intermediate-risk-pulmonary-embolism-risk-stratification-management/) | Respiratory |
+| 2025-03-11 | [EM Quick Hits 63 S-TEC and HUS, IM Epinephrine in OHCA, Dengue, Geriatric Trauma Imaging, TTP](https://emergencymedicinecases.com/em-quick-hits-march-2025/) | Nephrology, fluids & electrolytes, Haematology & oncology, Geriatrics |
+| 2025-02-18 | [Ep 202 Eating Disorders: Common, Commonly Missed, Mismanaged and Misunderstood](https://emergencymedicinecases.com/eating-disorders/) | Psychiatry & substance use |
+| 2025-01-28 | [EM Quick Hits 62 Optimizing RSI Medication Timing, ED Boarding of Older Patients, Prolonged Tourniquet Use, Rural Peer Support Programs, ECG Reciprocal Changes, Nutrition Tips for Shift Workers](https://emergencymedicinecases.com/em-quick-hits-january-2025/) | Cardiology, Nutrition & lifestyle |
+| 2025-01-07 | [Ep 201 How EM Experts Think Part 2: Data Gathering, Diagnostic and Treatment Decision Making, Test Ordering and Interpretation, Documentation, Emotional Resilience](https://emergencymedicinecases.com/how-em-experts-think-part-2/) | Ethics, communication & practice |
+| 2024-12-23 | [How EM Experts Think: Strategies for Pre-Shift, Arrival Ritual, Staying Focused, Managing Interruptions, Cognitive Load & Negative Emotions, Resuscitation Mindset, Post-Resuscitation Recovery](https://emergencymedicinecases.com/how-em-experts-think-part-1/) | Geriatrics, Emergency & critical care |
+| 2024-12-03 | [EM Quick Hits 61 TEE in Cardiac Arrest, Nebulized Ketamine, Cellulitis Update, SQ Insulin for DKA, Medicolegal DDx Documentation Tips](https://emergencymedicinecases.com/em-quick-hits-december-2024/) | Cardiology, Endocrinology & metabolism, Infectious diseases, Emergency & critical care, Ethics, communication & practice, Clinical reasoning & cases |
+| 2024-11-12 | [Ep 199 Trauma Airway and Airway Trauma](https://emergencymedicinecases.com/trauma-airway/) | Emergency & critical care, Clinical reasoning & cases |
+| 2024-10-22 | [EM Quick Hits 60 Post-Tonsillectomy Hemorrhage, Post-CABG Infections, Bougie Tips, Pelvic Fracture Bleeds, Debriefing: Why, When & How](https://emergencymedicinecases.com/em-quick-hits-october-2024/) | Infectious diseases |
+| 2024-10-01 | [Ep 198 Understanding and Improving Culture in Emergency Medicine: Key Insights](https://emergencymedicinecases.com/improving-culture-emergency-medicine/) | Emergency & critical care |
+| 2024-09-10 | [EM Quick Hits 59 Traumatic Coronary Artery Dissection, Proper Use of Insulin, Mesenteric Ischemia, Exercise Associated Hyponatremia, AI for OMI](https://emergencymedicinecases.com/em-quick-hits-september-2024/) | Cardiology, Nephrology, fluids & electrolytes, Endocrinology & metabolism, Nutrition & lifestyle |
+| 2024-08-19 | [Ep 197 Acute Heart Failure Risk Stratification and Disposition](https://emergencymedicinecases.com/acute-heart-failure-risk-stratification-disposition/) | Cardiology |
+| 2024-07-30 | [EM Quick Hits 58 – HIV PEP and PrEP, PREOXI Trial, Blast Crisis, Nitrous Oxide Poisoning, Vasopressors in Trauma](https://emergencymedicinecases.com/em-quick-hits-july-2024/) | Infectious diseases, Emergency & critical care |
+| 2024-07-08 | [Ep 196 Pediatric Meningitis Recognition, Workup and Management](https://emergencymedicinecases.com/pediatric-meningitis-recognition-workup-management/) | Infectious diseases |
+| 2024-06-18 | [EM Quick Hits 57 – HIV Diagnosis, Failed Paradigm of STEMI Criteria, Poisoned Patient Airway Management, Spontaneous Bacterial Peritonitis, DIY Investments](https://emergencymedicinecases.com/em-quick-hits-57-june-2024/) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2024-05-28 | [Ep 195 Management of Subarachnoid Hemorrhage](https://emergencymedicinecases.com/management-subarachnoid-hemorrhage/) | Neurology |
+| 2024-05-13 | [Ep 194 Subarachnoid Hemorrhage – Recognition, Workup and Diagnosis Deep Dive](https://emergencymedicinecases.com/subarachnoid-hemorrhage-recognition-workup-diagnosis/) | Neurology |
+| 2024-04-23 | [EM Quick Hits 56 – Nitroglycerin in SCAPE, REBOA, Diverticulitis Imaging, CRAO, Penicillin Allergy, Physician Personality](https://emergencymedicinecases.com/em-quick-hits-april-2024/) | Endocrinology & metabolism, Geriatrics, Allergy & immunology |
+| 2024-04-02 | [Ep 193 The Crashing Asthmatic – Recognition and Management of Life Threatening Asthma](https://emergencymedicinecases.com/crashing-asthmatic-life-threatening-asthma/) | Respiratory, Dermatology |
+| 2024-03-19 | [Ep 192 ED Adult Asthma Management Strategies For Improved Prognosis – A Stepwise Approach](https://emergencymedicinecases.com/emergency-asthma-management-strategies/) | Respiratory |
+| 2024-02-27 | [EM Quick Hits 55 – Induction Agents, Gabapentinoids, Neuroprotective Intubation, Approach to Paresthesias, Preventing Burnout](https://emergencymedicinecases.com/em-quick-hits-february-2024/) | Neurology, Psychiatry & substance use, Emergency & critical care, Ethics, communication & practice |
+| 2024-02-13 | [Ep 191 The Future of EM – Systems Thinking](https://emergencymedicinecases.com/future-of-em-systems-thinking/) | Clinical reasoning & cases |
+| 2024-01-23 | [EM Quick Hits 54 Button Battery Ingestion, C. difficile, ECG in Tox, Bed Bugs, Fibrinogen in Trauma, Cold Air for Croup](https://emergencymedicinecases.com/january-2024/) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2024-01-02 | [Ep 190 Carpal Bone Injuries – The Big 4](https://emergencymedicinecases.com/carpal-bone-injuries-big-4/) | — |
+| 2023-12-19 | [Ep 189 Commonly Missed and Mismanaged Wrist Injuries](https://emergencymedicinecases.com/wrist-injuries/) | — |
+| 2023-11-28 | [EM Quick Hits 53 Postpartum Hemorrhage, Serotonin Syndrome, TBI Herniation Syndromes, Ulcerative Colitis, Pediatric C-Spine Immobilization, Global EM](https://emergencymedicinecases.com/em-quick-hits-november-2023/) | Gastroenterology & hepatology, Women's & men's health |
+| 2023-11-07 | [Ep 188 Hemoptysis – ED Approach and Management](https://emergencymedicinecases.com/hemoptysis/) | Respiratory |
+| 2023-10-17 | [EM Quick Hits 52 Infant Vomiting, Orbital Cellulitis, Prehospital TXA in Trauma, Prevention and Treatment of Delirium, Procedural Skills Decay, Altitude Sickness](https://emergencymedicinecases.com/em-quick-hits-october-2023/) | Infectious diseases, Neurology |
+| 2023-09-26 | [Ep 187 Crashing Anaphylaxis – AMAX4 Algorithm and The Max McKenzie Case](https://emergencymedicinecases.com/crashing-anaphylaxis-amax4/) | Dermatology, Emergency & critical care, Clinical reasoning & cases, Allergy & immunology |
+| 2023-09-12 | [EM Quick Hits 51 – Methylene Blue in Septic Shock, TMJ Dislocation, Crohn’s Disease, Analgesia for Renal Colic, Inhaled Steroids for Asthma, Hypocalcemia in Bleeding Trauma Patients](https://emergencymedicinecases.com/em-quick-hits-september-2023/) | Cardiology, Respiratory, Gastroenterology & hepatology, Nephrology, fluids & electrolytes, Haematology & oncology, Infectious diseases, Emergency & critical care |
+| 2023-08-22 | [Ep 186 Traumatic Dental Emergencies](https://emergencymedicinecases.com/traumatic-dental-emergencies/) | Emergency & critical care |
+| 2023-08-09 | [Ep 185 Atraumatic Dental Emergencies](https://emergencymedicinecases.com/atraumatic-dental-emergencies/) | Emergency & critical care |
+| 2023-07-18 | [EM Quick Hits 50 Normal Unenhanced CT Renal Colic DDx, Perichondritis, Magnesium in Pediatric Asthma, Steroids for Pneumonia, OMI Cath Lab Activation](https://emergencymedicinecases.com/em-quick-hits-50-normal-unenhanced-ct-renal-colic-ddx-perichondritis-magnesium-in-pediatric-asthma-steroids-for-pneumonia-chest-pain-ecg/) | Cardiology, Respiratory, Nephrology, fluids & electrolytes, Infectious diseases, Clinical reasoning & cases |
+| 2023-06-27 | [Ep 184 Must Know Drug Interactions in Emergency Medicine](https://emergencymedicinecases.com/drug-interactions-emergency-medicine/) | Emergency & critical care |
+| 2023-06-06 | [EM Quick Hits 49 Stroke Management Update, Intussusception, 5 Penetrating Trauma Tips, Skin Foreign Body Hack, CT Radiation Risk, Emergency Fund](https://emergencymedicinecases.com/em-quick-hits-june-2023/) | Neurology, Dermatology, Emergency & critical care |
+| 2023-05-23 | [Ep 183 STIs: Pelvic Inflammatory Disease and Genital Lesions – HSV, Syphilis and LVG](https://emergencymedicinecases.com/stis-pid-genital-lesions-hsv-syphilis-lgv/) | Infectious diseases |
+| 2023-05-09 | [Ep 182 STIs: Cervicitis, Vulvovaginitis and Urethritis Emergency Recognition and Management](https://emergencymedicinecases.com/stis-cervicitis-vulvovaginitis-urethritis/) | Emergency & critical care |
+| 2023-04-25 | [EM Quick Hits 48 – FAST in Pediatric Trauma, Multiple Myeloma, Drowning, AKA, Global EM](https://emergencymedicinecases.com/em-quick-hits-april-2023/) | Haematology & oncology |
+| 2023-04-11 | [Ep181 Cerebral Venous Thrombosis, Idiopathic Intracranial Hypertension, Giant Cell Arteritis and Peripartum Headaches](https://emergencymedicinecases.com/cvt-iih-gca-peripartum-headache/) | Cardiology, Haematology & oncology, Rheumatology & musculoskeletal, Neurology |
+| 2023-03-28 | [EM Quick Hits 47 HFNC, Dissection Drugs, ADJUST-UNLIKELY for PE, Antibiotic Course Duration, Skin Glue Hacks, ESP Block, Learner Oversight](https://emergencymedicinecases.com/em-quick-hits-march-2023/) | Respiratory, Infectious diseases, Dermatology |
+| 2023-03-14 | [Ep 180 Acetaminophen Poisoning – Pitfalls in Assessment and Management](https://emergencymedicinecases.com/acetaminophen-poisoning-pitfalls-assessment-management/) | Geriatrics, Emergency & critical care |
+| 2023-02-28 | [Ep 179 Hand Injuries – Finger Tip Injuries, Jersey Finger, PIP Dislocations, Metacarpal Fractures, Thumb Injuries, Tendon Lacerations](https://emergencymedicinecases.com/hand-injuries-finger-tip-injuries-jersey-finger-pip-dislocations-metacarpal-fractures-thumb-injuries-tendon-lacerations/) | Rheumatology & musculoskeletal |
+| 2023-02-14 | [EM Quick Hits 46 – Wilderness Medicine, Bowel Prep Hyponatremia, Non-Convulsive Status Epilepticus, Morel Lavallee Lesions, Pacemaker ECGs, Loans vs Investing](https://emergencymedicinecases.com/em-quick-hits-february-2023/) | Cardiology, Gastroenterology & hepatology, Nephrology, fluids & electrolytes, Infectious diseases, Neurology, Emergency & critical care |
+| 2023-02-14 | [JJ 23 Laceration Aftercare – Dressings, Antibiotics, Improving Cosmesis, Preventing Infection](https://emergencymedicinecases.com/laceration-aftercare/) | Infectious diseases |
+| 2023-01-31 | [Ep 178 Hand Injuries – Pitfalls in Assessment and Management](https://emergencymedicinecases.com/hand-injuries-assessment-management/) | Geriatrics |
+| 2023-01-17 | [JJ 22 Laceration Repair – Glue vs Strips vs Staples vs Sutures](https://emergencymedicinecases.com/laceration-repair-glue-strips-staples-sutures/) | Dermatology, Perioperative & hospital medicine |
+| 2023-01-02 | [EM Quick Hits 45 ETCO2 in Cardiac Arrest, Organ Donation, Paraphimosis, Medicolegal Myths, QI Corner](https://emergencymedicinecases.com/em-quick-hits-january-2023/) | Cardiology, Emergency & critical care |
+| 2022-12-20 | [Ep 177 Bronchiolitis – Diagnostic Challenges and Management Pitfalls](https://emergencymedicinecases.com/bronchiolitis-diagnostic-challenges-management-pitfalls/) | Respiratory, Geriatrics |
+| 2022-12-06 | [Journal Jam 21 Laceration Management – Does Timing of Closure, Irrigation, Gloves Type, Eversion Matter?](https://emergencymedicinecases.com/laceration-management-timing-closure-irrigation-gloves-eversion/) | Nephrology, fluids & electrolytes, Infectious diseases, Dermatology |
+| 2022-11-22 | [EM Quick Hits 44 Fluids in Pancreatitis, Nasal Fractures, Delirium, DOSE VF, Intimate Partner Violence](https://emergencymedicinecases.com/em-quick-hits-november-2022/) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes, Neurology |
+| 2022-11-08 | [Ep 176 Orthopedic X-rays Master Class – Pitfalls in Obtaining and Interpreting MSK X-rays](https://emergencymedicinecases.com/orthopedic-x-rays-pitfalls/) | Geriatrics |
+| 2022-10-25 | [Ep 175 Emergency Orthopedics Differential: SCARED OF Mnemonic – When X-rays Lie](https://emergencymedicinecases.com/orthopedics-differential-scared-of-mnemonic/) | Emergency & critical care, Clinical reasoning & cases |
+| 2022-10-11 | [EM Quick Hits 43 Pediatric Cannabis Poisoning, Esophageal Perforation, Brugada, Career Transitions in EM](https://emergencymedicinecases.com/em-quick-hits-oct-2022/) | Gastroenterology & hepatology, Psychiatry & substance use, Emergency & critical care, Ethics, communication & practice |
+| 2022-09-27 | [Ep 174 Is Less More? Saving EM and Traumatic Pneumothorax – Highlights from CAEP 2022](https://emergencymedicinecases.com/saving-em-traumatic-pneumothorax/) | Infectious diseases, Geriatrics, Emergency & critical care |
+| 2022-09-13 | [EM Quick Hits 42 – Subsegmental PE, Trauma Analgesia, Drowning, Polio, Head-up CPR](https://emergencymedicinecases.com/em-quick-hits-september-2022/) | Respiratory, Emergency & critical care |
+| 2022-08-30 | [Ep 173 Febrile Infant – Risk Stratification and Workup](https://emergencymedicinecases.com/febrile-infant-risk-stratification-workup/) | Infectious diseases |
+| 2022-08-16 | [EM Quick Hits 41 – IO Limitations, Missed Ectopic Pregnancy, Bronchiolitis O2 Monitoring, DRE in Cauda Equina Syndrome, Withdrawal of Life Sustaining Care](https://emergencymedicinecases.com/em-quick-hits-41-august-2022/) | Respiratory, Women's & men's health |
+| 2022-08-02 | [Ep 172 Syncope Simplified with David Carr](https://emergencymedicinecases.com/syncope-simplified/) | Cardiology |
+| 2022-07-19 | [EM Quick Hits 40 – GI Balloon Tamponade, SVT and Troponin, Falls in Older Patients, Vertical Vertigo, VAFEI Airway](https://emergencymedicinecases.com/em-quick-hits-july-2022/) | Cardiology, Gastroenterology & hepatology, Neurology, Geriatrics |
+| 2022-07-05 | [Ep 171 Posterior Stroke, EP Lead, HEAR Score, Ketamine for Suicidal Ideation, Peer Support Workers – Highlights from Calgary EM Hodsman Lecture Day](https://emergencymedicinecases.com/posterior-stroke-ep-lead-hear-score-ketamine-for-suicidal-ideation-peer-support-highlights-from-calgary-em-hodsman-lecture-day/) | Neurology, Psychiatry & substance use |
+| 2022-06-21 | [EM Quick Hits 39 Overdiagnosis, Lytics for Submassive PE, Pericardial Effusion, Hemophilia Treatment](https://emergencymedicinecases.com/em-quick-hits-june-2022/) | Cardiology, Respiratory |
+| 2022-06-07 | [Ep 170 Cardiac Arrest – PoCUS Integration, Communication Strategies, E-CPR, Calling the Code](https://emergencymedicinecases.com/cardiac-arrest-pocus-integration-communication-strategies-e-cpr/) | Cardiology, Emergency & critical care, Ethics, communication & practice |
+| 2022-05-24 | [Ep 169 Cardiac Arrest Controversies – Chest Compressions, Dual Defibrillation, Medications and Airway](https://emergencymedicinecases.com/cardiac-arrest-controversies-chest-compressions-dual-defibrillation-medications-airway/) | Cardiology, Emergency & critical care |
+| 2022-05-10 | [EM Quick Hits 38 ACS in Older Patients, Rural Neonatal Resuscitation, Hemophilia, Hiccups, ECG Computer Interpretation](https://emergencymedicinecases.com/em-quick-hits-may-2022/) | Cardiology, Emergency & critical care |
+| 2022-04-26 | [Ep 168 Financial Planning for Emergency Physicians](https://emergencymedicinecases.com/financial-planning-for-emergency-physicians/) | Emergency & critical care |
+| 2022-04-12 | [EM Quick Hits 37 Introducing QI Corner, Skin Abscess, O2 Sat Monitor Pearls, Infantile Spasms, Atrial Fibrillation Rate Control](https://emergencymedicinecases.com/em-quick-hits-april-2022/) | Cardiology, Dermatology |
+| 2022-03-29 | [Ep 167 Myocarditis – A Diagnostic Challenge](https://emergencymedicinecases.com/myocarditis/) | Cardiology |
+| 2022-03-15 | [Ep 166 Pericarditis and Cardiac Tamponade](https://emergencymedicinecases.com/pericarditis-cardiac-tamponade/) | Cardiology |
+| 2022-03-01 | [EM Quick Hits 36 – Surviving Sepsis, Angle Closure Glaucoma, Bougies, Frostbite, Hot/Altered Patient, Central Cord Syndrome](https://emergencymedicinecases.com/em-quick-hits-march-2022/) | Infectious diseases, Neurology, Emergency & critical care |
+| 2022-02-15 | [JJ 20 Outpatient Medications for COVID-19](https://emergencymedicinecases.com/outpatient-medications-covid-19/) | Infectious diseases |
+| 2022-02-01 | [Ep 165 Getting Sued in Emergency Medicine – Practical Tips](https://emergencymedicinecases.com/getting-sued-emergency-medicine/) | Emergency & critical care |
+| 2022-01-18 | [EM Quick Hits 35 – 10 Best Papers of 2021, Peripartum Cardiomyopathy, Crashing Asthmatic, Febrile Neutropenia, Anaphylaxis update](https://emergencymedicinecases.com/em-quick-hits-january-2022/) | Cardiology, Respiratory, Haematology & oncology, Dermatology, Emergency & critical care, Allergy & immunology |
+| 2022-01-04 | [Ep 164 Cardiogenic Shock Simplified](https://emergencymedicinecases.com/cardiogenic-shock/) | Cardiology, Emergency & critical care |
+| 2021-12-15 | [Ep 163 Acute Heart Failure ED Management – PoCUS, Oxygenation Strategies, Medication Strategies, PPV HAVoC and SCAPE](https://emergencymedicinecases.com/acute-heart-failure-management-pocus-oxygenation-ppv-havoc-scape/) | Cardiology, Respiratory |
+| 2021-11-30 | [EM Quick Hits 34 Carr’s Case, Septic Arthritis vs Transient Synovitis, Managing Tracheostomies, Ethylene Glycol Poisoning, Ketamine for Agitation](https://emergencymedicinecases.com/em-quick-hits-november-2021/) | Endocrinology & metabolism, Infectious diseases, Rheumatology & musculoskeletal, Geriatrics, Emergency & critical care, Clinical reasoning & cases |
+| 2021-11-16 | [Ep 162 Managing Adversity with Walter Himmel](https://emergencymedicinecases.com/managing-adversity-walter-himmel/) | Geriatrics |
+| 2021-11-02 | [Ep 161 Red Flag Headaches: General Approach and Cervical Artery Dissections](https://emergencymedicinecases.com/red-flag-headaches-cervical-artery-dissections/) | Neurology, Women's & men's health |
+| 2021-10-19 | [EM Quick Hits 33 Polytrauma Tips & Tricks, Toxic Megacolon, ECG in PE, Patch Calls, CT Before LP, Nebulized Ketamine](https://emergencymedicinecases.com/em-quick-hits-october-2021/) | Cardiology, Respiratory, Gastroenterology & hepatology |
+| 2021-10-05 | [Journal Jam 19 Therapeutic Hypothermia After Cardiac Arrest – Mixed Evidence](https://emergencymedicinecases.com/journal-jam-therapeutic-hypothermia-cardiac-arrest/) | Cardiology, Emergency & critical care |
+| 2021-09-21 | [EM Quick Hits 32 Checkpoint Inhibitors, Adult Epiglotitits, HSP, Heat Stroke, Bell’s Palsy and Leukemia](https://emergencymedicinecases.com/em-quick-hits-september-2021/) | Haematology & oncology, Neurology, Emergency & critical care |
+| 2021-09-07 | [Ep 160 Geriatric Trauma 2 Rib Fractures, Pelvic Fractures, Prognostication, Elder Abuse, Discharge Planning](https://emergencymedicinecases.com/geriatric-trauma-rib-fractures-pelvic-fractures-prognostication-elder-abuse-discharge-planning/) | Geriatrics, Perioperative & hospital medicine |
+| 2021-08-24 | [Ep 159 Geriatric Trauma Part 1: The Under-Triaging Problem, Resuscitation, Airway, Head and C-spine Imaging, Clearing the C-spine](https://emergencymedicinecases.com/geriatric-trauma-under-triaging-resuscitation-airway-head-c-spine-imaging-clearing-c-spine/) | Geriatrics, Emergency & critical care |
+| 2021-08-10 | [EM Quick Hits 31 NG Tubes in SBO, Hyperacute T-Waves, Malignant Otitis Externa, CCTA in NSTEMI and Low-risk Chest Pain, Canadian Syncope Score](https://emergencymedicinecases.com/em-quick-hits-august-2021/) | Cardiology, Haematology & oncology |
+| 2021-07-27 | [Ep 158 Management of Primary Spontaneous Pneumothorax](https://emergencymedicinecases.com/management-spontaneous-pneumothorax/) | Cardiology, Geriatrics, Perioperative & hospital medicine |
+| 2021-07-13 | [EM Quick Hits 30 Scaphoid Fracture, Therapeutic Hypothermia, HEADS-ED, Pelvic Trauma, Kratom, Femoral Lines](https://emergencymedicinecases.com/em-quick-hits-july-2021/) | Emergency & critical care |
+| 2021-06-29 | [Journal Jam 18 The Evidence for TXA – Should Tranexamic Acid Be Routine Therapy in the Bleeding Patient?](https://emergencymedicinecases.com/evidence-txa-tranexamic-acid-bleeding/) | Haematology & oncology |
+| 2021-06-15 | [EM Quick Hits 29 Vasopressor Failure, Asplenic Considerations, Bronchiolitis Update, ICD Electrical Storm, Night Shift Tips](https://emergencymedicinecases.com/em-quick-hits-june-2021/) | Cardiology, Respiratory, Emergency & critical care |
+| 2021-06-01 | [Ep157 Neuromuscular Disease for Emergency Medicine](https://emergencymedicinecases.com/neuromuscular-disease/) | Neurology, Emergency & critical care |
+| 2021-05-18 | [Ep156 ED Approach to Acute Motor Weakness](https://emergencymedicinecases.com/approach-acute-motor-weakness/) | Neurology |
+| 2021-05-04 | [EM Quick Hits 28 Cardiogenic Shock, Radiation Dose in Pregnancy, PoCUS in Airway Management, VIPIT, Angiotensin II, Short-Term Steroid Safety](https://emergencymedicinecases.com/em-quick-hits-may-2021/) | Cardiology, Women's & men's health, Emergency & critical care |
+| 2021-04-20 | [Ep 155 Treatment of Bradycardia and Bradydysrhythmias](https://emergencymedicinecases.com/treatment-bradycardia-bradydysrhythmias/) | Cardiology |
+| 2021-04-06 | [Ep 154: 4-Step Approach to Bradycardia and Bradydysrhythmias](https://emergencymedicinecases.com/approach-bradycardia-bradydysrhythmias/) | Cardiology |
+| 2021-03-23 | [EM Quick Hits 27 Colchicine for COVID, Bicarb in Cardiac Arrest, Troponin in CKD, GHB Withdrawal, Iloprost for Frostbite, Patient Complaints](https://emergencymedicinecases.com/em-quick-hits-march-2021/) | Cardiology, Nephrology, fluids & electrolytes, Infectious diseases, Emergency & critical care |
+| 2021-03-09 | [Ep 153 Pediatric Minor Head Injury and Concussion](https://emergencymedicinecases.com/pediatric-minor-head-injury-concussion/) | Neurology |
+| 2021-02-23 | [EM Quick Hits 26 LAST, Sodium Nitrite Poisoning, Post-intubation Care, Tetracaine for Corneal Abrasion, ST Segment in Occlusion MI, Coping with COVID](https://emergencymedicinecases.com/em-quick-hits-february-2021/) | Nephrology, fluids & electrolytes, Infectious diseases, Emergency & critical care |
+| 2021-02-09 | [Ep 152 The 7 Ts of Massive Hemorrhage Protocols](https://emergencymedicinecases.com/7-ts-massive-hemorrhage-protocols/) | — |
+| 2021-01-26 | [EM Quick Hits 25 Cerebral Venous Thrombosis, Diphenhydramine Alternatives, Abdominal Compartment Syndrome, Neonatal Constipation, Intubating Metabolic Acidosis](https://emergencymedicinecases.com/em-quick-hits-jan2021/) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes, Endocrinology & metabolism, Haematology & oncology, Emergency & critical care |
+| 2021-01-26 | [Journal Jam 17 – Steroids for CAP and COVID Pneumonia](https://emergencymedicinecases.com/journal-jam-steroids-cap-covid-pneumonia/) | Respiratory, Infectious diseases |
+| 2021-01-12 | [Ep 151 AKI Part 2 – ED Management](https://emergencymedicinecases.com/aki-ed-management/) | Nephrology, fluids & electrolytes |
+| 2020-12-31 | [Reflections on 2020 COVID Pandemic – EM Physicians Words of Wisdom](https://emergencymedicinecases.com/reflections-on-2020-covid-em-physicians-words-of-wisdom/) | Infectious diseases |
+| 2020-12-22 | [Ep 150 Acute Kidney Injury – A Simple Emergency Approach to AKI](https://emergencymedicinecases.com/acute-kidney-injury-simple-emergency-approach-aki/) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2020-12-08 | [EM Quick Hits 24 Lateral Canthotomy, Cannabis Poisoning, Hyperthermia, Malignant Otitis Externa, BBB in Occlusion MI, Prone CPR](https://emergencymedicinecases.com/em-quick-hits-december-2020/) | Haematology & oncology, Psychiatry & substance use, Emergency & critical care |
+| 2020-11-24 | [Ep 149 Liver Emergencies: Thrombosis and Bleeding, Portal Vein Thrombosis, SBP, Paracentesis Tips and Tricks](https://emergencymedicinecases.com/liver-emergencies-thrombosis-bleeding-portal-vein-thrombosis-sbp-paracentesis/) | Gastroenterology & hepatology, Haematology & oncology, Emergency & critical care |
+| 2020-11-10 | [Ep 148 Liver Emergencies: Acute Liver Failure, Hepatic Encephalopathy, Hepatorenal Syndrome, Liver Test Interpretation & Drugs to Avoid](https://emergencymedicinecases.com/liver-emergencies-acute-liver-failure-hepatic-encephalopathy-hepatorenal-syndrome-liver-test-interpretation/) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes, Neurology, Emergency & critical care |
+| 2020-10-27 | [EM Quick Hits 23 – Clinical Probability Adjusted D-dimer, ARDS Part 2, Pharyngitis Mimics, Barotrauma, Vertigo, CPR Gender-Based Differences](https://emergencymedicinecases.com/em-quick-hits-23-october-2020/) | Neurology, Emergency & critical care |
+| 2020-10-13 | [Ep 147 HHS Recognition and ED Management](https://emergencymedicinecases.com/hhs-recognition-ed-management/) | Endocrinology & metabolism, Emergency & critical care |
+| 2020-09-29 | [Ep 146 DKA Recognition and ED Management](https://emergencymedicinecases.com/dka-recognition-ed-management/) | Endocrinology & metabolism, Emergency & critical care |
+| 2020-09-15 | [EM Quick Hits 22 Postpartum Hemorrhage, Phenobarbital in Status Epilepticus, Managed Alcohol Programs, Traumatic Cardiac Arrest, Cholangitis, ED Approach to ARDS](https://emergencymedicinecases.com/em-quick-hits-september-2020/) | Cardiology, Gastroenterology & hepatology, Neurology, Psychiatry & substance use, Women's & men's health, Emergency & critical care |
+| 2020-08-25 | [Ep 145 Physician Compassion – The Barbara Tatham Memorial Podcast](https://emergencymedicinecases.com/physician-compassion-barbara-tatham/) | Haematology & oncology, Neurology, Emergency & critical care |
+| 2020-08-11 | [EM Quick Hits 21 TXA in GI Bleed, Pediatric DKA, POCUS for Shoulder Dislocations, Lisfranc Injuries, Dexamethasone for COVID Pneumonia, Consultation Tips](https://emergencymedicinecases.com/em-quick-hits-august-2020/) | Respiratory, Gastroenterology & hepatology, Endocrinology & metabolism, Infectious diseases, Rheumatology & musculoskeletal, Emergency & critical care, Perioperative & hospital medicine |
+| 2020-07-28 | [Ep 144 Testicular Torsion: A Diagnostic Pathway](https://emergencymedicinecases.com/testicular-torsion/) | Women's & men's health |
+| 2020-07-14 | [Ep 143 Priapism and Urinary Retention: Nuances in Management](https://emergencymedicinecases.com/priapism-urinary-retention/) | Nephrology, fluids & electrolytes |
+| 2020-06-30 | [EM Quick Hits 20 Imaging Renal Colic, Human Trafficking, Atrial Fibrillation During COVID, Transvenous Pacemaker Placement, COVID Lung POCUS, COVID Derm, Virtual Simulation](https://emergencymedicinecases.com/em-quick-hits-20-june-2020/) | Cardiology, Respiratory, Nephrology, fluids & electrolytes, Infectious diseases, Dermatology, Geriatrics |
+| 2020-06-16 | [BCE 82 Perimortem C-section – The Resuscitative Hysterotomy](https://emergencymedicinecases.com/perimortem-c-section-resuscitative-hysterotomy/) | Emergency & critical care |
+| 2020-06-02 | [EM Quick Hits 19 Angioedema, SAH Decision Tool, Breastfeeding Myths, COVID-19 Neurology, Spider Bites, Skin Abscess Management](https://emergencymedicinecases.com/em-quick-hits-june-2020/) | Infectious diseases, Neurology, Dermatology, Women's & men's health, Allergy & immunology |
+| 2020-05-19 | [Ep142 Neonatal Resuscitation – Airway, Temperature Control, Central Access, Hemodynamics, Glucose Control and Transport](https://emergencymedicinecases.com/neonatal-resuscitation/) | Endocrinology & metabolism, Emergency & critical care |
+| 2020-05-05 | [EM Quick Hits 18 Conservative Management Pneumothorax, Microdosing Buprenorphine, Practical Use of CRITOE, Canadian TIA Score, Pediatric Surviving Sepsis Guidelines, Safety of Peripheral Vasopressors](https://emergencymedicinecases.com/em-quick-hits-may-2020/) | Infectious diseases, Neurology, Psychiatry & substance use, Emergency & critical care |
+| 2020-04-21 | [EM Quick Hits 17 Adrenal Crisis, Strep Throat, Posterior MI, DKA Just the Facts, Ovarian Torsion Imaging, HINTS Exam, Canadian CT Head Rule](https://emergencymedicinecases.com/em-quick-hits-april-2020/) | Nephrology, fluids & electrolytes, Endocrinology & metabolism, Infectious diseases, Geriatrics, Women's & men's health, Emergency & critical care |
+| 2020-04-07 | [EM Quick Hits 16 COVID-19 Oxygenation Strategies, Trauma Care, Addictions Considerations, Cardiovascular Complications and Compassionate Care](https://emergencymedicinecases.com/em-quick-hits-covid-19-oxygenation-trauma-addictions-cardiovascular-complications/) | Cardiology, Respiratory, Infectious diseases, Psychiatry & substance use |
+| 2020-04-02 | [EM Quick Hits 15 – COVID-19 Practical Tips, Pediatric COVID and Human Factors](https://emergencymedicinecases.com/em-quick-hits-covid-19-practical-tips-pediatric-covid-human-factors/) | Infectious diseases |
+| 2020-03-31 | [Ep 141 COVID-19 Part 5 Epidemiology and Prediction Models](https://emergencymedicinecases.com/covid-19-epidemiology-prediction-models/) | Infectious diseases |
+| 2020-03-28 | [Ep 140 COVID-19 Part 4 – Protected Intubation](https://emergencymedicinecases.com/covid-19-protected-intubation/) | Infectious diseases, Emergency & critical care |
+| 2020-03-26 | [Ep 139 COVID-19 Part 3 – PPE: What We Know, Conservation Strategies and Protected Code Blue](https://emergencymedicinecases.com/covid-19-ppe/) | Infectious diseases |
+| 2020-03-24 | [EM Quick Hits 14 – COVID-19 Your Colleagues’ Experiences and Practical Tips](https://emergencymedicinecases.com/em-quick-hits-14-covid-19-your-colleagues-experiences-practical-tips/) | Infectious diseases |
+| 2020-03-23 | [Ep 138 COVID-19 Part 2 – ED Surge Capacity Strategies in the COVID-19 Pandemic](https://emergencymedicinecases.com/surge-capacity-strategies-covid-19/) | Infectious diseases, Ethics, communication & practice |
+| 2020-03-21 | [Ep 137 COVID-19 Part 1 – Screening, Diagnosis and Management](https://emergencymedicinecases.com/covid-19-screening-diagnosis-management/) | Haematology & oncology, Infectious diseases |
+| 2020-03-10 | [BCE 81 Tension Hydrothorax](https://emergencymedicinecases.com/tension-hydrothorax/) | Cardiology, Respiratory, Emergency & critical care |
+| 2020-02-25 | [Ep 136 Occult Shoulder Injuries and Proximal Humerus Fractures](https://emergencymedicinecases.com/occult-shoulder-injuries-proximal-humerus-fractures/) | Rheumatology & musculoskeletal |
+| 2020-02-25 | [EM Quick Hits 13 – One Syringe Adenosine, Pertussis Pearls, Hyperemesis Gravidarum, Tramadol, Hypertension Myths, KOBI](https://emergencymedicinecases.com/em-quick-hits-february-2020/) | Cardiology |
+| 2020-02-11 | [Ep 135 Commonly Missed or Mismanaged Shoulder Injuries – Approach and Glenohumeral Dislocations](https://emergencymedicinecases.com/shoulder-injuries-glenohumeral-dislocations/) | Rheumatology & musculoskeletal |
+| 2020-02-11 | [Preparation for Emergency Infectious Outbreak in your ED – Coronavirus](https://emergencymedicinecases.com/preparation-for-emergency-outbreak-ed-coronavirus/) | Infectious diseases, Emergency & critical care |
+| 2020-01-28 | [JJ 16 Heparin for ACS and STEMI](https://emergencymedicinecases.com/journal-jam-heparin-acs-stemi/) | Cardiology |
+| 2020-01-14 | [EM Quick Hits 12 AFib Early vs Delayed Cardioversion, Snake Bites, Ovarian Torsion Myths, Crystal Meth, Aortic Dissection, Severe Asthma Meds](https://emergencymedicinecases.com/em-quick-hits-january-2020/) | Cardiology, Respiratory, Women's & men's health |
+| 2019-12-31 | [Ep 134 Shift Preparation: Pre-gaming with Rob Orman](https://emergencymedicinecases.com/shift-preparation-pregaming/) | — |
+| 2019-12-17 | [Ep 133 Emergency Management of Status Epilepticus](https://emergencymedicinecases.com/status-epilepticus/) | Neurology, Emergency & critical care |
+| 2019-12-03 | [EM Quick Hits 11 Blunt Cerebrovascular Injury, Physostigmine, TEE in Cardiac Arrest, Understanding Nystagmus, Subtle Inferior MI, Choicebo](https://emergencymedicinecases.com/em-quick-hits-december-2019/) | Cardiology, Emergency & critical care |
+| 2019-11-19 | [Ep 132 Emergency Approach to Resolved Seizures](https://emergencymedicinecases.com/approach-resolved-seizures/) | Neurology, Emergency & critical care |
+| 2019-11-05 | [EM Quick Hits 10 – TXA CRASH-3, CJEM Cellulitis, Double Defib, Serratus Anterior Block, PARC score, Toxic Shock Syndrome](https://emergencymedicinecases.com/em-quick-hits-november-2019/) | Cardiology, Infectious diseases, Dermatology, Emergency & critical care |
+| 2019-10-22 | [Ep 131 PEA Arrest, PseudoPEA and PREM – With Simard and Weingart](https://emergencymedicinecases.com/pea-arrest-pseudopea-prem/) | Clinical reasoning & cases |
+| 2019-10-08 | [EM Quick Hits 9 Burn Blister Debridement, ECG Cases, Compartment Syndrome, Pediatric Asthma, Spinal Trauma, Motivational Interviewing P2](https://emergencymedicinecases.com/em-quick-hits-oct-2019/) | Cardiology, Respiratory, Ethics, communication & practice, Clinical reasoning & cases |
+| 2019-09-25 | [Ep 130 Community Acquired Pneumonia: Emergency Management](https://emergencymedicinecases.com/community-acquired-pneumonia/) | Respiratory, Infectious diseases, Emergency & critical care |
+| 2019-09-10 | [EM Quick Hits 8 Lemierre’s Syndrome, Clonidine Toxicity, Routine Coag Panel, Anticoagulation Reversal, Mechanical CPR](https://emergencymedicinecases.com/em-quick-hits-september-2019/) | Cardiology, Haematology & oncology, Emergency & critical care |
+| 2019-08-27 | [Ep 129 ED Overcrowding and Access Block – Causes and Solutions](https://emergencymedicinecases.com/ed-overcrowding-access-block-causes-solutions/) | Emergency & critical care |
+| 2019-08-13 | [EM Quick Hits 7 Approach to Status Epilepticus, Codeine Interactions, Anticoagulation in Malignancy, Atrial Fibrillation Rate vs Rhythm Control, Peripheral Vasopressors, Motivational Interviewing](https://emergencymedicinecases.com/em-quick-hits-august-2019/) | Cardiology, Haematology & oncology, Neurology, Emergency & critical care, Ethics, communication & practice |
+| 2019-08-13 | [BCE 80 Pediatric Respiratory Failure](https://emergencymedicinecases.com/pediatric-respiratory-failure/) | Respiratory |
+| 2019-07-30 | [Ep 128 Low Risk Chest Pain and High Sensitivity Troponin – A Paradigm Shift](https://emergencymedicinecases.com/low-risk-chest-pain-high-sensitivity-troponin/) | Cardiology, Perioperative & hospital medicine |
+| 2019-07-16 | [EM Quick Hits 6 Blunt Cardiac Trauma, Atrial Fibrillation Anticoagulation, Hydromorphone vs Morphine, Myasthenia Gravis, Venous Access](https://emergencymedicinecases.com/em-quick-hits-july-2019/) | Cardiology, Haematology & oncology, Neurology |
+| 2019-07-02 | [Ep 127 EM Drugs that Work and Drugs that Don’t Part 2 – Antiemetics, Angioedema, Oxygen](https://emergencymedicinecases.com/em-drugs-that-work-part-2/) | Respiratory, Allergy & immunology |
+| 2019-06-18 | [Ep 126 EM Drugs That Work and Drugs That Don’t – Part 1: Analgesics](https://emergencymedicinecases.com/drugs-that-work-analgesics/) | Nephrology, fluids & electrolytes, Infectious diseases, Rheumatology & musculoskeletal |
+| 2019-06-04 | [Ep 125 Electrical Injuries – The Tip of the Iceberg](https://emergencymedicinecases.com/electrical-injuries/) | Nephrology, fluids & electrolytes, Emergency & critical care, Perioperative & hospital medicine |
+| 2019-06-04 | [EM Quick Hits 5 Ludwig’s Angina, Transient Monocular Vision Loss, D-dimer for PE Workup in Pregnancy, Pediatric Nasal Foreign Bodies, Trimethoprim Drug Interactions, Airway Management in Cardiac Arrest](https://emergencymedicinecases.com/em-quick-hits-june-2019/) | Cardiology, Respiratory, Women's & men's health, Emergency & critical care |
+| 2019-05-21 | [Ep 124 Burn and Inhalation Injuries: ED Wound Care, Resuscitation and Airway Management](https://emergencymedicinecases.com/burn-inhalation-injuries/) | Dermatology, Emergency & critical care |
+| 2019-05-07 | [EM Quick Hits 4 Acetaminophen Overdose & Warfarin Interaction, Dental Infections, MTP RABT Score, Statins for STEMI, Cricothyrotomy Tips](https://emergencymedicinecases.com/em-quick-hits-may-2109/) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2019-04-23 | [Ep 123 Pediatric UTI Myths and Misperceptions](https://emergencymedicinecases.com/pediatric-uti-myths-and-misperceptions/) | Nephrology, fluids & electrolytes |
+| 2019-04-09 | [JJ 15 Cardiac Stress Testing After Negative ED Workup for MI](https://emergencymedicinecases.com/cardiac-stress-testing/) | Cardiology |
+| 2019-04-09 | [BCE 79 Pediatric UTI – Choosing Wisely](https://emergencymedicinecases.com/pediatric-uti-choosing-wisely/) | Nephrology, fluids & electrolytes |
+| 2019-03-26 | [Ep 122 Sepsis and Septic Shock – What Matters from EM Cases Course](https://emergencymedicinecases.com/sepsis-septic-shock/) | Cardiology, Infectious diseases, Emergency & critical care, Clinical reasoning & cases |
+| 2019-03-12 | [EM Quick Hits 3 – Kawasaki Disease, Suturing Dog Bites, BVM in RSI, Anticraving Meds for Alcohol Misuse, ED Violence](https://emergencymedicinecases.com/em-quick-hits-march-2019/) | Psychiatry & substance use |
+| 2019-02-26 | [Ep 121 Elbow Injuries – Ten Pitfalls in Diagnosis and Management](https://emergencymedicinecases.com/elbow-injuries/) | Dermatology, Geriatrics |
+| 2019-02-12 | [EM Quick Hits 2 Organophosphate Poisoning, TXA for Hemoptysis, Metacarpal Fracture Rotation, Abdominal Stab Wounds, Pediatric IV Cannulation](https://emergencymedicinecases.com/em-quick-hits-february-2019/) | Respiratory, Nephrology, fluids & electrolytes, Dermatology, Emergency & critical care |
+| 2019-01-29 | [Ep 120 ED Stroke Management in the Age of Endovascular Therapy](https://emergencymedicinecases.com/ed-stroke-management-endovascular-therapy/) | Cardiology, Neurology |
+| 2019-01-15 | [EM Quick Hits 1 Massive PE, Gabapentin for Alcohol Withdrawal, Dental Avulsions, Pediatric Eye Exam, Best Resuscitation Fluid](https://emergencymedicinecases.com/em-quick-hits-january-2019/) | Respiratory, Nephrology, fluids & electrolytes, Psychiatry & substance use, Emergency & critical care |
+| 2019-01-01 | [Ep 119 Trauma – The First and Last 15 Minutes Part 2](https://emergencymedicinecases.com/trauma-first-last-15-minutes-part-2/) | Cardiology, Neurology, Geriatrics |
+| 2018-12-18 | [Ep 118 Trauma – The First and Last 15 Minutes Part 1](https://emergencymedicinecases.com/trauma-first-last-15-minutes-part-1/) | Cardiology, Emergency & critical care |
+| 2018-12-04 | [BCE 78 Traumatic Cardiac Arrest](https://emergencymedicinecases.com/traumatic-cardiac-arrest/) | Cardiology, Emergency & critical care |
+| 2018-11-20 | [Ep 117 TIA Update – Risk Stratification, Workup and Dual Antiplatelet Therapy](https://emergencymedicinecases.com/tia-update/) | Haematology & oncology, Neurology |
+| 2018-11-06 | [JJ 14 Epinephrine in Cardiac Arrest](https://emergencymedicinecases.com/epinephrine-cardiac-arrest/) | Cardiology, Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2018-11-06 | [BCE 77 Pulmonary Embolism Workup in Pregnancy](https://emergencymedicinecases.com/bce-77-pulmonary-embolism-workup-in-pregnancy/) | Respiratory, Women's & men's health |
+| 2018-10-23 | [Ep 116 Emergency Management of Opioid Misuse, Overdose and Withdrawal](https://emergencymedicinecases.com/opioid-misuse-overdose-withdrawal/) | Psychiatry & substance use, Emergency & critical care |
+| 2018-10-09 | [BCE 76 Opioid Withdrawal](https://emergencymedicinecases.com/opioid-withdrawal/) | Psychiatry & substance use |
+| 2018-09-25 | [Ep 115 Emergency Management of the Agitated Patient](https://emergencymedicinecases.com/emergency-management-agitated-patient/) | Emergency & critical care |
+| 2018-09-11 | [BCE 75 Reuben Strayer’s Agitated Patient](https://emergencymedicinecases.com/reuben-strayer-agitated-patient/) | Geriatrics, Clinical reasoning & cases |
+| 2018-08-28 | [JJ 13 Regional Nerve Blocks for Hip Fractures](https://emergencymedicinecases.com/regional-nerve-blocks-hip-fractures/) | Psychiatry & substance use, Clinical reasoning & cases |
+| 2018-08-28 | [Ep 114 Pulmonary Embolism Challenges in Diagnosis 2 – Imaging, Pregnancy, Subsegmental PE](https://emergencymedicinecases.com/pulmonary-embolism-diagnosis-2-imaging-pregnancy-subsegmental-pe/) | Respiratory, Geriatrics, Women's & men's health |
+| 2018-08-14 | [Ep 113 Pulmonary Embolism Challenges in Diagnosis Part 1](https://emergencymedicinecases.com/pulmonary-embolism-challenges-diagnosis-part-1/) | Respiratory |
+| 2018-08-01 | [BCE 74 Coding in the Scanner](https://emergencymedicinecases.com/bce-74-coding-in-the-scanner/) | Respiratory, Neurology, Women's & men's health |
+| 2018-07-17 | [Ep 112 Tachydysrhythmias with Amal Mattu and Paul Dorian](https://emergencymedicinecases.com/tachydysrhythmias/) | Cardiology, Clinical reasoning & cases |
+| 2018-07-03 | [BCE 73 Esmolol in Refractory Ventricular Fibrillation](https://emergencymedicinecases.com/esmolol-refractory-ventricular-fibrillation/) | Cardiology, Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2018-06-19 | [Ep 111 Effective Learning Strategies in Emergency Medicine](https://emergencymedicinecases.com/learning-strategies-emergency-medicine/) | Emergency & critical care |
+| 2018-06-05 | [BCE 72 Overinvestigation in Emergency Medicine](https://emergencymedicinecases.com/overinvestigation-emergency-medicine/) | Emergency & critical care |
+| 2018-05-22 | [Ep 110 Airway Pitfalls – Live from EMU 2018](https://emergencymedicinecases.com/airway-pitfalls-emu/) | Geriatrics |
+| 2018-05-15 | [BCE 71 Cricothyrotomy and the Value of Simulation Training](https://emergencymedicinecases.com/cricothyrotomy-simulation-training/) | Geriatrics, Emergency & critical care, Clinical reasoning & cases |
+| 2018-05-08 | [BCE 70 Female Urinary Retention – The Return of Carr’s Cases!](https://emergencymedicinecases.com/female-urinary-retention/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases |
+| 2018-04-24 | [Ep 109 Skin and Soft Tissue Infections – Cellulitis, Skin Abscesses and Necrotizing Fasciitis](https://emergencymedicinecases.com/skin-soft-tissue-infections/) | Infectious diseases, Dermatology |
+| 2018-04-17 | [BCE 69 Necrotizing Fasciitis](https://emergencymedicinecases.com/necrotizing-fasciitis/) | Infectious diseases, Dermatology, Clinical reasoning & cases |
+| 2018-04-11 | [BCE 68 Ectopic Pregnancy Pitfalls in Diagnosis](https://emergencymedicinecases.com/ectopic-pregnancy-pitfalls-diagnosis/) | Geriatrics, Women's & men's health |
+| 2018-03-26 | [Ep 108 Pediatric Physical Abuse Recognition and Management](https://emergencymedicinecases.com/pediatric-physical-abuse/) | Clinical reasoning & cases |
+| 2018-03-13 | [JJ 12 BNP for Diagnosis of Acute CHF](https://emergencymedicinecases.com/bnp-diagnosis-acute-chf/) | — |
+| 2018-03-13 | [BCE 67 Child Abuse – Sentinel Injuries](https://emergencymedicinecases.com/child-abuse/) | Clinical reasoning & cases |
+| 2018-02-27 | [Ep 107 Blunt Ocular Trauma Live from The EM Cases Course](https://emergencymedicinecases.com/ocular-trauma/) | Clinical reasoning & cases |
+| 2018-02-13 | [BCE 66 CHD with Bronchiolitis: A Delicate Balance](https://emergencymedicinecases.com/chd-bronchiolitis/) | Respiratory |
+| 2018-01-30 | [Ep 106 Toxic Alcohols – Minding the Gaps](https://emergencymedicinecases.com/toxic-alcohols/) | Psychiatry & substance use |
+| 2018-01-23 | [BCE 65 Intimate Partner Violence – A Silent Epidemic](https://emergencymedicinecases.com/intimate-partner-violence/) | Women's & men's health |
+| 2018-01-09 | [Ep 105 Commonly Missed Ankle Injuries](https://emergencymedicinecases.com/commonly-missed-ankle-injuries/) | — |
+| 2017-12-19 | [Ep 104 Emergency Management of Intracerebral Hemorrhage – The Golden Hour](https://emergencymedicinecases.com/intracerebral-hemorrhage-golden-hour/) | Emergency & critical care |
+| 2017-12-05 | [BCE 64 Salicylate Poisoning](https://emergencymedicinecases.com/salicylate-poisoning-2/) | Emergency & critical care |
+| 2017-11-21 | [Journal Jam 11 Post Contrast Acute Kidney Injury – PCAKI](https://emergencymedicinecases.com/journal-jam-post-contrast-acute-kidney-injury-pcaki/) | Nephrology, fluids & electrolytes |
+| 2017-11-07 | [Ep 103 Preventing Burnout and Promoting Wellness in Emergency Medicine](https://emergencymedicinecases.com/preventing-burnout-promoting-wellness-emergency-medicine/) | Psychiatry & substance use, Emergency & critical care, Ethics, communication & practice |
+| 2017-10-31 | [BCE 63 Failing Up after Medical Error](https://emergencymedicinecases.com/failing-up-medical-error/) | Psychiatry & substance use, Clinical reasoning & cases |
+| 2017-10-17 | [Episode 102 GI Bleed Emergencies Part 2](https://emergencymedicinecases.com/gi-bleed-emergencies-part-2/) | Gastroenterology & hepatology, Emergency & critical care |
+| 2017-10-10 | [Episode 101 GI Bleed Emergencies Part 1](https://emergencymedicinecases.com/gi-bleed-emergencies-part-1/) | Gastroenterology & hepatology, Emergency & critical care |
+| 2017-09-26 | [Best Case Ever 62 Penetrating Upper Airway Injury Awake Intubation Do’s & Don’ts](https://emergencymedicinecases.com/penetrating-upper-airway-injury-awake-intubation/) | Emergency & critical care, Clinical reasoning & cases |
+| 2017-09-12 | [Episode 100 Disaster Medicine](https://emergencymedicinecases.com/disaster-medicine/) | Clinical reasoning & cases |
+| 2017-08-28 | [Best Case Ever 61 Biohazard Preparedness: The Protected Code Blue](https://emergencymedicinecases.com/biohazard-preparedness-protected-code-blue/) | Clinical reasoning & cases |
+| 2017-08-15 | [Episode 99 Highlights from EMU 2017](https://emergencymedicinecases.com/episode-99-highlights-emu-2017/) | Infectious diseases, Emergency & critical care, Clinical reasoning & cases |
+| 2017-08-01 | [Best Case Ever 60 What we can learn from Prehospital Trauma Management](https://emergencymedicinecases.com/prehospital-trauma/) | Clinical reasoning & cases |
+| 2017-07-18 | [Episode 98 Teaching on Shift](https://emergencymedicinecases.com/teaching-on-shift/) | Ethics, communication & practice |
+| 2017-07-04 | [Journal Jam 10 Part 2 Endovascular Therapy for Stroke](https://emergencymedicinecases.com/endovascular-therapy-stroke/) | Cardiology, Neurology |
+| 2017-07-04 | [Journal Jam 10 Thrombolysis & Endovascular Therapy for Stroke Part 1](https://emergencymedicinecases.com/thrombolysis-endovascular-therapy-for-stroke/) | Cardiology, Haematology & oncology, Neurology |
+| 2017-06-28 | [Best Case Ever 59 Management of Acute Renal Failure with Volume Overload](https://emergencymedicinecases.com/acute-renal-failure-volume-overload/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases |
+| 2017-06-13 | [Episode 97 EM Literature Review 2016 from EMU & Whistler Conferences](https://emergencymedicinecases.com/em-literature-review-2016/) | Cardiology, Haematology & oncology, Infectious diseases |
+| 2017-06-06 | [Best Case Ever 58 Euglycemic DKA](https://emergencymedicinecases.com/euglycemic-dka/) | Endocrinology & metabolism, Emergency & critical care, Clinical reasoning & cases |
+| 2017-05-23 | [Episode 96 Beyond ACLS Cardiac Arrest – Live from EMU Conference 2017](https://emergencymedicinecases.com/beyond-acls-cardiac-arrest/) | Cardiology, Emergency & critical care |
+| 2017-05-09 | [Episode 95 Pediatric Trauma](https://emergencymedicinecases.com/pediatric-trauma-2/) | Infectious diseases, Clinical reasoning & cases |
+| 2017-04-25 | [Best Case Ever 57 PREPARE mnemonic for Airway Management](https://emergencymedicinecases.com/prepare-mnemonic-airway-management/) | Clinical reasoning & cases |
+| 2017-04-12 | [Episode 94 UTI Myths and Misconceptions](https://emergencymedicinecases.com/uti-myths-misconceptions/) | Nephrology, fluids & electrolytes |
+| 2017-03-28 | [Best Case Ever 56 Anion Gap Metabolic Acidosis](https://emergencymedicinecases.com/metabolic-acidosis/) | Nephrology, fluids & electrolytes, Endocrinology & metabolism, Clinical reasoning & cases |
+| 2017-03-14 | [Episode 93 – PALS Guidelines](https://emergencymedicinecases.com/pals-guidelines/) | Cardiology, Psychiatry & substance use, Emergency & critical care |
+| 2017-03-07 | [Best Case Ever 55 Pediatric Cerebral Herniation](https://emergencymedicinecases.com/pediatric-cerebral-herniation/) | Clinical reasoning & cases |
+| 2017-02-21 | [Episode 92 – Aortic Dissection Live from The EM Cases Course](https://emergencymedicinecases.com/aortic-dissection-em-cases-course/) | Cardiology, Clinical reasoning & cases |
+| 2017-02-07 | [Journal Jam 9 – D-dimer to Rule Out Aortic Dissection](https://emergencymedicinecases.com/ddimer-aortic-dissection/) | Cardiology |
+| 2017-01-24 | [Episode 91 Occult Knee Injuries Pearls and Pitfalls](https://emergencymedicinecases.com/occult-knee-injuries/) | Rheumatology & musculoskeletal, Geriatrics |
+| 2017-01-03 | [Episode 90 – Low and Slow Poisoning](https://emergencymedicinecases.com/low-slow-poisoning/) | Emergency & critical care |
+| 2016-12-20 | [Best Case Ever 53 – TTP](https://emergencymedicinecases.com/ttp/) | Haematology & oncology, Clinical reasoning & cases |
+| 2016-12-06 | [Best Case Ever 52 – Pediatric Hypothermia Cardiac Arrest](https://emergencymedicinecases.com/pediatric-hypothermia-cardiac-arrest/) | Cardiology, Emergency & critical care, Clinical reasoning & cases |
+| 2016-12-06 | [Episode 89 – DOACs Part 2: Bleeding and Reversal Agents](https://emergencymedicinecases.com/doacs-bleeding-reversal-agents/) | Cardiology, Haematology & oncology |
+| 2016-11-22 | [Episode 88 – DOACs Part 1: Use and Misuse](https://emergencymedicinecases.com/doacs-use-misuse/) | Cardiology |
+| 2016-11-08 | [Journal Jam 8 – Dilute Apple Juice for Pediatric Gastroenteritis](https://emergencymedicinecases.com/dilute-apple-juice-pediatric-gastroenteritis/) | Gastroenterology & hepatology |
+| 2016-11-08 | [Best Case Ever 51 – Anticoagulants and GI Bleed with Walter Himmel](https://emergencymedicinecases.com/anticoagulants-gi-bleed-walter-himmel/) | Cardiology, Gastroenterology & hepatology, Haematology & oncology, Clinical reasoning & cases |
+| 2016-10-25 | [Episode 87 – Alcohol Withdrawal and Delirium Tremens: Diagnosis and Management](https://emergencymedicinecases.com/alcohol-withdrawal-delirium-tremens/) | Neurology, Psychiatry & substance use |
+| 2016-10-11 | [Best Case Ever 50 – Delirium Tremens](https://emergencymedicinecases.com/delirium-tremens/) | Neurology, Clinical reasoning & cases |
+| 2016-09-27 | [Episode 86 – Emergency Management of Hyperkalemia](https://emergencymedicinecases.com/emergency-management-hyperkalemia/) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2016-09-13 | [Best Case Ever 49 – Post-Arrest Hyperkalemia](https://emergencymedicinecases.com/best-case-ever-49-post-arrest-hyperkalemia/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases |
+| 2016-08-30 | [Episode 85 – Medical Clearance of the Psychiatric Patient](https://emergencymedicinecases.com/medical-clearance-psychiatric-patient/) | Psychiatry & substance use |
+| 2016-08-11 | [Episode 84 – Congenital Heart Disease Emergencies](https://emergencymedicinecases.com/congenital-heart-disease-emergencies-2/) | Cardiology, Emergency & critical care |
+| 2016-07-26 | [Journal Jam 7 – Amiodarone vs Lidocaine vs Placebo in Cardiac Arrest: The ALPS Trial](https://emergencymedicinecases.com/amiodarone-vs-lidocaine-vs-placebo-alps-trial/) | Cardiology, Emergency & critical care |
+| 2016-07-26 | [Best Case Ever 47 – Cyanotic Infant](https://emergencymedicinecases.com/cyanotic-infant/) | Clinical reasoning & cases |
+| 2016-07-05 | [Episode 83 – 5 Critical Care Controversies from SMACC Dublin](https://emergencymedicinecases.com/critical-care-controversies-smacc/) | Emergency & critical care |
+| 2016-06-21 | [Best Case Ever 46 – Chris Nickson on Hickam’s Dictum](https://emergencymedicinecases.com/hickams-dictum/) | Clinical reasoning & cases |
+| 2016-06-07 | [Episode 82 – Emergency Radiology Controversies](https://emergencymedicinecases.com/emergency-radiology-controversies/) | Emergency & critical care |
+| 2016-05-24 | [Episode 81 – A Balanced View on Recent EM Literature with Joel Yaphe](https://emergencymedicinecases.com/balanced-view-recent-em-literature-joel-yaphe/) | Gastroenterology & hepatology, Ethics, communication & practice, Clinical reasoning & cases |
+| 2016-05-10 | [Best Case Ever 45 – Mike Winters on Cardiac Arrest](https://emergencymedicinecases.com/mike-winters-cardiac-arrest/) | Cardiology, Emergency & critical care, Clinical reasoning & cases |
+| 2016-04-26 | [Episode 80 – Presentation Skills](https://emergencymedicinecases.com/presentation-skills/) | Ethics, communication & practice |
+| 2016-04-12 | [Episode 79 – Management of Acute Pediatric Asthma Exacerbations](https://emergencymedicinecases.com/pediatric-asthma/) | Respiratory |
+| 2016-03-29 | [Journal Jam 6 – Outpatient Topical Anesthetics for Corneal Abrasions](https://emergencymedicinecases.com/outpatient-topical-anesthetics-for-corneal-abrasions/) | Clinical reasoning & cases |
+| 2016-03-15 | [Episode 78 Anaphylaxis and Anaphylactic Shock – Live from The EM Cases Course](https://emergencymedicinecases.com/anaphylaxis-anaphylactic-shock/) | Cardiology, Emergency & critical care, Clinical reasoning & cases, Allergy & immunology |
+| 2016-03-01 | [Episode 77 Fever in the Returning Traveler](https://emergencymedicinecases.com/fever-returning-traveler/) | Infectious diseases |
+| 2016-02-23 | [Best Case Ever 44 Low Risk Pulmonary Embolism](https://emergencymedicinecases.com/best-case-ever-low-risk-pulmonary-embolism/) | Respiratory, Clinical reasoning & cases |
+| 2016-02-09 | [Episode 76 Pediatric Procedural Sedation](https://emergencymedicinecases.com/pediatric-procedural-sedation/) | Psychiatry & substance use, Geriatrics, Clinical reasoning & cases |
+| 2016-01-26 | [Best Case Ever 43 Ruptured AAA](https://emergencymedicinecases.com/best-case-ever-ruptured-aaa/) | Clinical reasoning & cases |
+| 2016-01-12 | [Episode 75 Decision Making in EM – Cognitive Debiasing, Situational Awareness & Preferred Error](https://emergencymedicinecases.com/decision-making-in-em/) | Ethics, communication & practice |
+| 2015-12-22 | [Journal Jam 5 One Hour Troponin to Rule Out and In MI](https://emergencymedicinecases.com/one-hour-troponin/) | Cardiology |
+| 2015-12-15 | [Episode 74 Opioid Misuse in Emergency Medicine](https://emergencymedicinecases.com/opioid-misuse-emergency-medicine/) | Psychiatry & substance use, Emergency & critical care |
+| 2015-12-01 | [Episode 73 Emergency Management of Pediatric Seizures](https://emergencymedicinecases.com/emergency-management-of-pediatric-seizures/) | Neurology, Emergency & critical care |
+| 2015-11-18 | [Best Case Ever 42 Pediatric Cardiac Arrest](https://emergencymedicinecases.com/best-case-ever-42-pediatric-cardiac-arrest/) | Cardiology, Emergency & critical care, Clinical reasoning & cases |
+| 2015-11-03 | [Episode 72 ACLS Guidelines 2015 Post Arrest Care](https://emergencymedicinecases.com/acls-guidelines-2015-post-arrest-care/) | Cardiology, Respiratory, Gastroenterology & hepatology |
+| 2015-10-21 | [Episode 71 ACLS Guidelines 2015 – Cardiac Arrest Controversies Part 1](https://emergencymedicinecases.com/acls-guidelines-2015-cardiac-arrest/) | Cardiology, Emergency & critical care |
+| 2015-10-13 | [Best Case Ever 41 Opiate Misuse and Physician Compassion](https://emergencymedicinecases.com/opiate-misuse-physician-compassion/) | Clinical reasoning & cases |
+| 2015-09-29 | [Episode 70 End of Life Care in Emergency Medicine](https://emergencymedicinecases.com/end-of-life-care-in-emergency-medicine/) | Emergency & critical care, Ethics, communication & practice |
+| 2015-09-08 | [Episode 69 Obesity Emergency Management](https://emergencymedicinecases.com/obesity-emergency-management/) | Endocrinology & metabolism, Emergency & critical care, Nutrition & lifestyle |
+| 2015-09-01 | [Best Case Ever 39 – Airway Strategy & Mental Preparedness in EM Procedures with Richard Levitan](https://emergencymedicinecases.com/airway-strategy-mental-preparedness-em-procedures-richard-levitan/) | Clinical reasoning & cases |
+| 2015-08-18 | [Episode 68 Emergency Management of Sickle Cell Disease](https://emergencymedicinecases.com/emergency-management-of-sickle-cell-disease/) | Haematology & oncology, Emergency & critical care |
+| 2015-08-11 | [Best Case Ever 38 Sickle Cell Acute Chest Syndrome](https://emergencymedicinecases.com/sickle-cell-acute-chest-syndrome/) | Haematology & oncology, Clinical reasoning & cases |
+| 2015-07-31 | [Journal Jam 4 – Low Dose Ketamine Analgesia](https://emergencymedicinecases.com/low-dose-ketamine-analgesia/) | Respiratory, Neurology, Psychiatry & substance use |
+| 2015-07-07 | [Episode 67 Pediatric Pain Management](https://emergencymedicinecases.com/pediatric-pain-management/) | — |
+| 2015-06-16 | [Best Case Ever 37 Neonatal Lazy Feeder](https://emergencymedicinecases.com/best-case-ever-37-neonatal-lazy-feeder/) | Clinical reasoning & cases |
+| 2015-06-09 | [Episode 66 Backboard and Collar Nightmares from Emergency Medicine Update Conference](https://emergencymedicinecases.com/backboard-and-collar-nightmares-emergency-medicine-update-conference/) | Emergency & critical care |
+| 2015-06-02 | [Best Case Ever 36 Tracheo-innominate Fistula](https://emergencymedicinecases.com/tracheo-innominate-fistula/) | Clinical reasoning & cases |
+| 2015-05-27 | [Episode 65 – IV Iron for Anemia in Emergency Medicine](https://emergencymedicinecases.com/iv-iron-for-anemia-in-emergency-medicine/) | Haematology & oncology, Emergency & critical care |
+| 2015-05-21 | [Journal Jam 3 – Ultrasound vs CT for Renal Colic](https://emergencymedicinecases.com/ultrasound-vs-ct-for-renal-colic/) | Nephrology, fluids & electrolytes |
+| 2015-05-14 | [Episode 64 Highlights from Whistler’s Update in EM Conference 2015 Part 2](https://emergencymedicinecases.com/highlights-whistlers-update-in-em-conference-2015-part-2/) | Infectious diseases, Geriatrics, Clinical reasoning & cases |
+| 2015-04-28 | [Episode 63 – Pediatric DKA](https://emergencymedicinecases.com/pediatric-dka/) | Endocrinology & metabolism, Emergency & critical care |
+| 2015-04-15 | [Episode 62 Diagnostic Decision Making in Emergency Medicine](https://emergencymedicinecases.com/diagnostic-decision-making-in-emergency-medicine/) | Emergency & critical care |
+| 2015-04-07 | [Best Case Ever 35: Taking Action in Emergency Medicine](https://emergencymedicinecases.com/taking-action-in-emergency-medicine/) | Emergency & critical care, Clinical reasoning & cases |
+| 2015-03-26 | [Episode 61 Whistler’s Update in EM Conference 2015 Highlights Part 1](https://emergencymedicinecases.com/episode-61-whistlers-update-in-em-conference-2015-highlights-part-1/) | Nephrology, fluids & electrolytes, Geriatrics, Emergency & critical care |
+| 2015-03-19 | [Best Case Ever 34: Inferior MI Presenting with Abdominal Pain](https://emergencymedicinecases.com/best-case-ever-34-inferior-mi-presenting-with-abdominal-pain/) | Clinical reasoning & cases |
+| 2015-03-03 | [Episode 60: Emergency Management of Hyponatremia](https://emergencymedicinecases.com/episode-60-emergency-management-hyponatremia/) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2015-02-27 | [Best Case Ever 33: Over-correction of Hyponatremia](https://emergencymedicinecases.com/best-case-ever-33-correction-hyponatremia/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases |
+| 2015-02-19 | [Episode 59b: Amy Plint on the Management of Bronchiolitis](https://emergencymedicinecases.com/episode-59b-amy-plint-management-bronchiolitis/) | Respiratory |
+| 2015-02-10 | [Episode 59: Bronchiolitis](https://emergencymedicinecases.com/episode-59-bronchiolitis/) | Respiratory |
+| 2015-02-05 | [Best Case Ever 32 Carr’s Cases – Endocarditis and Blood Culture Interpretation](https://emergencymedicinecases.com/best-case-ever-32-carrs-cases-endocarditis-and-blood-culture-interpretation/) | Cardiology, Infectious diseases, Clinical reasoning & cases |
+| 2015-01-20 | [Episode 58: Tendons and Ligaments – Commonly Missed Uncommon Orthopedic Injuries Part 2](https://emergencymedicinecases.com/episode-58-tendons-ligaments-missed-orthopedic-injuries/) | Rheumatology & musculoskeletal |
+| 2015-01-14 | [Best Case Ever 31: Emergency Pericardiocentesis](https://emergencymedicinecases.com/emergency-pericardiocentesis/) | Cardiology, Emergency & critical care, Clinical reasoning & cases |
+| 2015-01-01 | [Episode 57: The Stiell Sessions 2 – Update in Atrial Fibrillation 2014](https://emergencymedicinecases.com/episode-57-stiell-sessions-2-update-atrial-fibrillation-2014/) | Cardiology |
+| 2014-12-30 | [Episode 56 The Stiell Sessions: Clinical Decision Rules and Risk Scales](https://emergencymedicinecases.com/episode-56-stiell-sessions-clinical-decision-rules-risk-scales/) | — |
+| 2014-12-17 | [Episode 55: Fluids in Sepsis, Post-intubation Analgesia and Sedation](https://emergencymedicinecases.com/episode-55-weingart-himmel-sessions-2-fluids-in-sepsis-post-intubation-analgesia-sedation/) | Nephrology, fluids & electrolytes, Infectious diseases, Emergency & critical care |
+| 2014-12-09 | [Journal Jam 2: Small Bore Chest Tube and Outpatient Management of Pneumothorax](https://emergencymedicinecases.com/journal-jam-2-small-bore-chest-tube-pneumothorax/) | — |
+| 2014-11-25 | [Episode 54: Preoxygenation and Delayed Sequence Intubation](https://emergencymedicinecases.com/episode-54-weingart-himmel-sessions-preoxygenation-delayed-sequence-intubation/) | Respiratory, Emergency & critical care |
+| 2014-11-05 | [Episode 53 Pediatric POCUS](https://emergencymedicinecases.com/episode-52-pediatric-pocus/) | Cardiology, Haematology & oncology, Geriatrics |
+| 2014-10-21 | [A Rational Approach to Emergency Ebola Preparedness](https://emergencymedicinecases.com/emergency-ebola-preparedness/) | Emergency & critical care |
+| 2014-10-13 | [Episode 52: Commonly Missed Uncommon Orthopedic Injuries](https://emergencymedicinecases.com/episode-52-commonly-missed-uncommon-orthopedic-injuries/) | Emergency & critical care, Clinical reasoning & cases |
+| 2014-09-30 | [Episode 51 Effective Patient Communication – Managing Difficult Patients](https://emergencymedicinecases.com/episode-51-effective-patient-communication-managing-difficult-patients/) | Geriatrics, Ethics, communication & practice |
+| 2014-09-23 | [Best Case Ever 29: Drug Induced Aseptic Meningitis](https://emergencymedicinecases.com/best-case-ever-29-carrs-cases-drug-induced-aseptic-meningitis/) | Infectious diseases, Clinical reasoning & cases |
+| 2014-09-15 | [Journal Jam 1: Age Adjusted D-dimer with Jeff Kline and Jonathan Kirschner](https://emergencymedicinecases.com/journal-jam-1-age-adjusted-d-dimer-jeff-kline-jonathan-kirschner/) | Respiratory, Emergency & critical care, Clinical reasoning & cases |
+| 2014-08-26 | [Episode 50 Recognition and Management of Pediatric Sepsis and Septic Shock](https://emergencymedicinecases.com/episode-50-recognition-management-pediatric-sepsis-septic-shock/) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2014-08-11 | [Episode 49 Effective Patient Communication, Patient Centered Care and Patient Satisfaction](https://emergencymedicinecases.com/episode-49-patient-centered-care/) | Ethics, communication & practice |
+| 2014-08-06 | [Best Case Ever 28: Anti-NMDA Receptor Encephalitis](https://emergencymedicinecases.com/best-case-ever-28-david-carr-anti-nmda-receptor-encephalitis/) | Infectious diseases, Clinical reasoning & cases |
+| 2014-07-23 | [Episode 48 – Pediatric Fever Without A Source](https://emergencymedicinecases.com/episode-48-pediatric-fever-without-source/) | Infectious diseases |
+| 2014-07-16 | [Best Case Ever 27: Pediatric Shock](https://emergencymedicinecases.com/best-case-ever-27-sarah-reid-pediatric-shock/) | Cardiology, Emergency & critical care, Clinical reasoning & cases |
+| 2014-07-08 | [Episode 47: Evidence Based Medicine from NYGH EMU Conference 2014](https://emergencymedicinecases.com/episode-47-walter-himmel-evidence-based-medicine-nygh-emu-conference-2014/) | Emergency & critical care, Clinical reasoning & cases |
+| 2014-07-03 | [Best Case Ever 26: Chloral Hydrate Poisoning and Cardiac Arrest](https://emergencymedicinecases.com/best-case-ever-26-mike-betzner-chloral-hydrate-poisoning-cardiac-arrest/) | Cardiology, Emergency & critical care, Clinical reasoning & cases |
+| 2014-06-24 | [Episode 46 – Social Media and Emergency Medicine Learning](https://emergencymedicinecases.com/episode-46-social-media-emergency-medicine-learning/) | Emergency & critical care |
+| 2014-06-06 | [Episode 45: NYGH EM Update Conference 2014](https://emergencymedicinecases.com/episode-45-swadron-vertigo-mattu-cardiology-literature-em-update-2014/) | Neurology, Emergency & critical care |
+| 2014-05-27 | [Best Case Ever 24: COPD, Baggging and Vent Settings](https://emergencymedicinecases.com/best-case-ever-24-amal-mattu-copd-bagggin-vent-settings/) | Respiratory, Clinical reasoning & cases |
+| 2014-05-13 | [Episode 44 – Whistler Update in Emergency Medicine Conference 2014](https://emergencymedicinecases.com/episode-44-whistlers-update-in-emergency-medicine-conference-2014-highlights/) | Emergency & critical care |
+| 2014-05-05 | [Best Case Ever 22: Nonconvulsive Status Epilepticus (NCSE)](https://emergencymedicinecases.com/best-case-ever-22-nonconvulsive-status-epilepticus-ncse/) | Neurology, Emergency & critical care, Clinical reasoning & cases |
+| 2014-04-22 | [Episode 43 – Appendicitis Controversies](https://emergencymedicinecases.com/episode-43-appendicitis-controversies/) | Geriatrics, Emergency & critical care |
+| 2014-03-29 | [Episode 42: Mesenteric Ischemia and Pancreatitis](https://emergencymedicinecases.com/episode-42-mesenteric-ischemia-pancreatitis-3/) | Gastroenterology & hepatology |
+| 2014-03-26 | [Best Case Ever 21 Abdominal Pain – Thinking Outside the Box](https://emergencymedicinecases.com/best-case-ever-21-abdominal-pain-thinking-outside-box/) | Clinical reasoning & cases |
+| 2014-03-24 | [Episode 41: Hypertensive Emergencies](https://emergencymedicinecases.com/episode-41-hypertensive-emergencies/) | Cardiology, Emergency & critical care |
+| 2014-02-20 | [Episode 40: Asymptomatic Hypertension](https://emergencymedicinecases.com/asymptomatic-hypertension-2/) | Cardiology |
+| 2014-02-04 | [Episode 39: Update in Trauma Literature](https://emergencymedicinecases.com/episode-39-update-trauma-literature/) | Cardiology, Geriatrics, Emergency & critical care |
+| 2013-12-03 | [Best Case Ever 20: CPR in Trauma](https://emergencymedicinecases.com/best-case-ever-20-cpr-in-trauma/) | Emergency & critical care, Clinical reasoning & cases |
+| 2013-11-19 | [Episode 38: ENT Emergencies Pearls, Pitfalls, Tips and Tricks](https://emergencymedicinecases.com/ent-emergencies/) | Geriatrics, Emergency & critical care |
+| 2013-10-08 | [Episode 37: Anticoagulants, PCCs and Platelets](https://emergencymedicinecases.com/episode-37-transfusions-anticoagulants-bleeding-p2/) | Cardiology, Haematology & oncology |
+| 2013-09-20 | [Episode 36: Transfusions, Anticoagulants and Bleeding](https://emergencymedicinecases.com/episode-36-transfusions-anticoagulants-bleeding-part-1/) | Cardiology, Haematology & oncology |
+| 2013-09-04 | [Best Case Ever 18: Anticoagulant Reversal in Trauma](https://emergencymedicinecases.com/best-case-ever-anticoagulant-reversal-in-trauma/) | Cardiology, Haematology & oncology, Clinical reasoning & cases |
+| 2013-08-09 | [Episode 35: Pediatric Orthopedics Pearls and Pitfalls](https://emergencymedicinecases.com/episdode-35-pediatric-orthopedics/) | Geriatrics |
+| 2013-07-08 | [Episode 34: Geriatric Emergency Medicine](https://emergencymedicinecases.com/episode-34-geriatric-emergency-medicine/) | Geriatrics, Emergency & critical care |
+| 2013-07-02 | [Best Case Ever 17: Geriatric Emergency Medicine](https://emergencymedicinecases.com/best-case-ever-17-don-melady-geriatric-emergency-medicine/) | Geriatrics, Emergency & critical care, Clinical reasoning & cases |
+| 2013-05-22 | [Episode 33: Oncologic Emergencies](https://emergencymedicinecases.com/episode-33-oncologic-emergencies/) | Haematology & oncology, Emergency & critical care |
+| 2013-05-07 | [Best Case Ever 16: Oncologic Emergencies](https://emergencymedicinecases.com/best-case-ever-16-oncologic-emergencies/) | Haematology & oncology, Emergency & critical care, Clinical reasoning & cases |
+| 2013-04-10 | [Episode 32: Whistler Update in Emergency Medicine Conference 2013](https://emergencymedicinecases.com/episode-32-whistlers-update-in-emergency-medicine-conference-2013/) | Emergency & critical care |
+| 2013-03-11 | [Episode 31: LP, Spontaneous Pneumothorax and Ultrasound Guided Fracture Reduction](https://emergencymedicinecases.com/episode-31-lumbar-puncture-spontaneous-pneumothorax-ultraound-guided-fracture-reduction/) | Cardiology, Respiratory, Neurology |
+| 2013-02-11 | [Episode 30: Central Lines, Surgical Airways and Pericardiocentesis](https://emergencymedicinecases.com/episode-30-central-lines-surgical-airways-pericardiocentesis/) | Cardiology, Perioperative & hospital medicine |
+| 2013-01-15 | [Episode 29: Hand Emergencies](https://emergencymedicinecases.com/episode-29-hand-emergencies/) | Emergency & critical care |
+| 2012-12-26 | [Best Case Ever 14: High Pressure Injection Injury](https://emergencymedicinecases.com/best-case-ever-14-high-pressure-injection-injury/) | Clinical reasoning & cases |
+| 2012-11-12 | [Best Case Ever 13: Aortic Dissection](https://emergencymedicinecases.com/best-case-ever-13-aortic-dissection/) | Cardiology, Clinical reasoning & cases |
+| 2012-10-15 | [Episode 27: Drugs of Abuse – Stimulants and Opiates](https://emergencymedicinecases.com/episode-27-drugs-of-abuse/) | Psychiatry & substance use |
+| 2012-10-08 | [Best Case Ever 12: Drugs of Abuse](https://emergencymedicinecases.com/best-case-ever-12-drugs-of-abuse/) | Clinical reasoning & cases |
+| 2012-09-12 | [Episode 26: Low Back Pain Emergencies](https://emergencymedicinecases.com/episode-26-low-back-pain-emergencies/) | Rheumatology & musculoskeletal, Emergency & critical care |
+| 2012-09-06 | [Best Case Ever 11: Cauda Equina Syndrome](https://emergencymedicinecases.com/best-case-ever-11-cauda-equina-syndrome/) | Clinical reasoning & cases |
+| 2012-07-17 | [Episode 25: Pediatric Syncope and Adult Syncope](https://emergencymedicinecases.com/episode-25-pediatric-adult-syncope/) | Cardiology |
+| 2012-07-09 | [Best Case Ever 10: Pediatric Syncope](https://emergencymedicinecases.com/best-case-ever-10-pediatric-syncope/) | Cardiology, Clinical reasoning & cases |
+| 2012-06-14 | [Episode 24: COPD and Pneumonia](https://emergencymedicinecases.com/episode-24-copd-pneumonia/) | Respiratory, Infectious diseases |
+| 2012-05-17 | [Episode 23: Vaginal Bleeding in Early Pregnancy](https://emergencymedicinecases.com/episode-23-vaginal-bleeding-in-early-pregnancy/) | Haematology & oncology, Women's & men's health |
+| 2012-05-09 | [Best Case Ever 9 Vaginal Bleeding in Early Pregnancy](https://emergencymedicinecases.com/best-case-ever-9-vaginal-bleeding-in-early-pregnancy/) | Haematology & oncology, Women's & men's health, Clinical reasoning & cases |
+| 2012-04-04 | [Episode 22a: Whistler Update in Emergency Medicine Conference 2012](https://emergencymedicinecases.com/episode-22a-whistler-update-in-emergency-medicine-conference-2012-highlights-part1/) | Emergency & critical care |
+| 2012-03-14 | [Episode 21: Pulmonary Embolism](https://emergencymedicinecases.com/episode-21-respiratory-emergencies-1-pulmonary-embolism/) | Respiratory |
+| 2012-03-02 | [Best Case Ever 8: Acute Dyspnea](https://emergencymedicinecases.com/best-case-ever-8-dyspnea/) | Respiratory, Clinical reasoning & cases |
+| 2012-02-10 | [Episode 20: Atrial Fibrillation](https://emergencymedicinecases.com/episode-20-atrial-fibrillation/) | Cardiology |
+| 2012-02-02 | [Best Case Ever 7: Atrial Fibrillation](https://emergencymedicinecases.com/best-case-ever-7-atrial-fibrillation/) | Cardiology, Clinical reasoning & cases |
+| 2012-01-07 | [Episode 19 Part 2: Pediatric Gastroenteritis, Constipation and Bowel Obstruction](https://emergencymedicinecases.com/episode-19-part-2-pediatric-gastroenteritis-acute-constipation-bowel-obstruction/) | Gastroenterology & hepatology |
+| 2011-12-08 | [Episode 19 Part 1: Pediatric Abdominal Pain and Appendicitis](https://emergencymedicinecases.com/episode-19-part-1-pediatric-abdominal-pain-appendicitis/) | Gastroenterology & hepatology, Emergency & critical care, Perioperative & hospital medicine |
+| 2011-11-08 | [Episode 18 Part 2: More Point of Care Ultrasound](https://emergencymedicinecases.com/episode-18-part-2-more-point-of-care-ultrasound/) | Gastroenterology & hepatology, Haematology & oncology, Geriatrics |
+| 2011-10-13 | [Episode 18 Part 1: Point of Care Ultrasound Pearls, Pitfalls and Controversies](https://emergencymedicinecases.com/episode-18-part-1-point-of-care-ultrasound-pearls-pitfalls-controversies/) | Geriatrics |
+| 2011-09-07 | [Episode 17 Part 2: Stroke, Dabigatran and Intracranial Hemorrhage](https://emergencymedicinecases.com/episode-17-part-2-stroke-dabigitran-intraranial-hemorrhage/) | Neurology |
+| 2011-09-07 | [Episode 17 Part 1: Emergency Stroke Controversies](https://emergencymedicinecases.com/episode-17-part-1-emergency-stroke-controversies/) | Neurology, Emergency & critical care |
+| 2011-07-25 | [Episode 16: Acute Monoarthritis](https://emergencymedicinecases.com/episode-16-acute-monoarthritis/) | Rheumatology & musculoskeletal |
+| 2011-07-19 | [Best Case Ever 5 Septic Arthritis](https://emergencymedicinecases.com/best-case-ever-5-septic-arthritis/) | Infectious diseases, Rheumatology & musculoskeletal, Clinical reasoning & cases |
+| 2011-06-21 | [Episode 15 Part 2: Acute Coronary Syndromes Management](https://emergencymedicinecases.com/episode-15-p2-acute-coronary-syndromes-management/) | Cardiology |
+| 2011-06-21 | [Episode 15 Part 1: Acute Coronary Syndromes Risk Stratification](https://emergencymedicinecases.com/episode-15-p1-acute-coronary-syndromes-risk-stratification/) | Cardiology |
+| 2011-06-06 | [Best Case Ever 4 Acute Coronary Syndrome From Venous Source](https://emergencymedicinecases.com/best-case-ever-4-acute-coronary-syndrome-from-venous-source/) | Cardiology, Clinical reasoning & cases |
+| 2011-05-10 | [Best Case Ever 3: Emergency Headache – Importance of Opening Pressure](https://emergencymedicinecases.com/best-case-ever-3-emergency-headach-importance-opening-pressuree/) | Neurology, Emergency & critical care, Clinical reasoning & cases |
+| 2011-05-09 | [Episode 14 Part 2: Thunderclap Headache – Cerebral Venous Thrombosis and Cervical Artery Dissection](https://emergencymedicinecases.com/episode-14-p2-thunderclap-headache-cvt-cervical-artery-dissection/) | Haematology & oncology, Neurology, Women's & men's health |
+| 2011-05-09 | [Episode 14 Part 1: Migraine Headache and Subarachnoid Hemorrhage](https://emergencymedicinecases.com/episode-14-part-1-migraine-headache-subarachnoid-hemorrhage/) | Neurology |
+| 2011-04-12 | [Episode 13 Part 2: Killer Coma Cases – The Intoxicated Patient](https://emergencymedicinecases.com/episode-13-part-2-killer-coma-cases-intoxicated-patient/) | Neurology, Clinical reasoning & cases |
+| 2011-04-12 | [Episode 13 Part 1: Killer Coma Cases – The Found Down Patient](https://emergencymedicinecases.com/episode-13-part-1-killer-coma-cases-found-down/) | Neurology, Clinical reasoning & cases |
+| 2011-04-01 | [Best Case Ever 2 The Found Down Patient](https://emergencymedicinecases.com/best-case-ever-2-found-down-patient/) | Clinical reasoning & cases |
+| 2011-03-10 | [Episode 12 Part 2: ACLS Guidelines – Atropine, Adenosine & Therapeutic Hypothermia](https://emergencymedicinecases.com/episode-12-part-2-acls-guidelines-atropine-adenosine-therapeutic-hypothermia/) | Emergency & critical care |
+| 2011-03-10 | [Episode 12 Part 1: ACLS Guidelines – What’s New & Controversial](https://emergencymedicinecases.com/episode-12-part-1-acls-guidelines-whats-new-controversial/) | Cardiology, Respiratory, Emergency & critical care |
+| 2011-02-04 | [Episode 11: Cognitive Decision Making and Medical Error](https://emergencymedicinecases.com/episode-11-cognitive-decision-making-medical-error/) | Ethics, communication & practice |
+| 2011-01-11 | [Episode 10 Part 2: Trauma Pearls and Pitfalls](https://emergencymedicinecases.com/episode-10-p2-trauma-pearls-pitfalls/) | Geriatrics |
+| 2011-01-11 | [Episode 10 Part 1: Trauma Pearls and Pitfalls](https://emergencymedicinecases.com/episode-10-part-1-trauma-pearls-and-pitfalls/) | Geriatrics |
+| 2010-11-22 | [Episode 9: Nontraumatic Eye Emergencies](https://emergencymedicinecases.com/episode-9-nontraumatic-eye-emergencies/) | Emergency & critical care |
+| 2010-10-07 | [Episode 8: Emergency Airway Controversies](https://emergencymedicinecases.com/episode-8-emergency-airway-controversies/) | Emergency & critical care |
+| 2010-08-01 | [Episode 7: Medical and Surgical Emergencies in Pregnancy](https://emergencymedicinecases.com/episode-7-medical-and-surgical-emergencies-in-pregnancy/) | Women's & men's health, Emergency & critical care, Perioperative & hospital medicine |
+| 2010-07-02 | [Episode 6: Transient Ischemic Attack](https://emergencymedicinecases.com/transient-ischemic-attack/) | Neurology |
+| 2010-06-01 | [Episode 5: Renal Colic, Toxicology Update & Body Packers](https://emergencymedicinecases.com/episode-5-renal-colic-toxicology-update-body-packers/) | Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2010-05-01 | [Episode 4: Acute Congestive Heart Failure](https://emergencymedicinecases.com/episode-4-acute-congestive-heart-failure/) | Cardiology |
+| 2010-03-15 | [Episode 3: Pediatric Head Injury](https://emergencymedicinecases.com/episode-3-pediatric-head-injury/) | — |
+| 2010-03-09 | [Episode 2: Excited Delirium](https://emergencymedicinecases.com/episode-3-excited-delirium/) | Neurology |
+| 2010-03-09 | [Episode 1: Occult Fractures and Dislocations](https://emergencymedicinecases.com/episode-1-occult-fractures-dislocations/) | — |
+
+## Core IM
+
+Feed: <https://feeds.redcircle.com/2c03e755-c428-4b8e-9150-95ef1ed2492b>
+
+| Date | Episode | Tags |
+|---|---|---|
+| 2026-12-09 | [#226 Neuropathic Pain \| Pain & Opioids \| Core IM and NEJM Group](https://www.coreimpodcast.com/2026/12/09/neuropathic-pain-pain-opioids-core-im-and-nejm-group/) | Neurology, Psychiatry & substance use |
+| 2026-11-30 | [#225 Amyloidosis Testing: Gray Matters Segment](https://www.coreimpodcast.com/2026/11/30/amyloidosis-testing-gray-matters-segment/) | Cardiology |
+| 2026-11-18 | [#224 “Frequent Flyer” Cases: What Are We Missing?](https://www.coreimpodcast.com/2026/11/18/frequent-flyer-cases-what-are-we-missing/) | Clinical reasoning & cases |
+| 2026-11-11 | [#223 Amyloidosis Presentation: Gray Matters Segment](https://www.coreimpodcast.com/2026/11/11/amyloidosis-presentation-gray-matters-segment/) | Cardiology |
+| 2026-10-28 | [#222 AFib Stroke Prevention: WATCHMAN, DOACs, and the CHAMPION-AF Trial \| Beyond Journal Club Segment with NEJM Group](https://www.coreimpodcast.com/2026/10/28/afib-stroke-prevention-watchman-doacs-and-the-champion-af-trial-beyond-journal-club-segment-with-nejm-group/) | Cardiology, Neurology |
+| 2026-10-21 | [#221 Colon Cancer Screening After Age 75 \| 5 Pearls Segment Part 3](https://www.coreimpodcast.com/2026/10/21/crc-screening-75-year-old-5-pearls-segment-part-3/) | Gastroenterology & hepatology, Haematology & oncology |
+| 2026-10-08 | [#220 Colon Cancer Screening Nuances: 5 Pearls Segment Part 2](https://www.coreimpodcast.com/2026/10/07/crc-screening-part-2) | Gastroenterology & hepatology, Haematology & oncology |
+| 2026-09-29 | [#219 Updates in Triglycerides](https://www.coreimpodcast.com/2026/09/29/updates-in-triglycerides/) | Endocrinology & metabolism |
+| 2026-09-23 | [#218 Early-Onset Colon Cancer: 5 Pearls Segment Part 1](https://www.coreimpodcast.com/2026/09/23/early-onset-crc-5-pearls-segment-part-1/) | Gastroenterology & hepatology, Haematology & oncology |
+| 2026-09-16 | [#217 Treatment for Alcohol Use Disorder: 5 Pearls Segment](https://www.coreimpodcast.com/2026/09/16/treatment-for-alcohol-use-disorder-5-pearls-segment) | Psychiatry & substance use |
+| 2026-09-08 | [#216 Clinician Grief: At the Beside Segment](https://www.coreimpodcast.com/2026/09/08/at-the-bedside-clinician-grief) | — |
+| 2026-08-25 | [#215 Gallbladder & Biliary Testing: 5 Pearls Segment](https://www.coreimpodcast.com/2026/08/25/gallbladder-biliary-testing-5-pearls-segment/) | Gastroenterology & hepatology |
+| 2026-08-12 | [#214 Hyponatremia Management: A Core IM Classic](https://www.coreimpodcast.com/2022/08/03/hyponatremia-management-part-1-5-pearls-segment/) | Nephrology, fluids & electrolytes |
+| 2026-07-28 | [#213 Hypertension First-Line Medications Troubleshooting \| Bread & Butter Series](https://www.coreimpodcast.com/2026/07/28/hypertension-cas%E2%80%A6-first-line-meds/) | Cardiology |
+| 2026-07-15 | [#212 Top 10 Highlights of the New Lipid Guidelines](https://www.coreimpodcast.com/2026/07/15/top-10-highlight%E2%80%A6lipid-guidelines/) | Cardiology |
+| 2026-06-29 | [#211 Breaking Down MASLD vs. MASH and the MAESTRO-NASH & ESSENCE Trials: Beyond Journal Club Segment](https://www.coreimpodcast.com/2026/06/29/breaking-down-masld-vs-mash-and-maestro-nash-essence-trials-beyond-journal-club-segment/) | Gastroenterology & hepatology |
+| 2026-06-17 | [#210 HTN in Dialysis: 5 Pearls Segment](https://www.coreimpodcast.com/2026/06/17/htn-in-esrd-5-pearls-segment/) | Nephrology, fluids & electrolytes |
+| 2026-06-10 | [#209 Dialysis and Fluid Management: 5 Pearls Segment](https://www.coreimpodcast.com/2026/06/10/fluid-management-in-eskd-patients-on-hemodialysis-5-pearls-segment) | Nephrology, fluids & electrolytes |
+| 2026-05-27 | [#208 AI vs. Human with Post-Op AFib: Bread & Butter Series](https://www.coreimpodcast.com/2026/05/27/ai-vs-human-with-post-op-afib-bread-butter-series/) | Cardiology, Perioperative & hospital medicine |
+| 2026-05-18 | [#207 Is There a Doctor on Board? In-Flight Emergencies](https://www.coreimpodcast.com/2026/05/18/inflight-emergencies/) | Emergency & critical care |
+| 2026-04-28 | [#206 Eosinophilia: 5 Pearls Segment](https://www.coreimpodcast.com/2026/04/28/eosinophilia-5-pearls-segment/) | Allergy & immunology |
+| 2026-04-15 | [#205 Nutrition Studies, Coffee and the CRAVE Trial: Beyond Journal Club with the NEJM Group](https://www.coreimpodcast.com/2026/04/15/nutrition-coffee-bjc-nejm/) | Nutrition & lifestyle |
+| 2026-04-01 | [#204 Diabetic Foot Infections & Osteomyelitis: 5 Pearls Segment](https://www.coreimpodcast.com/2026/04/01/diabetic-foot-infection/) | Endocrinology & metabolism, Infectious diseases |
+| 2026-03-23 | [#203 POCUS for AKI & Dialysis \| Real Cases That Changed Management](https://www.coreimpodcast.com/2026/03/23/pocus-for-aki-dialysis-real-cases-that-changed-management/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases |
+| 2026-03-12 | [#202 Dementia Part 2: Gray Matters Segment](https://www.coreimpodcast.com/2026/03/12/dementia-part-2-gray-matters-segment/) | Neurology |
+| 2026-02-25 | [#201: Dementia Part 1: Gray Matters Segment](https://www.coreimpodcast.com/2026/02/25/dementia-part-1-gray-matters-segment) | Neurology |
+| 2026-02-11 | [#200: Insulin and QWINT-1 Trial in T2DM: Beyond Journal Club Segment with NEJM Group](https://www.coreimpodcast.com/2026/02/11/insulin-and-qwint-1-trial/) | Endocrinology & metabolism |
+| 2026-01-28 | [#199 Privacy & Confidentiality: At the Bedside Segment](https://www.coreimpodcast.com/2026/01/28/privacy-confidentiality-at-the-bedside-segment/) | Ethics, communication & practice, Clinical reasoning & cases |
+| 2026-01-21 | [#198 Microskills for Change That are Big Enough to Matter, Small Enough to Win](https://www.coreimpodcast.com/2026/01/21/microskills-for-change/) | — |
+| 2026-01-07 | [#197 Hypercoagulability Part 2: 5 Pearls Segment](https://www.coreimpodcast.com/2026/01/07/hypercoagulability-part-2/) | Haematology & oncology |
+| 2025-12-17 | [#196 Stories of Courage and Career Development with Horn Award](https://www.coreimpodcast.com/2025/12/17/career-development-horn-award/) | Ethics, communication & practice |
+| 2025-12-10 | [#195 Antibiotic Duration & BALANCE Trial: Beyond Journal Club with NEJM Group](https://www.coreimpodcast.com/2025/12/10/antibiotic-duration-balance-trial-beyond-journal-club-with-nejm-group/) | Infectious diseases |
+| 2025-12-03 | [#194: Severe Hypertriglyceridemia: 5 Pearls Segment](https://www.coreimpodcast.com/2025/12/03/severe-hypertriglyceridemia-5-pearls-segment/) | Endocrinology & metabolism |
+| 2025-11-19 | [#193 Venous Congestion & VEXUS Interview with Dr. Ross Prager](https://www.coreimpodcast.com/2025/11/19/venous-congestion-vexus/) | Ethics, communication & practice |
+| 2025-11-05 | [#192 Debate on First-Line Medications for Diabetes](https://www.coreimpodcast.com/2025/11/05/debate-on-first-line-meds-for-diabetes/) | Endocrinology & metabolism |
+| 2025-10-22 | [#191 Hepatorenal Syndrome Part 2 on Management: 5 Pearls Segment](https://www.coreimpodcast.com/2025/10/22/hepatorenal-syndrome-5-pearls-segment-part-2/) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes |
+| 2025-10-15 | [#190: Hepatorenal Syndrome Part 1: 5 Pearls Segment](https://www.coreimpodcast.com/2025/10/15/hepatorenal-syndrome-5-pearls-segment/) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes |
+| 2025-10-01 | [#189 Bisphosphonates and Fracture Prevention Trial: Beyond Journal Club with NEJM Group](https://www.coreimpodcast.com/2025/10/01/bones-and-bisphosphonates-bjc/) | Nephrology, fluids & electrolytes |
+| 2025-09-22 | [#188 Orthostatic Hypotension Part 2: Gray Matters Segment](https://www.coreimpodcast.com/2025/09/22/orthostatic-hypotension-part-2-gray-matters/) | Cardiology, Nephrology, fluids & electrolytes |
+| 2025-09-11 | [#187 Orthostatic Hypotension Part 1: Gray Matters Segment](https://www.coreimpodcast.com/2025/09/11/orthostasis-part-1-gray-matters/) | Cardiology, Nephrology, fluids & electrolytes, Neurology |
+| 2025-08-25 | [#186 Pneumothorax: 5 Pearls Segment](https://www.coreimpodcast.com/2025/08/25/5-pearls-pneumothorax/) | Nephrology, fluids & electrolytes, Infectious diseases |
+| 2025-08-13 | [#185 Neutropenia: 5 Pearls Segment](https://www.coreimpodcast.com/2025/08/13/neutropenia-5-pearls-segment/) | Haematology & oncology |
+| 2025-07-28 | [#184 Stories for the Feels](https://www.coreimpodcast.com/2025/07/28/stories-for-the-feels) | Nephrology, fluids & electrolytes, Haematology & oncology |
+| 2025-07-21 | [#183 Diagnose the Clinician: Hoofbeats Segment](https://www.coreimpodcast.com/2025/07/21/diagnose-the-clinician-hoofbeats-segment) | Cardiology, Ethics, communication & practice, Clinical reasoning & cases |
+| 2025-07-09 | [#182 Pleural Effusions: 5 Pearls Segment](https://www.coreimpodcast.com/2025/07/09/pleural-effusion…pearls-segment-2/) | Respiratory |
+| 2025-07-02 | [#181 July Stories 3.0](https://www.coreimpodcast.com/2025/07/02/july-stories-3-0/) | Endocrinology & metabolism, Emergency & critical care |
+| 2025-06-25 | [#180 Beta-Blockers & REDUCE-AMI Trial: Beyond Journal Club Segment with NEJM Group](https://www.coreimpodcast.com/2025/06/25/beta-blockers-reduce-ami-trial-beyond-journal-club-segment-with-nejm-group/) | Cardiology |
+| 2025-06-11 | [#179 Invasive Fungal Disease: 5 Pearls Segment](https://www.coreimpodcast.com/2025/06/11/invasive-fungal-disease-5-pearls-segment/) | Infectious diseases |
+| 2025-06-02 | [#178 Continuous Glucose Monitor (CGM): 5 Pearls Segment](https://www.coreimpodcast.com/2025/06/02/cgm-5-pearls/) | Endocrinology & metabolism |
+| 2025-05-14 | [#177 Interventional Radiology (IR) 101: 5 Pearls Segment](https://www.coreimpodcast.com/2025/05/14/common-ir-procedures/) | Nephrology, fluids & electrolytes, Perioperative & hospital medicine |
+| 2025-04-30 | [#176 Constipation Medications: 5 Pearls Segment](https://www.coreimpodcast.com/2025/04/30/constipation-meds/) | Gastroenterology & hepatology |
+| 2025-04-16 | [#175 A Revolution in HIV Prevention & The PURPOSE Trials: Beyond Journal Club Segment with NEJM Group](https://www.coreimpodcast.com/2025/04/16/a-revolution-in-hiv-prevention-the-purpose-trials-beyond-journal-club-segment-with-nejm-group) | Infectious diseases |
+| 2025-04-02 | [#174 Lp(a) and ASCVD Risk: 5 Pearls Segment](https://www.coreimpodcast.com/2025/04/02/lpa-and-ascvd-risk-5-pearls-segment/) | Cardiology |
+| 2025-03-19 | [#173 Hypercoagulability Workup: 5 Pearls Segment](https://www.coreimpodcast.com/2025/03/19/hypercoagulabili…e-pearls-segment/) | Haematology & oncology |
+| 2025-03-05 | [#172 Microplastics and Macro CV Health Problems: Beyond Journal Club on APACHe Study with NEJM Group](https://www.coreimpodcast.com/?p=27915&preview=true) | Cardiology |
+| 2025-02-27 | [#171 Hospice Music Therapy: Bonus Episode](https://www.coreimpodcast.com/2025/02/27/bonus-music-therapy-hospice/) | Ethics, communication & practice |
+| 2025-02-05 | [#170 ILD and High-Risk Medication Prescribing: Gray Matters Segment](https://www.coreimpodcast.com/2025/02/05/ild-and-high-risk-medication-prescribing-gray-matters-segment/) | Respiratory |
+| 2025-01-22 | [#169 MGUS to Multiple Myeloma Diagnostics and Counseling: 5 Pearls Segment](https://www.coreimpodcast.com/2025/01/22/monoclonal-gammopathies-5-pearls-segment/) | Haematology & oncology |
+| 2025-01-08 | [#168 Immune Checkpoint Inhibitor Adverse Events 2.0: 5 Pearls Segment](https://www.coreimpodcast.com/2025/01/08/immune-checkpoint-inhibitors-iraes-101-5-pearls-segment/) | Haematology & oncology |
+| 2024-12-30 | [#167 Best of YouTube 2024: Anion Gap Metabolic Acidosis, Inhaler Use, Iron Deficiency in Pregnancy](https://youtube.com/@core_im?si=WlOTi0zZ9eB0N6Mj) | Nephrology, fluids & electrolytes, Endocrinology & metabolism, Haematology & oncology, Women's & men's health |
+| 2024-12-11 | [#166 Stress Ulcer Prophylaxis in the ICU and REVISE Trial: Beyond Journal Club with NEJM Group](https://www.coreimpodcast.com/2024/12/11/stress-ulcer-prophylaxis-in-the-icu-and-revise-trial-beyond-journal-club/) | Gastroenterology & hepatology, Emergency & critical care |
+| 2024-11-27 | [#165 Peripheral Arterial Disease: 5 Pearls Segment](https://www.coreimpodcast.com/2024/11/27/peripheral-arterial-disease-5-pearls-segment/) | Cardiology |
+| 2024-11-14 | [#164 TPN/PPN Parenteral Nutrition: 5 Pearls Segment](https://www.coreimpodcast.com/2024/11/14/tpn-ppn-parenteral-nutrition-5-pearls-segment/) | Nutrition & lifestyle |
+| 2024-10-30 | [#163 Urine Drug Screening Nuances: 5 Pearls Segment](https://www.coreimpodcast.com/2024/10/30/urine-drug-screen-and-nuances/) | Haematology & oncology |
+| 2024-10-16 | [#162 Hospice 102: Practical Tips and Nuances](https://www.coreimpodcast.com/2024/10/16/hospice-102-practical-tips-and-nuances/) | Ethics, communication & practice |
+| 2024-10-02 | [#161 Transfusion Thresholds and the MINT Trial: Beyond Journal Club with NEJM Group](https://www.coreimpodcast.com/2024/10/02/transfusion-thresholds-and-the-mint-trial-beyond-journal-club-with-nejm-group/) | Haematology & oncology |
+| 2024-09-18 | [#160 Moral Distress Part 2: At the Bedside Segment](https://www.coreimpodcast.com/2024/09/18/moral-distress-part-2-at-the-bedside/) | Psychiatry & substance use, Ethics, communication & practice |
+| 2024-09-11 | [#159 Moral Distress Part 1: At the Bedside Segment](https://www.coreimpodcast.com/2024/09/11/moral-distress-part-1-at-the-bedside-segment/) | — |
+| 2024-08-28 | [#158 Diuretics Resistance Cases](https://www.coreimpodcast.com/2024/08/28/diuretic-resistance-cases/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases |
+| 2024-08-07 | [#157 Handoffs: Contingency Planning](https://www.coreimpodcast.com/2024/08/07/handoffs-contingency-planning/) | — |
+| 2024-07-24 | [#156 Hospice 101: Nuts and Bolts](https://www.coreimpodcast.com/2024/07/24/hospice-101-nuts-and-bolts/) | Ethics, communication & practice |
+| 2024-07-03 | [#155 Microskills: Small Actions, Big Impact](https://www.coreimpodcast.com/2024/07/03/microskills-small-actions-big-impact/) | — |
+| 2024-06-19 | [#154 Does Invitation To Screening Colonoscopy Save lives? Beyond Journal Club with NEJM Group on the NordICC Trial](https://www.coreimpodcast.com/2024/06/19/does-invitation-to-screening-colonoscopy-save-lives-beyond-journal-club-with-nejm-group-on-the-nordicc-trial/) | Gastroenterology & hepatology, Haematology & oncology |
+| 2024-06-05 | [#153 HFpEF: 5 Pearls Segment](https://www.coreimpodcast.com/2024/06/05/hfpef-5-pearls-segment/) | Cardiology |
+| 2024-05-22 | [#152 Immune Checkpoint Inhibitors & IrAEs 101: 5 Pearls Segment](https://www.coreimpodcast.com/2024/05/22/immune-checkpoint-inhibitors-iraes/) | Haematology & oncology |
+| 2024-05-13 | [#151 Cardiorenal Considerations: 5 Pearls Segment](https://www.coreimpodcast.com/2024/05/13/cardiorenal-considerations-five-pearls-segment/) | Cardiology, Nephrology, fluids & electrolytes |
+| 2024-04-24 | [#150 Rhythm Control in Afib: 5 Pearls Segment](https://www.coreimpodcast.com/2024/04/24/rhythm-control-in-afib-5-pearls-segment/) | Cardiology |
+| 2024-04-10 | [#149 Asthma Management and the MANDALA Trial: Beyond Journal Club with NEJM Group](https://www.coreimpodcast.com/wp-admin/post.php?post=26803&action=edit#:~:text=https%3A//www.coreimpodcast.com/2024/04/10/asthma%2Dmanagemen%E2%80%A6%2Dwith%2Dnejm%2Dgroup/) | Respiratory |
+| 2024-03-27 | [#148 Iron Deficiency Treatment: 5 Pearls Segment](http://www.coreimpodcast.com) | Haematology & oncology |
+| 2024-03-13 | [#147 Iron Deficiency: Grey Matters Segment](https://www.coreimpodcast.com/2024/03/13/iron-deficiency-grey-matters-segment/) | Haematology & oncology |
+| 2024-02-28 | [#146 Tube Feeds: 5 Pearls Segment](https://www.coreimpodcast.com/2024/02/28/tube-feeds-5-pearls-segment/) | Ethics, communication & practice |
+| 2024-02-14 | [#145 Heart Failure in Older Adults & Guardianship: Gray Matter Segment](https://www.coreimpodcast.com/2024/02/14/geriatrics-heart-failure-guardianship-gray-matters-segment/) | Cardiology, Geriatrics |
+| 2024-01-31 | [#144 RSV & What Makes Vaccine Trials Different: Beyond Journal Club on the RENOIR and AReSVi Trials](https://www.coreimpodcast.com/2024/01/31/rsv-what-makes-vaccine-trials-different-beyond-journal-club-on-the-renoir-and-aresvi-trials/) | Infectious diseases |
+| 2024-01-17 | [#143 Hypomagnesemia and Hypophosphatemia: 5 Pearls Segment](https://www.coreimpodcast.com/2024/01/17/mag-and-phos/) | Nephrology, fluids & electrolytes |
+| 2023-12-27 | [#142 Managing Conflict: At the Bedside Segment](https://www.coreimpodcast.com/2023/12/27/managing-conflicts/) | Geriatrics |
+| 2023-12-06 | [#141 Do Steroids Have a Role in Community-Acquired Pneumonia? Beyond Journal Club on the CAPE COD Trial](https://www.coreimpodcast.com/2023/12/06/do-steroids-have-a-role-in-community-acquired-pneumonia-beyond-journal-club-on-the-cape-cod-trial/) | Respiratory, Infectious diseases |
+| 2023-11-29 | [#140 Bonus Pacemaker & ICDs: 5 Pearls Segment](https://www.coreimpodcast.com/2023/11/29/bonus-pacemakers-icds-5-pearls-segment/) | Cardiology |
+| 2023-11-08 | [#139 CKD Staging (Cr vs. Cystatin C, Albuminuria & more): Mind The Gap Segment](https://www.coreimpodcast.com/2023/11/08/ckd-staging-cr-vs-cystatin-c/) | Cardiology, Nephrology, fluids & electrolytes, Geriatrics |
+| 2023-10-25 | [#138 Incorporating Cancer Genetics into Your Practice: Lynch Syndrome and Beyond!](https://www.coreimpodcast.com/2023/10/25/genetic-counseling/) | Haematology & oncology |
+| 2023-10-18 | [#137 Hypokalemia & Potassium Repletion: 5 Pearls Segment](https://www.coreimpodcast.com/2023/10/18/hypokalemia-potassium-repletion-5-pearls-segment/) | Nephrology, fluids & electrolytes |
+| 2023-10-04 | [#136 How Did Diabetes Medications Become Obesity Meds? Beyond Journal Club on SURMOUNT-1 Trial](https://www.coreimpodcast.com/2023/10/04/bjc-episode-2-surmount-1-trial/) | Endocrinology & metabolism, Nutrition & lifestyle |
+| 2023-09-20 | [#135 Guideline Directed Medical Therapy Part II: 5 Pearls Segment](https://www.coreimpodcast.com/2023/09/20/guideline-direct…-therapy-part-ii/) | Cardiology, Nephrology, fluids & electrolytes, Perioperative & hospital medicine |
+| 2023-09-06 | [#134 Diagnostic Errors & Excellence](https://www.coreimpodcast.com/2023/09/06/diagnostic-errors-excellence/) | Ethics, communication & practice |
+| 2023-08-16 | [#133 Post-Kidney Transplant: 5 Pearls Segment](https://www.coreimpodcast.com/2023/08/16/post-kidney-transplant-5-pearls-segment/) | Nephrology, fluids & electrolytes |
+| 2023-08-02 | [#132 Does PCI Save Lives in Heart Failure and CAD? Beyond Journal Club on the REVIVED Trial](https://www.coreimpodcast.com/2023/08/02/the-revived-trial/) | Cardiology |
+| 2023-07-19 | [#131 July Stories 2.0](https://www.coreimpodcast.com/2023/07/20/july-stories-2/) | Ethics, communication & practice |
+| 2023-07-06 | [#130 Cort (ACTH) Stim Test](https://www.coreimpodcast.com/2023/07/06/cort-stim-tests/) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2023-06-28 | [#129 Steroids: 5 Pearls Segment](https://www.coreimpodcast.com/2023/06/28/steroid/) | — |
+| 2023-06-14 | [#128 Cirrhosis Bleeding Risk, FFP and Indwelling Pleural Catheters: Gray Matters Segments](https://www.coreimpodcast.com/2023/06/14/cirrhosis-risk-ffp-and-indwelling-pleural-catheters/) | Cardiology, Respiratory, Gastroenterology & hepatology, Haematology & oncology |
+| 2023-05-31 | [#127 Radiation Oncology Side Effects: 5 Pearls Segment](https://www.coreimpodcast.com/2023/05/31/radiation-oncology-part-2/) | Haematology & oncology |
+| 2023-05-24 | [#126 Radiation Oncology Part 1: 5 Pearls Segment](https://www.coreimpodcast.com/2023/05/24/radiation-oncology-part-1/) | Haematology & oncology |
+| 2023-04-26 | [#124 A1c & Glucose Measurements: Mind the Gap Segment](https://www.coreimpodcast.com/2023/04/26/hemoglobin-a1c-and-glucose-measurements/) | Endocrinology & metabolism |
+| 2023-04-12 | [#123 Pacemakers & ICDs: 5 Pearls Segment](https://www.coreimpodcast.com/2023/04/12/pacemakers-icds/) | Cardiology |
+| 2023-03-29 | [#122 Kidney Transplant Preparation: 5 Pearls Segment](https://www.coreimpodcast.com/2023/03/29/kidney-transplant-preparation-episode/) | Nephrology, fluids & electrolytes |
+| 2023-03-08 | [#121 Trach Care: 5 Pearls Segment](https://www.coreimpodcast.com/2023/03/08/trac/) | Cardiology, Ethics, communication & practice |
+| 2023-03-02 | [#120 Safety Net Hospitals, A Disproportionate Share Health Affairs Pathways Podcast](https://www.coreimpodcast.com/2023/03/02/safety-net-hospitals/) | — |
+| 2023-02-15 | [#119 A 80F with Melena and AKI also with an Unresolved Pneumonia: Hoofbeats Episode](https://www.coreimpodcast.com/2023/02/15/25438/) | Respiratory, Nephrology, fluids & electrolytes, Infectious diseases |
+| 2023-02-01 | [#118 "Futility": At the Bedside Segment](https://www.coreimpodcast.com/2023/02/01/futility-at-the-bedside-segment/) | — |
+| 2023-01-18 | [#117 Atrial Fibrillation: Gray Matters Segment](https://www.coreimpodcast.com/2023/01/18/diagnosis-of-atrial-fibrillation-gray-matters-segment/) | Cardiology |
+| 2022-12-15 | [#116 The Lipid Panel Reimagined: Mind the Gap Segment](https://www.coreimpodcast.com/2022/12/15/reimagining-the-lipid-panel-mind-the-gap-segment/) | Cardiology |
+| 2022-11-23 | [#115 Hope: At the Bedside Segment](https://www.coreimpodcast.com/2022/11/23/hope/) | — |
+| 2022-11-09 | [#114 Alcohol-Associated Hepatitis: 5 Pearls Segment](https://www.coreimpodcast.com/2022/11/09/alcoholic-hepati…5-pearls-segment/) | Gastroenterology & hepatology, Psychiatry & substance use |
+| 2022-10-19 | [#113 Aspirin for Primary Prevention: Mind the Gap Segment](https://www.coreimpodcast.com/2022/10/19/mind-the-gap-aspirin-for-primary-prevention/) | — |
+| 2022-10-05 | [#112 ANA (Antinuclear Antibody) Test: 5 Pearls Segment](https://www.coreimpodcast.com/2022/10/05/ana-antinuclear-antibody-test-5-pearls-segment/) | Rheumatology & musculoskeletal |
+| 2022-09-21 | [#111 Discharges with Incidental Findings: Gray Matters Segment](https://www.coreimpodcast.com/2022/09/21/discharge-with-incidental-findings-gray-matters-segment-2/) | Perioperative & hospital medicine |
+| 2022-09-17 | ["Best of" \| Struggles with with Clinical Reasoning Hoofbeats](https://www.coreimpodcast.com/2020/12/09/hoofbeats-struggles-with-clinical-reasoning/) | Ethics, communication & practice, Clinical reasoning & cases |
+| 2022-08-24 | [#110 Upstanders: Standing Up Against Microaggression: At the Bedside Episode​](https://www.coreimpodcast.com/2022/08/24/upstander/) | — |
+| 2022-07-27 | ["Best of" \| Hyponatremia Diagnostics 5 Pearls](https://www.coreimpodcast.com/2021/02/10/5-pearls-on-hyponatremia-episode-1/) | Nephrology, fluids & electrolytes |
+| 2022-07-13 | [#108 Drug Fever and Antibiotic-Associated Neurotoxicity: Gray Matters Segment](https://www.coreimpodcast.com/2023/07/13/drug-fever-neurotoxicity-and-cmo-status-gray-matters-segment/) | Infectious diseases, Neurology |
+| 2022-06-22 | [#107 COPD: 5 Pearls Segment](https://www.coreimpodcast.com/2022/06/22/5-pearls-on-copd-management/) | Respiratory |
+| 2022-06-15 | [#106 Spirituality: At the Bedside Segment](https://www.coreimpodcast.com/2022/06/15/spirituality/) | Ethics, communication & practice |
+| 2022-06-01 | [#105 Sickle Cell: 5 Pearls Segment](https://blubrry.com/core_im/86223517/105-sickle-cell-5-pearls-segment/) | Haematology & oncology |
+| 2022-05-11 | [#104 Guideline-Directed Medical Therapy for HFrEF Part 1: 5 Pearls Segment](https://www.coreimpodcast.com/2022/05/11/5-pearls-on-guideline-directed-medical-therapy/) | Cardiology |
+| 2022-04-27 | [#103 Fluids: 5 Pearls Segment](https://www.coreimpodcast.com/2022/04/27/fluids-colloids-5-pearls-segment/) | Nephrology, fluids & electrolytes |
+| 2022-04-06 | [#102 Echo in Pulmonary Hypertension: 5 Pearls Segment](https://www.coreimpodcast.com/2022/04/06/pulmonary-hypertension/) | Cardiology, Respiratory |
+| 2022-03-27 | [#101 Nutrition - 2021 SGIM Recap](https://www.coreimpodcast.com/2022/03/23/obesity-and-nutrition-2021-sgim-recap/) | Nutrition & lifestyle |
+| 2022-03-09 | [#100 Top 10 Telemedicine Tips - 2021 SGIM Recap](https://www.coreimpodcast.com/2022/03/09/telemedicine-and-health-2021-sgim-recap/) | — |
+| 2022-02-23 | [#99 Bleeding vs. Clotting Risk: Gray Matters Segment](https://www.coreimpodcast.com/2022/02/23/24433/) | Haematology & oncology |
+| 2022-02-09 | [#98 Medical Education - 2021 SGIM Recap](https://www.coreimpodcast.com/2022/02/09/medical-education-2021-sgim-annual-meeting-core-im-recap/) | Ethics, communication & practice |
+| 2022-01-26 | [#97 Hoofbeats: Hyponatremia Consult Case](https://www.coreimpodcast.com/2022/01/26/hoofbeats-consult-case/) | Nephrology, fluids & electrolytes, Clinical reasoning & cases, Perioperative & hospital medicine |
+| 2022-01-05 | [#96 The Hgb bump: Mind the Gap Segment](https://www.coreimpodcast.com/2022/01/05/1-to-1-prbc-bump-mind-the-gap-segment/) | Cardiology, Haematology & oncology |
+| 2021-12-22 | [#95 Treatment Over Objection Part 2: At the Bedside Segment](https://www.coreimpodcast.com/2021/12/22/treatment-over-objection-part-2/) | Ethics, communication & practice, Clinical reasoning & cases, Perioperative & hospital medicine |
+| 2021-12-08 | [#94 Treatment Over Objection Part 1: At the Bedside Segment](https://www.coreimpodcast.com/2021/12/08/treatment-over-objection/) | — |
+| 2021-11-17 | [#93 Hyperkalemia in CKD: Mind the Gap Segment](https://www.coreimpodcast.com/2021/11/17/hyperkalemia-mind-the-gap-segment/) | Nephrology, fluids & electrolytes |
+| 2021-10-31 | [#92 The Geriatric Assessment: 5 Pearls Segment](https://www.coreimpodcast.com/2021/10/31/5-pearls-on-geriatric-care/) | Geriatrics |
+| 2021-10-13 | [#91 Oral Diabetes Medications Inpatient: Mind the Gap Segment](https://www.coreimpodcast.com/2021/10/13/oral-diabetes-medications-in-hospitalization-mind-the-gap-segment/) | Endocrinology & metabolism, Perioperative & hospital medicine |
+| 2021-09-29 | [#90 Stigma in Opioid Use Disorder: 5 Pearls Segment](https://blubrry.com/core_im/81469757/90-stigma-in-opioid-use-disorder-5-pearls-segment/) | Psychiatry & substance use |
+| 2021-09-12 | [#89 Code Status: At the Bedside Segment](https://blubrry.com/core_im/80862941/89-code-status-at-the-bedside-segment/) | Emergency & critical care, Ethics, communication & practice |
+| 2021-08-25 | ["Best of" \| SNF, SAR, NH, ALF and More Discharge Options](https://www.coreimpodcast.com/2020/06/10/snf-sar-nh-alf-and-more-discharge-options-interprofessional-education-series/) | Perioperative & hospital medicine |
+| 2021-08-11 | ["Best of" \| Stress Testing 5 Pearls](https://www.coreimpodcast.com/2019/04/24/stress-testing/) | Geriatrics, Ethics, communication & practice |
+| 2021-07-28 | ["Best of" \| Capacity Part 1 At the Bedside](https://www.coreimpodcast.com/2020/03/04/capacity-part-i/) | Ethics, communication & practice |
+| 2021-07-14 | ["Best of" \| 20Qs Hoofbeats](https://www.coreimpodcast.com/2019/08/07/a-45f-with-persistent-bleeding-20qs-core-im-team-vs-expert/) | Haematology & oncology |
+| 2021-06-30 | ["Best of" \| July Stories](https://blubrry.com/core_im/78782009/best-of-july-stories/) | — |
+| 2021-06-16 | [#88 Physician Impairment: At the Bedside Segment](https://www.coreimpodcast.com/2021/06/09/physician-clinician-impairment/) | Psychiatry & substance use |
+| 2021-06-02 | [#87 Penicillin Allergy: 5 Pearls Segment](https://www.coreimpodcast.com/2021/06/02/5-pearls-on-penicillin-allergy/) | Allergy & immunology |
+| 2021-05-08 | [#86 Quality Improvement: Careers Series](https://www.coreimpodcast.com/2021/05/08/quality-improvement-careers-series/) | Ethics, communication & practice |
+| 2021-04-07 | [#85 Dual Antiplatelet Therapy: 5 Pearls Segment](https://www.coreimpodcast.com/2021/04/07/5-pearls-on-dual-antiplatelet-therapy/) | Haematology & oncology |
+| 2021-03-17 | [#84 Supporting Surrogates: At the Bedside Segment](https://www.coreimpodcast.com/2021/03/17/supporting-surrogates/) | — |
+| 2021-02-24 | [#83 Public Health: Careers Series](https://www.coreimpodcast.com/2021/02/24/public-health-careers-in-gim-series/) | Ethics, communication & practice |
+| 2021-01-13 | [#81 Treating Friends & Family: At the Bedside Segment](https://www.coreimpodcast.com/2021/01/13/treating-friends-family/) | — |
+| 2020-12-27 | [#80 Medical Education Paths: Careers Series](https://www.coreimpodcast.com/2020/12/27/medical-education-paths-careers-series/) | Ethics, communication & practice |
+| 2020-11-25 | [#78 A 29M with Cough, Abdominal Pain, Fever: Hoofbeats Segment](https://www.coreimpodcast.com/2020/11/25/a-29m-with-cough…oofbeats-segment/) | Respiratory, Infectious diseases |
+| 2020-10-15 | [#77 Complimentary and Alternative Medicine (CAM): At the Bedside Segment](https://www.coreimpodcast.com/2020/10/15/approach-to-patients-with-cam-beliefs/) | — |
+| 2020-09-30 | [#76 COVID Management Update](https://www.coreimpodcast.com/2020/09/30/covid-management/) | Infectious diseases |
+| 2020-09-16 | [#75 Stories during Challenging Times](https://www.coreimpodcast.com/2020/09/16/transitions-episode/) | Infectious diseases |
+| 2020-09-02 | [#74 Nephrotic Syndrome: 5 Pearls Segment](https://www.coreimpodcast.com/2020/09/02/5-pearls-on-nephrotic-syndrome/) | Nephrology, fluids & electrolytes |
+| 2020-08-19 | [# 73 Research Paths: Careers Series](https://www.coreimpodcast.com/2020/08/19/research-careers-careers-in-gim-series/) | Ethics, communication & practice |
+| 2020-08-05 | [#72 Physical Therapists: Interprofessional Education Series](https://www.coreimpodcast.com/2020/08/05/physical-therapists-interprofessional-education-series/) | Geriatrics |
+| 2020-07-22 | [#71 Capacity Part 2, Voluntarism & Difficult Scenarios: At the Bedside Segment](https://www.coreimpodcast.com/2020/07/22/capacity-2-0-and-voluntarism/) | Ethics, communication & practice |
+| 2020-07-08 | [#70 A 40M with Fever and Confusion from the 19th Century: Hoofbeats Segment](https://www.coreimpodcast.com/2020/07/08/22729/) | Infectious diseases |
+| 2020-06-24 | [#69 Inpatient Heart Failure: 5 Pearls Segment](https://www.coreimpodcast.com/2020/06/24/5-pearls-on-inpatient-heart-failure/) | Cardiology, Perioperative & hospital medicine |
+| 2020-05-20 | [#67 Salt Restriction in Heart Failure: Mind the Gap Segment](https://www.coreimpodcast.com/2020/05/20/salt-restriction-in-heart-failure-mind-the-gap-segment/) | Cardiology |
+| 2020-05-06 | [#66 Outpatient Advance Care Planning with COVID19](https://www.coreimpodcast.com/2020/05/06/outpatient-advanced-care-planning-during-covid-19/) | Infectious diseases |
+| 2020-04-29 | [#65 COVID Reflections- Disconnections and Connections: At the Bedside Segment](https://www.coreimpodcast.com/2020/04/29/covid-reflections-disconnections-and-connections/) | Infectious diseases |
+| 2020-04-22 | [#64 Inpatient Goals of Care with COVID-19](https://www.coreimpodcast.com/2020/04/22/goc-on-inpatient-service-during-covid-19/) | Infectious diseases, Ethics, communication & practice, Perioperative & hospital medicine |
+| 2020-04-12 | [#63 Practical Tips for COVID-19 Floors](https://www.coreimpodcast.com/2020/04/12/practical-tips-on-covid-floors/) | Infectious diseases |
+| 2020-04-01 | [#62 Transgender Health, Hormone Therapy and Preventive Screening: 5 Pearls Segment](https://www.coreimpodcast.com/2020/04/01/5-pearls-on-transgender-health-hormone-therapy-and-preventive-screening/) | Endocrinology & metabolism, Haematology & oncology |
+| 2020-03-18 | [#61 Transgender Health, Gender Affirming Care: 5 Pearls Segment](https://www.coreimpodcast.com/2020/03/18/5-pearls-on-transgender-health-gender-affirming-care-episode-1/) | Endocrinology & metabolism |
+| 2020-03-04 | [#60 Capacity Part 1: At the Bedside Segment](https://www.coreimpodcast.com/?p=22310) | Ethics, communication & practice |
+| 2020-02-19 | [#59 Flu Diagnosis and Treatment: Mind the Gap Series](https://www.coreimpodcast.com/2020/02/19/flu-diagnosis-and-treatment-mind-the-gap-series/) | Infectious diseases |
+| 2020-02-06 | [#58 Case Managers and Social Workers: Interprofessional Education Series](https://www.coreimpodcast.com/2020/02/06/cms-and-sws/) | Clinical reasoning & cases |
+| 2020-02-04 | [Novel Coronavirus: What the Clinician Needs to Know Interview](https://www.coreimpodcast.com/2020/02/04/coronavirus-what-the-clinican-needs-to-know/) | Infectious diseases, Ethics, communication & practice |
+| 2020-01-22 | [#57 A 39M on Inpatient Psychiatry with a Fever: Hoofbeats Segment](https://www.coreimpodcast.com/2020/01/22/hoofbeats-a-39m-on-inpatient-psychiatry-with-a-fever/) | Infectious diseases, Psychiatry & substance use, Perioperative & hospital medicine |
+| 2020-01-01 | [#56 Prognosis: At the Bedside Segment](https://www.coreimpodcast.com/2020/01/01/prognosis/) | Ethics, communication & practice |
+| 2019-12-18 | [#55 Influenza History and Vaccine: Mind the Gap Segment](https://www.coreimpodcast.com/2019/12/18/influenza-history-and-vaccine/) | Infectious diseases |
+| 2019-11-27 | [#54 Home Health Aides: Interprofessional Education Series](https://www.coreimpodcast.com/2019/11/27/home-health-aides-interprofessional-education-series/) | — |
+| 2019-11-13 | [#53 Heparin-Induced Thrombocytopenia: 5 Pearls Segment](https://www.coreimpodcast.com/2019/11/13/5-pearls-on-heparin-induced-thrombocytopenia/) | Haematology & oncology |
+| 2019-10-30 | [#52 Gallows Humor: At the Bedside Segment](https://www.coreimpodcast.com/2019/10/30/gallows-humor/) | — |
+| 2019-10-16 | [#51 A 65M with Fatigue: Hoofbeats Segment](https://www.coreimpodcast.com/2019/10/16/hoofbeats-a-65m-with-fatigue/) | Ethics, communication & practice, Clinical reasoning & cases |
+| 2019-10-02 | [#50 Blood Cultures: Mind the Gap Segment](https://www.coreimpodcast.com/2019/10/02/blood-cultures/) | Infectious diseases |
+| 2019-09-18 | [#49 Smoking Cessation: 5 Pearls Segment](https://www.coreimpodcast.com/2019/09/18/5-pearls-on-smoking-cessation/) | Psychiatry & substance use |
+| 2019-09-04 | [#48 AMA Discharges: At the Bedside Segment](https://www.coreimpodcast.com/2019/09/04/ama-discharges/) | Perioperative & hospital medicine |
+| 2019-08-21 | [#47 Stories of Women in Medicine](https://www.coreimpodcast.com/2019/08/21/stories-of-women-in-medicine/) | Women's & men's health |
+| 2019-07-24 | [#45 Statins: Prescribing Meds Day vs. Night Part 2 Mind the Gap Segment](https://www.coreimpodcast.com/2019/07/24/statins-prescribing-meds-day-vs-night-part-2/) | Cardiology |
+| 2019-07-10 | [#44 Coronary Calcium Score and CTAs: 5 Pearls Segment](https://www.coreimpodcast.com/2019/07/10/calcium-scores-and-coronary-ctas-5-pearls-segment/) | Cardiology, Nephrology, fluids & electrolytes |
+| 2019-06-26 | [#43 "Difficult" Patients: At the Bedside Segment](https://www.coreimpodcast.com/2019/06/26/difficult-patients/) | — |
+| 2019-06-12 | [#42 July Stories](https://www.coreimpodcast.com/2019/06/12/july-stories/) | — |
+| 2019-05-22 | [#41 A 23M with AMS and Fever: Hoofbeats Segment](https://www.coreimpodcast.com/2019/05/22/hoofbeats-a-23m-with-ams-and-fever/) | Infectious diseases |
+| 2019-05-08 | [#40 Prescribing Meds Day vs. Night Part 1: Mind the Gap Segment](https://www.coreimpodcast.com/2019/05/08/medications-daytime-vs-nighttime-part-1/) | Cardiology, Nutrition & lifestyle |
+| 2019-04-10 | [#38 A 66M w RUQ pain, a 41M in Afib w RVR and a 50M w Syncope: Hoofbeats Segment](https://www.coreimpodcast.com/?p=21028) | Cardiology |
+| 2019-03-27 | [#37 Unstable Angina: Mind the Gap Segment](https://www.coreimpodcast.com/2019/03/27/unstable-angina/) | Cardiology |
+| 2019-03-13 | [#36 Pain Management: 5 Pearls Segment](https://www.coreimpodcast.com/2019/03/13/5-pearls-on-pain-management/) | Cardiology, Gastroenterology & hepatology, Nephrology, fluids & electrolytes |
+| 2019-02-27 | [#35 Acute Coronary Syndrome and TIMI Risk Score: Mind the Gap Segment](https://www.coreimpodcast.com/2019/02/27/acute-coronary-syndrome-acs-and-the-timi-score/) | Cardiology |
+| 2019-02-13 | [#34 47M with chest pain : Hoofbeats segment](https://www.coreimpodcast.com/?p=20903) | Ethics, communication & practice, Clinical reasoning & cases |
+| 2019-01-30 | [#33 Barrett's Esophagus: 5 Pearls](https://www.coreimpodcast.com/?p=20875) | Gastroenterology & hepatology |
+| 2019-01-16 | [#32 A 34M with Fever, HA, Myalgias](https://www.clinicalcorrelations.org/?p=22543) | Infectious diseases |
+| 2019-01-02 | [#31: Troponins: 5 Pearls Segment](https://www.clinicalcorrelations.org/?p=22273) | Cardiology |
+| 2018-12-19 | [#30 Acetaminophen/Fevers Pathophysiology and Patient Outcomes: Mind the Gap Segment](https://www.clinicalcorrelations.org/?p=22163) | Infectious diseases |
+| 2018-12-05 | [#29 A 43M with Diarrhea: Hoofbeats Segment](https://www.clinicalcorrelations.org/?p=22003) | Gastroenterology & hepatology |
+| 2018-11-21 | [#28 What Would You Tell Your Younger Self?](https://www.clinicalcorrelations.org/?p=21673) | Women's & men's health |
+| 2018-11-07 | [#27 Treatment of Alcohol Use Disorder: 5 Pearls Segment](https://www.clinicalcorrelations.org/?p=21253) | Psychiatry & substance use |
+| 2018-10-24 | [#26 A 85F with AMS Part 2: Hoofbeats Segment](http://bit.ly/2Pll1qs) | Clinical reasoning & cases |
+| 2018-10-10 | [#25 A 85F with AMS Part 1: Hoofbeats segment](https://www.clinicalcorrelations.org/?p=20273) | Women's & men's health, Clinical reasoning & cases |
+| 2018-09-27 | [#24 Meet the Producers](https://www.clinicalcorrelations.org/?p=19623) | — |
+| 2018-09-11 | [#23 UTIs and Delirium: Mind the Gap Segment](https://www.clinicalcorrelations.org/?p=19463) | Neurology |
+| 2018-08-29 | [#22 Proton-Pump Inhibitors: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=18833) | — |
+| 2018-08-15 | [#21 57F with confusion: Hoofbeats segment](https://www.clinicalcorrelations.org/?p=18693) | Ethics, communication & practice, Clinical reasoning & cases |
+| 2018-08-01 | [#20 Vancomycin: Mind the Gap Segment](https://www.clinicalcorrelations.org/?p=18393) | Nephrology, fluids & electrolytes, Ethics, communication & practice |
+| 2018-07-11 | [#19 Unhealthy Alcohol Use: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=18183) | Psychiatry & substance use |
+| 2018-06-27 | [#18: A 54M with diarrhea: Hoofbeats segment](https://www.clinicalcorrelations.org/?p=18113) | Gastroenterology & hepatology |
+| 2018-06-20 | [#17: Celebrating #ProudtobeGIM](https://www.clinicalcorrelations.org/?p=17983) | — |
+| 2018-05-30 | [#16 Steroids in COPD: Mind the Gap Segment](https://www.clinicalcorrelations.org/?p=17823) | Respiratory |
+| 2018-05-16 | [#15 Contrast-Induced Nephropathy: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=17613) | Nephrology, fluids & electrolytes |
+| 2018-05-02 | [#14 A 36F with weakness: Hoofbeats segment](https://www.clinicalcorrelations.org/?p=17333) | Neurology |
+| 2018-04-18 | [#13 Chronic Adrenal Insufficiency: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=16993) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2018-03-28 | [#12 Latent TB: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=16783) | Infectious diseases |
+| 2018-02-28 | [#10 Albuminuria: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=16133) | Cardiology, Nephrology, fluids & electrolytes, Infectious diseases |
+| 2018-02-14 | [#9 COPD Classifications: Mind the Gap segment](https://www.clinicalcorrelations.org/?p=15683) | Respiratory |
+| 2018-01-31 | [#8 Chronic Hepatitis B (Part 2) Management: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=15273) | Gastroenterology & hepatology, Infectious diseases |
+| 2018-01-17 | [#7: Chronic Hepatitis B Part 1: 5 Pearls segment](https://www.clinicalcorrelations.org/?p=14603) | Gastroenterology & hepatology, Infectious diseases |
+| 2018-01-03 | [#6 The Wonderful World of Albumin: Mind the Gap segment](https://www.clinicalcorrelations.org/?p=14273) | Infectious diseases |
+| 2017-12-13 | [Hepatic Encephalopathy: 5 Pearls Edition Ep3](https://www.clinicalcorrelations.org/?p=13953) | Gastroenterology & hepatology, Neurology |
+| 2017-11-29 | [Mind The Gap Ep2: Part 2 of Paracentesis](https://www.clinicalcorrelations.org/?p=13503) | Gastroenterology & hepatology, Nephrology, fluids & electrolytes, Haematology & oncology |
+| 2017-11-15 | [5 Pearls Ep2: Iron Deficiency Anemia](https://www.clinicalcorrelations.org/?p=13083) | Haematology & oncology |
+| 2017-11-01 | [CORE IM podcast: Mind The Gap on Admission Paracentesis](https://www.clinicalcorrelations.org/?p=12323) | Perioperative & hospital medicine |
+| 2017-10-18 | [Core IM Podcast: 5 pearls on Headaches - Core IM \| Internal Medicine \| Medical Education \| FOAMed \| Family Medicine \| Physician Assistant \| Resident \| Nurse Practitioner \| Medical Student \| Hospitalist \| Primary Care](https://www.clinicalcorrelations.org/?p=11493) | Neurology, Ethics, communication & practice, Perioperative & hospital medicine |
+| 2017-10-13 | [Introducing the CORE IM Podcasts: 5 Pearls & Mind the Gap - Core IM \| Internal Medicine \| Medical Education \| FOAMed \| Family Medicine \| Physician Assistant \| Resident \| Nurse Practitioner \| Medical Student \| Hospitalist \| Primary Care](https://www.clinicalcorrelations.org/?p=11623) | Ethics, communication & practice, Perioperative & hospital medicine |
+
+## St Emlyn's
+
+Feed: <https://feeds.captivate.fm/the-stemlyns-podcast/>
+
+| Date | Episode | Tags |
+|---|---|---|
+| 2026-12-08 | [Ep 301 - Trauma Team Leader Tips: What Makes a Great Trauma Team Leader?](https://the-stemlyns-podcast.captivate.fm/episode/ep-301-trauma-team-leader-tips-what-makes-a-great-trauma-team-leader) | — |
+| 2026-10-17 | [Ep 300 - Decisions under pressure from Tactical Trauma](https://the-stemlyns-podcast.captivate.fm/episode/ep-300-decisions-under-pressure-from-tactical-trauma) | Emergency & critical care |
+| 2026-10-03 | [Ep 299 - Which patients with chest pain need a troponin?](https://the-stemlyns-podcast.captivate.fm/episode/ep-299-which-patients-with-chest-pain-need-a-troponin) | Cardiology, Endocrinology & metabolism |
+| 2026-09-26 | [Ep 298 - Traumatic Cardiac Arrest: Rethinking Resuscitative Thoracotomy with Laura Kocierz at Trauma 2030](https://the-stemlyns-podcast.captivate.fm/episode/ep-298-traumatic-cardiac-arrest-rethinking-resuscitative-thoracotomy-with-laura-kocierz-at-trauma-2030) | Cardiology, Emergency & critical care |
+| 2026-09-18 | [Ep 297 - The 5th Universal Definition of MI - what emergency clinicians need to know](https://the-stemlyns-podcast.captivate.fm/episode/ep-297-the-5th-universal-definition-of-mi-what-emergency-clinicians-need-to-know) | Emergency & critical care |
+| 2026-09-12 | [Ep 296 - Trauma, Systems Thinking and High-Risk PE (April 2026 Round Up)](https://the-stemlyns-podcast.captivate.fm/episode/ep-296-trauma-systems-thinking-and-high-risk-pe-april-2026-round-up) | Respiratory |
+| 2026-08-13 | [Ep 295 - PE, Whole Blood, HEMS and Smarter CPR (March 2026 Round Up)](https://the-stemlyns-podcast.captivate.fm/episode/ep-295-pe-whole-blood-hems-and-smarter-cpr-march-2026-round-up) | Respiratory, Emergency & critical care |
+| 2026-07-11 | [Ep 294 - Experts Are Made, Not Born: Sara Crager on Mental Models and Rapid Sequence](https://the-stemlyns-podcast.captivate.fm/episode/ep-294-experts-are-made-not-born-sara-crager-on-mental-models-and-rapid-sequence) | — |
+| 2026-06-27 | [Ep 293 - Making Feedback Sticky, TTL Tips and more (February 2026 round up)](https://the-stemlyns-podcast.captivate.fm/episode/ep-293-making-feedback-sticky-ttl-tips-and-more-february-2026-round-up) | Infectious diseases, Ethics, communication & practice |
+| 2026-06-17 | [Ep 292 - Leadership, Culture and Psychological Safety in Pre-Hospital Care with Anna Dobbie at Trauma 2030](https://the-stemlyns-podcast.captivate.fm/episode/ep-292-leadership-culture-and-psychological-safety-in-pre-hospital-care-with-anna-dobbie-at-trauma-2030) | Psychiatry & substance use, Ethics, communication & practice |
+| 2026-04-17 | [Ep 291 - January 2026 Round-Up: RSI Trial, Trauma Leadership, and the Reality of Corridor Care](https://the-stemlyns-podcast.captivate.fm/episode/ep-291-january-2026-round-up-rsi-trial-trauma-leadership-and-the-reality-of-corridor-care) | Ethics, communication & practice |
+| 2026-04-11 | [Ep 290 - Shock with Rich Carden at Trauma 2030](https://the-stemlyns-podcast.captivate.fm/episode/ep-290-shock-with-rich-carden-at-trauma-2030) | Cardiology, Emergency & critical care |
+| 2026-03-20 | [Ep 289 - Refractory VF, Double Sequential Defibrillation, and the Future of Cardiac Arrest](https://the-stemlyns-podcast.captivate.fm/episode/ep-289-refractory-vf-double-sequential-defibrillation-and-the-future-of-cardiac-arrest) | Cardiology, Emergency & critical care |
+| 2026-03-03 | [Ep 288 - Training Reform, Trauma Leadership, AI on the Shop Floor and more (November/December 2025)](https://the-stemlyns-podcast.captivate.fm/episode/ep-288-training-reform-trauma-leadership-ai-on-the-shop-floor-and-more-november-december-2025) | Ethics, communication & practice |
+| 2026-02-24 | [Ep 287 - Damage Control Pre-hospital Care with Harriet Tucker at Trauma 2030](https://the-stemlyns-podcast.captivate.fm/episode/ep-287-damage-control-pre-hospital-care-with-harriet-tucker-at-trauma-2030) | Perioperative & hospital medicine |
+| 2026-02-14 | [Ep 286 - Building HEMS in Northern Ireland: Systems, People, and the Legacy of John Hinds with Nigel Ruddell at BASICs 2025](https://the-stemlyns-podcast.captivate.fm/episode/ep-286-building-hems-in-northern-ireland-systems-people-and-the-legacy-of-john-hinds-with-nigel-ruddell-at-basics-2025) | Emergency & critical care |
+| 2026-01-27 | [Ep 285 - Resuscitative Hysterotomy with Caroline Leech at BASICs 2025](https://the-stemlyns-podcast.captivate.fm/episode/ep-285-resuscitative-hysterotomy-with-caroline-leech-at-basics-2025) | Emergency & critical care |
+| 2026-01-13 | [Ep 284 - Trauma, Cardiac Arrest, and the Myth of the Silver Bullet (October 2025)](https://the-stemlyns-podcast.captivate.fm/episode/ep-284-trauma-cardiac-arrest-and-the-myth-of-the-silver-bullet-october-2025) | Cardiology, Emergency & critical care |
+| 2026-01-02 | [Ep 283 - Best Bits of 2025 — Bonus: Clinical Pearls](https://the-stemlyns-podcast.captivate.fm/episode/ep-283-best-bits-of-2025-bonus-clinical-pearls) | — |
+| 2025-12-30 | [Ep 282 - Best Bits of 2025 — The Things You’ll Be Glad You Remember](https://the-stemlyns-podcast.captivate.fm/episode/ep-282-best-bits-of-2025-the-things-youll-be-glad-you-remember) | Emergency & critical care |
+| 2025-12-27 | [Ep 281 - Best Bits of 2025: Getting Better the Sustainable Way](https://the-stemlyns-podcast.captivate.fm/episode/ep-281-best-bits-of-2025-getting-better-the-sustainable-way) | Psychiatry & substance use, Emergency & critical care, Ethics, communication & practice |
+| 2025-12-23 | [Ep 280 - Best Bits of 2025: Staying Human Under Pressure](https://the-stemlyns-podcast.captivate.fm/episode/ep-280-best-bits-of-2025-staying-human-under-pressure) | Emergency & critical care |
+| 2025-12-20 | [Ep 279 - Best Bits of 2025: Decisions When It’s Busy](https://the-stemlyns-podcast.captivate.fm/episode/ep-279-best-bits-of-2025-decisions-when-its-busy) | Emergency & critical care |
+| 2025-12-16 | [Ep 278 - Trauma 2030 Highlights: Damage Control Resuscitation, Resuscitative Thoractomy and more.](https://the-stemlyns-podcast.captivate.fm/episode/ep-278-trauma-2030-highlights-damage-control-resuscitation-resuscitative-thoractomy-and-more-) | Emergency & critical care |
+| 2025-12-06 | [Ep 277 - Cognitive HALOs and Advanced Simulation Training with Halden Hutchinson-Bazely at BASICs 2025](https://the-stemlyns-podcast.captivate.fm/episode/ep-277-cognitive-halos-and-advanced-simulation-training-with-halden-hutchinson-bazely-at-basics-2025) | Cardiology, Emergency & critical care |
+| 2025-11-22 | [Ep 276 - Ejection Seats and the Injured Pilot – Aviation Medicine with Phil Lucas at BASICs 2025](https://the-stemlyns-podcast.captivate.fm/episode/ep-276-ejection-seats-and-the-injured-pilot-aviation-medicine-with-phil-lucas-at-basics-2025) | Emergency & critical care |
+| 2025-11-11 | [Ep 275 - Targeted Resuscitation, Arterial Lines, Hydrofluoric Acid Burns Treatment and more (August/September 2025)](https://the-stemlyns-podcast.captivate.fm/episode/ep-275-targeted-resuscitation-arterial-lines-hydrofluoric-acid-burns-treatment-and-more-august-september-2025) | Emergency & critical care |
+| 2025-10-18 | [Ep 274 - What medical conferences offer in 2025 (and how they’ve changed)](https://the-stemlyns-podcast.captivate.fm/episode/ep-274-what-medical-conferences-offer-in-2025-and-how-theyve-changed) | Infectious diseases, Emergency & critical care, Ethics, communication & practice |
+| 2025-10-09 | [Ep 273 - Surg Cap Ed Barnard on the Abdominal Aortic & Junctional Tourniquet (AAJT) for Exsanguinating, Non-Compressible Haemorrhage at BASICs 2025](https://the-stemlyns-podcast.captivate.fm/episode/ep-273-surg-cap-ed-barnard-on-the-abdominal-aortic-junctional-tourniquet-aajt-for-exsanguinating-non-compressible-haemorrhage-at-basics-2025) | Cardiology |
+| 2025-08-23 | [Ep 272 - Toxicology, Hyperthermia and the Future of Emergency Care (June and July 2025)](https://the-stemlyns-podcast.captivate.fm/episode/ep-272-toxicology-hyperthermia-and-the-future-of-emergency-care-june-and-july-2025) | Emergency & critical care |
+| 2025-07-11 | [Ep 271 - Behavioural Disturbance, Trauma scores, Compassion, Thoracotomies and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-271-behavioural-disturbance-trauma-scores-compassion-thoracotomies-and-more) | Emergency & critical care |
+| 2025-06-04 | [Ep 270 - Insights on Cannabis Edibles, Pre-Hospital Thoracotomy, and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-270-insights-on-cannabis-edibles-pre-hospital-thoracotomy-and-more) | Psychiatry & substance use |
+| 2025-05-14 | [Ep 269 - Monthly Round Up Janury 2025 - Prehospital Papers Galore!....](https://the-stemlyns-podcast.captivate.fm/episode/ep-269-monthly-round-up-janury-2025-prehospital-papers-galore-) | Emergency & critical care |
+| 2025-04-23 | [Ep 268 - Top Papers of 2024 from The Big Sick Conference](https://the-stemlyns-podcast.captivate.fm/episode/ep-268-top-papers-of-2024-from-the-big-sick-conference) | Cardiology |
+| 2025-04-16 | [Ep 267 - Social Media and Artifical Intelligence in Medicine with Peter Brindley at LTC](https://the-stemlyns-podcast.captivate.fm/episode/ep-267-social-media-and-artifical-intelligence-in-medicine-with-peter-brindley-at-ltc) | Geriatrics |
+| 2025-04-09 | [Ep 266 - Monthly Round Up February 2025 - Skills Fade, Resuscitation Targets and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-266-monthly-round-up-february-2025-skills-fade-resuscitation-targets-and-more) | Emergency & critical care |
+| 2025-03-26 | [Ep 265 - Excellence in Debriefing with Richard Lyon at LTC](https://the-stemlyns-podcast.captivate.fm/episode/ep-265-excellence-in-debriefing-with-richard-lyon-at-ltc) | Emergency & critical care, Clinical reasoning & cases |
+| 2025-03-12 | [Ep 264 - High Performance Teams with Dan Dworkis at Tactical Trauma 24](https://the-stemlyns-podcast.captivate.fm/episode/ep-264-high-performance-teams-with-dan-dworkis-at-tactical-trauma-24) | Haematology & oncology, Emergency & critical care |
+| 2025-03-05 | [Ep 263 - Hyperbaric Medicine with Jeff Kerrie at LTC](https://the-stemlyns-podcast.captivate.fm/episode/ep-263-hyperbaric-medicine-with-jeff-kerrie-at-ltc) | Emergency & critical care |
+| 2025-02-26 | [Ep 262 - GoodSam Update with Mark Wilson at LTC 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-262-goodsam-update-with-mark-wilson-at-ltc-2024) | Cardiology, Neurology, Emergency & critical care |
+| 2025-02-19 | [Ep 261 - Moral Injury with Caroline Leech at Tactical Trauma 24](https://the-stemlyns-podcast.captivate.fm/episode/ep-261-moral-injury-with-caroline-leech-at-tactical-trauma-24) | Emergency & critical care, Perioperative & hospital medicine |
+| 2025-02-12 | [Ep 260 - Monthly Round Up December 2024 - Chest trauma, IO access, AI and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-260-monthly-round-up-december-2024-chest-trauma-io-access-ai-and-more) | Nutrition & lifestyle |
+| 2025-02-05 | [Ep 259 - Skills Fade with Nathalie Pattyn at Tactical Trauma 24](https://the-stemlyns-podcast.captivate.fm/episode/ep-259-skills-fade-with-nathalie-pattyn-at-tactical-trauma-24) | Neurology, Psychiatry & substance use, Emergency & critical care |
+| 2025-01-29 | [Ep 258 - Compassionate Resuscitation with Matt Hooper at LTC](https://the-stemlyns-podcast.captivate.fm/episode/ep-258-compassionate-resuscitation-with-matt-hooper-at-ltc) | Emergency & critical care |
+| 2025-01-22 | [Ep 257 - Ten Second Triage with Sean Brayford Harris at Tactical Trauma 24](https://the-stemlyns-podcast.captivate.fm/episode/ep-257-ten-second-triage-with-sean-brayford-harris-at-tactical-trauma-24) | Dermatology |
+| 2025-01-15 | [Ep 256 - Monthly Update November 2024 - Learning Culture, Chest Drains, Arterial Lines and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-256-monthly-update-november-2024-learning-culture-chest-drains-arterial-lines-and-more) | Emergency & critical care |
+| 2025-01-08 | [Ep 255 - Likelihood Ratios: Critical Appraisal Nugget 12](https://the-stemlyns-podcast.captivate.fm/episode/ep-255-likelihood-ratios-critical-appraisal-nugget-12) | Emergency & critical care |
+| 2024-12-18 | [Ep 254 - Monthly Round Up October 2024 - Toxicology, Cardiac Arrest and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-254-monthly-round-up-october-2024-toxicology-cardiac-arrest-and-more) | Cardiology, Emergency & critical care |
+| 2024-12-11 | [Ep 253 - Highlights from the London Trauma Conference 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-253-highlights-from-the-london-trauma-conference-2024) | Cardiology, Emergency & critical care, Perioperative & hospital medicine |
+| 2024-12-04 | [Ep 252 - ECMO in Trauma with Chris Bishop at Tactical Trauma 24](https://the-stemlyns-podcast.captivate.fm/episode/ep-252-ecmo-in-trauma-with-chris-bishop-at-tactical-trauma-24) | Cardiology, Emergency & critical care |
+| 2024-11-27 | [Ep 251 - Bad Behaviours in Teams with Liz Crowe at Tactical Trauma 24](https://the-stemlyns-podcast.captivate.fm/episode/ep-251-bad-behaviours-in-teams-with-liz-crowe-at-tactical-trauma-24) | Ethics, communication & practice |
+| 2024-11-20 | [Ep 250 - Monthly Round Up September 2024 - Patient Experience in the ED, Dirty Adrenaline, and More!](https://the-stemlyns-podcast.captivate.fm/episode/ep-250-monthly-round-up-september-2024-patient-experience-in-the-ed-dirty-adrenaline-and-more) | Nephrology, fluids & electrolytes, Endocrinology & metabolism |
+| 2024-11-14 | [Ep 249 - Care in the Hot Zone with Claire Park at Tactical Trauma 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-249-care-in-the-hot-zone-with-claire-park-at-tactical-trauma-2024) | — |
+| 2024-11-06 | [Ep 248 - Prehospital eCPR with Alice Hutin at Tactical Trauma 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-248-prehospital-ecpr-with-alice-hutin-at-tactical-trauma-2024) | Cardiology, Respiratory, Geriatrics |
+| 2024-10-30 | [Ep 247 - August 2024 Round-Up - Goldilocks Moments, Nasal Analgesia, and Public Health in the ED](https://the-stemlyns-podcast.captivate.fm/episode/ep-247-august-2024-round-up-goldilocks-moments-nasal-analgesia-and-public-health-in-the-ed) | Emergency & critical care |
+| 2024-10-23 | [Ep 246 - Simulation for Elite Team Performance with Andrew Petrosoniak at Tactical Trauma 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-246-simulation-for-elite-team-performance-with-andrew-petrosoniak-at-tactical-trauma-2024) | Gastroenterology & hepatology, Haematology & oncology, Emergency & critical care |
+| 2024-10-18 | [Ep 245 - Leading through failure with Kevin Cyr at Tactical Trauma 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-245-leading-through-failure-with-kevin-cyr-at-tactical-trauma-2024) | Haematology & oncology, Ethics, communication & practice |
+| 2024-10-06 | [Ep 244 - July 2024 Monthly Update - Chest Pain, REBOA, Lidocaine patches and lots of paediatric emergency medicine](https://the-stemlyns-podcast.captivate.fm/episode/ep-244-july-2024-monthly-update-chest-pain-reboa-lidocaine-patches-and-lots-of-paediatric-emergency-medicine) | Emergency & critical care |
+| 2024-09-26 | [Ep 243 - The Subarachnoid Haemorrhage in Emergency Department (SHED) Study](https://the-stemlyns-podcast.captivate.fm/episode/ep-243-the-subarachnoid-haemorrhage-in-emergency-department-shed-study) | Emergency & critical care |
+| 2024-08-21 | [Ep 242 - Prehospital Neuroprotection with Ed Langford at PREMIER 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-242-prehospital-neuroprotection-with-ed-langford-at-premier-2024) | Neurology |
+| 2024-08-14 | [Ep 241 - Paediatric Palliative Care with Tim Warlow at PREMIER 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-241-paediatric-palliative-care-with-tim-warlow-at-premier-2024) | Ethics, communication & practice |
+| 2024-08-07 | [Ep 240 - June 2024 Monthly Round Up - Nebulised Ketamine, Risky Intubations, Better Presentations, DSED, Preoxygenation and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-240-june-2024-monthly-round-up-nebulised-ketamine-risky-intubations-better-presentations-dsed-preoxygenation-and-more) | Respiratory, Emergency & critical care |
+| 2024-07-31 | [Ep 239 - Button Battery Ingestion with Francesca Steadman at PREMIER 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-239-button-battery-ingestion-with-francesca-steadman-at-premier-2024) | Infectious diseases, Perioperative & hospital medicine |
+| 2024-07-24 | [Ep 238 - Positive and Negative Predictive Values: Critical Appraisal Nugget](https://the-stemlyns-podcast.captivate.fm/episode/ep-238-positive-and-negative-predictive-values-critical-appraisal-nugget) | — |
+| 2024-07-17 | [Ep 237 - Hybrid Closed Loop Insulin Pumps with Nicola Trevelyan at PREMIER 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-237-hybrid-closed-loop-insulin-pumps-with-nicola-trevelyan-at-premier-2024) | Endocrinology & metabolism |
+| 2024-07-10 | [Ep 236 - Occlusive Myocardial Infarction, ECGs and AI with Steve Smith](https://the-stemlyns-podcast.captivate.fm/episode/ep-236-occlusive-myocardial-infarction-ecgs-and-ai-with-steve-smith) | Cardiology |
+| 2024-07-02 | [Ep 235 - Eating Disorders in the Emergency Department with Anna Kyle at PREMIER 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-235-eating-disorders-in-the-emergency-department-with-anna-kyle-at-premier-2024) | Psychiatry & substance use, Emergency & critical care |
+| 2024-06-27 | [Ep 234 - May 2024 Monthly Round Up - RCEM conference highlights, being EPIC and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-234-may-2024-monthly-round-up-rcem-conference-highlights-being-epic-and-more) | Emergency & critical care |
+| 2024-06-20 | [Ep 233 - Sudden Cardiac Death with Harshil Duptia at PREMIER 2024](https://the-stemlyns-podcast.captivate.fm/episode/ep-233-sudden-cardiac-death-with-harshil-duptia-at-premier-2024) | Cardiology |
+| 2024-06-05 | [Ep 232 - April 2024 Monthly Round Up - Bougies, cardiac arrest, trauma, sepsis, race and medicine and choosing with intention](https://the-stemlyns-podcast.captivate.fm/episode/ep-232-april-2024-monthly-round-up-bougies-cardiac-arrest-trauma-sepsis-race-and-medicine-and-choosing-with-intention) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2024-05-04 | [Ep 231 - February and March 2024 Monthly Round Up - Liver disease, mCPR, Global Health and Elderly patients](https://the-stemlyns-podcast.captivate.fm/episode/ep-231-february-and-march-2024-monthly-round-up-liver-disease-mcpr-global-health-and-elderly-patients) | Gastroenterology & hepatology, Geriatrics |
+| 2024-04-23 | [Ep 230 - Top Twenty Papers of 2023 - Part 2 - Haemorrhage and Cardiac](https://the-stemlyns-podcast.captivate.fm/episode/ep-230-top-twenty-papers-of-2023-part-2-haemorrhage-and-cardiac) | Cardiology |
+| 2024-04-17 | [Ep 229 - Top Twenty Papers of 2023 - Part 1 - Airway](https://the-stemlyns-podcast.captivate.fm/episode/ep-229-top-twenty-papers-of-2023-part-1-airway) | Emergency & critical care |
+| 2024-02-24 | [Ep 228 - January 2024 Monthly Round Up - New Year Resolutions, intubating poisoned patients and wellbeing in the ED](https://the-stemlyns-podcast.captivate.fm/episode/ep-228-january-2024-monthly-round-up-new-year-resolutions-intubating-poisoned-patients-and-wellbeing-in-the-ed) | Emergency & critical care |
+| 2024-02-02 | [Ep 227 - December 2023 Round Up -Major bleeding decison making, E-scooters, AI and advanced resuscitation possibilities](https://the-stemlyns-podcast.captivate.fm/episode/ep-227-december-2023-round-up-major-bleeding-decison-making-e-scooters-ai-and-advanced-resuscitation-possibilities) | Haematology & oncology, Emergency & critical care |
+| 2023-12-18 | [Ep 226 - October and November 2023 Monthly Round Up - Trauma, Resuscitation, Aortic Dissection and Silence](https://the-stemlyns-podcast.captivate.fm/episode/ep-226-october-and-november-2023-monthly-round-up-trauma-resuscitation-aortic-dissection-and-silence) | Cardiology, Emergency & critical care |
+| 2023-11-09 | [Ep 225 - A deep dive into ECMO with Andy Curry](https://the-stemlyns-podcast.captivate.fm/episode/ep-225-a-deep-dive-into-ecmo-with-andy-curry) | Cardiology, Respiratory, Emergency & critical care |
+| 2023-10-11 | [Ep 224 - September 2023 Monthly Round Up - Top Ten Papers and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-224-september-2023-monthly-round-up-top-ten-papers-and-more) | Dermatology |
+| 2023-09-18 | [Ep 223 - July and August 2023 Monthly Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-223-july-and-august-2023-monthly-round-up) | Cardiology, Emergency & critical care |
+| 2023-07-13 | [Ep 222 - Monthly Round Up June 2023 - Airways, AMAX4, Head Injuries, TXA and more](https://the-stemlyns-podcast.captivate.fm/episode/ep-222-monthly-round-up-june-2023-airways-amax4-head-injuries-txa-and-more) | — |
+| 2023-06-21 | [Ep 221 - Brief Resolved Unexplained Events with Jilly Boden at the PREMIER Conference](https://the-stemlyns-podcast.captivate.fm/episode/ep-221-brief-resolved-unexplained-events-with-jilly-boden-at-the-premier-conference) | — |
+| 2023-06-19 | [Ep 220 - Penetrating Injuries with John O’Neil at the PREMIER Conference](https://the-stemlyns-podcast.captivate.fm/episode/ep-220-penetrating-injuries-with-john-oneil-at-the-premier-conference) | — |
+| 2023-06-17 | [Ep 219 - Blast Injuries with Chris Hillman at the PREMIER Conference](https://the-stemlyns-podcast.captivate.fm/episode/ep-219-blast-injuries-with-chris-hillman-at-the-premier-conference) | Perioperative & hospital medicine |
+| 2023-06-15 | [Ep 218 - Non epileptiform seziures with Steve Warriner at the PREMIER Conference](https://the-stemlyns-podcast.captivate.fm/episode/ep-218-non-epileptiform-seziures-with-steve-warriner-at-the-premier-conference) | Neurology |
+| 2023-06-13 | [Ep 217 - Weaning the wheezy child with David James at the PREMIER Conference](https://the-stemlyns-podcast.captivate.fm/episode/ep-217-weaning-the-wheezy-child-with-david-james-at-the-premier-conference) | Perioperative & hospital medicine |
+| 2023-06-10 | [Ep 216 - April 2023 Monthly Round Up: HALO procedures and Blood Transfusion](https://the-stemlyns-podcast.captivate.fm/episode/ep-216-april-2023-monthly-round-up-halo-procedures-and-blood-transfusion) | Haematology & oncology |
+| 2023-05-03 | [Ep 215 - March 2023 Monthly Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-215-march-2023-monthly-round-up) | — |
+| 2023-04-24 | [Ep 214 - Shock from St Emlyn’s Medical School](https://the-stemlyns-podcast.captivate.fm/episode/ep-214-shock-from-st-emlyns-medical-school) | Cardiology, Emergency & critical care |
+| 2023-04-17 | [Ep 213 - Sensitivity and Specificity (CAN 10)](https://the-stemlyns-podcast.captivate.fm/episode/ep-213-sensitivity-and-specificity-can-10) | — |
+| 2023-03-20 | [Ep 212 - February 2023 Monthly Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-212-february-2023-monthly-round-up) | Neurology, Emergency & critical care |
+| 2023-02-27 | [Ep 211 - Semi structured interviews (CAN 9)](https://the-stemlyns-podcast.captivate.fm/episode/ep-211-semi-structured-interviews-can-9) | Ethics, communication & practice |
+| 2023-02-13 | [Ep 210 - January 2023 Monthly Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-210-january-2023-monthly-round-up) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2023-01-16 | [Ep 209 - November and December 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-209-november-and-december-2022-round-up) | — |
+| 2022-12-10 | [Ep 208 - What is Wellbeing with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-208-what-is-wellbeing-with-liz-crowe) | — |
+| 2022-11-27 | [Ep 207 - Burnout with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-207-burnout-with-liz-crowe) | Psychiatry & substance use, Ethics, communication & practice |
+| 2022-11-14 | [Ep 206 - October 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-206-october-2022-round-up) | — |
+| 2022-10-18 | [Ep 205 - September 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-205-september-2022-round-up) | Geriatrics, Emergency & critical care |
+| 2022-10-08 | [Ep 204 - August 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-204-august-2022-round-up) | Nephrology, fluids & electrolytes, Infectious diseases |
+| 2022-08-07 | [Ep 203 - June and July 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-203-june-and-july-2022-round-up) | Infectious diseases, Emergency & critical care, Nutrition & lifestyle |
+| 2022-06-16 | [Ep 202 - May 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-202-may-2022-round-up) | Cardiology, Infectious diseases, Emergency & critical care |
+| 2022-05-12 | [Ep 201 - March/April 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-201-march-april-2022-round-up) | Women's & men's health, Emergency & critical care |
+| 2022-03-25 | [Ep 200 - February 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-200-february-2022-round-up) | Emergency & critical care |
+| 2022-03-12 | [Ep 199 - Feedback: Update and inter-speciality complexity. St Emlyn’s](https://the-stemlyns-podcast.captivate.fm/episode/ep-199-feedback-update-and-inter-speciality-complexity-st-emlyns) | Ethics, communication & practice |
+| 2022-02-22 | [Ep 198 - January 2022 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-198-january-2022-round-up) | Cardiology, Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2022-01-14 | [Ep 197 - December 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-197-december-2021-round-up) | Ethics, communication & practice |
+| 2021-12-14 | [Ep 196 - November 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-196-november-2021-round-up) | Cardiology |
+| 2021-11-19 | [Ep 195 - October 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-195-october-2021-round-up) | — |
+| 2021-09-25 | [Ep 194 - August 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-194-august-2021-round-up) | Cardiology, Respiratory, Haematology & oncology |
+| 2021-08-08 | [Ep 193 - June and July 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-193-june-and-july-2021-round-up) | Respiratory, Infectious diseases |
+| 2021-06-17 | [Ep 192 - May 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-192-may-2021-round-up) | Cardiology, Nephrology, fluids & electrolytes, Emergency & critical care |
+| 2021-05-26 | [Ep 191 - Adult Congenital Heart Disease in the ED: Part 2](https://the-stemlyns-podcast.captivate.fm/episode/ep-191-adult-congenital-heart-disease-in-the-ed-part-2) | Cardiology |
+| 2021-05-20 | [Ep 190 - Adult Congenital Heart Disease in the ED: Part 1](https://the-stemlyns-podcast.captivate.fm/episode/ep-190-adult-congenital-heart-disease-in-the-ed-part-1) | Cardiology |
+| 2021-05-14 | [Ep 189 - April 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-189-april-2021-round-up) | Haematology & oncology, Infectious diseases, Ethics, communication & practice |
+| 2021-05-06 | [Ep 188 - India COVID19 wave in Spring 2021](https://the-stemlyns-podcast.captivate.fm/episode/ep-188-india-covid19-wave-in-spring-2021) | Infectious diseases |
+| 2021-04-11 | [Ep 187 - March 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-187-march-2021-round-up) | Endocrinology & metabolism, Haematology & oncology, Infectious diseases |
+| 2021-04-08 | [Ep 186 - Assessing online medical education resources with Peter Brindley](https://the-stemlyns-podcast.captivate.fm/episode/ep-186-assessing-online-medical-education-resources-with-peter-brindley) | Ethics, communication & practice |
+| 2021-03-15 | [Ep 185 - February 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-185-february-2021-round-up) | Infectious diseases, Neurology, Emergency & critical care |
+| 2021-02-20 | [Ep 184 - January 2021 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-184-january-2021-round-up) | Infectious diseases, Emergency & critical care |
+| 2021-02-18 | [Ep 183 - Am I going to die? Communicating COVID-19 test results and risk (January 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-183-am-i-going-to-die-communicating-covid-19-test-results-and-risk-january-2020) | Infectious diseases, Ethics, communication & practice |
+| 2021-01-17 | [Ep 182 - COVID-19 vaccines update (January 2021)](https://the-stemlyns-podcast.captivate.fm/episode/ep-182-covid-19-vaccines-update-january-2021) | Infectious diseases |
+| 2020-12-17 | [Ep 181 - Christmas 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-181-christmas-2020-round-up) | — |
+| 2020-11-27 | [Ep 180 - Understanding COVID-19 testing with Professor Rick Body (October 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-180-understanding-covid-19-testing-with-professor-rick-body-october-2020) | Infectious diseases |
+| 2020-11-06 | [Ep 179 - October 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-179-october-2020-round-up) | Cardiology, Haematology & oncology, Infectious diseases |
+| 2020-10-24 | [Ep 178 - Surviving the Second Wave with Liz Crowe (October 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-178-surviving-the-second-wave-with-liz-crowe-october-2020) | Infectious diseases |
+| 2020-10-20 | [Ep 177 - September 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-177-september-2020-round-up) | Infectious diseases |
+| 2020-10-01 | [Ep 176 - JC: Can we give tranexamic acid (TXA) via the IM route? (October 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-176-jc-can-we-give-tranexamic-acid-txa-via-the-im-route-october-2020) | Ethics, communication & practice |
+| 2020-09-10 | [Ep 175 - August 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-175-august-2020-round-up) | Infectious diseases |
+| 2020-08-01 | [Ep 174 - June and July 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-174-june-and-july-2020-round-up) | Infectious diseases |
+| 2020-06-25 | [Ep 173 - The St Emlyn's Lesson Plans](https://the-stemlyns-podcast.captivate.fm/episode/ep-173-the-st-emlyns-lesson-plans) | — |
+| 2020-06-19 | [Ep 172 - Dexamethasone and COVID - Show us the Data! (June 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-172-dexamethasone-and-covid-show-us-the-data-june-2020) | Infectious diseases |
+| 2020-06-13 | [Ep 171 - May 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-171-may-2020-round-up) | Haematology & oncology, Infectious diseases, Ethics, communication & practice |
+| 2020-06-04 | [Ep 170 - COVID-19 Journal Club #7 (June 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-170-covid-19-journal-club-7-june-2020) | Infectious diseases |
+| 2020-05-22 | [Ep 169 - COVID-19 Journal Club #6 (May 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-169-covid-19-journal-club-6-may-2020) | Infectious diseases |
+| 2020-05-15 | [Ep 168 - COVID-19 Journal Club #5 (May 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-168-covid-19-journal-club-5-may-2020) | Infectious diseases |
+| 2020-05-13 | [Ep 167 - Troponin Update and LoDED Study Review with Rick Body](https://the-stemlyns-podcast.captivate.fm/episode/ep-167-troponin-update-and-loded-study-review-with-rick-body) | Emergency & critical care, Perioperative & hospital medicine |
+| 2020-05-07 | [Ep 166 - COVID-19 Journal Club #4 (May 2020)](https://the-stemlyns-podcast.captivate.fm/episode/ep-166-covid-19-journal-club-4-may-2020) | Infectious diseases |
+| 2020-05-03 | [Ep 165 - April 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-165-april-2020-round-up) | Infectious diseases |
+| 2020-04-30 | [Ep 164 - COVID-19 Journal Club #3](https://the-stemlyns-podcast.captivate.fm/episode/ep-164-covid-19-journal-club-3) | Infectious diseases |
+| 2020-04-25 | [Ep 163 - COVID-19 Journal Club #2](https://the-stemlyns-podcast.captivate.fm/episode/ep-163-covid-19-journal-club-2) | Infectious diseases |
+| 2020-04-22 | [Ep 162 - Beyond the ED: COVID-19 and Critical Care with Dan Horner](https://the-stemlyns-podcast.captivate.fm/episode/ep-162-beyond-the-ed-covid-19-and-critical-care-with-dan-horner) | Infectious diseases, Emergency & critical care |
+| 2020-04-15 | [Ep 161 - COVID-19 Journal Club #1](https://the-stemlyns-podcast.captivate.fm/episode/ep-161-covid-19-journal-club-1) | Infectious diseases |
+| 2020-04-05 | [Ep 160 - March 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-160-march-2020-round-up) | Infectious diseases |
+| 2020-04-02 | [Ep 159 - Covid 19. Lessons from Sports and Exercise Medicinewith John Rogers and Nathan Lewis](https://the-stemlyns-podcast.captivate.fm/episode/ep-159-covid-19-lessons-from-sports-and-exercise-medicinewith-john-rogers-and-nathan-lewis) | Infectious diseases, Nutrition & lifestyle |
+| 2020-03-29 | [Ep 158 - Understanding Fear and Anxiety around COVID19 with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-158-understanding-fear-and-anxiety-around-covid19-with-liz-crowe) | Infectious diseases, Psychiatry & substance use |
+| 2020-03-24 | [Ep 157 - ICU for the non-intensivist with Sarah Thorton](https://the-stemlyns-podcast.captivate.fm/episode/ep-157-icu-for-the-non-intensivist-with-sarah-thorton) | Emergency & critical care |
+| 2020-03-20 | [Ep 156 - February 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-156-february-2020-round-up) | — |
+| 2020-03-14 | [Ep 155 - Covid-19 Podcast from Italy with Roberto Cosentini March 2020](https://the-stemlyns-podcast.captivate.fm/episode/ep-155-covid-19-podcast-from-italy-with-roberto-cosentini-march-2020) | Infectious diseases |
+| 2020-02-12 | [Ep 154 - January 2020 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-154-january-2020-round-up) | — |
+| 2020-01-19 | [Ep 153 - December 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-153-december-2019-round-up) | Infectious diseases |
+| 2019-12-23 | [Ep 152 - November podcast round up on St Emlyn's](https://the-stemlyns-podcast.captivate.fm/episode/ep-152-november-podcast-round-up-on-st-emlyns) | — |
+| 2019-12-07 | [Ep 151 - October 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-151-october-2019-round-up) | Geriatrics, Emergency & critical care |
+| 2019-11-14 | [Ep 150 - REBOA with Zaf Qasim](https://the-stemlyns-podcast.captivate.fm/episode/ep-150-reboa-with-zaf-qasim) | Cardiology, Gastroenterology & hepatology, Haematology & oncology |
+| 2019-11-02 | [Ep 149 - September 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-149-september-2019-round-up) | Gastroenterology & hepatology, Emergency & critical care |
+| 2019-10-14 | [Ep 148 - CRASH-3](https://the-stemlyns-podcast.captivate.fm/episode/ep-148-crash-3) | Dermatology |
+| 2019-10-06 | [Ep 147 - August 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-147-august-2019-round-up) | Gastroenterology & hepatology, Haematology & oncology, Geriatrics |
+| 2019-10-05 | [Ep 146 - European Resus Council meeting Slovenia 2019](https://the-stemlyns-podcast.captivate.fm/episode/ep-146-european-resus-council-meeting-slovenia-2019) | — |
+| 2019-09-27 | [Ep 145 - The UK Resuscitationist with Dan Horner at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-145-the-uk-resuscitationist-with-dan-horner-at-stemlynslive) | Emergency & critical care |
+| 2019-09-10 | [Ep 144 - July 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-144-july-2019-round-up) | Emergency & critical care, Ethics, communication & practice |
+| 2019-08-31 | [Ep 143 - The Future of Diagnostics with Rick Body](https://the-stemlyns-podcast.captivate.fm/episode/ep-143-the-future-of-diagnostics-with-rick-body) | — |
+| 2019-07-23 | [Ep 142 - Psychological performance in the Resus Room with Ashley Liebig](https://the-stemlyns-podcast.captivate.fm/episode/ep-142-psychological-performance-in-the-resus-room-with-ashley-liebig) | Psychiatry & substance use |
+| 2019-07-14 | [Ep 141 - June 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-141-june-2019-round-up) | Emergency & critical care |
+| 2019-07-04 | [Ep 140 - GI emergencies with Chris Gray at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-140-gi-emergencies-with-chris-gray-at-stemlynslive) | Gastroenterology & hepatology, Emergency & critical care |
+| 2019-06-21 | [Ep 139 - May 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-139-may-2019-round-up) | Emergency & critical care |
+| 2019-06-07 | [Ep 138 - Traumatic Cardiac Arrest with Prof Jason Smith RN](https://the-stemlyns-podcast.captivate.fm/episode/ep-138-traumatic-cardiac-arrest-with-prof-jason-smith-rn) | Cardiology, Emergency & critical care |
+| 2019-05-30 | [Ep 137 - Beyond ATLS with Alan Grayson at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-137-beyond-atls-with-alan-grayson-at-stemlynslive) | — |
+| 2019-05-19 | [Ep 136 - Wellbeing for the broken with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-136-wellbeing-for-the-broken-with-liz-crowe) | Emergency & critical care |
+| 2019-05-01 | [Ep 135 - April 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-135-april-2019-round-up) | Cardiology, Emergency & critical care |
+| 2019-04-24 | [Ep 134 - March 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-134-march-2019-round-up) | Cardiology |
+| 2019-04-13 | [Ep 133 - February 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-133-february-2019-round-up) | Dermatology, Emergency & critical care |
+| 2019-04-10 | [Ep 132 - Aortic Emergencies with George Wills at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-132-aortic-emergencies-with-george-wills-at-stemlynslive) | Cardiology, Emergency & critical care |
+| 2019-03-15 | [Ep 131 - South African Emergency Medicine with Kat Evans at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-131-south-african-emergency-medicine-with-kat-evans-at-stemlynslive) | Emergency & critical care |
+| 2019-02-23 | [Ep 130 - Critical Appraisal Nuggets: p-values](https://the-stemlyns-podcast.captivate.fm/episode/ep-130-critical-appraisal-nuggets-p-values) | Emergency & critical care |
+| 2019-02-17 | [Ep 129 - January 2019 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-129-january-2019-round-up) | Emergency & critical care |
+| 2019-01-30 | [Ep 128 - Can we use diagnostic probability to guide treatment thresholds in ACS with Charlie Reynard and Rick Body](https://the-stemlyns-podcast.captivate.fm/episode/ep-128-can-we-use-diagnostic-probability-to-guide-treatment-thresholds-in-acs-with-charlie-reynard-and-rick-body) | Cardiology |
+| 2019-01-11 | [Ep 127 - The Journey that Matters with Clare Richmond at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-127-the-journey-that-matters-with-clare-richmond-at-stemlynslive) | Emergency & critical care |
+| 2018-12-31 | [Ep 126 - December 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-126-december-2018-round-up) | — |
+| 2018-12-23 | [Ep 125 - November 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-125-november-2018-round-up) | Ethics, communication & practice |
+| 2018-12-16 | [Ep 124 - Human factors, technology and humanity in critical care with Peter Brindley](https://the-stemlyns-podcast.captivate.fm/episode/ep-124-human-factors-technology-and-humanity-in-critical-care-with-peter-brindley) | Emergency & critical care |
+| 2018-12-06 | [Ep 123 - Five strategies to improve your resuscitations with Simon Carley at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-123-five-strategies-to-improve-your-resuscitations-with-simon-carley-at-stemlynslive) | Emergency & critical care |
+| 2018-11-28 | [Ep 122 - Beyond ALS with Salim Rezaie at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-122-beyond-als-with-salim-rezaie-at-stemlynslive) | Neurology |
+| 2018-11-13 | [Ep 121 - October 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-121-october-2018-round-up) | — |
+| 2018-10-28 | [Ep 120 - The pursuit of excellence with Nat May at #stemlynsLIVE](https://the-stemlyns-podcast.captivate.fm/episode/ep-120-the-pursuit-of-excellence-with-nat-may-at-stemlynslive) | — |
+| 2018-10-22 | [Ep 119 - September 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-119-september-2018-round-up) | Ethics, communication & practice |
+| 2018-10-16 | [Ep 118 - August 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-118-august-2018-round-up) | Ethics, communication & practice |
+| 2018-09-28 | [Ep 117 - EMS Gathering 2018 with Aiden Baron](https://the-stemlyns-podcast.captivate.fm/episode/ep-117-ems-gathering-2018-with-aiden-baron) | Haematology & oncology |
+| 2018-08-30 | [Ep 116 - Moral Injury in emergency and prehospital care with Esther Murray](https://the-stemlyns-podcast.captivate.fm/episode/ep-116-moral-injury-in-emergency-and-prehospital-care-with-esther-murray) | Emergency & critical care |
+| 2018-08-17 | [Ep 115 - July 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-115-july-2018-round-up) | Nephrology, fluids & electrolytes, Psychiatry & substance use, Emergency & critical care |
+| 2018-07-21 | [Ep 114 - The past, present and future of IV Fluids in Paediatric Practice with Steve Playfor](https://the-stemlyns-podcast.captivate.fm/episode/ep-114-the-past-present-and-future-of-iv-fluids-in-paediatric-practice-with-steve-playfor) | Nephrology, fluids & electrolytes |
+| 2018-06-15 | [Ep 113 - The best of badEMfest 2018](https://the-stemlyns-podcast.captivate.fm/episode/ep-113-the-best-of-bademfest-2018) | Emergency & critical care |
+| 2018-05-31 | [Ep 112 - Acute Psychiatric Emergencies in the ED.](https://the-stemlyns-podcast.captivate.fm/episode/ep-112-acute-psychiatric-emergencies-in-the-ed-) | Psychiatry & substance use, Emergency & critical care |
+| 2018-05-26 | [Ep 111 - April 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-111-april-2018-round-up) | Emergency & critical care |
+| 2018-05-17 | [Ep 110 - March 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-110-march-2018-round-up) | — |
+| 2018-04-29 | [Ep 109 - The Physican Response Unit (PRU) with Rich Carden and Tony Joy](https://the-stemlyns-podcast.captivate.fm/episode/ep-109-the-physican-response-unit-pru-with-rich-carden-and-tony-joy) | Emergency & critical care, Ethics, communication & practice, Perioperative & hospital medicine |
+| 2018-04-24 | [Ep 108 - February 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-108-february-2018-round-up) | Emergency & critical care |
+| 2018-04-02 | [Ep 107 - January 2018 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-107-january-2018-round-up) | Emergency & critical care |
+| 2018-02-23 | [Ep 106 - Debriefing in Critical Care with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-106-debriefing-in-critical-care-with-liz-crowe) | Emergency & critical care |
+| 2018-02-14 | [Ep 105 - Critical Apprasal Nugget 8: Diagnostics and PICTR questions.](https://the-stemlyns-podcast.captivate.fm/episode/ep-105-critical-apprasal-nugget-8-diagnostics-and-pictr-questions-) | Emergency & critical care |
+| 2018-01-24 | [Ep 104 - Managing Perceived Devastating Brain Injured patients with Dan Harvey and Mark Wilson](https://the-stemlyns-podcast.captivate.fm/episode/ep-104-managing-perceived-devastating-brain-injured-patients-with-dan-harvey-and-mark-wilson) | Cardiology, Geriatrics |
+| 2018-01-16 | [Ep 103 - December 2017 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-103-december-2017-round-up) | — |
+| 2017-12-27 | [Ep 102 - HEMS, reflections and St.Emlyn's e-books.](https://the-stemlyns-podcast.captivate.fm/episode/ep-102-hems-reflections-and-st-emlyns-e-books) | — |
+| 2017-12-09 | [Ep 101 - November 2017 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-101-november-2017-round-up) | Emergency & critical care |
+| 2017-12-09 | [Ep 100 - How to use WhatsApp and other group messaging systems in a Major Incident.](https://the-stemlyns-podcast.captivate.fm/episode/ep-100-how-to-use-whatsapp-and-other-group-messaging-systems-in-a-major-incident-) | Geriatrics |
+| 2017-10-21 | [Ep 99 - October 2017 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-99-october-2017-round-up) | Geriatrics, Emergency & critical care, Ethics, communication & practice |
+| 2017-10-06 | [Ep 98 - Life as an EM trainee in South Africa. A panel discussion](https://the-stemlyns-podcast.captivate.fm/episode/ep-98-life-as-an-em-trainee-in-south-africa-a-panel-discussion) | Emergency & critical care |
+| 2017-08-17 | [Ep 97 - Foreskins: A PED primer with Ross Fisher](https://the-stemlyns-podcast.captivate.fm/episode/ep-97-foreskins-a-ped-primer-with-ross-fisher) | Dermatology |
+| 2017-08-01 | [Ep 96 - Everybody's free - Top Tips for the Class of 2017](https://the-stemlyns-podcast.captivate.fm/episode/ep-96-everybodys-free-top-tips-for-the-class-of-2017) | Psychiatry & substance use, Emergency & critical care, Ethics, communication & practice |
+| 2017-07-28 | [Ep 95 - Non accidental injury in the ED.](https://the-stemlyns-podcast.captivate.fm/episode/ep-95-non-accidental-injury-in-the-ed-) | Emergency & critical care, Clinical reasoning & cases |
+| 2017-07-04 | [Ep 95 - Burnout in Critical Care with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-95-burnout-in-critical-care-with-liz-crowe) | Psychiatry & substance use, Emergency & critical care, Ethics, communication & practice |
+| 2017-06-23 | [Ep 94 - The Teaching Course Copenhagen Day 3](https://the-stemlyns-podcast.captivate.fm/episode/ep-94-the-teaching-course-copenhagen-day-3) | Ethics, communication & practice |
+| 2017-06-23 | [Ep 93 - The Teaching Course Copenhagen Day 2](https://the-stemlyns-podcast.captivate.fm/episode/ep-93-the-teaching-course-copenhagen-day-2) | Ethics, communication & practice |
+| 2017-06-22 | [Ep 92 - The Teaching Course Copenhagen Day 1](https://the-stemlyns-podcast.captivate.fm/episode/ep-92-the-teaching-course-copenhagen-day-1) | Ethics, communication & practice |
+| 2017-05-15 | [Ep 91 - Critical Appraisal Nugget 7: Relative risk, Absolute risk and NNT in 5 minutes](https://the-stemlyns-podcast.captivate.fm/episode/ep-91-critical-appraisal-nugget-7-relative-risk-absolute-risk-and-nnt-in-5-minutes) | — |
+| 2017-03-22 | [Ep 90 - Top Ten Trauma Papers 2016](https://the-stemlyns-podcast.captivate.fm/episode/ep-90-top-ten-trauma-papers-2016) | Dermatology |
+| 2017-03-05 | [Ep 89 - March 2017 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-89-march-2017-round-up) | Cardiology, Haematology & oncology, Neurology |
+| 2017-02-14 | [Ep 88 - ED transfers. Patient, Preparation and People.](https://the-stemlyns-podcast.captivate.fm/episode/ep-88-ed-transfers-patient-preparation-and-people) | — |
+| 2017-01-14 | [Ep 87 - Critical Appraisal Nugget 6: Retrospective and Prospective studies](https://the-stemlyns-podcast.captivate.fm/episode/ep-87-critical-appraisal-nugget-6-retrospective-and-prospective-studies) | — |
+| 2017-01-06 | [Ep 86 - Critical Appraisal Nugget 5: Journal Clubs](https://the-stemlyns-podcast.captivate.fm/episode/ep-86-critical-appraisal-nugget-5-journal-clubs) | — |
+| 2016-12-13 | [Ep 85 - Top tips for chest drains.](https://the-stemlyns-podcast.captivate.fm/episode/ep-85-top-tips-for-chest-drains-) | Geriatrics, Emergency & critical care |
+| 2016-12-09 | [Ep 84 - Critical Appraisal Nugget 4: Intention to Treat](https://the-stemlyns-podcast.captivate.fm/episode/ep-84-critical-appraisal-nugget-4-intention-to-treat) | Nephrology, fluids & electrolytes |
+| 2016-11-17 | [Ep 83 - The Teaching Course in NYC Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-83-the-teaching-course-in-nyc-round-up) | Ethics, communication & practice |
+| 2016-10-29 | [Ep 82 - Apparent Life Threatening Events in Babies](https://the-stemlyns-podcast.captivate.fm/episode/ep-82-apparent-life-threatening-events-in-babies) | Emergency & critical care |
+| 2016-10-12 | [Ep 81 - Difficult Conversations with Children in Critical Care with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-81-difficult-conversations-with-children-in-critical-care-with-liz-crowe) | Emergency & critical care |
+| 2016-10-03 | [Ep 80 - EuSEM Half Time Talk](https://the-stemlyns-podcast.captivate.fm/episode/ep-80-eusem-half-time-talk) | Emergency & critical care |
+| 2016-09-15 | [Ep 79 - Critical Appraisal Nugget: Selection Bias](https://the-stemlyns-podcast.captivate.fm/episode/ep-79-critical-appraisal-nugget-selection-bias) | Ethics, communication & practice |
+| 2016-09-09 | [Ep 78 - Intro to EM: Upper GI bleeding](https://the-stemlyns-podcast.captivate.fm/episode/ep-78-intro-to-em-upper-gi-bleeding) | Gastroenterology & hepatology, Haematology & oncology |
+| 2016-08-24 | [Ep 77 - Critical Appraisal Nugget 2: Blinding and Masking in clinical trials](https://the-stemlyns-podcast.captivate.fm/episode/ep-77-critical-appraisal-nugget-2-blinding-and-masking-in-clinical-trials) | Dermatology |
+| 2016-08-17 | [Ep 76 - Communication workshop with Liz Crowe (SMACC DUB)](https://the-stemlyns-podcast.captivate.fm/episode/ep-76-communication-workshop-with-liz-crowe-smacc-dub) | Ethics, communication & practice |
+| 2016-08-10 | [Ep 75 - Critical Appraisal Nugget 1: Randomisation](https://the-stemlyns-podcast.captivate.fm/episode/ep-75-critical-appraisal-nugget-1-randomisation) | Emergency & critical care |
+| 2016-07-31 | [Ep 74 - ED Handover in the resus room: A panel discussion at SMACC DUB. (Part 2)](https://the-stemlyns-podcast.captivate.fm/episode/ep-74-ed-handover-in-the-resus-room-a-panel-discussion-at-smacc-dub-part-2) | Ethics, communication & practice |
+| 2016-07-08 | [Ep 73 - ED Handover in the resus room: A panel discussion at SMACC DUB. (Part 1)](https://the-stemlyns-podcast.captivate.fm/episode/ep-73-ed-handover-in-the-resus-room-a-panel-discussion-at-smacc-dub-part-1) | Emergency & critical care, Ethics, communication & practice |
+| 2016-06-26 | [Ep 72 - Wellbeing with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-72-wellbeing-with-liz-crowe) | Psychiatry & substance use, Ethics, communication & practice |
+| 2016-06-22 | [Ep - 71 SMACC Dublin Day 3 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-71-smacc-dublin-day-3-round-up) | Emergency & critical care |
+| 2016-06-16 | [Ep - 70 SMACC Dublin Day 2 Round Up.](https://the-stemlyns-podcast.captivate.fm/episode/ep-70-smacc-dublin-day-2-round-up-) | Geriatrics, Ethics, communication & practice |
+| 2016-06-14 | [Ep 69 - SMACC Dublin Day 1 Round Up](https://the-stemlyns-podcast.captivate.fm/episode/ep-69-smacc-dublin-day-1-round-up) | — |
+| 2016-04-29 | [Ep 68 - An Englishman in South Africa with Robert Lloyd](https://the-stemlyns-podcast.captivate.fm/episode/ep-68-an-englishman-in-south-africa-with-robert-lloyd) | Haematology & oncology, Emergency & critical care |
+| 2016-03-23 | [Ep 67 - Intro to EM: Sepsis](https://the-stemlyns-podcast.captivate.fm/episode/ep-67-intro-to-em-sepsis) | Infectious diseases, Emergency & critical care |
+| 2016-02-24 | [Ep 66 - When Professional and Personal Worlds Collide with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-66-when-professional-and-personal-worlds-collide-with-liz-crowe) | Emergency & critical care, Ethics, communication & practice |
+| 2016-02-04 | [Ep 65 - The management of Paediatric trauma in the UK with Ross Fisher](https://the-stemlyns-podcast.captivate.fm/episode/ep-65-the-management-of-paediatric-trauma-in-the-uk-with-ross-fisher) | Geriatrics, Perioperative & hospital medicine |
+| 2016-01-25 | [Ep 64 - International Meeting for Simulation in Healthcarewith Sandra Viggers and Vic Brazil](https://the-stemlyns-podcast.captivate.fm/episode/ep-64-international-meeting-for-simulation-in-healthcarewith-sandra-viggers-and-vic-brazil) | — |
+| 2016-01-13 | [Ep 63 - The Role of UK Trauma Units with Tim Coates (LTC)](https://the-stemlyns-podcast.captivate.fm/episode/ep-63-the-role-of-uk-trauma-units-with-tim-coates-ltc) | Dermatology |
+| 2015-12-30 | [Ep 62 - The role of paediatric surgeons in trauma with Ross Fisher (LTC)](https://the-stemlyns-podcast.captivate.fm/episode/ep-62-the-role-of-paediatric-surgeons-in-trauma-with-ross-fisher-ltc) | — |
+| 2015-12-17 | [Ep 61 - Grief at Christmas with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-61-grief-at-christmas-with-liz-crowe) | Emergency & critical care, Ethics, communication & practice |
+| 2015-12-09 | [Ep 61 - Londoon Trauma Conference 2015 Day 2 Summary](https://the-stemlyns-podcast.captivate.fm/episode/ep-61-londoon-trauma-conference-2015-day-2-summary) | — |
+| 2015-12-08 | [Ep 60 - Londoon Trauma Conference 2015 Day 1 Summary](https://the-stemlyns-podcast.captivate.fm/episode/ep-60-londoon-trauma-conference-2015-day-1-summary) | — |
+| 2015-12-04 | [Ep 59 - Lessons learned from the November Paris attacks with Youri Yordanov](https://the-stemlyns-podcast.captivate.fm/episode/ep-59-lessons-learned-from-the-november-paris-attacks-with-youri-yordanov) | Emergency & critical care |
+| 2015-11-28 | [Ep 58 - Clinical Judgement for the Emergency Physician](https://the-stemlyns-podcast.captivate.fm/episode/ep-58-clinical-judgement-for-the-emergency-physician) | Emergency & critical care |
+| 2015-11-02 | [Ep 57 - When things go wrong - the difficult conversation](https://the-stemlyns-podcast.captivate.fm/episode/ep-57-when-things-go-wrong-the-difficult-conversation) | — |
+| 2015-09-27 | [Ep 56 - Intro to EM: How to refer a patient](https://the-stemlyns-podcast.captivate.fm/episode/ep-56-intro-to-em-how-to-refer-a-patient) | Emergency & critical care, Ethics, communication & practice, Perioperative & hospital medicine |
+| 2015-09-05 | [Ep 55 - Communicating (not Breaking) Bad News with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-55-communicating-not-breaking-bad-news-with-liz-crowe) | Ethics, communication & practice |
+| 2015-07-26 | [Ep 54 - Intro to EM: Analgesia in the ED.](https://the-stemlyns-podcast.captivate.fm/episode/ep-54-intro-to-em-analgesia-in-the-ed-) | — |
+| 2015-07-16 | [Ep 54 - A tribute to John Hinds](https://the-stemlyns-podcast.captivate.fm/episode/ep-54-a-tribute-to-john-hinds) | — |
+| 2015-07-12 | [Ep 53 - Day 2 and 3 Round Up (SMACCUS)](https://the-stemlyns-podcast.captivate.fm/episode/ep-53-day-2-and-3-round-up-smaccus) | — |
+| 2015-07-07 | [Ep 52 - Managing grief in the ED with Liz Crowe](https://the-stemlyns-podcast.captivate.fm/episode/ep-52-managing-grief-in-the-ed-with-liz-crowe) | Geriatrics |
+| 2015-06-25 | [Ep 51 - Day One Round Up (SMACCUS)](https://the-stemlyns-podcast.captivate.fm/episode/ep-51-day-one-round-up-smaccus) | — |
+| 2015-06-24 | [Ep 50 - All in a day's work (SMACC 2015)](https://the-stemlyns-podcast.captivate.fm/episode/ep-50-all-in-a-days-work-smacc-2015) | Clinical reasoning & cases |
+| 2015-06-24 | [Ep 49 - SMACC Workshops Review and Pearls](https://the-stemlyns-podcast.captivate.fm/episode/ep-49-smacc-workshops-review-and-pearls) | Emergency & critical care |
+| 2015-06-04 | [Ep 48 - Intro to EM: The patient with back pain.](https://the-stemlyns-podcast.captivate.fm/episode/ep-48-intro-to-em-the-patient-with-back-pain-) | Rheumatology & musculoskeletal |
+| 2015-05-22 | [Ep 47 - Barbra Backus on Risk scores in Acute Coronary syndromes](https://the-stemlyns-podcast.captivate.fm/episode/ep-47-barbra-backus-on-risk-scores-in-acute-coronary-syndromes) | Cardiology |
+| 2015-05-06 | [Ep 46 - Intro to EM: The patient with asthma](https://the-stemlyns-podcast.captivate.fm/episode/ep-46-intro-to-em-the-patient-with-asthma) | Respiratory |
+| 2015-04-27 | [Ep 45 - Top 10 trauma papers 2014-2015.](https://the-stemlyns-podcast.captivate.fm/episode/ep-45-top-10-trauma-papers-2014-2015-) | — |
+| 2015-04-18 | [Ep 44 - Tim Draycott on Obstetric Trauma (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-44-tim-draycott-on-obstetric-trauma-ltc-2014) | Women's & men's health |
+| 2015-03-26 | [Ep 43 - APLS 2015 updates for the management of the serious injured child](https://the-stemlyns-podcast.captivate.fm/episode/ep-43-apls-2015-updates-for-the-management-of-the-serious-injured-child) | — |
+| 2015-03-22 | [Ep 42 - Paediatric Major Trauma with Ross Fisher (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-42-paediatric-major-trauma-with-ross-fisher-ltc-2014) | Emergency & critical care |
+| 2015-03-15 | [Ep 41 - Is trauma an elite sport? with Tom Evens (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-41-is-trauma-an-elite-sport-with-tom-evens-ltc-2014) | Emergency & critical care |
+| 2015-02-27 | [Ep 40 - Opiate overdose in the ED](https://the-stemlyns-podcast.captivate.fm/episode/ep-40-opiate-overdose-in-the-ed) | Emergency & critical care |
+| 2015-02-22 | [Ep 39 - Prof. Tim Harris on Shock Assessment (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-39-prof-tim-harris-on-shock-assessment-ltc-2014) | Cardiology, Emergency & critical care |
+| 2015-02-10 | [Ep 38 - New (or are they really new) Oral Anticoagulants and the Emergency Physician PART 2](https://the-stemlyns-podcast.captivate.fm/episode/ep-38-new-or-are-they-really-new-oral-anticoagulants-and-the-emergency-physician-part-2) | Cardiology, Haematology & oncology, Emergency & critical care |
+| 2015-02-02 | [Ep 37 - Karim Brohi at LTC (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-37-karim-brohi-at-ltc-ltc-2014) | Cardiology, Ethics, communication & practice |
+| 2015-01-24 | [Ep 36 - The GoodSAM app with Mark Wilson (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-36-the-goodsam-app-with-mark-wilson-ltc-2014) | Neurology, Emergency & critical care, Perioperative & hospital medicine |
+| 2015-01-18 | [Ep 35 - New (or are they really new) Oral Anticoagulants and the Emergency Physician PART 1](https://the-stemlyns-podcast.captivate.fm/episode/ep-35-new-or-are-they-really-new-oral-anticoagulants-and-the-emergency-physician-part-1) | Cardiology, Haematology & oncology, Emergency & critical care |
+| 2015-01-14 | [Ep 34 - Intro to EM: Problems in Early Pregnancy](https://the-stemlyns-podcast.captivate.fm/episode/ep-34-intro-to-em-problems-in-early-pregnancy) | Women's & men's health |
+| 2015-01-06 | [Ep 33 - Impact Brain Apnoea with Gareth Davies from London HEMS (LTC 2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-33-impact-brain-apnoea-with-gareth-davies-from-london-hems-ltc-2014) | Emergency & critical care |
+| 2014-12-23 | [Ep 32 - The Christmas review podcast 2014](https://the-stemlyns-podcast.captivate.fm/episode/ep-32-the-christmas-review-podcast-2014) | Emergency & critical care, Ethics, communication & practice |
+| 2014-12-11 | [Ep 31 - London Trauma Conference: Day three round up.](https://the-stemlyns-podcast.captivate.fm/episode/ep-31-london-trauma-conference-day-three-round-up-) | Emergency & critical care |
+| 2014-12-10 | [Ep 30 - London Trauma Conference: Day two round up.](https://the-stemlyns-podcast.captivate.fm/episode/ep-30-london-trauma-conference-day-two-round-up-) | Geriatrics, Ethics, communication & practice |
+| 2014-12-09 | [Ep 29 - London Trauma Conference: Day one round up.](https://the-stemlyns-podcast.captivate.fm/episode/ep-29-london-trauma-conference-day-one-round-up-) | Cardiology |
+| 2014-12-03 | [Ep 28 - Iain and Nat preview the amazing London Trauma Conference.](https://the-stemlyns-podcast.captivate.fm/episode/ep-28-iain-and-nat-preview-the-amazing-london-trauma-conference-) | — |
+| 2014-11-29 | [Ep 27 - Intro to EM: The patient with chest pain](https://the-stemlyns-podcast.captivate.fm/episode/ep-27-intro-to-em-the-patient-with-chest-pain) | Cardiology, Respiratory, Infectious diseases |
+| 2014-11-24 | [Ep 26 - Intro to EM: The ED approach to the child with shortness of breath](https://the-stemlyns-podcast.captivate.fm/episode/ep-26-intro-to-em-the-ed-approach-to-the-child-with-shortness-of-breath) | Respiratory |
+| 2014-11-12 | [Ep 24 - Getting started in Emergency Medicine Research](https://the-stemlyns-podcast.captivate.fm/episode/ep-24-getting-started-in-emergency-medicine-research) | Emergency & critical care |
+| 2014-10-31 | [Ep 23 - Smacc Chicago update](https://the-stemlyns-podcast.captivate.fm/episode/ep-23-smacc-chicago-update) | — |
+| 2014-10-31 | [Ep 22 - Button Battery ingestion in children](https://the-stemlyns-podcast.captivate.fm/episode/ep-22-button-battery-ingestion-in-children) | Emergency & critical care |
+| 2014-10-28 | [Ep 21 - Code for Cash and Credibility](https://the-stemlyns-podcast.captivate.fm/episode/ep-21-code-for-cash-and-credibility) | Emergency & critical care, Perioperative & hospital medicine |
+| 2014-10-23 | [Ep 20 - Understanding Troponin Part 3: The NICE guidance.](https://the-stemlyns-podcast.captivate.fm/episode/ep-20-understanding-troponin-part-3-the-nice-guidance-) | — |
+| 2014-09-30 | [Ep19 - In Situ and Guerrilla Sim in the ED](https://the-stemlyns-podcast.captivate.fm/episode/ep19-in-situ-and-guerrilla-sim-in-the-ed) | Emergency & critical care |
+| 2014-09-23 | [Ep 18 - Victoria Brazil on great presentations with St.Emlyn's](https://the-stemlyns-podcast.captivate.fm/episode/ep-18-victoria-brazil-on-great-presentations-with-st-emlyns) | Gastroenterology & hepatology |
+| 2014-09-12 | [Ep 17 - Diffuse Axonal Injury with John Hell](https://the-stemlyns-podcast.captivate.fm/episode/ep-17-diffuse-axonal-injury-with-john-hell) | Neurology, Geriatrics, Emergency & critical care |
+| 2014-08-22 | [Ep 16 - Intro to EM: The patient with syncope (transient loss of consiousness)](https://the-stemlyns-podcast.captivate.fm/episode/ep-16-intro-to-em-the-patient-with-syncope-transient-loss-of-consiousness) | Cardiology |
+| 2014-08-07 | [Ep 15 - Understanding Troponin - Part 2](https://the-stemlyns-podcast.captivate.fm/episode/ep-15-understanding-troponin-part-2) | Emergency & critical care |
+| 2014-08-06 | [Ep 14 - Exeter CEM conference with Adam Reuben](https://the-stemlyns-podcast.captivate.fm/episode/ep-14-exeter-cem-conference-with-adam-reuben) | Emergency & critical care |
+| 2014-08-03 | [Ep 13 - Intro to EM: Shortness of breath](https://the-stemlyns-podcast.captivate.fm/episode/ep-13-intro-to-em-shortness-of-breath) | Respiratory |
+| 2014-08-01 | [Ep 12 - Intro to EM: Headache](https://the-stemlyns-podcast.captivate.fm/episode/ep-12-intro-to-em-headache) | Neurology |
+| 2014-07-27 | [Ep - 11 Understanding Troponin Part 1](https://the-stemlyns-podcast.captivate.fm/episode/ep-11-understanding-troponin-part-1) | Cardiology, Emergency & critical care |
+| 2014-07-21 | [Ep 10 - Intro to EM: Staying safe in your first job](https://the-stemlyns-podcast.captivate.fm/episode/ep-10-intro-to-em-staying-safe-in-your-first-job) | Emergency & critical care, Ethics, communication & practice |
+| 2014-07-17 | [Ep 9 - Targets in the Emergency Department (2014)](https://the-stemlyns-podcast.captivate.fm/episode/ep-9-targets-in-the-emergency-department-2014) | Emergency & critical care |
+| 2014-07-08 | [Ep 8 - Trauma Team Leadership](https://the-stemlyns-podcast.captivate.fm/episode/ep-8-trauma-team-leadership) | Ethics, communication & practice |
+| 2014-06-29 | [Ep 7 - Delving into the Number Needed To Treat, RRR and ARR.](https://the-stemlyns-podcast.captivate.fm/episode/ep-7-delving-into-the-number-needed-to-treat-rrr-and-arr-) | Emergency & critical care |
+| 2014-06-26 | [Ep 6 - SMACC Back-Back on What to believe and when to change.](https://the-stemlyns-podcast.captivate.fm/episode/ep-6-smacc-back-back-on-what-to-believe-and-when-to-change-) | — |
+| 2014-06-22 | [Ep 5 - Understanding diagnostics in Emergency Medicine Part 3 - Prevalance](https://the-stemlyns-podcast.captivate.fm/episode/ep-5-understanding-diagnostics-in-emergency-medicine-part-3-prevalance) | Emergency & critical care |
+| 2014-06-15 | [Ep 4 - Understanding diagnostics In Emergency Medicine Part 2 - Beyond Yes or No](https://the-stemlyns-podcast.captivate.fm/episode/ep-4-understanding-diagnostics-in-emergency-medicine-part-2-beyond-yes-or-no) | Emergency & critical care |
+| 2014-06-10 | [Ep 3 - Understanding diagnostics In Emergency Medicine Part 1. SNout SpIn and Probability](https://the-stemlyns-podcast.captivate.fm/episode/ep-3-understanding-diagnostics-in-emergency-medicine-part-1-snout-spin-and-probability) | Emergency & critical care |
+| 2014-06-04 | [Ep 2 - SMACC Chicago](https://the-stemlyns-podcast.captivate.fm/episode/ep-2-smacc-chicago) | Emergency & critical care |
+| 2014-06-02 | [Ep 1 - St.Emlyn's The Podcast - An Introduction](https://the-stemlyns-podcast.captivate.fm/episode/ep-1-st-emlyns-the-podcast-an-introduction) | Emergency & critical care, Ethics, communication & practice |
