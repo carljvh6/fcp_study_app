@@ -1,12 +1,12 @@
-import { requireOwner } from "@/lib/firebase/admin";
+import { requireAccess } from "@/lib/firebase/admin";
 import { resolveEpisodeAudio } from "@/lib/podcasts/audio";
 
 /**
  * GET /api/podcasts/audio?show=&link= → { url }: the episode's audio file, found in the show's
- * RSS feed. The player then streams straight from the podcast host. Owner only.
+ * RSS feed. The player then streams straight from the podcast host. Owner or approved users.
  */
 export async function GET(request: Request) {
-  const denied = await requireOwner(request);
+  const denied = await requireAccess(request);
   if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const show = searchParams.get("show") ?? "";
