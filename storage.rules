@@ -1,25 +1,52 @@
 rules_version = '2';
 
-// Default deny: only the owner may read or write files.
-// The owner is the Firebase Auth UID below (Authentication → Users in the Firebase console).
+// Default deny. The owner is the Firebase Auth UID below (Authentication → Users in the Firebase
+// console); keep it the same as in firestore.rules and apphosting.yaml.
 // These rules apply to every bucket they're deployed to (also a future PII bucket, see
 // src/lib/uploads/config.ts).
+//
+// Approved users (access/{uid}.status == "approved" in Firestore) get their own uploads/{uid}/
+// folder; they read the textbooks only if the owner also ticked "Can read textbooks"
+// (access/{uid}.canReadBooks). These are cross-service rules (firestore.get): the first deploy
+// asks to give the Storage service agent read access to Firestore; say yes.
 service firebase.storage {
   match /b/{bucket}/o {
     function isOwner() {
       return request.auth != null && request.auth.uid == 'BJmncRojHCWie8a5Lr2kRVrurtF3';
     }
 
+    function accessPath() {
+      return /databases/(default)/documents/access/$(request.auth.uid);
+    }
+
+    function isApproved() {
+      return request.auth != null
+        && firestore.exists(accessPath())
+        && firestore.get(accessPath()).data.status == 'approved';
+    }
+
+    function canReadBooks() {
+      return isApproved() && firestore.get(accessPath()).data.get('canReadBooks', false) == true;
+    }
+
     // Resources added on the Add resource tab: uploads/{uid}/{uploadId}/{file name}, in the
     // uploader's own folder, at most 25 MB (MAX_UPLOAD_BYTES in src/lib/uploads/types.ts).
     match /uploads/{uid}/{allPaths=**} {
-      allow read, delete: if isOwner() && request.auth.uid == uid;
-      allow create, update: if isOwner() && request.auth.uid == uid
+      allow read, delete: if request.auth != null && request.auth.uid == uid && (isOwner() || isApproved());
+      allow create, update: if request.auth != null && request.auth.uid == uid && (isOwner() || isApproved())
         && request.resource.size <= 25 * 1024 * 1024;
     }
 
-    // Everything else (books/, index/): the owner only. Rules that match the same file add up,
-    // so this one leaves uploads/ to the rule above (and its size limit).
+    // The textbook PDFs and their search index: the owner, and approved users the owner lets read them.
+    match /books/{allPaths=**} {
+      allow read: if isOwner() || canReadBooks();
+    }
+    match /index/{allPaths=**} {
+      allow read: if isOwner() || canReadBooks();
+    }
+
+    // Everything else, and writing books/ and index/: the owner only. Rules that match the same
+    // file add up, so this one leaves uploads/ to the rule above (and its size limit).
     match /{folder}/{allPaths=**} {
       allow read, write: if isOwner() && folder != 'uploads';
     }

@@ -26,6 +26,7 @@ Node 20.9 or newer is needed.
 | History | `/history` | Firestore: `users/{uid}/history` |
 | Add resource | `/add-resource` | Files and photos in Firebase Storage under `uploads/`; links, podcasts and all details in Firestore |
 | Inbox | `/inbox` | Firestore (resources with status `inbox`) |
+| Access (owner only) | `/access` | Firestore: `access/{uid}` |
 
 - **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
   conditions, procedures and test interpretation. Search across everything. Click any condition
@@ -101,11 +102,32 @@ The app no longer uses anything in `data/`. `data/uploads.sqlite` and `data/uplo
 The app is moving to Firebase (project `fcp-study-app`). Sign-in, the security rules, your study data in Firestore, the textbooks and uploads in Storage, server-side checks and the installable app are in place; going live on App Hosting is the last step (see [Going live](#going-live)).
 
 - **Signing in:** the app shows a "Sign in with Google" screen until you sign in. Locally, run `npm run dev` and sign in at http://localhost:3000 (`localhost` is an authorised domain in Firebase Auth by default). Your photo, name and **Sign out** are at the top right. The web config is in `src/lib/firebase/config.ts`; it isn't secret.
-- **Owner only:** if `NEXT_PUBLIC_OWNER_UID` is set (in `.env.local` locally, in `apphosting.yaml` on App Hosting), any other Google account sees "This account doesn't have access". Find your UID in the Firebase console under Authentication → Users.
-- **Security rules:** `firestore.rules` (only the owner, only under `/users/{uid}/…`) and `storage.rules` (only the owner; files under `uploads/{uid}/` only in your own folder and at most 25 MB), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
+- **Who gets in:** see [Access for other people](#access-for-other-people). The owner (`NEXT_PUBLIC_OWNER_UID`, in `.env.local` locally and `apphosting.yaml` on App Hosting) always does; find a UID in the Firebase console under Authentication → Users.
+- **Security rules:** `firestore.rules` (each person only under their own `/users/{uid}/…`, and only once approved; access requests under `/access/{uid}`) and `storage.rules` (files under `uploads/{uid}/` only in your own folder and at most 25 MB; `books/` and `index/` for the owner and people allowed to read the textbooks), both deny everything else. `firebase.json` and `.firebaserc` point the Firebase CLI at them: `firebase deploy --only firestore:rules,storage`.
 - **Owner UID:** `BJmncRojHCWie8a5Lr2kRVrurtF3` (not a secret) is set in `firestore.rules`, `storage.rules` and `apphosting.yaml`. If it ever changes, update all three and redeploy the rules. For local dev put `NEXT_PUBLIC_OWNER_UID=BJmncRojHCWie8a5Lr2kRVrurtF3` in `.env.local`.
-- **Server routes check who's asking.** The app's two remaining API routes (`/api/topics/resources` for the topic boxes, `/api/podcasts/audio` to find an episode's audio file) need your Firebase ID token (`Authorization: Bearer …`, sent by `authFetch` in `src/lib/firebase/auth-fetch.ts`) and verify it with firebase-admin against `NEXT_PUBLIC_OWNER_UID` (`src/lib/firebase/admin.ts`). Without it they answer 401 (403 for another account). The pages themselves hold no private data: everything of yours is loaded in the browser through Firestore and Storage, behind the rules.
+- **Server routes check who's asking.** The app's two remaining API routes (`/api/topics/resources` for the topic boxes, `/api/podcasts/audio` to find an episode's audio file) need a Firebase ID token (`Authorization: Bearer …`, sent by `authFetch` in `src/lib/firebase/auth-fetch.ts`), verified with firebase-admin (`requireAccess` in `src/lib/firebase/admin.ts`). The owner passes; anyone else passes if their `access/{uid}` says approved, which the server reads from Firestore's REST API with that user's own token (the rules let each user read their own request), so no service-account key is needed. Answers are remembered for a minute per server instance, so a revoke takes up to a minute to reach these two routes (Firestore and Storage see it at once). Without a valid token they answer 401 (403 for an account without access). The pages themselves hold no private data: everything is loaded in the browser through Firestore and Storage, behind the rules.
 - **Instant-navigation check:** `experimental.instantInsights.validationLevel` stays at `manual-warning` in `next.config.ts`. The pages only render after sign-in, in the browser (AuthGate), so the dev check would flag every route as "dropped". Revisit if auth ever moves to the server.
+
+### Access for other people
+
+Anyone with the app's link can sign in with Google and ask for access; you decide on the **Access** tab, which only you see.
+
+1. They open the app and sign in. Instead of the app they see **Request access**, with their Google name and email and an optional message. Sending it creates `access/{their uid}` with status `pending`.
+2. The Access tab shows a count of waiting requests. Each request has **Approve** and **Deny**; an approved person has **Revoke**; a denied or revoked one has **Approve** and **Remove request** (they can then ask again).
+3. Once approved, their screen opens the app by itself. They get their own empty space: everything they save goes under `users/{their uid}/` (reviews, review list, history, playlist, uploads under `uploads/{their uid}/` in Storage, …), the same paths as yours, so nothing needs setting up per person. The rules stop anyone reading anyone else's data, you included (you'd see it only in the Firebase console).
+4. **Can read textbooks** (per person, off by default): the PDFs in `books/` and the search index in `index/` are your copies, so others see "Textbooks aren't shared with your account" on the Textbooks tab until you tick it. Everything else (topics, podcasts, page references in topic boxes) works for them either way.
+
+| `access/{uid}` field | |
+|---|---|
+| `email`, `displayName`, `photoURL` | from their Google account when they asked (the rules check the email against their sign-in) |
+| `message` | what they wrote, up to 1000 characters, or null |
+| `status` | `pending`, `approved`, `denied` or `revoked` |
+| `requestedAt`, `decidedAt` | server timestamps |
+| `canReadBooks` | `true` if they may read the textbooks |
+
+The requester may only create their own document, once, as `pending` with the fields above; only the owner can change or delete it. The code is in `src/lib/access/` and `src/components/auth/AuthGate.tsx` (the screens) and `src/components/access/AccessAdmin.tsx` (the tab).
+
+**Deploying the rules:** this needs `firebase deploy --only firestore:rules,storage --project fcp-study-app` once after merging. `storage.rules` reads `access/{uid}` from Firestore (cross-service rules), so the first deploy asks to give the Storage service agent permission to read Firestore: accept it (or in the console, Storage → Rules shows the same prompt). Until the new rules are deployed, approved people get "permission denied" everywhere.
 
 ### Installable app and offline
 

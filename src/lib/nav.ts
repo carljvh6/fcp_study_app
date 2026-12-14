@@ -6,6 +6,8 @@ export type NavTab = {
   href: string;
   label: string;
   description: string;
+  /** Only shown to the owner. */
+  ownerOnly?: boolean;
 };
 
 export const navTabs: NavTab[] = [
@@ -53,5 +55,11 @@ export const navTabs: NavTab[] = [
     href: "/inbox",
     label: "Inbox",
     description: "Resources to sort under topics, and your feature requests",
+  },
+  {
+    href: "/access",
+    label: "Access",
+    description: "Who has asked to use the app: approve, deny or revoke, and who may read the textbooks",
+    ownerOnly: true,
   },
 ];

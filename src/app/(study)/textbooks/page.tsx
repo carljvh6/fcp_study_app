@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BooksGate } from "@/components/textbooks/BooksGate";
 import { ChaptersPanel } from "@/components/textbooks/ChaptersPanel";
 import { LastRead } from "@/components/textbooks/LastRead";
 import { OfflineBook } from "@/components/textbooks/OfflineBook";
@@ -95,9 +96,11 @@ export default function TextbooksPage(props: PageProps<"/textbooks">) {
           opens where you left off. Download a book to read it offline on this device.
         </p>
       </div>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
-        <Reader searchParams={props.searchParams} />
-      </Suspense>
+      <BooksGate>
+        <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
+          <Reader searchParams={props.searchParams} />
+        </Suspense>
+      </BooksGate>
     </div>
   );
 }
