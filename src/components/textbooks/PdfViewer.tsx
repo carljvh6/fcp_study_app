@@ -152,15 +152,20 @@ export default function PdfViewer({
     el.scrollTop = (page - 1) * slot;
   }, [book, slot, slug, initialPage, numPages]);
 
-  // Keep the same page in view when zooming.
+  // Keep the same page in view when zooming. Only once pages have a size: before the book loads the
+  // slot is just the gap, and scaling from that sent the reader to the end of the book.
   const previousSlot = useRef(0);
   useEffect(() => {
     const el = scroller.current;
-    if (el && previousSlot.current && slot && previousSlot.current !== slot) {
+    if (!pageHeight) {
+      previousSlot.current = 0;
+      return;
+    }
+    if (el && previousSlot.current && previousSlot.current !== slot) {
       el.scrollTop = (el.scrollTop / previousSlot.current) * slot;
     }
     previousSlot.current = slot;
-  }, [slot]);
+  }, [slot, pageHeight]);
 
   const visible = useMemo(() => {
     if (!slot || !numPages) return [];
