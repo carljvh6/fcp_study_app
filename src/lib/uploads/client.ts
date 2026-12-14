@@ -18,8 +18,8 @@ import {
 } from "./types";
 
 /**
- * Resources you add yourself, straight from the browser: files and photos go to Firebase Storage
- * (uploads/{uid}/{uploadId}/{file name}); every resource (file, link or podcast) has its details in
+ * Resources you add yourself, straight from the browser: files, photos and voice notes go to
+ * Firebase Storage (uploads/{uid}/{uploadId}/{file name}); every resource (file, voice note, link or podcast) has its details in
  * Firestore (users/{uid}/uploads/{uploadId}). Nothing passes through the app's server.
  *
  * Topics are optional when you add something: without them it starts in your Inbox
@@ -61,6 +61,10 @@ function safeFileName(name: string) {
 }
 
 export type UploadInput = {
+  /** "file" (default) for files and photos, "voice" for a recording made in the app. */
+  kind?: "file" | "voice";
+  /** Voice notes: the recording's length. */
+  durationSeconds?: number;
   file: Blob & { name?: string };
   fileName: string;
   title: string;
@@ -86,7 +90,8 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
   const fileName = safeFileName(input.fileName);
   const bucket = bucketFor(input.containsPii);
   const storagePath = `${UPLOADS_FOLDER}/${uid}/${uploadId}/${fileName}`;
-  const contentType = input.file.type || "application/octet-stream";
+  // Without parameters ("audio/webm;codecs=opus" → "audio/webm"), so the type is recognised when opened.
+  const contentType = input.file.type.split(";")[0].trim() || "application/octet-stream";
   const task = uploadBytesResumable(fileRef({ bucket, storagePath }), input.file, {
     contentType,
     contentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
@@ -98,7 +103,8 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
       reject,
       () => {
         const data: StoredUpload = {
-          kind: "file",
+          kind: input.kind ?? "file",
+          ...(input.kind === "voice" ? { durationSeconds: Math.round(input.durationSeconds ?? 0) } : {}),
           ...statusFor(topics),
           topicIds: topics.map((t) => t.id),
           topics,

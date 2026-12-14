@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { deleteUpload, openUpload, uploadBlob } from "@/lib/uploads/client";
-import { isFileResource, type FileResource, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { formatDuration, isFileResource, type FileResource, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { VoiceAudio } from "./VoiceAudio";
 
 export const CATEGORY_LABELS: Record<string, string> = {
   presentation: "Presentation",
@@ -134,7 +135,7 @@ export function TopicPicker({
   );
 }
 
-const KIND_ICON = { file: "📄", link: "🔗", podcast: "🎧" } as const;
+const KIND_ICON = { file: "📄", voice: "🎙️", link: "🔗", podcast: "🎧" } as const;
 
 /** Opens a resource: a file through the Storage SDK, a link or podcast link in a new tab. */
 export function useOpenResource() {
@@ -155,6 +156,7 @@ export const canOpen = (r: UploadedResource) => isFileResource(r) || !!r.url;
 /** The top of a resource card: picture, file type, or link / podcast icon. Click to open. */
 export function ResourcePreview({ resource, onOpen }: { resource: UploadedResource; onOpen: () => void }) {
   const r = resource;
+  if (isFileResource(r) && r.kind === "voice") return <VoiceNotePlayer upload={r} />;
   const body = isFileResource(r) ? (
     r.contentType.startsWith("image/") && r.contentType !== "image/heic" ? (
       <Thumbnail upload={r} />
@@ -188,6 +190,8 @@ export function hostOf(url: string) {
 /** "13 Dec 2026 · 1.2 MB · scan.pdf", "13 Dec 2026 · link · nejm.org", ... */
 export function resourceMeta(r: UploadedResource) {
   const date = new Date(r.createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" });
+  if (isFileResource(r) && r.kind === "voice")
+    return [date, "voice note", r.durationSeconds ? formatDuration(r.durationSeconds) : null, formatSize(r.size)].filter(Boolean).join(" · ");
   if (isFileResource(r)) return `${date} · ${formatSize(r.size)} · ${r.source === "camera" ? "photo" : r.fileName}`;
   if (r.kind === "podcast") return [date, "podcast", r.podcastName, r.episodeName].filter(Boolean).join(" · ");
   return [date, "link", r.url ? hostOf(r.url) : null].filter(Boolean).join(" · ");
@@ -221,6 +225,45 @@ export function PiiBadge() {
 export async function confirmDelete(r: UploadedResource, onError: (message: string) => void) {
   if (!confirm(`Delete “${r.title}”?${isFileResource(r) ? " The file is deleted too." : ""}`)) return;
   await deleteUpload(r).catch((err: unknown) => onError(`Couldn't delete it: ${err instanceof Error ? err.message : String(err)}`));
+}
+
+/**
+ * A voice note's player. The recording is read through the Storage SDK with your sign-in (no
+ * public link), only when you press play.
+ */
+function VoiceNotePlayer({ upload }: { upload: FileResource }) {
+  const [state, setState] = useState<{ url?: string; loading?: boolean; error?: string }>({});
+  const url = state.url;
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+
+  const load = () => {
+    setState({ loading: true });
+    uploadBlob(upload).then(
+      (blob) => setState({ url: URL.createObjectURL(blob) }),
+      (err: unknown) => setState({ error: `Couldn't load it: ${err instanceof Error ? err.message : String(err)}` }),
+    );
+  };
+
+  return (
+    <div className="flex h-40 flex-col items-center justify-center gap-3 bg-zinc-100 px-4 text-center dark:bg-zinc-950">
+      <span className="text-4xl" aria-hidden>
+        🎙️
+      </span>
+      {url ? (
+        <VoiceAudio src={url} autoPlay />
+      ) : (
+        <button
+          type="button"
+          onClick={load}
+          disabled={state.loading}
+          className="rounded-full bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60"
+        >
+          {state.loading ? "Loading…" : `▶ Play${upload.durationSeconds ? ` (${formatDuration(upload.durationSeconds)})` : ""}`}
+        </button>
+      )}
+      {state.error && <span className="text-xs text-rose-600">{state.error}</span>}
+    </div>
+  );
 }
 
 /** An image upload's picture, read through the Storage SDK with your sign-in (no public link). */

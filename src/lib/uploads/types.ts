@@ -3,8 +3,11 @@ export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 export type UploadTopic = { id: number; name: string; chapter: string; category: string };
 
-/** A file or photo (in Storage), a link, or a podcast you want to remember. */
-export type ResourceKind = "file" | "link" | "podcast";
+/** A file or photo (in Storage), a voice note (recorded in the app, in Storage), a link, or a podcast. */
+export type ResourceKind = "file" | "voice" | "link" | "podcast";
+
+/** Longest voice note: at the recorder's 64 kbit/s, 30 minutes is about 15 MB, well under MAX_UPLOAD_BYTES. */
+export const MAX_VOICE_SECONDS = 30 * 60;
 
 /** "inbox": waiting for you to review and file under topics. "sorted": done. */
 export type ResourceStatus = "inbox" | "sorted";
@@ -27,7 +30,7 @@ export type StoredUpload = {
   status?: ResourceStatus;
   sortedAt?: string | null;
 
-  // Files and photos (kind "file"): the file is at storagePath in bucket.
+  // Files, photos and voice notes (kinds "file" and "voice"): the file is at storagePath in bucket.
   fileName?: string;
   contentType?: string;
   size?: number;
@@ -37,6 +40,8 @@ export type StoredUpload = {
   bucket?: string;
   /** "file" (chosen from disk) or "camera" (photo taken in the app). */
   source?: "file" | "camera";
+  // Voice notes (kind "voice"): length of the recording.
+  durationSeconds?: number;
 
   // Links (kind "link", required) and podcasts (kind "podcast", optional).
   url?: string | null;
@@ -47,9 +52,9 @@ export type StoredUpload = {
 
 export type UploadedResource = StoredUpload & { id: string; kind: ResourceKind; status: ResourceStatus };
 
-/** A file resource, with its Storage fields present. */
+/** A resource stored as a file (a file, photo or voice note), with its Storage fields present. */
 export type FileResource = UploadedResource & {
-  kind: "file";
+  kind: "file" | "voice";
   fileName: string;
   contentType: string;
   size: number;
@@ -69,7 +74,20 @@ export function normaliseResource(id: string, data: StoredUpload): UploadedResou
   };
 }
 
-export const isFileResource = (r: UploadedResource): r is FileResource => r.kind === "file" && !!r.storagePath && !!r.bucket;
+export const isFileResource = (r: UploadedResource): r is FileResource =>
+  (r.kind === "file" || r.kind === "voice") && !!r.storagePath && !!r.bucket;
+
+/** Links and podcasts: the kinds with a URL instead of a file. */
+export const hasUrl = (r: UploadedResource) => r.kind === "link" || r.kind === "podcast";
+
+/** "2:05", "1:02:05". */
+export function formatDuration(seconds: number) {
+  const s = Math.max(0, Math.round(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
 
 /** Only http(s) links are saved (and opened). Returns the normalised URL or null. */
 export function cleanUrl(input: string): string | null {

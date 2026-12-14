@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
 import { addFeatureRequest } from "@/lib/feature-requests/client";
-import { saveNote, startUpload, useUploads } from "@/lib/uploads/client";
+import { saveNote, startUpload, useUploads, type UploadInput } from "@/lib/uploads/client";
 import { cleanUrl, MAX_UPLOAD_BYTES, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 import {
   confirmDelete,
   formatSize,
@@ -18,18 +19,19 @@ import {
   useOpenResource,
 } from "./shared";
 
-type Kind = "file" | "link" | "podcast" | "feature";
+type Kind = "file" | "voice" | "link" | "podcast" | "feature";
 type Picked = { file: File; source: "file" | "camera" };
 
 const KINDS: { kind: Kind; label: string }[] = [
   { kind: "file", label: "📄 File or photo" },
+  { kind: "voice", label: "🎙️ Voice note" },
   { kind: "link", label: "🔗 Link" },
   { kind: "podcast", label: "🎧 Podcast" },
   { kind: "feature", label: "💡 Feature request" },
 ];
 
 /**
- * The Add resource tab: a quick form for a file or photo, a link or a podcast (topics optional:
+ * The Add resource tab: a quick form for a file or photo, a voice note, a link or a podcast (topics optional:
  * without them it goes to your Inbox to sort later), and the resources you've filed.
  */
 export function AddResource({ topics }: { topics: UploadTopic[] }) {
@@ -37,6 +39,10 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
+  const [voice, setVoice] = useState<Recording | null>(null);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  // Bumped after saving, so the recorder starts over.
+  const [recorderKey, setRecorderKey] = useState(0);
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [url, setUrl] = useState("");
@@ -84,6 +90,8 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   const reset = () => {
     setPicked(null);
+    setVoice(null);
+    setRecorderKey((k) => k + 1);
     setTitle("");
     setNotes("");
     setUrl("");
@@ -100,6 +108,10 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const problem =
     kind === "feature"
       ? !title.trim() && "Say what the app should do."
+      : kind === "voice"
+      ? voiceBusy
+        ? "Stop the recording first."
+        : !voice && "Record a voice note first."
       : kind === "file"
       ? !picked && "Choose a file or take a photo."
       : kind === "link"
@@ -134,6 +146,16 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
       saved(title.trim());
       return;
     }
+    if (kind === "voice") {
+      if (!voice) return;
+      const stamp = new Date();
+      const shownTitle =
+        title.trim() ||
+        `Voice note, ${stamp.toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+      const fileName = `voice-${stamp.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${voice.extension}`;
+      await upload({ kind: "voice", durationSeconds: voice.seconds, file: voice.blob, fileName, source: "file" }, shownTitle);
+      return;
+    }
     if (kind !== "file") {
       const name = title.trim() || (kind === "podcast" ? [podcastName.trim(), episodeName.trim()].filter(Boolean).join(": ") : linkUrl ?? "");
       saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen });
@@ -141,24 +163,26 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
       return;
     }
     if (!picked) return;
+    await upload(
+      { file: picked.file, fileName: picked.file.name || (picked.source === "camera" ? "photo.jpg" : "file"), source: picked.source },
+      title.trim() || picked.file.name,
+    );
+  };
+
+  /** Upload a file, photo or voice note, with progress, then save its details. */
+  const upload = async (
+    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source">,
+    shownTitle: string,
+  ) => {
     setBusy(true);
-    setProgress({ sent: 0, total: picked.file.size });
-    const shownTitle = title.trim() || picked.file.name;
+    setProgress({ sent: 0, total: what.file.size });
     try {
-      const upload = startUpload(
-        {
-          file: picked.file,
-          fileName: picked.file.name || (picked.source === "camera" ? "photo.jpg" : "file"),
-          title: shownTitle,
-          notes,
-          containsPii: pii,
-          source: picked.source,
-          topics: chosen,
-        },
+      const started = startUpload(
+        { ...what, title: shownTitle, notes, containsPii: pii, topics: chosen },
         (sent, total) => setProgress({ sent, total }),
       );
-      task.current = upload.task;
-      await upload.done;
+      task.current = started.task;
+      await started.done;
       saved(shownTitle);
     } catch (err) {
       const cancelled = (err as { code?: string })?.code === "storage/canceled";
@@ -242,6 +266,13 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           </div>
         )}
 
+        {kind === "voice" && (
+          <div>
+            <span className={label}>Voice note</span>
+            <VoiceRecorder key={recorderKey} onChange={setVoice} onBusy={setVoiceBusy} />
+          </div>
+        )}
+
         {kind === "podcast" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -291,6 +322,8 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
             placeholder={
               kind === "file"
                 ? "e.g. ECG: anterior STEMI"
+                : kind === "voice"
+                  ? "Defaults to “Voice note” and the date"
                 : kind === "link"
                   ? "e.g. ESC heart failure guideline 2023"
                   : kind === "podcast"
@@ -338,7 +371,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || (kind === "voice" && voiceBusy)}
             className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
           >
             {busy ? "Saving…" : kind === "feature" ? "Save request" : chosen.length > 0 ? "Save resource" : "Save to Inbox"}
