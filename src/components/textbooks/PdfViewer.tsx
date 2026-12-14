@@ -83,7 +83,17 @@ async function openBook(slug: string, signal: AbortSignal): Promise<Loaded> {
   return { doc, source, aspect: first.height / first.width };
 }
 
-export default function PdfViewer({ slug, initialPage }: { slug: string; initialPage: number | null }) {
+export default function PdfViewer({
+  slug,
+  initialPage,
+  onPageChange,
+}: {
+  slug: string;
+  /** Page to open at; null for page 1; undefined while that's still being worked out. */
+  initialPage: number | null | undefined;
+  /** Called with the page in view, once the book is open at its first page and as you scroll. */
+  onPageChange?: (page: number) => void;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ slug: string; value?: Loaded; error?: string } | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -136,21 +146,26 @@ export default function PdfViewer({ slug, initialPage }: { slug: string; initial
   const opened = useRef<string | null>(null);
   useEffect(() => {
     const el = scroller.current;
-    if (!el || !book || !slot || opened.current === slug) return;
+    if (!el || !book || !slot || initialPage === undefined || opened.current === slug) return;
     opened.current = slug;
     const page = initialPage && initialPage >= 1 && initialPage <= numPages ? initialPage : 1;
     el.scrollTop = (page - 1) * slot;
   }, [book, slot, slug, initialPage, numPages]);
 
-  // Keep the same page in view when zooming.
+  // Keep the same page in view when zooming. Only once pages have a size: before the book loads the
+  // slot is just the gap, and scaling from that sent the reader to the end of the book.
   const previousSlot = useRef(0);
   useEffect(() => {
     const el = scroller.current;
-    if (el && previousSlot.current && slot && previousSlot.current !== slot) {
+    if (!pageHeight) {
+      previousSlot.current = 0;
+      return;
+    }
+    if (el && previousSlot.current && previousSlot.current !== slot) {
       el.scrollTop = (el.scrollTop / previousSlot.current) * slot;
     }
     previousSlot.current = slot;
-  }, [slot]);
+  }, [slot, pageHeight]);
 
   const visible = useMemo(() => {
     if (!slot || !numPages) return [];
@@ -160,6 +175,17 @@ export default function PdfViewer({ slug, initialPage }: { slug: string; initial
   }, [scrollTop, size.height, slot, numPages]);
 
   const currentPage = slot ? Math.min(numPages, Math.floor((scrollTop + size.height / 3) / slot) + 1) : 1;
+
+  // Report the page in view. Not before the book is open at its first page, which would report page 1.
+  const onPage = useRef(onPageChange);
+  useEffect(() => {
+    onPage.current = onPageChange;
+  }, [onPageChange]);
+  useEffect(() => {
+    if (book && numPages && opened.current === slug && scroller.current?.scrollTop === scrollTop) {
+      onPage.current?.(currentPage);
+    }
+  }, [book, numPages, slug, slot, scrollTop, currentPage]);
 
   const goTo = (page: number) => {
     const el = scroller.current;

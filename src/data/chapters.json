@@ -1,0 +1,5366 @@
+{
+ "harrison-22e": [
+  {
+   "id": "1",
+   "number": 1,
+   "title": "The Practice of Medicine",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 44,
+   "pdfPageEnd": 50,
+   "bookPageStart": 1
+  },
+  {
+   "id": "2",
+   "number": 2,
+   "title": "Promoting Good Health",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 51,
+   "pdfPageEnd": 56,
+   "bookPageStart": 8
+  },
+  {
+   "id": "3",
+   "number": 3,
+   "title": "Vaccine Opposition and Hesitancy",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 57,
+   "pdfPageEnd": 62,
+   "bookPageStart": 14
+  },
+  {
+   "id": "4",
+   "number": 4,
+   "title": "Decision-Making in Clinical Medicine",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 63,
+   "pdfPageEnd": 71,
+   "bookPageStart": 20
+  },
+  {
+   "id": "5",
+   "number": 5,
+   "title": "Precision Medicine and Clinical Care",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 72,
+   "pdfPageEnd": 79,
+   "bookPageStart": 29
+  },
+  {
+   "id": "6",
+   "number": 6,
+   "title": "Screening and Prevention of Disease",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 80,
+   "pdfPageEnd": 84,
+   "bookPageStart": 37
+  },
+  {
+   "id": "7",
+   "number": 7,
+   "title": "The Safety and Quality of Health Care",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 85,
+   "pdfPageEnd": 88,
+   "bookPageStart": 42
+  },
+  {
+   "id": "8",
+   "number": 8,
+   "title": "The Value of the Physical Examination in Modern Medicine",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 89,
+   "pdfPageEnd": 94,
+   "bookPageStart": 46
+  },
+  {
+   "id": "9",
+   "number": 9,
+   "title": "Physician Well-Being",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 95,
+   "pdfPageEnd": 98,
+   "bookPageStart": 52
+  },
+  {
+   "id": "10",
+   "number": 10,
+   "title": "Diagnosis: Reducing Errors and Improving Quality",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 99,
+   "pdfPageEnd": 103,
+   "bookPageStart": 56
+  },
+  {
+   "id": "11",
+   "number": 11,
+   "title": "Racial and Ethnic Disparities in Health Care",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 104,
+   "pdfPageEnd": 112,
+   "bookPageStart": 61
+  },
+  {
+   "id": "12",
+   "number": 12,
+   "title": "Ethical Issues in Clinical Medicine",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 113,
+   "pdfPageEnd": 116,
+   "bookPageStart": 70
+  },
+  {
+   "id": "13",
+   "number": 13,
+   "title": "Palliative and End-of-Life Care",
+   "part": "Part 1: The Profession of Medicine",
+   "section": null,
+   "pdfPageStart": 117,
+   "pdfPageEnd": 135,
+   "bookPageStart": 74
+  },
+  {
+   "id": "14",
+   "number": 14,
+   "title": "Pain: Pathophysiology and Management",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 1: Pain",
+   "pdfPageStart": 136,
+   "pdfPageEnd": 144,
+   "bookPageStart": 93
+  },
+  {
+   "id": "15",
+   "number": 15,
+   "title": "Chest Discomfort",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 1: Pain",
+   "pdfPageStart": 145,
+   "pdfPageEnd": 151,
+   "bookPageStart": 102
+  },
+  {
+   "id": "16",
+   "number": 16,
+   "title": "Abdominal Pain",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 1: Pain",
+   "pdfPageStart": 152,
+   "pdfPageEnd": 155,
+   "bookPageStart": 109
+  },
+  {
+   "id": "17",
+   "number": 17,
+   "title": "Headache",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 1: Pain",
+   "pdfPageStart": 156,
+   "pdfPageEnd": 160,
+   "bookPageStart": 113
+  },
+  {
+   "id": "18",
+   "number": 18,
+   "title": "Low Back Pain",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 1: Pain",
+   "pdfPageStart": 161,
+   "pdfPageEnd": 171,
+   "bookPageStart": 118
+  },
+  {
+   "id": "19",
+   "number": 19,
+   "title": "Neck Pain",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 1: Pain",
+   "pdfPageStart": 172,
+   "pdfPageEnd": 175,
+   "bookPageStart": 129
+  },
+  {
+   "id": "20",
+   "number": 20,
+   "title": "Fever",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 2: Alterations in Body Temperature",
+   "pdfPageStart": 176,
+   "pdfPageEnd": 179,
+   "bookPageStart": 133
+  },
+  {
+   "id": "21",
+   "number": 21,
+   "title": "Fever and Rash",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 2: Alterations in Body Temperature",
+   "pdfPageStart": 180,
+   "pdfPageEnd": 191,
+   "bookPageStart": 137
+  },
+  {
+   "id": "22",
+   "number": 22,
+   "title": "Fever of Unknown Origin",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 2: Alterations in Body Temperature",
+   "pdfPageStart": 192,
+   "pdfPageEnd": 197,
+   "bookPageStart": 149
+  },
+  {
+   "id": "23",
+   "number": 23,
+   "title": "Syncope",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 198,
+   "pdfPageEnd": 204,
+   "bookPageStart": 155
+  },
+  {
+   "id": "24",
+   "number": 24,
+   "title": "Dizziness and Vertigo",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 205,
+   "pdfPageEnd": 207,
+   "bookPageStart": 162
+  },
+  {
+   "id": "25",
+   "number": 25,
+   "title": "Fatigue",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 208,
+   "pdfPageEnd": 210,
+   "bookPageStart": 165
+  },
+  {
+   "id": "26",
+   "number": 26,
+   "title": "Neurologic Causes of Weakness and Paralysis",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 211,
+   "pdfPageEnd": 214,
+   "bookPageStart": 168
+  },
+  {
+   "id": "27",
+   "number": 27,
+   "title": "Numbness, Tingling, and Sensory Loss",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 215,
+   "pdfPageEnd": 219,
+   "bookPageStart": 172
+  },
+  {
+   "id": "28",
+   "number": 28,
+   "title": "Gait Disorders, Imbalance, and Falls",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 220,
+   "pdfPageEnd": 223,
+   "bookPageStart": 177
+  },
+  {
+   "id": "29",
+   "number": 29,
+   "title": "Confusion and Delirium",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 224,
+   "pdfPageEnd": 228,
+   "bookPageStart": 181
+  },
+  {
+   "id": "30",
+   "number": 30,
+   "title": "Coma",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 229,
+   "pdfPageEnd": 235,
+   "bookPageStart": 186
+  },
+  {
+   "id": "31",
+   "number": 31,
+   "title": "Dementia",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 236,
+   "pdfPageEnd": 242,
+   "bookPageStart": 193
+  },
+  {
+   "id": "32",
+   "number": 32,
+   "title": "Aphasia, Memory Loss, and Other Cognitive Disorders",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 243,
+   "pdfPageEnd": 251,
+   "bookPageStart": 200
+  },
+  {
+   "id": "33",
+   "number": 33,
+   "title": "Sleep Disorders",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 3: Nervous System Dysfunction",
+   "pdfPageStart": 252,
+   "pdfPageEnd": 262,
+   "bookPageStart": 209
+  },
+  {
+   "id": "34",
+   "number": 34,
+   "title": "Disorders of the Eye",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 4: Disorders of Eyes, Ears, Nose, and Throat",
+   "pdfPageStart": 263,
+   "pdfPageEnd": 279,
+   "bookPageStart": 220
+  },
+  {
+   "id": "35",
+   "number": 35,
+   "title": "Disorders of Smell and Taste",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 4: Disorders of Eyes, Ears, Nose, and Throat",
+   "pdfPageStart": 280,
+   "pdfPageEnd": 286,
+   "bookPageStart": 237
+  },
+  {
+   "id": "36",
+   "number": 36,
+   "title": "Disorders of Hearing",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 4: Disorders of Eyes, Ears, Nose, and Throat",
+   "pdfPageStart": 287,
+   "pdfPageEnd": 294,
+   "bookPageStart": 244
+  },
+  {
+   "id": "37",
+   "number": 37,
+   "title": "Upper Respiratory Symptoms, Including Earache, Sinus Symptoms, and Sore Throat",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 4: Disorders of Eyes, Ears, Nose, and Throat",
+   "pdfPageStart": 295,
+   "pdfPageEnd": 302,
+   "bookPageStart": 252
+  },
+  {
+   "id": "38",
+   "number": 38,
+   "title": "Oral Manifestations of Disease",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 4: Disorders of Eyes, Ears, Nose, and Throat",
+   "pdfPageStart": 303,
+   "pdfPageEnd": 309,
+   "bookPageStart": 260
+  },
+  {
+   "id": "39",
+   "number": 39,
+   "title": "Dyspnea",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 310,
+   "pdfPageEnd": 314,
+   "bookPageStart": 267
+  },
+  {
+   "id": "40",
+   "number": 40,
+   "title": "Cough",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 315,
+   "pdfPageEnd": 316,
+   "bookPageStart": 272
+  },
+  {
+   "id": "41",
+   "number": 41,
+   "title": "Hemoptysis",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 317,
+   "pdfPageEnd": 318,
+   "bookPageStart": 274
+  },
+  {
+   "id": "42",
+   "number": 42,
+   "title": "Hypoxia and Cyanosis",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 319,
+   "pdfPageEnd": 321,
+   "bookPageStart": 276
+  },
+  {
+   "id": "43",
+   "number": 43,
+   "title": "Edema",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 322,
+   "pdfPageEnd": 325,
+   "bookPageStart": 279
+  },
+  {
+   "id": "44",
+   "number": 44,
+   "title": "Approach to the Patient with a Heart Murmur",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 326,
+   "pdfPageEnd": 333,
+   "bookPageStart": 283
+  },
+  {
+   "id": "45",
+   "number": 45,
+   "title": "Palpitations",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 334,
+   "pdfPageEnd": 334,
+   "bookPageStart": 291
+  },
+  {
+   "id": "46",
+   "number": 46,
+   "title": "Exercise Intolerance",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 5: Alterations in Circulatory and Respiratory Functions",
+   "pdfPageStart": 334,
+   "pdfPageEnd": 335,
+   "bookPageStart": 291
+  },
+  {
+   "id": "47",
+   "number": 47,
+   "title": "Dysphagia",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 336,
+   "pdfPageEnd": 338,
+   "bookPageStart": 293
+  },
+  {
+   "id": "48",
+   "number": 48,
+   "title": "Nausea, Vomiting, and Indigestion",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 339,
+   "pdfPageEnd": 344,
+   "bookPageStart": 296
+  },
+  {
+   "id": "49",
+   "number": 49,
+   "title": "Diarrhea and Constipation",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 345,
+   "pdfPageEnd": 356,
+   "bookPageStart": 302
+  },
+  {
+   "id": "50",
+   "number": 50,
+   "title": "Unintentional Weight Loss",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 357,
+   "pdfPageEnd": 358,
+   "bookPageStart": 314
+  },
+  {
+   "id": "51",
+   "number": 51,
+   "title": "Gastrointestinal Bleeding",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 359,
+   "pdfPageEnd": 362,
+   "bookPageStart": 316
+  },
+  {
+   "id": "52",
+   "number": 52,
+   "title": "Jaundice",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 363,
+   "pdfPageEnd": 368,
+   "bookPageStart": 320
+  },
+  {
+   "id": "53",
+   "number": 53,
+   "title": "Abdominal Swelling and Ascites",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 6: Alterations in Gastrointestinal Function",
+   "pdfPageStart": 369,
+   "pdfPageEnd": 372,
+   "bookPageStart": 326
+  },
+  {
+   "id": "54",
+   "number": 54,
+   "title": "Interstitial Cystitis/Bladder Pain Syndrome",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 7: Alterations in Renal and Urinary Tract Function",
+   "pdfPageStart": 373,
+   "pdfPageEnd": 379,
+   "bookPageStart": 330
+  },
+  {
+   "id": "55",
+   "number": 55,
+   "title": "Azotemia and Urinary Abnormalities",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 7: Alterations in Renal and Urinary Tract Function",
+   "pdfPageStart": 380,
+   "pdfPageEnd": 386,
+   "bookPageStart": 337
+  },
+  {
+   "id": "56",
+   "number": 56,
+   "title": "Fluid and Electrolyte Disturbances",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 7: Alterations in Renal and Urinary Tract Function",
+   "pdfPageStart": 387,
+   "pdfPageEnd": 404,
+   "bookPageStart": 344
+  },
+  {
+   "id": "57",
+   "number": 57,
+   "title": "Hypercalcemia and Hypocalcemia",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 7: Alterations in Renal and Urinary Tract Function",
+   "pdfPageStart": 405,
+   "pdfPageEnd": 408,
+   "bookPageStart": 362
+  },
+  {
+   "id": "58",
+   "number": 58,
+   "title": "Acidosis and Alkalosis",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 7: Alterations in Renal and Urinary Tract Function",
+   "pdfPageStart": 409,
+   "pdfPageEnd": 419,
+   "bookPageStart": 366
+  },
+  {
+   "id": "59",
+   "number": 59,
+   "title": "Approach to the Patient with a Skin Disorder",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 8: Alterations in the Skin",
+   "pdfPageStart": 420,
+   "pdfPageEnd": 424,
+   "bookPageStart": 377
+  },
+  {
+   "id": "60",
+   "number": 60,
+   "title": "Eczema, Psoriasis, Cutaneous Infections, Acne, and Other Common Skin Disorders",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 8: Alterations in the Skin",
+   "pdfPageStart": 425,
+   "pdfPageEnd": 434,
+   "bookPageStart": 382
+  },
+  {
+   "id": "61",
+   "number": 61,
+   "title": "Skin Manifestations of Internal Disease",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 8: Alterations in the Skin",
+   "pdfPageStart": 435,
+   "pdfPageEnd": 451,
+   "bookPageStart": 392
+  },
+  {
+   "id": "62",
+   "number": 62,
+   "title": "Immunologically Mediated Skin Diseases",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 8: Alterations in the Skin",
+   "pdfPageStart": 452,
+   "pdfPageEnd": 458,
+   "bookPageStart": 409
+  },
+  {
+   "id": "63",
+   "number": 63,
+   "title": "Cutaneous Drug Reactions",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 8: Alterations in the Skin",
+   "pdfPageStart": 459,
+   "pdfPageEnd": 471,
+   "bookPageStart": 416
+  },
+  {
+   "id": "64",
+   "number": 64,
+   "title": "Photosensitivity and Other Reactions to Sunlight",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 8: Alterations in the Skin",
+   "pdfPageStart": 472,
+   "pdfPageEnd": 479,
+   "bookPageStart": 429
+  },
+  {
+   "id": "65",
+   "number": 65,
+   "title": "Interpreting Peripheral Blood Smears",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 9: Hematologic Alterations",
+   "pdfPageStart": 480,
+   "pdfPageEnd": 485,
+   "bookPageStart": 437
+  },
+  {
+   "id": "66",
+   "number": 66,
+   "title": "Anemia and Polycythemia",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 9: Hematologic Alterations",
+   "pdfPageStart": 486,
+   "pdfPageEnd": 495,
+   "bookPageStart": 443
+  },
+  {
+   "id": "67",
+   "number": 67,
+   "title": "Disorders of Granulocytes and Monocytes",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 9: Hematologic Alterations",
+   "pdfPageStart": 496,
+   "pdfPageEnd": 506,
+   "bookPageStart": 453
+  },
+  {
+   "id": "68",
+   "number": 68,
+   "title": "Primary and Secondary Hemophagocytic Lymphohistiocytosis",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 9: Hematologic Alterations",
+   "pdfPageStart": 507,
+   "pdfPageEnd": 511,
+   "bookPageStart": 464
+  },
+  {
+   "id": "69",
+   "number": 69,
+   "title": "Bleeding and Thrombosis",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 9: Hematologic Alterations",
+   "pdfPageStart": 512,
+   "pdfPageEnd": 518,
+   "bookPageStart": 469
+  },
+  {
+   "id": "70",
+   "number": 70,
+   "title": "Enlargement of Lymph Nodes and Spleen",
+   "part": "Part 2: Cardinal Manifestations and Presentation of Diseases",
+   "section": "Section 9: Hematologic Alterations",
+   "pdfPageStart": 519,
+   "pdfPageEnd": 525,
+   "bookPageStart": 476
+  },
+  {
+   "id": "71",
+   "number": 71,
+   "title": "Principles of Clinical Pharmacology",
+   "part": "Part 3: Pharmacology",
+   "section": null,
+   "pdfPageStart": 526,
+   "pdfPageEnd": 533,
+   "bookPageStart": 483
+  },
+  {
+   "id": "72",
+   "number": 72,
+   "title": "Pharmacogenomics",
+   "part": "Part 3: Pharmacology",
+   "section": null,
+   "pdfPageStart": 534,
+   "pdfPageEnd": 539,
+   "bookPageStart": 491
+  },
+  {
+   "id": "73",
+   "number": 73,
+   "title": "Approach to the Patient with Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 540,
+   "pdfPageEnd": 548,
+   "bookPageStart": 497
+  },
+  {
+   "id": "74",
+   "number": 74,
+   "title": "Symptom Control in Patients with Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 549,
+   "pdfPageEnd": 553,
+   "bookPageStart": 506
+  },
+  {
+   "id": "75",
+   "number": 75,
+   "title": "Prevention and Early Detection of Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 554,
+   "pdfPageEnd": 561,
+   "bookPageStart": 511
+  },
+  {
+   "id": "76",
+   "number": 76,
+   "title": "Cancer Genetics",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 562,
+   "pdfPageEnd": 570,
+   "bookPageStart": 519
+  },
+  {
+   "id": "77",
+   "number": 77,
+   "title": "Cancer Cell Biology",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 571,
+   "pdfPageEnd": 593,
+   "bookPageStart": 528
+  },
+  {
+   "id": "78",
+   "number": 78,
+   "title": "Principles of Cancer Treatment",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 594,
+   "pdfPageEnd": 618,
+   "bookPageStart": 551
+  },
+  {
+   "id": "79",
+   "number": 79,
+   "title": "Infections in Patients with Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 619,
+   "pdfPageEnd": 627,
+   "bookPageStart": 576
+  },
+  {
+   "id": "80",
+   "number": 80,
+   "title": "Oncologic Emergencies",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 628,
+   "pdfPageEnd": 640,
+   "bookPageStart": 585
+  },
+  {
+   "id": "81",
+   "number": 81,
+   "title": "Cancer of the Skin",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 641,
+   "pdfPageEnd": 652,
+   "bookPageStart": 598
+  },
+  {
+   "id": "82",
+   "number": 82,
+   "title": "Head and Neck Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 653,
+   "pdfPageEnd": 656,
+   "bookPageStart": 610
+  },
+  {
+   "id": "83",
+   "number": 83,
+   "title": "Neoplasms of the Lung",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 657,
+   "pdfPageEnd": 674,
+   "bookPageStart": 614
+  },
+  {
+   "id": "84",
+   "number": 84,
+   "title": "Breast Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 675,
+   "pdfPageEnd": 683,
+   "bookPageStart": 632
+  },
+  {
+   "id": "85",
+   "number": 85,
+   "title": "Upper Gastrointestinal Tract Cancers",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 684,
+   "pdfPageEnd": 695,
+   "bookPageStart": 641
+  },
+  {
+   "id": "86",
+   "number": 86,
+   "title": "Colorectal Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 696,
+   "pdfPageEnd": 701,
+   "bookPageStart": 653
+  },
+  {
+   "id": "87",
+   "number": 87,
+   "title": "Tumors of the Liver and Biliary Tree",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 702,
+   "pdfPageEnd": 713,
+   "bookPageStart": 659
+  },
+  {
+   "id": "88",
+   "number": 88,
+   "title": "Pancreatic Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 714,
+   "pdfPageEnd": 718,
+   "bookPageStart": 671
+  },
+  {
+   "id": "89",
+   "number": 89,
+   "title": "Gastrointestinal Neuroendocrine Tumors",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 719,
+   "pdfPageEnd": 729,
+   "bookPageStart": 676
+  },
+  {
+   "id": "90",
+   "number": 90,
+   "title": "Renal Cell Carcinoma",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 730,
+   "pdfPageEnd": 732,
+   "bookPageStart": 687
+  },
+  {
+   "id": "91",
+   "number": 91,
+   "title": "Cancer of the Bladder and Urinary Tract",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 733,
+   "pdfPageEnd": 737,
+   "bookPageStart": 690
+  },
+  {
+   "id": "92",
+   "number": 92,
+   "title": "Benign and Malignant Diseases of the Prostate",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 738,
+   "pdfPageEnd": 746,
+   "bookPageStart": 695
+  },
+  {
+   "id": "93",
+   "number": 93,
+   "title": "Testicular Cancer",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 747,
+   "pdfPageEnd": 751,
+   "bookPageStart": 704
+  },
+  {
+   "id": "94",
+   "number": 94,
+   "title": "Gynecologic Malignancies",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 752,
+   "pdfPageEnd": 758,
+   "bookPageStart": 709
+  },
+  {
+   "id": "95",
+   "number": 95,
+   "title": "Primary and Metastatic Tumors of the Nervous System",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 759,
+   "pdfPageEnd": 769,
+   "bookPageStart": 716
+  },
+  {
+   "id": "96",
+   "number": 96,
+   "title": "Soft Tissue and Bone Sarcomas and Bone Metastases",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 770,
+   "pdfPageEnd": 773,
+   "bookPageStart": 727
+  },
+  {
+   "id": "97",
+   "number": 97,
+   "title": "Carcinoma of Unknown Primary",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 774,
+   "pdfPageEnd": 778,
+   "bookPageStart": 731
+  },
+  {
+   "id": "98",
+   "number": 98,
+   "title": "Paraneoplastic Syndromes: Endocrinologic/Hematologic",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 779,
+   "pdfPageEnd": 785,
+   "bookPageStart": 736
+  },
+  {
+   "id": "99",
+   "number": 99,
+   "title": "Paraneoplastic Neurologic Syndromes and Autoimmune Encephalitis",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 786,
+   "pdfPageEnd": 794,
+   "bookPageStart": 743
+  },
+  {
+   "id": "100",
+   "number": 100,
+   "title": "Cancer Survivorship and the Long-Term Impact of Cancer and Its Treatment",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 1: Neoplastic Disorders",
+   "pdfPageStart": 795,
+   "pdfPageEnd": 800,
+   "bookPageStart": 752
+  },
+  {
+   "id": "101",
+   "number": 101,
+   "title": "Hematopoietic Stem Cells",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 801,
+   "pdfPageEnd": 804,
+   "bookPageStart": 758
+  },
+  {
+   "id": "102",
+   "number": 102,
+   "title": "Iron Deficiency and Other Acquired Anemias Due to Decreased Erythrocyte Production",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 805,
+   "pdfPageEnd": 811,
+   "bookPageStart": 762
+  },
+  {
+   "id": "103",
+   "number": 103,
+   "title": "Disorders of Hemoglobin",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 812,
+   "pdfPageEnd": 822,
+   "bookPageStart": 769
+  },
+  {
+   "id": "104",
+   "number": 104,
+   "title": "Megaloblastic Anemias",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 823,
+   "pdfPageEnd": 833,
+   "bookPageStart": 780
+  },
+  {
+   "id": "105",
+   "number": 105,
+   "title": "Hemolytic Anemias",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 834,
+   "pdfPageEnd": 849,
+   "bookPageStart": 791
+  },
+  {
+   "id": "106",
+   "number": 106,
+   "title": "Anemia Due to Acute Blood Loss",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 850,
+   "pdfPageEnd": 850,
+   "bookPageStart": 807
+  },
+  {
+   "id": "107",
+   "number": 107,
+   "title": "Bone Marrow Failure Syndromes Including Aplastic Anemia and Myelodysplasia",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 851,
+   "pdfPageEnd": 860,
+   "bookPageStart": 808
+  },
+  {
+   "id": "108",
+   "number": 108,
+   "title": "Polycythemia Vera and Other Myeloproliferative Neoplasms",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 861,
+   "pdfPageEnd": 867,
+   "bookPageStart": 818
+  },
+  {
+   "id": "109",
+   "number": 109,
+   "title": "Acute Myeloid Leukemia",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 868,
+   "pdfPageEnd": 876,
+   "bookPageStart": 825
+  },
+  {
+   "id": "110",
+   "number": 110,
+   "title": "Chronic Myeloid Leukemia",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 877,
+   "pdfPageEnd": 886,
+   "bookPageStart": 834
+  },
+  {
+   "id": "111",
+   "number": 111,
+   "title": "Acute Lymphoid Leukemia",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 887,
+   "pdfPageEnd": 891,
+   "bookPageStart": 844
+  },
+  {
+   "id": "112",
+   "number": 112,
+   "title": "Chronic Lymphocytic Leukemia",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 892,
+   "pdfPageEnd": 899,
+   "bookPageStart": 849
+  },
+  {
+   "id": "113",
+   "number": 113,
+   "title": "Non-Hodgkin’s Lymphoma",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 900,
+   "pdfPageEnd": 910,
+   "bookPageStart": 857
+  },
+  {
+   "id": "114",
+   "number": 114,
+   "title": "Hodgkin’s Lymphoma",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 911,
+   "pdfPageEnd": 913,
+   "bookPageStart": 868
+  },
+  {
+   "id": "115",
+   "number": 115,
+   "title": "Less Common Lymphoid and Myeloid Malignancies",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 914,
+   "pdfPageEnd": 925,
+   "bookPageStart": 871
+  },
+  {
+   "id": "116",
+   "number": 116,
+   "title": "Plasma Cell Disorders",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 926,
+   "pdfPageEnd": 937,
+   "bookPageStart": 883
+  },
+  {
+   "id": "117",
+   "number": 117,
+   "title": "Amyloidosis",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 938,
+   "pdfPageEnd": 943,
+   "bookPageStart": 895
+  },
+  {
+   "id": "118",
+   "number": 118,
+   "title": "Transfusion Therapy and Biology",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 944,
+   "pdfPageEnd": 956,
+   "bookPageStart": 901
+  },
+  {
+   "id": "119",
+   "number": 119,
+   "title": "Hematopoietic Cell Transplantation",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 2: Hematopoietic Disorders",
+   "pdfPageStart": 957,
+   "pdfPageEnd": 963,
+   "bookPageStart": 914
+  },
+  {
+   "id": "120",
+   "number": 120,
+   "title": "Disorders of Platelets and Vessel Wall",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 3: Disorders of Hemostasis",
+   "pdfPageStart": 964,
+   "pdfPageEnd": 970,
+   "bookPageStart": 921
+  },
+  {
+   "id": "121",
+   "number": 121,
+   "title": "Coagulation Disorders",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 3: Disorders of Hemostasis",
+   "pdfPageStart": 971,
+   "pdfPageEnd": 979,
+   "bookPageStart": 928
+  },
+  {
+   "id": "122",
+   "number": 122,
+   "title": "Arterial and Venous Thrombosis",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 3: Disorders of Hemostasis",
+   "pdfPageStart": 980,
+   "pdfPageEnd": 983,
+   "bookPageStart": 937
+  },
+  {
+   "id": "123",
+   "number": 123,
+   "title": "Antiplatelet, Anticoagulant, and Fibrinolytic Drugs",
+   "part": "Part 4: Oncology and Hematology",
+   "section": "Section 3: Disorders of Hemostasis",
+   "pdfPageStart": 984,
+   "pdfPageEnd": 999,
+   "bookPageStart": 941
+  },
+  {
+   "id": "124",
+   "number": 124,
+   "title": "Approach to the Patient with an Infectious Disease",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1000,
+   "pdfPageEnd": 1006,
+   "bookPageStart": 957
+  },
+  {
+   "id": "125",
+   "number": 125,
+   "title": "Molecular Mechanisms of Microbial Pathogenesis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1007,
+   "pdfPageEnd": 1017,
+   "bookPageStart": 964
+  },
+  {
+   "id": "126",
+   "number": 126,
+   "title": "Microbial Genomics and Infectious Disease",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1018,
+   "pdfPageEnd": 1031,
+   "bookPageStart": 975
+  },
+  {
+   "id": "127",
+   "number": 127,
+   "title": "Approach to the Acutely Ill Infected Febrile Patient",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1032,
+   "pdfPageEnd": 1038,
+   "bookPageStart": 989
+  },
+  {
+   "id": "128",
+   "number": 128,
+   "title": "Principles of Immunization",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1039,
+   "pdfPageEnd": 1043,
+   "bookPageStart": 996
+  },
+  {
+   "id": "129",
+   "number": 129,
+   "title": "Immunization Principles and Vaccine Use",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1044,
+   "pdfPageEnd": 1052,
+   "bookPageStart": 1001
+  },
+  {
+   "id": "130",
+   "number": 130,
+   "title": "Health Recommendations for International Travel",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 1: Basic Considerations in Infectious Diseases",
+   "pdfPageStart": 1053,
+   "pdfPageEnd": 1065,
+   "bookPageStart": 1010
+  },
+  {
+   "id": "131",
+   "number": 131,
+   "title": "Pneumonia",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1066,
+   "pdfPageEnd": 1076,
+   "bookPageStart": 1023
+  },
+  {
+   "id": "132",
+   "number": 132,
+   "title": "Lung Abscess",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1077,
+   "pdfPageEnd": 1078,
+   "bookPageStart": 1034
+  },
+  {
+   "id": "133",
+   "number": 133,
+   "title": "Infective Endocarditis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1079,
+   "pdfPageEnd": 1091,
+   "bookPageStart": 1036
+  },
+  {
+   "id": "134",
+   "number": 134,
+   "title": "Infections of the Skin, Muscles, and Soft Tissues",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1092,
+   "pdfPageEnd": 1097,
+   "bookPageStart": 1049
+  },
+  {
+   "id": "135",
+   "number": 135,
+   "title": "Infectious Arthritis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1098,
+   "pdfPageEnd": 1103,
+   "bookPageStart": 1055
+  },
+  {
+   "id": "136",
+   "number": 136,
+   "title": "Osteomyelitis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1104,
+   "pdfPageEnd": 1111,
+   "bookPageStart": 1061
+  },
+  {
+   "id": "137",
+   "number": 137,
+   "title": "Intraabdominal Infections and Abscesses",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1112,
+   "pdfPageEnd": 1118,
+   "bookPageStart": 1069
+  },
+  {
+   "id": "138",
+   "number": 138,
+   "title": "Acute Infectious Diarrheal Diseases and Bacterial Food Poisoning",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1119,
+   "pdfPageEnd": 1124,
+   "bookPageStart": 1076
+  },
+  {
+   "id": "139",
+   "number": 139,
+   "title": "Clostridioides difficile Infection, Including Pseudomembranous Colitis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1125,
+   "pdfPageEnd": 1128,
+   "bookPageStart": 1082
+  },
+  {
+   "id": "140",
+   "number": 140,
+   "title": "Urinary Tract Infections: Cystitis, Prostatitis, and Pyelonephritis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1129,
+   "pdfPageEnd": 1138,
+   "bookPageStart": 1086
+  },
+  {
+   "id": "141",
+   "number": 141,
+   "title": "Sexually Transmitted Infections: Overview and Clinical Approach",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1139,
+   "pdfPageEnd": 1153,
+   "bookPageStart": 1096
+  },
+  {
+   "id": "142",
+   "number": 142,
+   "title": "Encephalitis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1154,
+   "pdfPageEnd": 1160,
+   "bookPageStart": 1111
+  },
+  {
+   "id": "143",
+   "number": 143,
+   "title": "Acute Meningitis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1161,
+   "pdfPageEnd": 1170,
+   "bookPageStart": 1118
+  },
+  {
+   "id": "144",
+   "number": 144,
+   "title": "Chronic and Recurrent Meningitis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1171,
+   "pdfPageEnd": 1177,
+   "bookPageStart": 1128
+  },
+  {
+   "id": "145",
+   "number": 145,
+   "title": "Brain Abscess and Empyema",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1178,
+   "pdfPageEnd": 1184,
+   "bookPageStart": 1135
+  },
+  {
+   "id": "146",
+   "number": 146,
+   "title": "Infectious Complications of Bites",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 2: Clinical Syndromes: Community-Acquired Infections",
+   "pdfPageStart": 1185,
+   "pdfPageEnd": 1188,
+   "bookPageStart": 1142
+  },
+  {
+   "id": "147",
+   "number": 147,
+   "title": "Infections Acquired in Health Care Facilities",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 3: Clinical Syndromes: Health Care–Associated Infections",
+   "pdfPageStart": 1189,
+   "pdfPageEnd": 1196,
+   "bookPageStart": 1146
+  },
+  {
+   "id": "148",
+   "number": 148,
+   "title": "Infections in Transplant Recipients",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 3: Clinical Syndromes: Health Care–Associated Infections",
+   "pdfPageStart": 1197,
+   "pdfPageEnd": 1207,
+   "bookPageStart": 1154
+  },
+  {
+   "id": "149",
+   "number": 149,
+   "title": "Treatment and Prophylaxis of Bacterial Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 4: Therapy for Bacterial Diseases",
+   "pdfPageStart": 1208,
+   "pdfPageEnd": 1223,
+   "bookPageStart": 1165
+  },
+  {
+   "id": "150",
+   "number": 150,
+   "title": "Bacterial Resistance to Antimicrobial Agents",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 4: Therapy for Bacterial Diseases",
+   "pdfPageStart": 1224,
+   "pdfPageEnd": 1229,
+   "bookPageStart": 1181
+  },
+  {
+   "id": "151",
+   "number": 151,
+   "title": "Pneumococcal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1230,
+   "pdfPageEnd": 1237,
+   "bookPageStart": 1187
+  },
+  {
+   "id": "152",
+   "number": 152,
+   "title": "Staphylococcal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1238,
+   "pdfPageEnd": 1248,
+   "bookPageStart": 1195
+  },
+  {
+   "id": "153",
+   "number": 153,
+   "title": "Streptococcal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1249,
+   "pdfPageEnd": 1257,
+   "bookPageStart": 1206
+  },
+  {
+   "id": "154",
+   "number": 154,
+   "title": "Enterococcal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1258,
+   "pdfPageEnd": 1263,
+   "bookPageStart": 1215
+  },
+  {
+   "id": "155",
+   "number": 155,
+   "title": "Diphtheria and Other Corynebacterial Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1264,
+   "pdfPageEnd": 1269,
+   "bookPageStart": 1221
+  },
+  {
+   "id": "156",
+   "number": 156,
+   "title": "Listeria monocytogenes Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1270,
+   "pdfPageEnd": 1272,
+   "bookPageStart": 1227
+  },
+  {
+   "id": "157",
+   "number": 157,
+   "title": "Tetanus",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1273,
+   "pdfPageEnd": 1275,
+   "bookPageStart": 1230
+  },
+  {
+   "id": "158",
+   "number": 158,
+   "title": "Botulism",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1276,
+   "pdfPageEnd": 1280,
+   "bookPageStart": 1233
+  },
+  {
+   "id": "159",
+   "number": 159,
+   "title": "Gas Gangrene and Other Clostridial Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 5: Diseases Caused by Gram-Positive Bacteria",
+   "pdfPageStart": 1281,
+   "pdfPageEnd": 1286,
+   "bookPageStart": 1238
+  },
+  {
+   "id": "160",
+   "number": 160,
+   "title": "Meningococcal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1287,
+   "pdfPageEnd": 1295,
+   "bookPageStart": 1244
+  },
+  {
+   "id": "161",
+   "number": 161,
+   "title": "Gonococcal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1296,
+   "pdfPageEnd": 1302,
+   "bookPageStart": 1253
+  },
+  {
+   "id": "162",
+   "number": 162,
+   "title": "Haemophilus and Moraxella Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1303,
+   "pdfPageEnd": 1307,
+   "bookPageStart": 1260
+  },
+  {
+   "id": "163",
+   "number": 163,
+   "title": "Infections Due to the HACEK Group and Miscellaneous Gram-Negative Bacteria",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1308,
+   "pdfPageEnd": 1311,
+   "bookPageStart": 1265
+  },
+  {
+   "id": "164",
+   "number": 164,
+   "title": "Legionella Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1312,
+   "pdfPageEnd": 1318,
+   "bookPageStart": 1269
+  },
+  {
+   "id": "165",
+   "number": 165,
+   "title": "Pertussis and Other Bordetella Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1319,
+   "pdfPageEnd": 1323,
+   "bookPageStart": 1276
+  },
+  {
+   "id": "166",
+   "number": 166,
+   "title": "Diseases Caused by Gram-Negative Enteric Bacilli",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1324,
+   "pdfPageEnd": 1336,
+   "bookPageStart": 1281
+  },
+  {
+   "id": "167",
+   "number": 167,
+   "title": "Acinetobacter Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1337,
+   "pdfPageEnd": 1340,
+   "bookPageStart": 1294
+  },
+  {
+   "id": "168",
+   "number": 168,
+   "title": "Helicobacter pylori Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1341,
+   "pdfPageEnd": 1345,
+   "bookPageStart": 1298
+  },
+  {
+   "id": "169",
+   "number": 169,
+   "title": "Infections Due to Campylobacter and Related Organisms",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1346,
+   "pdfPageEnd": 1349,
+   "bookPageStart": 1303
+  },
+  {
+   "id": "170",
+   "number": 170,
+   "title": "Infections Due to Pseudomonas, Burkholderia, and Stenotrophomonas Species",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1350,
+   "pdfPageEnd": 1356,
+   "bookPageStart": 1307
+  },
+  {
+   "id": "171",
+   "number": 171,
+   "title": "Salmonellosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1357,
+   "pdfPageEnd": 1364,
+   "bookPageStart": 1314
+  },
+  {
+   "id": "172",
+   "number": 172,
+   "title": "Shigellosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1365,
+   "pdfPageEnd": 1367,
+   "bookPageStart": 1322
+  },
+  {
+   "id": "173",
+   "number": 173,
+   "title": "Cholera and Other Vibrioses",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1368,
+   "pdfPageEnd": 1373,
+   "bookPageStart": 1325
+  },
+  {
+   "id": "174",
+   "number": 174,
+   "title": "Brucellosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1374,
+   "pdfPageEnd": 1377,
+   "bookPageStart": 1331
+  },
+  {
+   "id": "175",
+   "number": 175,
+   "title": "Tularemia",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1378,
+   "pdfPageEnd": 1383,
+   "bookPageStart": 1335
+  },
+  {
+   "id": "176",
+   "number": 176,
+   "title": "Plague and Other Yersinia Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1384,
+   "pdfPageEnd": 1392,
+   "bookPageStart": 1341
+  },
+  {
+   "id": "177",
+   "number": 177,
+   "title": "Bartonella Infections, Including Cat-Scratch Disease",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1393,
+   "pdfPageEnd": 1398,
+   "bookPageStart": 1350
+  },
+  {
+   "id": "178",
+   "number": 178,
+   "title": "Donovanosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 6: Diseases Caused by Gram-Negative Bacteria",
+   "pdfPageStart": 1399,
+   "pdfPageEnd": 1400,
+   "bookPageStart": 1356
+  },
+  {
+   "id": "179",
+   "number": 179,
+   "title": "Nocardiosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 7: Miscellaneous Bacterial Infections",
+   "pdfPageStart": 1401,
+   "pdfPageEnd": 1405,
+   "bookPageStart": 1358
+  },
+  {
+   "id": "180",
+   "number": 180,
+   "title": "Actinomycosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 7: Miscellaneous Bacterial Infections",
+   "pdfPageStart": 1406,
+   "pdfPageEnd": 1409,
+   "bookPageStart": 1363
+  },
+  {
+   "id": "181",
+   "number": 181,
+   "title": "Whipple Disease",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 7: Miscellaneous Bacterial Infections",
+   "pdfPageStart": 1410,
+   "pdfPageEnd": 1413,
+   "bookPageStart": 1367
+  },
+  {
+   "id": "182",
+   "number": 182,
+   "title": "Infections Due to Mixed Anaerobic Organisms",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 7: Miscellaneous Bacterial Infections",
+   "pdfPageStart": 1414,
+   "pdfPageEnd": 1422,
+   "bookPageStart": 1371
+  },
+  {
+   "id": "183",
+   "number": 183,
+   "title": "Tuberculosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 8: Mycobacterial Diseases",
+   "pdfPageStart": 1423,
+   "pdfPageEnd": 1446,
+   "bookPageStart": 1380
+  },
+  {
+   "id": "184",
+   "number": 184,
+   "title": "Leprosy",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 8: Mycobacterial Diseases",
+   "pdfPageStart": 1447,
+   "pdfPageEnd": 1456,
+   "bookPageStart": 1404
+  },
+  {
+   "id": "185",
+   "number": 185,
+   "title": "Nontuberculous Mycobacterial Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 8: Mycobacterial Diseases",
+   "pdfPageStart": 1457,
+   "pdfPageEnd": 1460,
+   "bookPageStart": 1414
+  },
+  {
+   "id": "186",
+   "number": 186,
+   "title": "Antimycobacterial Agents",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 8: Mycobacterial Diseases",
+   "pdfPageStart": 1461,
+   "pdfPageEnd": 1470,
+   "bookPageStart": 1418
+  },
+  {
+   "id": "187",
+   "number": 187,
+   "title": "Syphilis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 9: Spirochetal Diseases",
+   "pdfPageStart": 1471,
+   "pdfPageEnd": 1478,
+   "bookPageStart": 1428
+  },
+  {
+   "id": "188",
+   "number": 188,
+   "title": "Endemic Treponematoses",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 9: Spirochetal Diseases",
+   "pdfPageStart": 1479,
+   "pdfPageEnd": 1481,
+   "bookPageStart": 1436
+  },
+  {
+   "id": "189",
+   "number": 189,
+   "title": "Leptospirosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 9: Spirochetal Diseases",
+   "pdfPageStart": 1482,
+   "pdfPageEnd": 1486,
+   "bookPageStart": 1439
+  },
+  {
+   "id": "190",
+   "number": 190,
+   "title": "Relapsing Fever",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 9: Spirochetal Diseases",
+   "pdfPageStart": 1487,
+   "pdfPageEnd": 1490,
+   "bookPageStart": 1444
+  },
+  {
+   "id": "191",
+   "number": 191,
+   "title": "Lyme Borreliosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 9: Spirochetal Diseases",
+   "pdfPageStart": 1491,
+   "pdfPageEnd": 1496,
+   "bookPageStart": 1448
+  },
+  {
+   "id": "192",
+   "number": 192,
+   "title": "Rickettsial Diseases",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 10: Diseases Caused by Rickettsiae, Mycoplasmas, and Chlamydiae",
+   "pdfPageStart": 1497,
+   "pdfPageEnd": 1506,
+   "bookPageStart": 1454
+  },
+  {
+   "id": "193",
+   "number": 193,
+   "title": "Infections Due to Mycoplasmas",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 10: Diseases Caused by Rickettsiae, Mycoplasmas, and Chlamydiae",
+   "pdfPageStart": 1507,
+   "pdfPageEnd": 1509,
+   "bookPageStart": 1464
+  },
+  {
+   "id": "194",
+   "number": 194,
+   "title": "Chlamydial Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 10: Diseases Caused by Rickettsiae, Mycoplasmas, and Chlamydiae",
+   "pdfPageStart": 1510,
+   "pdfPageEnd": 1519,
+   "bookPageStart": 1467
+  },
+  {
+   "id": "195",
+   "number": 195,
+   "title": "Principles of Medical Virology",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 11: Viral Diseases: General Considerations",
+   "pdfPageStart": 1520,
+   "pdfPageEnd": 1526,
+   "bookPageStart": 1477
+  },
+  {
+   "id": "196",
+   "number": 196,
+   "title": "Antiviral Chemotherapy, Excluding Antiretroviral Drugs",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 11: Viral Diseases: General Considerations",
+   "pdfPageStart": 1527,
+   "pdfPageEnd": 1537,
+   "bookPageStart": 1484
+  },
+  {
+   "id": "197",
+   "number": 197,
+   "title": "Herpes Simplex Virus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1538,
+   "pdfPageEnd": 1546,
+   "bookPageStart": 1495
+  },
+  {
+   "id": "198",
+   "number": 198,
+   "title": "Varicella-Zoster Virus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1547,
+   "pdfPageEnd": 1550,
+   "bookPageStart": 1504
+  },
+  {
+   "id": "199",
+   "number": 199,
+   "title": "Epstein-Barr Virus Infections, Including Infectious Mononucleosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1551,
+   "pdfPageEnd": 1554,
+   "bookPageStart": 1508
+  },
+  {
+   "id": "200",
+   "number": 200,
+   "title": "Cytomegalovirus and Human Herpesvirus Types 6, 7, and 8",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1555,
+   "pdfPageEnd": 1559,
+   "bookPageStart": 1512
+  },
+  {
+   "id": "201",
+   "number": 201,
+   "title": "Monkeypox, Molluscum Contagiosum, and Other Poxvirus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1560,
+   "pdfPageEnd": 1564,
+   "bookPageStart": 1517
+  },
+  {
+   "id": "202",
+   "number": 202,
+   "title": "Parvovirus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1565,
+   "pdfPageEnd": 1567,
+   "bookPageStart": 1522
+  },
+  {
+   "id": "203",
+   "number": 203,
+   "title": "Human Papillomavirus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 12: Infections Due to DNA Viruses",
+   "pdfPageStart": 1568,
+   "pdfPageEnd": 1573,
+   "bookPageStart": 1525
+  },
+  {
+   "id": "204",
+   "number": 204,
+   "title": "Common Viral Respiratory Infections, Other Than COVID-19",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 13: Infections Due to DNA and RNA Respiratory Viruses",
+   "pdfPageStart": 1574,
+   "pdfPageEnd": 1581,
+   "bookPageStart": 1531
+  },
+  {
+   "id": "205",
+   "number": 205,
+   "title": "SARS-CoV-2 and COVID-19",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 13: Infections Due to DNA and RNA Respiratory Viruses",
+   "pdfPageStart": 1582,
+   "pdfPageEnd": 1586,
+   "bookPageStart": 1539
+  },
+  {
+   "id": "206",
+   "number": 206,
+   "title": "Influenza",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 13: Infections Due to DNA and RNA Respiratory Viruses",
+   "pdfPageStart": 1587,
+   "pdfPageEnd": 1592,
+   "bookPageStart": 1544
+  },
+  {
+   "id": "207",
+   "number": 207,
+   "title": "The Human Retroviruses",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 14: Infections Due to Human Immunodeficiency Virus and Other Human Retroviruses",
+   "pdfPageStart": 1593,
+   "pdfPageEnd": 1598,
+   "bookPageStart": 1550
+  },
+  {
+   "id": "208",
+   "number": 208,
+   "title": "Human Immunodeficiency Virus Disease: AIDS and Related Disorders",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 14: Infections Due to Human Immunodeficiency Virus and Other Human Retroviruses",
+   "pdfPageStart": 1599,
+   "pdfPageEnd": 1669,
+   "bookPageStart": 1556
+  },
+  {
+   "id": "209",
+   "number": 209,
+   "title": "Viral Gastroenteritis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1670,
+   "pdfPageEnd": 1674,
+   "bookPageStart": 1627
+  },
+  {
+   "id": "210",
+   "number": 210,
+   "title": "Enterovirus, Parechovirus, and Reovirus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1675,
+   "pdfPageEnd": 1680,
+   "bookPageStart": 1632
+  },
+  {
+   "id": "211",
+   "number": 211,
+   "title": "Measles (Rubeola)",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1681,
+   "pdfPageEnd": 1685,
+   "bookPageStart": 1638
+  },
+  {
+   "id": "212",
+   "number": 212,
+   "title": "Rubella (German Measles)",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1686,
+   "pdfPageEnd": 1688,
+   "bookPageStart": 1643
+  },
+  {
+   "id": "213",
+   "number": 213,
+   "title": "Mumps",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1689,
+   "pdfPageEnd": 1692,
+   "bookPageStart": 1646
+  },
+  {
+   "id": "214",
+   "number": 214,
+   "title": "Rabies and Other Rhabdovirus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1693,
+   "pdfPageEnd": 1697,
+   "bookPageStart": 1650
+  },
+  {
+   "id": "215",
+   "number": 215,
+   "title": "Arthropod-Borne and Rodent-Borne Virus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1698,
+   "pdfPageEnd": 1721,
+   "bookPageStart": 1655
+  },
+  {
+   "id": "216",
+   "number": 216,
+   "title": "The Filovirids: Orthoebolavirus and Orthomarburgvirus Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 15: Infections Due to RNA Viruses",
+   "pdfPageStart": 1722,
+   "pdfPageEnd": 1729,
+   "bookPageStart": 1679
+  },
+  {
+   "id": "217",
+   "number": 217,
+   "title": "Pathogenesis, Diagnosis, and Treatment of Fungal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1730,
+   "pdfPageEnd": 1734,
+   "bookPageStart": 1687
+  },
+  {
+   "id": "218",
+   "number": 218,
+   "title": "Histoplasmosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1735,
+   "pdfPageEnd": 1738,
+   "bookPageStart": 1692
+  },
+  {
+   "id": "219",
+   "number": 219,
+   "title": "Coccidioidomycosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1739,
+   "pdfPageEnd": 1741,
+   "bookPageStart": 1696
+  },
+  {
+   "id": "220",
+   "number": 220,
+   "title": "Blastomycosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1742,
+   "pdfPageEnd": 1745,
+   "bookPageStart": 1699
+  },
+  {
+   "id": "221",
+   "number": 221,
+   "title": "Cryptococcosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1746,
+   "pdfPageEnd": 1748,
+   "bookPageStart": 1703
+  },
+  {
+   "id": "222",
+   "number": 222,
+   "title": "Candidiasis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1749,
+   "pdfPageEnd": 1755,
+   "bookPageStart": 1706
+  },
+  {
+   "id": "223",
+   "number": 223,
+   "title": "Aspergillosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1756,
+   "pdfPageEnd": 1759,
+   "bookPageStart": 1713
+  },
+  {
+   "id": "224",
+   "number": 224,
+   "title": "Mucormycosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1760,
+   "pdfPageEnd": 1764,
+   "bookPageStart": 1717
+  },
+  {
+   "id": "225",
+   "number": 225,
+   "title": "Superficial Fungal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1765,
+   "pdfPageEnd": 1767,
+   "bookPageStart": 1722
+  },
+  {
+   "id": "226",
+   "number": 226,
+   "title": "Uncommon Disseminated Fungal Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1768,
+   "pdfPageEnd": 1772,
+   "bookPageStart": 1725
+  },
+  {
+   "id": "227",
+   "number": 227,
+   "title": "Pneumocystis Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 16: Fungal Infections",
+   "pdfPageStart": 1773,
+   "pdfPageEnd": 1777,
+   "bookPageStart": 1730
+  },
+  {
+   "id": "228",
+   "number": 228,
+   "title": "Introduction to Parasitic Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 17: Protozoal and Helminthic Infections: General Considerations",
+   "pdfPageStart": 1778,
+   "pdfPageEnd": 1782,
+   "bookPageStart": 1735
+  },
+  {
+   "id": "229",
+   "number": 229,
+   "title": "Agents Used to Treat Parasitic Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 17: Protozoal and Helminthic Infections: General Considerations",
+   "pdfPageStart": 1783,
+   "pdfPageEnd": 1795,
+   "bookPageStart": 1740
+  },
+  {
+   "id": "230",
+   "number": 230,
+   "title": "Amebiasis and Infection with Free-Living Amebae",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1796,
+   "pdfPageEnd": 1802,
+   "bookPageStart": 1753
+  },
+  {
+   "id": "231",
+   "number": 231,
+   "title": "Malaria",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1803,
+   "pdfPageEnd": 1817,
+   "bookPageStart": 1760
+  },
+  {
+   "id": "232",
+   "number": 232,
+   "title": "Babesiosis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1818,
+   "pdfPageEnd": 1823,
+   "bookPageStart": 1775
+  },
+  {
+   "id": "233",
+   "number": 233,
+   "title": "Leishmaniasis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1824,
+   "pdfPageEnd": 1830,
+   "bookPageStart": 1781
+  },
+  {
+   "id": "234",
+   "number": 234,
+   "title": "Chagas Disease and African Trypanosomiasis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1831,
+   "pdfPageEnd": 1839,
+   "bookPageStart": 1788
+  },
+  {
+   "id": "235",
+   "number": 235,
+   "title": "Toxoplasma Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1840,
+   "pdfPageEnd": 1846,
+   "bookPageStart": 1797
+  },
+  {
+   "id": "236",
+   "number": 236,
+   "title": "Protozoal Intestinal Infections and Trichomoniasis",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 18: Protozoal Infections",
+   "pdfPageStart": 1847,
+   "pdfPageEnd": 1851,
+   "bookPageStart": 1804
+  },
+  {
+   "id": "237",
+   "number": 237,
+   "title": "Introduction to Helminthic Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 19: Helminthic Infections",
+   "pdfPageStart": 1852,
+   "pdfPageEnd": 1852,
+   "bookPageStart": 1809
+  },
+  {
+   "id": "238",
+   "number": 238,
+   "title": "Trichinellosis and Other Tissue Nematode Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 19: Helminthic Infections",
+   "pdfPageStart": 1853,
+   "pdfPageEnd": 1856,
+   "bookPageStart": 1810
+  },
+  {
+   "id": "239",
+   "number": 239,
+   "title": "Intestinal Nematode Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 19: Helminthic Infections",
+   "pdfPageStart": 1857,
+   "pdfPageEnd": 1861,
+   "bookPageStart": 1814
+  },
+  {
+   "id": "240",
+   "number": 240,
+   "title": "Filarial and Related Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 19: Helminthic Infections",
+   "pdfPageStart": 1862,
+   "pdfPageEnd": 1867,
+   "bookPageStart": 1819
+  },
+  {
+   "id": "241",
+   "number": 241,
+   "title": "Schistosomiasis and Other Trematode Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 19: Helminthic Infections",
+   "pdfPageStart": 1868,
+   "pdfPageEnd": 1874,
+   "bookPageStart": 1825
+  },
+  {
+   "id": "242",
+   "number": 242,
+   "title": "Cestode Infections",
+   "part": "Part 5: Infectious Diseases",
+   "section": "Section 19: Helminthic Infections",
+   "pdfPageStart": 1875,
+   "pdfPageEnd": 1883,
+   "bookPageStart": 1832
+  },
+  {
+   "id": "243",
+   "number": 243,
+   "title": "Approach to the Patient with Possible Cardiovascular Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 1: Introduction to Cardiovascular Disorders",
+   "pdfPageStart": 1884,
+   "pdfPageEnd": 1885,
+   "bookPageStart": 1841
+  },
+  {
+   "id": "244",
+   "number": 244,
+   "title": "Basic Biology of the Cardiovascular System",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 1: Introduction to Cardiovascular Disorders",
+   "pdfPageStart": 1886,
+   "pdfPageEnd": 1896,
+   "bookPageStart": 1843
+  },
+  {
+   "id": "245",
+   "number": 245,
+   "title": "Epidemiology of Cardiovascular Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 1: Introduction to Cardiovascular Disorders",
+   "pdfPageStart": 1897,
+   "pdfPageEnd": 1901,
+   "bookPageStart": 1854
+  },
+  {
+   "id": "246",
+   "number": 246,
+   "title": "Physical Examination of the Cardiovascular System",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 2: Diagnosis of Cardiovascular Disorders",
+   "pdfPageStart": 1902,
+   "pdfPageEnd": 1910,
+   "bookPageStart": 1859
+  },
+  {
+   "id": "247",
+   "number": 247,
+   "title": "Electrocardiography",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 2: Diagnosis of Cardiovascular Disorders",
+   "pdfPageStart": 1911,
+   "pdfPageEnd": 1918,
+   "bookPageStart": 1868
+  },
+  {
+   "id": "248",
+   "number": 248,
+   "title": "Noninvasive Cardiac Imaging: Echocardiography, Nuclear Cardiology, and Magnetic Resonance/ Computed Tomography Imaging",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 2: Diagnosis of Cardiovascular Disorders",
+   "pdfPageStart": 1919,
+   "pdfPageEnd": 1945,
+   "bookPageStart": 1876
+  },
+  {
+   "id": "249",
+   "number": 249,
+   "title": "Diagnostic Cardiac Catheterization and Coronary Angiography",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 2: Diagnosis of Cardiovascular Disorders",
+   "pdfPageStart": 1946,
+   "pdfPageEnd": 1952,
+   "bookPageStart": 1903
+  },
+  {
+   "id": "250",
+   "number": 250,
+   "title": "Principles of Clinical Cardiac Electrophysiology",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1953,
+   "pdfPageEnd": 1959,
+   "bookPageStart": 1910
+  },
+  {
+   "id": "251",
+   "number": 251,
+   "title": "The Bradyarrhythmias: Disorders of the Sinoatrial Node",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1960,
+   "pdfPageEnd": 1966,
+   "bookPageStart": 1917
+  },
+  {
+   "id": "252",
+   "number": 252,
+   "title": "The Bradyarrhythmias: Disorders of the Atrioventricular Node",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1967,
+   "pdfPageEnd": 1974,
+   "bookPageStart": 1924
+  },
+  {
+   "id": "253",
+   "number": 253,
+   "title": "Approach to Supraventricular Arrhythmias",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1975,
+   "pdfPageEnd": 1977,
+   "bookPageStart": 1932
+  },
+  {
+   "id": "254",
+   "number": 254,
+   "title": "Physiologic and Nonphysiologic Sinus Rhythm",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1978,
+   "pdfPageEnd": 1979,
+   "bookPageStart": 1935
+  },
+  {
+   "id": "255",
+   "number": 255,
+   "title": "Focal Atrial Tachycardia",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1980,
+   "pdfPageEnd": 1980,
+   "bookPageStart": 1937
+  },
+  {
+   "id": "256",
+   "number": 256,
+   "title": "Paroxysmal Supraventricular Tachycardias",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1981,
+   "pdfPageEnd": 1985,
+   "bookPageStart": 1938
+  },
+  {
+   "id": "257",
+   "number": 257,
+   "title": "Common Atrial Flutter and Macroreentrant and Multifocal Atrial Tachycardias",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1986,
+   "pdfPageEnd": 1989,
+   "bookPageStart": 1943
+  },
+  {
+   "id": "258",
+   "number": 258,
+   "title": "Atrial Fibrillation",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1990,
+   "pdfPageEnd": 1996,
+   "bookPageStart": 1947
+  },
+  {
+   "id": "259",
+   "number": 259,
+   "title": "Approach to Ventricular Arrhythmias",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 1997,
+   "pdfPageEnd": 2002,
+   "bookPageStart": 1954
+  },
+  {
+   "id": "260",
+   "number": 260,
+   "title": "Premature Ventricular Contractions, Nonsustained Ventricular Tachycardia, and Accelerated Idioventricular Rhythm",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 2003,
+   "pdfPageEnd": 2005,
+   "bookPageStart": 1960
+  },
+  {
+   "id": "261",
+   "number": 261,
+   "title": "Sustained Ventricular Tachycardia",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 2006,
+   "pdfPageEnd": 2010,
+   "bookPageStart": 1963
+  },
+  {
+   "id": "262",
+   "number": 262,
+   "title": "Polymorphic Ventricular Tachycardia and Ventricular Fibrillation",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 2011,
+   "pdfPageEnd": 2014,
+   "bookPageStart": 1968
+  },
+  {
+   "id": "263",
+   "number": 263,
+   "title": "Electrical Storm and Incessant Ventricular Tachycardia",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 3: Disorders of Rhythm",
+   "pdfPageStart": 2015,
+   "pdfPageEnd": 2017,
+   "bookPageStart": 1972
+  },
+  {
+   "id": "264",
+   "number": 264,
+   "title": "Heart Failure: Pathophysiology and Diagnosis",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2018,
+   "pdfPageEnd": 2029,
+   "bookPageStart": 1975
+  },
+  {
+   "id": "265",
+   "number": 265,
+   "title": "Heart Failure: Management",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2030,
+   "pdfPageEnd": 2043,
+   "bookPageStart": 1987
+  },
+  {
+   "id": "266",
+   "number": 266,
+   "title": "Classification of Cardiomyopathy",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2044,
+   "pdfPageEnd": 2045,
+   "bookPageStart": 2001
+  },
+  {
+   "id": "267",
+   "number": 267,
+   "title": "Genetic Cardiomyopathies",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2046,
+   "pdfPageEnd": 2053,
+   "bookPageStart": 2003
+  },
+  {
+   "id": "268",
+   "number": 268,
+   "title": "Acute and Chronic Myocarditis",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2054,
+   "pdfPageEnd": 2057,
+   "bookPageStart": 2011
+  },
+  {
+   "id": "269",
+   "number": 269,
+   "title": "Dilated Cardiomyopathies",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2058,
+   "pdfPageEnd": 2062,
+   "bookPageStart": 2015
+  },
+  {
+   "id": "270",
+   "number": 270,
+   "title": "Amyloidosis and Other Restrictive Cardiomyopathies",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2063,
+   "pdfPageEnd": 2070,
+   "bookPageStart": 2020
+  },
+  {
+   "id": "271",
+   "number": 271,
+   "title": "Cardiac Transplantation and Prolonged Assisted Circulation",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2071,
+   "pdfPageEnd": 2075,
+   "bookPageStart": 2028
+  },
+  {
+   "id": "272",
+   "number": 272,
+   "title": "Aortic Stenosis",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2076,
+   "pdfPageEnd": 2085,
+   "bookPageStart": 2033
+  },
+  {
+   "id": "273",
+   "number": 273,
+   "title": "Aortic Regurgitation",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2086,
+   "pdfPageEnd": 2090,
+   "bookPageStart": 2043
+  },
+  {
+   "id": "274",
+   "number": 274,
+   "title": "Mitral Stenosis",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2091,
+   "pdfPageEnd": 2094,
+   "bookPageStart": 2048
+  },
+  {
+   "id": "275",
+   "number": 275,
+   "title": "Mitral Regurgitation",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2095,
+   "pdfPageEnd": 2099,
+   "bookPageStart": 2052
+  },
+  {
+   "id": "276",
+   "number": 276,
+   "title": "Mitral Valve Prolapse",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2100,
+   "pdfPageEnd": 2101,
+   "bookPageStart": 2057
+  },
+  {
+   "id": "277",
+   "number": 277,
+   "title": "Tricuspid Valve Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2102,
+   "pdfPageEnd": 2105,
+   "bookPageStart": 2059
+  },
+  {
+   "id": "278",
+   "number": 278,
+   "title": "Pulmonic Valve Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2106,
+   "pdfPageEnd": 2107,
+   "bookPageStart": 2063
+  },
+  {
+   "id": "279",
+   "number": 279,
+   "title": "Multiple and Mixed Valvular Heart Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2108,
+   "pdfPageEnd": 2109,
+   "bookPageStart": 2065
+  },
+  {
+   "id": "280",
+   "number": 280,
+   "title": "Congenital Heart Disease in the Adult",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2110,
+   "pdfPageEnd": 2120,
+   "bookPageStart": 2067
+  },
+  {
+   "id": "281",
+   "number": 281,
+   "title": "Pericardial Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2121,
+   "pdfPageEnd": 2126,
+   "bookPageStart": 2078
+  },
+  {
+   "id": "282",
+   "number": 282,
+   "title": "Atrial Myxoma and Other Cardiac Tumors",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2127,
+   "pdfPageEnd": 2129,
+   "bookPageStart": 2084
+  },
+  {
+   "id": "283",
+   "number": 283,
+   "title": "Cardiac Trauma",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 4: Disorders of the Heart, Muscles, Valves, and Pericardium",
+   "pdfPageStart": 2130,
+   "pdfPageEnd": 2132,
+   "bookPageStart": 2087
+  },
+  {
+   "id": "284",
+   "number": 284,
+   "title": "Ischemic Heart Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2133,
+   "pdfPageEnd": 2148,
+   "bookPageStart": 2090
+  },
+  {
+   "id": "285",
+   "number": 285,
+   "title": "Non-ST-Segment Elevation Acute Coronary Syndrome (Non-ST-Segment Elevation Myocardial Infarction and Unstable Angina)",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2149,
+   "pdfPageEnd": 2155,
+   "bookPageStart": 2106
+  },
+  {
+   "id": "286",
+   "number": 286,
+   "title": "ST-Segment Elevation Myocardial Infarction",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2156,
+   "pdfPageEnd": 2168,
+   "bookPageStart": 2113
+  },
+  {
+   "id": "287",
+   "number": 287,
+   "title": "Percutaneous Coronary Interventions and Other Interventional Procedures",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2169,
+   "pdfPageEnd": 2175,
+   "bookPageStart": 2126
+  },
+  {
+   "id": "288",
+   "number": 288,
+   "title": "Hypertension",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2176,
+   "pdfPageEnd": 2192,
+   "bookPageStart": 2133
+  },
+  {
+   "id": "289",
+   "number": 289,
+   "title": "Renovascular Disease",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2193,
+   "pdfPageEnd": 2196,
+   "bookPageStart": 2150
+  },
+  {
+   "id": "290",
+   "number": 290,
+   "title": "Deep-Venous Thrombosis and Pulmonary Thromboembolism",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2197,
+   "pdfPageEnd": 2207,
+   "bookPageStart": 2154
+  },
+  {
+   "id": "291",
+   "number": 291,
+   "title": "Diseases of the Aorta",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2208,
+   "pdfPageEnd": 2214,
+   "bookPageStart": 2165
+  },
+  {
+   "id": "292",
+   "number": 292,
+   "title": "Arterial Diseases of the Extremities",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2215,
+   "pdfPageEnd": 2221,
+   "bookPageStart": 2172
+  },
+  {
+   "id": "293",
+   "number": 293,
+   "title": "Chronic Venous Disease and Lymphedema",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2222,
+   "pdfPageEnd": 2227,
+   "bookPageStart": 2179
+  },
+  {
+   "id": "294",
+   "number": 294,
+   "title": "Pulmonary Hypertension",
+   "part": "Part 6: Disorders of the Cardiovascular System",
+   "section": "Section 5: Coronary and Peripheral Vascular Disease",
+   "pdfPageStart": 2228,
+   "pdfPageEnd": 2241,
+   "bookPageStart": 2185
+  },
+  {
+   "id": "295",
+   "number": 295,
+   "title": "Approach to the Patient with Disease of the Respiratory System",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 1: Diagnosis of Respiratory Disorders",
+   "pdfPageStart": 2242,
+   "pdfPageEnd": 2243,
+   "bookPageStart": 2199
+  },
+  {
+   "id": "296",
+   "number": 296,
+   "title": "Disturbances of Respiratory Function",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 1: Diagnosis of Respiratory Disorders",
+   "pdfPageStart": 2244,
+   "pdfPageEnd": 2249,
+   "bookPageStart": 2201
+  },
+  {
+   "id": "297",
+   "number": 297,
+   "title": "Diagnostic Procedures in Respiratory Disease",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 1: Diagnosis of Respiratory Disorders",
+   "pdfPageStart": 2250,
+   "pdfPageEnd": 2257,
+   "bookPageStart": 2207
+  },
+  {
+   "id": "298",
+   "number": 298,
+   "title": "Asthma",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2258,
+   "pdfPageEnd": 2270,
+   "bookPageStart": 2215
+  },
+  {
+   "id": "299",
+   "number": 299,
+   "title": "Hypersensitivity Pneumonitis and Pulmonary Infiltrates with Eosinophilia",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2271,
+   "pdfPageEnd": 2276,
+   "bookPageStart": 2228
+  },
+  {
+   "id": "300",
+   "number": 300,
+   "title": "Occupational and Environmental Lung Disease",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2277,
+   "pdfPageEnd": 2284,
+   "bookPageStart": 2234
+  },
+  {
+   "id": "301",
+   "number": 301,
+   "title": "Bronchiectasis",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2285,
+   "pdfPageEnd": 2287,
+   "bookPageStart": 2242
+  },
+  {
+   "id": "302",
+   "number": 302,
+   "title": "Cystic Fibrosis",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2288,
+   "pdfPageEnd": 2291,
+   "bookPageStart": 2245
+  },
+  {
+   "id": "303",
+   "number": 303,
+   "title": "Chronic Obstructive Pulmonary Disease",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2292,
+   "pdfPageEnd": 2301,
+   "bookPageStart": 2249
+  },
+  {
+   "id": "304",
+   "number": 304,
+   "title": "Interstitial Lung Disease",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2302,
+   "pdfPageEnd": 2309,
+   "bookPageStart": 2259
+  },
+  {
+   "id": "305",
+   "number": 305,
+   "title": "Disorders of the Pleura",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2310,
+   "pdfPageEnd": 2313,
+   "bookPageStart": 2267
+  },
+  {
+   "id": "306",
+   "number": 306,
+   "title": "Disorders of the Mediastinum",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2314,
+   "pdfPageEnd": 2315,
+   "bookPageStart": 2271
+  },
+  {
+   "id": "307",
+   "number": 307,
+   "title": "Disorders of Ventilation",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2316,
+   "pdfPageEnd": 2319,
+   "bookPageStart": 2273
+  },
+  {
+   "id": "308",
+   "number": 308,
+   "title": "Sleep Apnea",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2320,
+   "pdfPageEnd": 2325,
+   "bookPageStart": 2277
+  },
+  {
+   "id": "309",
+   "number": 309,
+   "title": "Lung Transplantation",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2326,
+   "pdfPageEnd": 2329,
+   "bookPageStart": 2283
+  },
+  {
+   "id": "310",
+   "number": 310,
+   "title": "Interventional Pulmonary Medicine",
+   "part": "Part 7: Disorders of the Respiratory System",
+   "section": "Section 2: Diseases of the Respiratory System",
+   "pdfPageStart": 2330,
+   "pdfPageEnd": 2333,
+   "bookPageStart": 2287
+  },
+  {
+   "id": "311",
+   "number": 311,
+   "title": "Approach to the Patient with Critical Illness",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 1: Respiratory Critical Care",
+   "pdfPageStart": 2334,
+   "pdfPageEnd": 2341,
+   "bookPageStart": 2291
+  },
+  {
+   "id": "312",
+   "number": 312,
+   "title": "Acute Respiratory Distress Syndrome",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 1: Respiratory Critical Care",
+   "pdfPageStart": 2342,
+   "pdfPageEnd": 2346,
+   "bookPageStart": 2299
+  },
+  {
+   "id": "313",
+   "number": 313,
+   "title": "Mechanical Ventilatory Support",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 1: Respiratory Critical Care",
+   "pdfPageStart": 2347,
+   "pdfPageEnd": 2351,
+   "bookPageStart": 2304
+  },
+  {
+   "id": "314",
+   "number": 314,
+   "title": "Approach to the Patient with Shock",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 2: Shock and Cardiac Arrest",
+   "pdfPageStart": 2352,
+   "pdfPageEnd": 2358,
+   "bookPageStart": 2309
+  },
+  {
+   "id": "315",
+   "number": 315,
+   "title": "Sepsis and Septic Shock",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 2: Shock and Cardiac Arrest",
+   "pdfPageStart": 2359,
+   "pdfPageEnd": 2366,
+   "bookPageStart": 2316
+  },
+  {
+   "id": "316",
+   "number": 316,
+   "title": "Cardiogenic Shock and Pulmonary Edema",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 2: Shock and Cardiac Arrest",
+   "pdfPageStart": 2367,
+   "pdfPageEnd": 2374,
+   "bookPageStart": 2324
+  },
+  {
+   "id": "317",
+   "number": 317,
+   "title": "Cardiovascular Collapse, Cardiac Arrest, and Sudden Cardiac Death",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 2: Shock and Cardiac Arrest",
+   "pdfPageStart": 2375,
+   "pdfPageEnd": 2384,
+   "bookPageStart": 2332
+  },
+  {
+   "id": "318",
+   "number": 318,
+   "title": "Nervous System Disorders in Critical Care",
+   "part": "Part 8: Critical Care Medicine",
+   "section": "Section 3: Neurologic Critical Care",
+   "pdfPageStart": 2385,
+   "pdfPageEnd": 2395,
+   "bookPageStart": 2342
+  },
+  {
+   "id": "319",
+   "number": 319,
+   "title": "Approach to the Patient with Renal Disease or Urinary Tract Disease",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2396,
+   "pdfPageEnd": 2405,
+   "bookPageStart": 2353
+  },
+  {
+   "id": "320",
+   "number": 320,
+   "title": "Cell Biology and Physiology of the Kidney",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2406,
+   "pdfPageEnd": 2414,
+   "bookPageStart": 2363
+  },
+  {
+   "id": "321",
+   "number": 321,
+   "title": "Acute Kidney Injury",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2415,
+   "pdfPageEnd": 2427,
+   "bookPageStart": 2372
+  },
+  {
+   "id": "322",
+   "number": 322,
+   "title": "Chronic Kidney Disease",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2428,
+   "pdfPageEnd": 2440,
+   "bookPageStart": 2385
+  },
+  {
+   "id": "323",
+   "number": 323,
+   "title": "Dialysis in the Treatment of Kidney Failure",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2441,
+   "pdfPageEnd": 2444,
+   "bookPageStart": 2398
+  },
+  {
+   "id": "324",
+   "number": 324,
+   "title": "Interventional Nephrology",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2445,
+   "pdfPageEnd": 2447,
+   "bookPageStart": 2402
+  },
+  {
+   "id": "325",
+   "number": 325,
+   "title": "Kidney Transplantation",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2448,
+   "pdfPageEnd": 2453,
+   "bookPageStart": 2405
+  },
+  {
+   "id": "326",
+   "number": 326,
+   "title": "Glomerular Diseases",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2454,
+   "pdfPageEnd": 2472,
+   "bookPageStart": 2411
+  },
+  {
+   "id": "327",
+   "number": 327,
+   "title": "Polycystic Kidney Disease and Other Inherited Disorders of Tubule Growth and Development",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2473,
+   "pdfPageEnd": 2479,
+   "bookPageStart": 2430
+  },
+  {
+   "id": "328",
+   "number": 328,
+   "title": "Tubulointerstitial Diseases of the Kidney",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2480,
+   "pdfPageEnd": 2486,
+   "bookPageStart": 2437
+  },
+  {
+   "id": "329",
+   "number": 329,
+   "title": "Thrombotic Renovascular Disorders",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2487,
+   "pdfPageEnd": 2490,
+   "bookPageStart": 2444
+  },
+  {
+   "id": "330",
+   "number": 330,
+   "title": "Nephrolithiasis",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2491,
+   "pdfPageEnd": 2495,
+   "bookPageStart": 2448
+  },
+  {
+   "id": "331",
+   "number": 331,
+   "title": "Urinary Tract Obstruction",
+   "part": "Part 9: Disorders of the Kidney and Urinary Tract",
+   "section": null,
+   "pdfPageStart": 2496,
+   "pdfPageEnd": 2501,
+   "bookPageStart": 2453
+  },
+  {
+   "id": "332",
+   "number": 332,
+   "title": "Approach to the Patient with Gastrointestinal Disease",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2502,
+   "pdfPageEnd": 2506,
+   "bookPageStart": 2459
+  },
+  {
+   "id": "333",
+   "number": 333,
+   "title": "Gastrointestinal Endoscopy",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2507,
+   "pdfPageEnd": 2545,
+   "bookPageStart": 2464
+  },
+  {
+   "id": "334",
+   "number": 334,
+   "title": "Diseases of the Esophagus",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2546,
+   "pdfPageEnd": 2556,
+   "bookPageStart": 2503
+  },
+  {
+   "id": "335",
+   "number": 335,
+   "title": "Peptic Ulcer Disease and Related Disorders",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2557,
+   "pdfPageEnd": 2582,
+   "bookPageStart": 2514
+  },
+  {
+   "id": "336",
+   "number": 336,
+   "title": "Disorders of Absorption",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2583,
+   "pdfPageEnd": 2593,
+   "bookPageStart": 2540
+  },
+  {
+   "id": "337",
+   "number": 337,
+   "title": "Inflammatory Bowel Disease",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2594,
+   "pdfPageEnd": 2613,
+   "bookPageStart": 2551
+  },
+  {
+   "id": "338",
+   "number": 338,
+   "title": "Irritable Bowel Syndrome",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2614,
+   "pdfPageEnd": 2620,
+   "bookPageStart": 2571
+  },
+  {
+   "id": "339",
+   "number": 339,
+   "title": "Diverticular Disease and Common Anorectal Disorders",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2621,
+   "pdfPageEnd": 2628,
+   "bookPageStart": 2578
+  },
+  {
+   "id": "340",
+   "number": 340,
+   "title": "Mesenteric Vascular Insufficiency",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2629,
+   "pdfPageEnd": 2631,
+   "bookPageStart": 2586
+  },
+  {
+   "id": "341",
+   "number": 341,
+   "title": "Acute Intestinal Obstruction",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2632,
+   "pdfPageEnd": 2636,
+   "bookPageStart": 2589
+  },
+  {
+   "id": "342",
+   "number": 342,
+   "title": "Acute Appendicitis and Peritonitis",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 1: Disorders of the Alimentary Tract",
+   "pdfPageStart": 2637,
+   "pdfPageEnd": 2640,
+   "bookPageStart": 2594
+  },
+  {
+   "id": "343",
+   "number": 343,
+   "title": "Nutrient Requirements and Dietary Assessment",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 2: Nutrition",
+   "pdfPageStart": 2641,
+   "pdfPageEnd": 2647,
+   "bookPageStart": 2598
+  },
+  {
+   "id": "344",
+   "number": 344,
+   "title": "Vitamin and Trace Mineral Deficiency and Excess",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 2: Nutrition",
+   "pdfPageStart": 2648,
+   "pdfPageEnd": 2657,
+   "bookPageStart": 2605
+  },
+  {
+   "id": "345",
+   "number": 345,
+   "title": "Malnutrition and Nutritional Assessment",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 2: Nutrition",
+   "pdfPageStart": 2658,
+   "pdfPageEnd": 2661,
+   "bookPageStart": 2615
+  },
+  {
+   "id": "346",
+   "number": 346,
+   "title": "Enteral and Parenteral Nutrition",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 2: Nutrition",
+   "pdfPageStart": 2662,
+   "pdfPageEnd": 2669,
+   "bookPageStart": 2619
+  },
+  {
+   "id": "347",
+   "number": 347,
+   "title": "Approach to the Patient with Liver Disease",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2670,
+   "pdfPageEnd": 2675,
+   "bookPageStart": 2627
+  },
+  {
+   "id": "348",
+   "number": 348,
+   "title": "Evaluation of Liver Function",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2676,
+   "pdfPageEnd": 2679,
+   "bookPageStart": 2633
+  },
+  {
+   "id": "349",
+   "number": 349,
+   "title": "The Hyperbilirubinemias",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2680,
+   "pdfPageEnd": 2685,
+   "bookPageStart": 2637
+  },
+  {
+   "id": "350",
+   "number": 350,
+   "title": "Acute Viral Hepatitis",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2686,
+   "pdfPageEnd": 2707,
+   "bookPageStart": 2643
+  },
+  {
+   "id": "351",
+   "number": 351,
+   "title": "Toxic and Drug-Induced Hepatitis",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2708,
+   "pdfPageEnd": 2715,
+   "bookPageStart": 2665
+  },
+  {
+   "id": "352",
+   "number": 352,
+   "title": "Chronic Hepatitis",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2716,
+   "pdfPageEnd": 2739,
+   "bookPageStart": 2673
+  },
+  {
+   "id": "353",
+   "number": 353,
+   "title": "Alcohol-Associated Liver Disease",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2740,
+   "pdfPageEnd": 2742,
+   "bookPageStart": 2697
+  },
+  {
+   "id": "354",
+   "number": 354,
+   "title": "Metabolic Dysfunction–Associated Steatotic Liver Disease and Steatohepatitis",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2743,
+   "pdfPageEnd": 2750,
+   "bookPageStart": 2700
+  },
+  {
+   "id": "355",
+   "number": 355,
+   "title": "Cirrhosis and Its Complications",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2751,
+   "pdfPageEnd": 2760,
+   "bookPageStart": 2708
+  },
+  {
+   "id": "356",
+   "number": 356,
+   "title": "Liver Transplantation",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2761,
+   "pdfPageEnd": 2769,
+   "bookPageStart": 2718
+  },
+  {
+   "id": "357",
+   "number": 357,
+   "title": "Diseases of the Gallbladder and Bile Ducts",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 3: Liver and Biliary Tract Disease",
+   "pdfPageStart": 2770,
+   "pdfPageEnd": 2780,
+   "bookPageStart": 2727
+  },
+  {
+   "id": "358",
+   "number": 358,
+   "title": "Approach to the Patient with Pancreatic Disease",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 4: Disorders of the Pancreas",
+   "pdfPageStart": 2781,
+   "pdfPageEnd": 2784,
+   "bookPageStart": 2738
+  },
+  {
+   "id": "359",
+   "number": 359,
+   "title": "Acute and Chronic Pancreatitis",
+   "part": "Part 10: Disorders of the Gastrointestinal System",
+   "section": "Section 4: Disorders of the Pancreas",
+   "pdfPageStart": 2785,
+   "pdfPageEnd": 2797,
+   "bookPageStart": 2742
+  },
+  {
+   "id": "360",
+   "number": 360,
+   "title": "Introduction to the Immune System",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 1: The Immune System in Health and Disease",
+   "pdfPageStart": 2798,
+   "pdfPageEnd": 2826,
+   "bookPageStart": 2755
+  },
+  {
+   "id": "361",
+   "number": 361,
+   "title": "Mechanisms of Regulation and Dysregulation of the Immune System",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 1: The Immune System in Health and Disease",
+   "pdfPageStart": 2827,
+   "pdfPageEnd": 2835,
+   "bookPageStart": 2784
+  },
+  {
+   "id": "362",
+   "number": 362,
+   "title": "Primary Immune Deficiency Diseases",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 1: The Immune System in Health and Disease",
+   "pdfPageStart": 2836,
+   "pdfPageEnd": 2846,
+   "bookPageStart": 2793
+  },
+  {
+   "id": "363",
+   "number": 363,
+   "title": "Urticaria, Angioedema, and Allergic Rhinitis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2847,
+   "pdfPageEnd": 2854,
+   "bookPageStart": 2804
+  },
+  {
+   "id": "364",
+   "number": 364,
+   "title": "Anaphylaxis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2855,
+   "pdfPageEnd": 2856,
+   "bookPageStart": 2812
+  },
+  {
+   "id": "365",
+   "number": 365,
+   "title": "Desensitization",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2857,
+   "pdfPageEnd": 2861,
+   "bookPageStart": 2814
+  },
+  {
+   "id": "366",
+   "number": 366,
+   "title": "Mastocytosis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2862,
+   "pdfPageEnd": 2863,
+   "bookPageStart": 2819
+  },
+  {
+   "id": "367",
+   "number": 367,
+   "title": "Autoimmunity and Autoimmune Diseases",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2864,
+   "pdfPageEnd": 2869,
+   "bookPageStart": 2821
+  },
+  {
+   "id": "368",
+   "number": 368,
+   "title": "Systemic Lupus Erythematosus",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2870,
+   "pdfPageEnd": 2879,
+   "bookPageStart": 2827
+  },
+  {
+   "id": "369",
+   "number": 369,
+   "title": "Antiphospholipid Syndrome",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2880,
+   "pdfPageEnd": 2881,
+   "bookPageStart": 2837
+  },
+  {
+   "id": "370",
+   "number": 370,
+   "title": "Rheumatoid Arthritis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2882,
+   "pdfPageEnd": 2896,
+   "bookPageStart": 2839
+  },
+  {
+   "id": "371",
+   "number": 371,
+   "title": "Acute Rheumatic Fever",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2897,
+   "pdfPageEnd": 2901,
+   "bookPageStart": 2854
+  },
+  {
+   "id": "372",
+   "number": 372,
+   "title": "Systemic Sclerosis (Scleroderma) and Related Disorders",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2902,
+   "pdfPageEnd": 2918,
+   "bookPageStart": 2859
+  },
+  {
+   "id": "373",
+   "number": 373,
+   "title": "Sjögren’s Disease",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2919,
+   "pdfPageEnd": 2921,
+   "bookPageStart": 2876
+  },
+  {
+   "id": "374",
+   "number": 374,
+   "title": "Spondyloarthritis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2922,
+   "pdfPageEnd": 2935,
+   "bookPageStart": 2879
+  },
+  {
+   "id": "375",
+   "number": 375,
+   "title": "The Vasculitis Syndromes",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2936,
+   "pdfPageEnd": 2950,
+   "bookPageStart": 2893
+  },
+  {
+   "id": "376",
+   "number": 376,
+   "title": "Behçet Syndrome",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2951,
+   "pdfPageEnd": 2951,
+   "bookPageStart": 2908
+  },
+  {
+   "id": "377",
+   "number": 377,
+   "title": "Inflammatory Myopathies",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2952,
+   "pdfPageEnd": 2959,
+   "bookPageStart": 2909
+  },
+  {
+   "id": "378",
+   "number": 378,
+   "title": "Relapsing Polychondritis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2960,
+   "pdfPageEnd": 2963,
+   "bookPageStart": 2917
+  },
+  {
+   "id": "379",
+   "number": 379,
+   "title": "Sarcoidosis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2964,
+   "pdfPageEnd": 2972,
+   "bookPageStart": 2921
+  },
+  {
+   "id": "380",
+   "number": 380,
+   "title": "IgG4-Related Disease",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2973,
+   "pdfPageEnd": 2976,
+   "bookPageStart": 2930
+  },
+  {
+   "id": "381",
+   "number": 381,
+   "title": "Familial Mediterranean Fever and Other Hereditary Autoinflammatory Diseases",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 2: Disorders of Immune-Mediated Injury",
+   "pdfPageStart": 2977,
+   "pdfPageEnd": 2980,
+   "bookPageStart": 2934
+  },
+  {
+   "id": "382",
+   "number": 382,
+   "title": "Approach to Articular and Musculoskeletal Disorders",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 3: Disorders of the Joints and Adjacent Tissues",
+   "pdfPageStart": 2981,
+   "pdfPageEnd": 2991,
+   "bookPageStart": 2938
+  },
+  {
+   "id": "383",
+   "number": 383,
+   "title": "Osteoarthritis",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 3: Disorders of the Joints and Adjacent Tissues",
+   "pdfPageStart": 2992,
+   "pdfPageEnd": 2998,
+   "bookPageStart": 2949
+  },
+  {
+   "id": "384",
+   "number": 384,
+   "title": "Gout and Other Crystal-Associated Arthropathies",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 3: Disorders of the Joints and Adjacent Tissues",
+   "pdfPageStart": 2999,
+   "pdfPageEnd": 3005,
+   "bookPageStart": 2956
+  },
+  {
+   "id": "385",
+   "number": 385,
+   "title": "Fibromyalgia",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 3: Disorders of the Joints and Adjacent Tissues",
+   "pdfPageStart": 3006,
+   "pdfPageEnd": 3008,
+   "bookPageStart": 2963
+  },
+  {
+   "id": "386",
+   "number": 386,
+   "title": "Arthritis Associated with Systemic Disease, and Other Arthritides",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 3: Disorders of the Joints and Adjacent Tissues",
+   "pdfPageStart": 3009,
+   "pdfPageEnd": 3015,
+   "bookPageStart": 2966
+  },
+  {
+   "id": "387",
+   "number": 387,
+   "title": "Periarticular Disorders of the Extremities",
+   "part": "Part 11: Immune-Mediated, Inflammatory, and Rheumatologic Disorders",
+   "section": "Section 3: Disorders of the Joints and Adjacent Tissues",
+   "pdfPageStart": 3016,
+   "pdfPageEnd": 3019,
+   "bookPageStart": 2973
+  },
+  {
+   "id": "388",
+   "number": 388,
+   "title": "Approach to the Patient with Endocrine Disorders",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3020,
+   "pdfPageEnd": 3022,
+   "bookPageStart": 2977
+  },
+  {
+   "id": "389",
+   "number": 389,
+   "title": "Mechanisms of Hormone Action",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3023,
+   "pdfPageEnd": 3029,
+   "bookPageStart": 2980
+  },
+  {
+   "id": "390",
+   "number": 390,
+   "title": "Physiology of Anterior Pituitary Hormones",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3030,
+   "pdfPageEnd": 3034,
+   "bookPageStart": 2987
+  },
+  {
+   "id": "391",
+   "number": 391,
+   "title": "Hypopituitarism",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3035,
+   "pdfPageEnd": 3040,
+   "bookPageStart": 2992
+  },
+  {
+   "id": "392",
+   "number": 392,
+   "title": "Pituitary Tumor Syndromes",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3041,
+   "pdfPageEnd": 3056,
+   "bookPageStart": 2998
+  },
+  {
+   "id": "393",
+   "number": 393,
+   "title": "Disorders of the Neurohypophysis",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3057,
+   "pdfPageEnd": 3062,
+   "bookPageStart": 3014
+  },
+  {
+   "id": "394",
+   "number": 394,
+   "title": "Thyroid Gland Physiology and Testing",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3063,
+   "pdfPageEnd": 3069,
+   "bookPageStart": 3020
+  },
+  {
+   "id": "395",
+   "number": 395,
+   "title": "Hypothyroidism",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3070,
+   "pdfPageEnd": 3074,
+   "bookPageStart": 3027
+  },
+  {
+   "id": "396",
+   "number": 396,
+   "title": "Hyperthyroidism and Other Causes of Thyrotoxicosis",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3075,
+   "pdfPageEnd": 3082,
+   "bookPageStart": 3032
+  },
+  {
+   "id": "397",
+   "number": 397,
+   "title": "Thyroid Nodular Disease and Thyroid Cancer",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3083,
+   "pdfPageEnd": 3092,
+   "bookPageStart": 3040
+  },
+  {
+   "id": "398",
+   "number": 398,
+   "title": "Disorders of the Adrenal Cortex",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3093,
+   "pdfPageEnd": 3115,
+   "bookPageStart": 3050
+  },
+  {
+   "id": "399",
+   "number": 399,
+   "title": "Pheochromocytoma",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3116,
+   "pdfPageEnd": 3121,
+   "bookPageStart": 3073
+  },
+  {
+   "id": "400",
+   "number": 400,
+   "title": "Multiple Endocrine Neoplasia Syndromes",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3122,
+   "pdfPageEnd": 3131,
+   "bookPageStart": 3079
+  },
+  {
+   "id": "401",
+   "number": 401,
+   "title": "Autoimmune Polyendocrine Syndromes",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 1: Endocrinology",
+   "pdfPageStart": 3132,
+   "pdfPageEnd": 3136,
+   "bookPageStart": 3089
+  },
+  {
+   "id": "402",
+   "number": 402,
+   "title": "Sex Development",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3137,
+   "pdfPageEnd": 3144,
+   "bookPageStart": 3094
+  },
+  {
+   "id": "403",
+   "number": 403,
+   "title": "Disorders of the Testes and Male Reproductive System",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3145,
+   "pdfPageEnd": 3166,
+   "bookPageStart": 3102
+  },
+  {
+   "id": "404",
+   "number": 404,
+   "title": "Disorders of the Female Reproductive System",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3167,
+   "pdfPageEnd": 3174,
+   "bookPageStart": 3124
+  },
+  {
+   "id": "405",
+   "number": 405,
+   "title": "Menstrual Disorders and Pelvic Pain",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3175,
+   "pdfPageEnd": 3179,
+   "bookPageStart": 3132
+  },
+  {
+   "id": "406",
+   "number": 406,
+   "title": "Hirsutism",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3180,
+   "pdfPageEnd": 3184,
+   "bookPageStart": 3137
+  },
+  {
+   "id": "407",
+   "number": 407,
+   "title": "Menopause and Postmenopausal Hormone Therapy",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3185,
+   "pdfPageEnd": 3191,
+   "bookPageStart": 3142
+  },
+  {
+   "id": "408",
+   "number": 408,
+   "title": "Infertility and Contraception",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3192,
+   "pdfPageEnd": 3197,
+   "bookPageStart": 3149
+  },
+  {
+   "id": "409",
+   "number": 409,
+   "title": "Sexual Dysfunction",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3198,
+   "pdfPageEnd": 3204,
+   "bookPageStart": 3155
+  },
+  {
+   "id": "410",
+   "number": 410,
+   "title": "Women’s Health",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3205,
+   "pdfPageEnd": 3210,
+   "bookPageStart": 3162
+  },
+  {
+   "id": "411",
+   "number": 411,
+   "title": "Men’s Health",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3211,
+   "pdfPageEnd": 3220,
+   "bookPageStart": 3168
+  },
+  {
+   "id": "412",
+   "number": 412,
+   "title": "Lesbian, Gay, Bisexual, Transgender, Queer or Questioning, Intersex, Asexual, and More (LGBTQIA+) Health",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 2: Sex- and Gender-Based Medicine",
+   "pdfPageStart": 3221,
+   "pdfPageEnd": 3223,
+   "bookPageStart": 3178
+  },
+  {
+   "id": "413",
+   "number": 413,
+   "title": "Pathobiology of Obesity",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3224,
+   "pdfPageEnd": 3229,
+   "bookPageStart": 3181
+  },
+  {
+   "id": "414",
+   "number": 414,
+   "title": "Evaluation and Management of Obesity",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3230,
+   "pdfPageEnd": 3237,
+   "bookPageStart": 3187
+  },
+  {
+   "id": "415",
+   "number": 415,
+   "title": "Diabetes Mellitus: Diagnosis, Classification, and Pathophysiology",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3238,
+   "pdfPageEnd": 3247,
+   "bookPageStart": 3195
+  },
+  {
+   "id": "416",
+   "number": 416,
+   "title": "Diabetes Mellitus: Management and Therapies",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3248,
+   "pdfPageEnd": 3263,
+   "bookPageStart": 3205
+  },
+  {
+   "id": "417",
+   "number": 417,
+   "title": "Diabetes Mellitus: Complications",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3264,
+   "pdfPageEnd": 3272,
+   "bookPageStart": 3221
+  },
+  {
+   "id": "418",
+   "number": 418,
+   "title": "Hypoglycemia",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3273,
+   "pdfPageEnd": 3279,
+   "bookPageStart": 3230
+  },
+  {
+   "id": "419",
+   "number": 419,
+   "title": "Disorders of Lipoprotein Metabolism",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3280,
+   "pdfPageEnd": 3294,
+   "bookPageStart": 3237
+  },
+  {
+   "id": "420",
+   "number": 420,
+   "title": "The Metabolic Syndrome",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 3: Obesity, Diabetes Mellitus, and Metabolic Syndrome",
+   "pdfPageStart": 3295,
+   "pdfPageEnd": 3301,
+   "bookPageStart": 3252
+  },
+  {
+   "id": "421",
+   "number": 421,
+   "title": "Bone and Mineral Metabolism in Health and Disease",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 4: Disorders of Bone and Mineral Metabolism",
+   "pdfPageStart": 3302,
+   "pdfPageEnd": 3313,
+   "bookPageStart": 3259
+  },
+  {
+   "id": "422",
+   "number": 422,
+   "title": "Disorders of the Parathyroid Gland and Calcium Homeostasis",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 4: Disorders of Bone and Mineral Metabolism",
+   "pdfPageStart": 3314,
+   "pdfPageEnd": 3333,
+   "bookPageStart": 3271
+  },
+  {
+   "id": "423",
+   "number": 423,
+   "title": "Osteoporosis",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 4: Disorders of Bone and Mineral Metabolism",
+   "pdfPageStart": 3334,
+   "pdfPageEnd": 3353,
+   "bookPageStart": 3291
+  },
+  {
+   "id": "424",
+   "number": 424,
+   "title": "Paget’s Disease and Other Dysplasias of Bone",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 4: Disorders of Bone and Mineral Metabolism",
+   "pdfPageStart": 3354,
+   "pdfPageEnd": 3361,
+   "bookPageStart": 3311
+  },
+  {
+   "id": "425",
+   "number": 425,
+   "title": "Heritable Disorders of Connective Tissue",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3362,
+   "pdfPageEnd": 3375,
+   "bookPageStart": 3319
+  },
+  {
+   "id": "426",
+   "number": 426,
+   "title": "Hemochromatosis",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3376,
+   "pdfPageEnd": 3380,
+   "bookPageStart": 3333
+  },
+  {
+   "id": "427",
+   "number": 427,
+   "title": "Wilson’s Disease",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3381,
+   "pdfPageEnd": 3382,
+   "bookPageStart": 3338
+  },
+  {
+   "id": "428",
+   "number": 428,
+   "title": "The Porphyrias",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3383,
+   "pdfPageEnd": 3393,
+   "bookPageStart": 3340
+  },
+  {
+   "id": "429",
+   "number": 429,
+   "title": "Lysosomal Storage Diseases",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3394,
+   "pdfPageEnd": 3400,
+   "bookPageStart": 3351
+  },
+  {
+   "id": "430",
+   "number": 430,
+   "title": "Glycogen Storage Diseases and Other Inherited Disorders of Carbohydrate Metabolism",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3401,
+   "pdfPageEnd": 3409,
+   "bookPageStart": 3358
+  },
+  {
+   "id": "431",
+   "number": 431,
+   "title": "Inherited Disorders of Amino Acid Metabolism in Adults",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3410,
+   "pdfPageEnd": 3415,
+   "bookPageStart": 3367
+  },
+  {
+   "id": "432",
+   "number": 432,
+   "title": "Inherited Defects of Membrane Transport",
+   "part": "Part 12: Endocrinology and Metabolism",
+   "section": "Section 5: Disorders of Intermediary Metabolism",
+   "pdfPageStart": 3416,
+   "pdfPageEnd": 3419,
+   "bookPageStart": 3373
+  },
+  {
+   "id": "433",
+   "number": 433,
+   "title": "Approach to the Patient with Neurologic Disease",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 1: Diagnosis of Neurologic Disorders",
+   "pdfPageStart": 3420,
+   "pdfPageEnd": 3425,
+   "bookPageStart": 3377
+  },
+  {
+   "id": "434",
+   "number": 434,
+   "title": "Neuroimaging in Neurologic Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 1: Diagnosis of Neurologic Disorders",
+   "pdfPageStart": 3426,
+   "pdfPageEnd": 3436,
+   "bookPageStart": 3383
+  },
+  {
+   "id": "435",
+   "number": 435,
+   "title": "Pathobiology of Neurologic Diseases",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 1: Diagnosis of Neurologic Disorders",
+   "pdfPageStart": 3437,
+   "pdfPageEnd": 3450,
+   "bookPageStart": 3394
+  },
+  {
+   "id": "436",
+   "number": 436,
+   "title": "Seizures and Epilepsy",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3451,
+   "pdfPageEnd": 3470,
+   "bookPageStart": 3408
+  },
+  {
+   "id": "437",
+   "number": 437,
+   "title": "Introduction to Cerebrovascular Diseases",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3471,
+   "pdfPageEnd": 3481,
+   "bookPageStart": 3428
+  },
+  {
+   "id": "438",
+   "number": 438,
+   "title": "Ischemic Stroke",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3482,
+   "pdfPageEnd": 3494,
+   "bookPageStart": 3439
+  },
+  {
+   "id": "439",
+   "number": 439,
+   "title": "Intracerebral Hemorrhage",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3495,
+   "pdfPageEnd": 3499,
+   "bookPageStart": 3452
+  },
+  {
+   "id": "440",
+   "number": 440,
+   "title": "Subarachnoid Hemorrhage",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3500,
+   "pdfPageEnd": 3504,
+   "bookPageStart": 3457
+  },
+  {
+   "id": "441",
+   "number": 441,
+   "title": "Migraine and Other Primary Headache Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3505,
+   "pdfPageEnd": 3517,
+   "bookPageStart": 3462
+  },
+  {
+   "id": "442",
+   "number": 442,
+   "title": "Alzheimer’s Disease",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3518,
+   "pdfPageEnd": 3527,
+   "bookPageStart": 3475
+  },
+  {
+   "id": "443",
+   "number": 443,
+   "title": "Frontotemporal Dementia",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3528,
+   "pdfPageEnd": 3531,
+   "bookPageStart": 3485
+  },
+  {
+   "id": "444",
+   "number": 444,
+   "title": "Vascular Dementia",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3532,
+   "pdfPageEnd": 3533,
+   "bookPageStart": 3489
+  },
+  {
+   "id": "445",
+   "number": 445,
+   "title": "Dementia with Lewy Bodies",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3534,
+   "pdfPageEnd": 3535,
+   "bookPageStart": 3491
+  },
+  {
+   "id": "446",
+   "number": 446,
+   "title": "Parkinson’s Disease",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3536,
+   "pdfPageEnd": 3550,
+   "bookPageStart": 3493
+  },
+  {
+   "id": "447",
+   "number": 447,
+   "title": "Tremor, Chorea, and Other Movement Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3551,
+   "pdfPageEnd": 3561,
+   "bookPageStart": 3508
+  },
+  {
+   "id": "448",
+   "number": 448,
+   "title": "Amyotrophic Lateral Sclerosis and Other Motor Neuron Diseases",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3562,
+   "pdfPageEnd": 3567,
+   "bookPageStart": 3519
+  },
+  {
+   "id": "449",
+   "number": 449,
+   "title": "Prion Diseases",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3568,
+   "pdfPageEnd": 3575,
+   "bookPageStart": 3525
+  },
+  {
+   "id": "450",
+   "number": 450,
+   "title": "Ataxic Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3576,
+   "pdfPageEnd": 3580,
+   "bookPageStart": 3533
+  },
+  {
+   "id": "451",
+   "number": 451,
+   "title": "Disorders of the Autonomic Nervous System",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3581,
+   "pdfPageEnd": 3593,
+   "bookPageStart": 3538
+  },
+  {
+   "id": "452",
+   "number": 452,
+   "title": "Trigeminal Neuralgia, Bell’s Palsy, and Other Cranial Nerve Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3594,
+   "pdfPageEnd": 3601,
+   "bookPageStart": 3551
+  },
+  {
+   "id": "453",
+   "number": 453,
+   "title": "Diseases of the Spinal Cord",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3602,
+   "pdfPageEnd": 3612,
+   "bookPageStart": 3559
+  },
+  {
+   "id": "454",
+   "number": 454,
+   "title": "Concussion and Other Traumatic Brain Injuries",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3613,
+   "pdfPageEnd": 3619,
+   "bookPageStart": 3570
+  },
+  {
+   "id": "455",
+   "number": 455,
+   "title": "Multiple Sclerosis",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3620,
+   "pdfPageEnd": 3632,
+   "bookPageStart": 3577
+  },
+  {
+   "id": "456",
+   "number": 456,
+   "title": "Neuromyelitis Optica",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 2: Diseases of the Central Nervous System",
+   "pdfPageStart": 3633,
+   "pdfPageEnd": 3636,
+   "bookPageStart": 3590
+  },
+  {
+   "id": "457",
+   "number": 457,
+   "title": "Peripheral Neuropathy",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 3: Nerve and Muscle Disorders",
+   "pdfPageStart": 3637,
+   "pdfPageEnd": 3659,
+   "bookPageStart": 3594
+  },
+  {
+   "id": "458",
+   "number": 458,
+   "title": "Guillain-Barré Syndrome and Other Immune-Mediated Neuropathies",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 3: Nerve and Muscle Disorders",
+   "pdfPageStart": 3660,
+   "pdfPageEnd": 3666,
+   "bookPageStart": 3617
+  },
+  {
+   "id": "459",
+   "number": 459,
+   "title": "Myasthenia Gravis and Other Diseases of the Neuromuscular Junction",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 3: Nerve and Muscle Disorders",
+   "pdfPageStart": 3667,
+   "pdfPageEnd": 3676,
+   "bookPageStart": 3624
+  },
+  {
+   "id": "460",
+   "number": 460,
+   "title": "Muscular Dystrophies and Other Muscle Diseases",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 3: Nerve and Muscle Disorders",
+   "pdfPageStart": 3677,
+   "pdfPageEnd": 3691,
+   "bookPageStart": 3634
+  },
+  {
+   "id": "461",
+   "number": 461,
+   "title": "Myalgic Encephalomyelitis/ Chronic Fatigue Syndrome",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 4: Syndromes Associated with Chronic Fatigue",
+   "pdfPageStart": 3692,
+   "pdfPageEnd": 3693,
+   "bookPageStart": 3649
+  },
+  {
+   "id": "462",
+   "number": 462,
+   "title": "Biology of Psychiatric Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3694,
+   "pdfPageEnd": 3699,
+   "bookPageStart": 3651
+  },
+  {
+   "id": "463",
+   "number": 463,
+   "title": "Psychiatric Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3700,
+   "pdfPageEnd": 3717,
+   "bookPageStart": 3657
+  },
+  {
+   "id": "464",
+   "number": 464,
+   "title": "Alcohol and Alcohol Use Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3718,
+   "pdfPageEnd": 3723,
+   "bookPageStart": 3675
+  },
+  {
+   "id": "465",
+   "number": 465,
+   "title": "Nicotine Addiction",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3724,
+   "pdfPageEnd": 3728,
+   "bookPageStart": 3681
+  },
+  {
+   "id": "466",
+   "number": 466,
+   "title": "Cannabis and Cannabis Use Disorder",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3729,
+   "pdfPageEnd": 3730,
+   "bookPageStart": 3686
+  },
+  {
+   "id": "467",
+   "number": 467,
+   "title": "Opioid-Related Disorders",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3731,
+   "pdfPageEnd": 3734,
+   "bookPageStart": 3688
+  },
+  {
+   "id": "468",
+   "number": 468,
+   "title": "Cocaine, Other Psychostimulants, and Hallucinogens",
+   "part": "Part 13: Neurologic Disorders",
+   "section": "Section 5: Psychiatric and Addiction Disorders",
+   "pdfPageStart": 3735,
+   "pdfPageEnd": 3741,
+   "bookPageStart": 3692
+  },
+  {
+   "id": "469",
+   "number": 469,
+   "title": "Heavy Metal Poisoning",
+   "part": "Part 14: Poisoning, Drug Overdose, and Envenomation",
+   "section": null,
+   "pdfPageStart": 3742,
+   "pdfPageEnd": 3745,
+   "bookPageStart": 3699
+  },
+  {
+   "id": "470",
+   "number": 470,
+   "title": "Poisoning and Drug Overdose",
+   "part": "Part 14: Poisoning, Drug Overdose, and Envenomation",
+   "section": null,
+   "pdfPageStart": 3746,
+   "pdfPageEnd": 3758,
+   "bookPageStart": 3703
+  },
+  {
+   "id": "471",
+   "number": 471,
+   "title": "Disorders Caused by Venomous Snakebites and Marine Animal Exposures",
+   "part": "Part 14: Poisoning, Drug Overdose, and Envenomation",
+   "section": null,
+   "pdfPageStart": 3759,
+   "pdfPageEnd": 3770,
+   "bookPageStart": 3716
+  },
+  {
+   "id": "472",
+   "number": 472,
+   "title": "Ectoparasite Infestations and Arthropod Injuries",
+   "part": "Part 14: Poisoning, Drug Overdose, and Envenomation",
+   "section": null,
+   "pdfPageStart": 3771,
+   "pdfPageEnd": 3781,
+   "bookPageStart": 3728
+  },
+  {
+   "id": "473",
+   "number": 473,
+   "title": "Health Effects of Climate Change",
+   "part": "Part 15: Disorders Associated with Environmental Exposures",
+   "section": null,
+   "pdfPageStart": 3782,
+   "pdfPageEnd": 3786,
+   "bookPageStart": 3739
+  },
+  {
+   "id": "474",
+   "number": 474,
+   "title": "Climate Change and Infectious Disease",
+   "part": "Part 15: Disorders Associated with Environmental Exposures",
+   "section": null,
+   "pdfPageStart": 3787,
+   "pdfPageEnd": 3796,
+   "bookPageStart": 3744
+  },
+  {
+   "id": "475",
+   "number": 475,
+   "title": "Altitude Illness",
+   "part": "Part 15: Disorders Associated with Environmental Exposures",
+   "section": null,
+   "pdfPageStart": 3797,
+   "pdfPageEnd": 3802,
+   "bookPageStart": 3754
+  },
+  {
+   "id": "476",
+   "number": 476,
+   "title": "Hyperbaric and Diving Medicine",
+   "part": "Part 15: Disorders Associated with Environmental Exposures",
+   "section": null,
+   "pdfPageStart": 3803,
+   "pdfPageEnd": 3810,
+   "bookPageStart": 3760
+  },
+  {
+   "id": "477",
+   "number": 477,
+   "title": "Hypothermia and Peripheral Cold Injuries",
+   "part": "Part 15: Disorders Associated with Environmental Exposures",
+   "section": null,
+   "pdfPageStart": 3811,
+   "pdfPageEnd": 3814,
+   "bookPageStart": 3768
+  },
+  {
+   "id": "478",
+   "number": 478,
+   "title": "Heat-Related Illnesses",
+   "part": "Part 15: Disorders Associated with Environmental Exposures",
+   "section": null,
+   "pdfPageStart": 3815,
+   "pdfPageEnd": 3819,
+   "bookPageStart": 3772
+  },
+  {
+   "id": "479",
+   "number": 479,
+   "title": "Principles of Human Genetics",
+   "part": "Part 16: Genes, the Environment, and Disease",
+   "section": null,
+   "pdfPageStart": 3820,
+   "pdfPageEnd": 3841,
+   "bookPageStart": 3777
+  },
+  {
+   "id": "480",
+   "number": 480,
+   "title": "The Integration of Inherited Genetics into Clinical Practice",
+   "part": "Part 16: Genes, the Environment, and Disease",
+   "section": null,
+   "pdfPageStart": 3842,
+   "pdfPageEnd": 3847,
+   "bookPageStart": 3799
+  },
+  {
+   "id": "481",
+   "number": 481,
+   "title": "Mitochondrial DNA and Heritable Traits and Diseases",
+   "part": "Part 16: Genes, the Environment, and Disease",
+   "section": null,
+   "pdfPageStart": 3848,
+   "pdfPageEnd": 3860,
+   "bookPageStart": 3805
+  },
+  {
+   "id": "482",
+   "number": 482,
+   "title": "Telomere Disease",
+   "part": "Part 16: Genes, the Environment, and Disease",
+   "section": null,
+   "pdfPageStart": 3861,
+   "pdfPageEnd": 3864,
+   "bookPageStart": 3818
+  },
+  {
+   "id": "483",
+   "number": 483,
+   "title": "Gene and Cell-Based Therapy in Clinical Medicine",
+   "part": "Part 16: Genes, the Environment, and Disease",
+   "section": null,
+   "pdfPageStart": 3865,
+   "pdfPageEnd": 3872,
+   "bookPageStart": 3822
+  },
+  {
+   "id": "484",
+   "number": 484,
+   "title": "The Human Microbiome in Health and Disease",
+   "part": "Part 16: Genes, the Environment, and Disease",
+   "section": null,
+   "pdfPageStart": 3873,
+   "pdfPageEnd": 3885,
+   "bookPageStart": 3830
+  },
+  {
+   "id": "485",
+   "number": 485,
+   "title": "Global Issues in Medicine",
+   "part": "Part 17: Global Medicine",
+   "section": null,
+   "pdfPageStart": 3886,
+   "pdfPageEnd": 3895,
+   "bookPageStart": 3843
+  },
+  {
+   "id": "486",
+   "number": 486,
+   "title": "Emerging and Re-Emerging Infectious Diseases",
+   "part": "Part 17: Global Medicine",
+   "section": null,
+   "pdfPageStart": 3896,
+   "pdfPageEnd": 3901,
+   "bookPageStart": 3853
+  },
+  {
+   "id": "487",
+   "number": 487,
+   "title": "Primary Care and Global Health",
+   "part": "Part 17: Global Medicine",
+   "section": null,
+   "pdfPageStart": 3902,
+   "pdfPageEnd": 3911,
+   "bookPageStart": 3859
+  },
+  {
+   "id": "488",
+   "number": 488,
+   "title": "Biology of Aging",
+   "part": "Part 18: Aging",
+   "section": null,
+   "pdfPageStart": 3912,
+   "pdfPageEnd": 3918,
+   "bookPageStart": 3869
+  },
+  {
+   "id": "489",
+   "number": 489,
+   "title": "Caring for the Geriatric Patient",
+   "part": "Part 18: Aging",
+   "section": null,
+   "pdfPageStart": 3919,
+   "pdfPageEnd": 3939,
+   "bookPageStart": 3876
+  },
+  {
+   "id": "490",
+   "number": 490,
+   "title": "Approach to Medical Consultation",
+   "part": "Part 19: Consultative Medicine",
+   "section": null,
+   "pdfPageStart": 3940,
+   "pdfPageEnd": 3940,
+   "bookPageStart": 3897
+  },
+  {
+   "id": "491",
+   "number": 491,
+   "title": "Medical Disorders During Pregnancy",
+   "part": "Part 19: Consultative Medicine",
+   "section": null,
+   "pdfPageStart": 3941,
+   "pdfPageEnd": 3947,
+   "bookPageStart": 3898
+  },
+  {
+   "id": "492",
+   "number": 492,
+   "title": "Medical Evaluation of the Patient Undergoing Noncardiac Surgery",
+   "part": "Part 19: Consultative Medicine",
+   "section": null,
+   "pdfPageStart": 3948,
+   "pdfPageEnd": 3953,
+   "bookPageStart": 3905
+  },
+  {
+   "id": "493",
+   "number": 493,
+   "title": "Point-of-Care Ultrasound",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3954,
+   "pdfPageEnd": 3957,
+   "bookPageStart": 3911
+  },
+  {
+   "id": "494",
+   "number": 494,
+   "title": "Improving Health and Health Care Using Behavioral Economics",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3958,
+   "pdfPageEnd": 3966,
+   "bookPageStart": 3915
+  },
+  {
+   "id": "495",
+   "number": 495,
+   "title": "Complementary and Integrative Therapies and Practices",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3967,
+   "pdfPageEnd": 3972,
+   "bookPageStart": 3924
+  },
+  {
+   "id": "496",
+   "number": 496,
+   "title": "Placebo and Nocebo Effects",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3973,
+   "pdfPageEnd": 3977,
+   "bookPageStart": 3930
+  },
+  {
+   "id": "497",
+   "number": 497,
+   "title": "The Role of Epigenetics in Disease and Treatment",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3978,
+   "pdfPageEnd": 3985,
+   "bookPageStart": 3935
+  },
+  {
+   "id": "498",
+   "number": 498,
+   "title": "The Role of Circadian Biology in Health and Disease",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3986,
+   "pdfPageEnd": 3997,
+   "bookPageStart": 3943
+  },
+  {
+   "id": "499",
+   "number": 499,
+   "title": "Network Medicine and Multiomic Approaches to Health and Disease",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 3998,
+   "pdfPageEnd": 4005,
+   "bookPageStart": 3955
+  },
+  {
+   "id": "500",
+   "number": 500,
+   "title": "Emerging Neurotherapeutic Technologies",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 4006,
+   "pdfPageEnd": 4012,
+   "bookPageStart": 3963
+  },
+  {
+   "id": "501",
+   "number": 501,
+   "title": "Machine Learning and Augmented Intelligence in Clinical Medicine",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 4013,
+   "pdfPageEnd": 4016,
+   "bookPageStart": 3970
+  },
+  {
+   "id": "502",
+   "number": 502,
+   "title": "Metabolomics",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 4017,
+   "pdfPageEnd": 4022,
+   "bookPageStart": 3974
+  },
+  {
+   "id": "503",
+   "number": 503,
+   "title": "Circulating Nucleic Acids as Liquid Biopsies and Noninvasive Disease Biomarkers",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 4023,
+   "pdfPageEnd": 4032,
+   "bookPageStart": 3980
+  },
+  {
+   "id": "504",
+   "number": 504,
+   "title": "Protein Folding Disorders",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 4033,
+   "pdfPageEnd": 4037,
+   "bookPageStart": 3990
+  },
+  {
+   "id": "505",
+   "number": 505,
+   "title": "Novel Approaches to Diseases of Unknown Etiology",
+   "part": "Part 20: Emerging Topics in Clinical Medicine",
+   "section": null,
+   "pdfPageStart": 4038,
+   "pdfPageEnd": 4043,
+   "bookPageStart": 3995
+  }
+ ],
+ "kumar-clark-9e": [
+  {
+   "id": "1",
+   "number": 1,
+   "title": "Ethics, law and communication",
+   "part": "Section 1: Good medical practice",
+   "section": null,
+   "pdfPageStart": 43,
+   "pdfPageEnd": 83,
+   "bookPageStart": 1
+  },
+  {
+   "id": "2",
+   "number": 2,
+   "title": "Clinical pharmacology",
+   "part": "Section 1: Good medical practice",
+   "section": null,
+   "pdfPageStart": 84,
+   "pdfPageEnd": 116,
+   "bookPageStart": 17
+  },
+  {
+   "id": "3",
+   "number": 3,
+   "title": "Palliative medicine and symptom control",
+   "part": "Section 1: Good medical practice",
+   "section": null,
+   "pdfPageStart": 117,
+   "pdfPageEnd": 146,
+   "bookPageStart": 31
+  },
+  {
+   "id": "4",
+   "number": 4,
+   "title": "Global health",
+   "part": "Section 1: Good medical practice",
+   "section": null,
+   "pdfPageStart": 147,
+   "pdfPageEnd": 165,
+   "bookPageStart": 43
+  },
+  {
+   "id": "5",
+   "number": 5,
+   "title": "Environmental medicine",
+   "part": "Section 1: Good medical practice",
+   "section": null,
+   "pdfPageStart": 166,
+   "pdfPageEnd": 192,
+   "bookPageStart": 51
+  },
+  {
+   "id": "6",
+   "number": 6,
+   "title": "Poisoning",
+   "part": "Section 1: Good medical practice",
+   "section": null,
+   "pdfPageStart": 193,
+   "pdfPageEnd": 253,
+   "bookPageStart": 63
+  },
+  {
+   "id": "7",
+   "number": 7,
+   "title": "Molecular cell biology and human genetics",
+   "part": "Section 2: Clinical sciences",
+   "section": null,
+   "pdfPageStart": 254,
+   "pdfPageEnd": 330,
+   "bookPageStart": 87
+  },
+  {
+   "id": "8",
+   "number": 8,
+   "title": "The immune system and disease",
+   "part": "Section 2: Clinical sciences",
+   "section": null,
+   "pdfPageStart": 331,
+   "pdfPageEnd": 396,
+   "bookPageStart": 121
+  },
+  {
+   "id": "9",
+   "number": 9,
+   "title": "Water, electrolytes and acid–base balance",
+   "part": "Section 2: Clinical sciences",
+   "section": null,
+   "pdfPageStart": 397,
+   "pdfPageEnd": 479,
+   "bookPageStart": 149
+  },
+  {
+   "id": "10",
+   "number": 10,
+   "title": "Nutrition",
+   "part": "Section 2: Clinical sciences",
+   "section": null,
+   "pdfPageStart": 480,
+   "pdfPageEnd": 571,
+   "bookPageStart": 183
+  },
+  {
+   "id": "11",
+   "number": 11,
+   "title": "Infectious diseases and tropical medicine",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 572,
+   "pdfPageEnd": 811,
+   "bookPageStart": 222
+  },
+  {
+   "id": "12",
+   "number": 12,
+   "title": "Sexually transmitted infections and human immunodeficiency virus",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 812,
+   "pdfPageEnd": 910,
+   "bookPageStart": 317
+  },
+  {
+   "id": "13",
+   "number": 13,
+   "title": "Gastrointestinal disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 911,
+   "pdfPageEnd": 1113,
+   "bookPageStart": 357
+  },
+  {
+   "id": "14",
+   "number": 14,
+   "title": "Liver disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1114,
+   "pdfPageEnd": 1242,
+   "bookPageStart": 437
+  },
+  {
+   "id": "15",
+   "number": 15,
+   "title": "Biliary tract and pancreatic disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1243,
+   "pdfPageEnd": 1304,
+   "bookPageStart": 489
+  },
+  {
+   "id": "16",
+   "number": 16,
+   "title": "Haematological disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1305,
+   "pdfPageEnd": 1464,
+   "bookPageStart": 517
+  },
+  {
+   "id": "17",
+   "number": 17,
+   "title": "Malignant disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1465,
+   "pdfPageEnd": 1618,
+   "bookPageStart": 583
+  },
+  {
+   "id": "18",
+   "number": 18,
+   "title": "Rheumatic disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1619,
+   "pdfPageEnd": 1775,
+   "bookPageStart": 645
+  },
+  {
+   "id": "19",
+   "number": 19,
+   "title": "Bone disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1776,
+   "pdfPageEnd": 1806,
+   "bookPageStart": 707
+  },
+  {
+   "id": "20",
+   "number": 20,
+   "title": "Kidney and urinary tract disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1807,
+   "pdfPageEnd": 1985,
+   "bookPageStart": 723
+  },
+  {
+   "id": "21",
+   "number": 21,
+   "title": "Neurological disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 1986,
+   "pdfPageEnd": 2244,
+   "bookPageStart": 797
+  },
+  {
+   "id": "22",
+   "number": 22,
+   "title": "Psychological medicine",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 2245,
+   "pdfPageEnd": 2348,
+   "bookPageStart": 893
+  },
+  {
+   "id": "23",
+   "number": 23,
+   "title": "Cardiovascular disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 2349,
+   "pdfPageEnd": 2649,
+   "bookPageStart": 933
+  },
+  {
+   "id": "24",
+   "number": 24,
+   "title": "Respiratory disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 2650,
+   "pdfPageEnd": 2842,
+   "bookPageStart": 1057
+  },
+  {
+   "id": "25",
+   "number": 25,
+   "title": "Critical care medicine",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 2843,
+   "pdfPageEnd": 2929,
+   "bookPageStart": 1139
+  },
+  {
+   "id": "26",
+   "number": 26,
+   "title": "Endocrine disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 2930,
+   "pdfPageEnd": 3092,
+   "bookPageStart": 1175
+  },
+  {
+   "id": "27",
+   "number": 27,
+   "title": "Diabetes mellitus",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 3093,
+   "pdfPageEnd": 3177,
+   "bookPageStart": 1241
+  },
+  {
+   "id": "28",
+   "number": 28,
+   "title": "Lipid and metabolic disorders",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 3178,
+   "pdfPageEnd": 3212,
+   "bookPageStart": 1277
+  },
+  {
+   "id": "29",
+   "number": 29,
+   "title": "Women's health",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 3213,
+   "pdfPageEnd": 3255,
+   "bookPageStart": 1293
+  },
+  {
+   "id": "30",
+   "number": 30,
+   "title": "Ear, nose and throat and eye disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 3256,
+   "pdfPageEnd": 3317,
+   "bookPageStart": 1312
+  },
+  {
+   "id": "31",
+   "number": 31,
+   "title": "Skin disease",
+   "part": "Section 3: Clinical practice",
+   "section": null,
+   "pdfPageStart": 3318,
+   "pdfPageEnd": 3443,
+   "bookPageStart": 1337
+  }
+ ]
+}

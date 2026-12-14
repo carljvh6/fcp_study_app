@@ -7,6 +7,8 @@
 export type Textbook = {
   slug: string;
   title: string;
+  /** A short name, e.g. for "Last read". */
+  shortTitle: string;
   /** The book as named in the page maps and reference data (src/data/reference). */
   refBook: "Harrison 22e" | "Kumar & Clark 9e";
   /** Matches the book's file name, in books/ in Storage and in docs/ for the search index. */
@@ -19,12 +21,14 @@ export const TEXTBOOKS: readonly Textbook[] = [
   {
     slug: "harrison-22e",
     title: "Harrison’s Principles of Internal Medicine (22nd ed.)",
+    shortTitle: "Harrison’s",
     refBook: "Harrison 22e",
     match: /harrison/i,
   },
   {
     slug: "kumar-clark-9e",
     title: "Kumar & Clark’s Clinical Medicine (9th ed.)",
+    shortTitle: "Kumar & Clark",
     refBook: "Kumar & Clark 9e",
     match: /kumar/i,
   },
