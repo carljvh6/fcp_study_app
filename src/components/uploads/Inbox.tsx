@@ -9,7 +9,7 @@ import {
   type FeatureRequest,
 } from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
-import { cleanUrl, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { cleanUrl, hasUrl, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import { confirmDelete, inputClass, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, TopicPicker, useOpenResource } from "./shared";
 
 /** The Inbox: resources to sort, then your feature requests for the app. */
@@ -77,7 +77,7 @@ function InboxItem({
 
   const save = (sorted: boolean) => {
     let cleanedUrl: string | null | undefined;
-    if (r.kind !== "file") {
+    if (hasUrl(r)) {
       cleanedUrl = url.trim() ? cleanUrl(url) : null;
       if (url.trim() && !cleanedUrl) return setWarning("That link should be a web link (http or https).");
       if (r.kind === "link" && !cleanedUrl) return setWarning("A link needs its URL.");
@@ -111,7 +111,7 @@ function InboxItem({
           </label>
           <input id={`title-${r.id}`} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
         </div>
-        {r.kind !== "file" && (
+        {hasUrl(r) && (
           <div>
             <label className={label} htmlFor={`url-${r.id}`}>
               Link {r.kind === "podcast" && "(optional)"}
