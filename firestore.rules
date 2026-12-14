@@ -1,13 +1,51 @@
 rules_version = '2';
 
-// Default deny: only the owner may read or write, and only under their own /users/{uid}.
-// The owner is the Firebase Auth UID below (Authentication → Users in the Firebase console).
+// Default deny. The owner is the Firebase Auth UID below (Authentication → Users in the Firebase
+// console); keep it the same as in storage.rules and apphosting.yaml.
+//
+// Anyone signed in can ask for access (access/{uid}, status "pending"). Once the owner approves
+// it, that person can read and write their own users/{uid}/… and nothing else.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'BJmncRojHCWie8a5Lr2kRVrurtF3';
+    }
+
+    function isApproved(uid) {
+      let path = /databases/$(database)/documents/access/$(uid);
+      return exists(path) && get(path).data.status == 'approved';
+    }
+
+    // Each person's own data. Nobody, the owner included, can read anyone else's.
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
-        && uid == 'BJmncRojHCWie8a5Lr2kRVrurtF3';
+        && (isOwner() || isApproved(uid));
+    }
+
+    // Access requests: one per person, keyed by their uid.
+    match /access/{uid} {
+      // The requester may read their own (to see pending / approved / denied); the owner reads all.
+      allow get: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isOwner();
+
+      // The requester may create their own, once, as "pending", with only these fields.
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && !isOwner()
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'photoURL', 'message', 'status', 'requestedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestedAt == request.time
+        && request.resource.data.get('email', null) == request.auth.token.get('email', null)
+        && (request.resource.data.get('message', null) == null
+            || (request.resource.data.message is string && request.resource.data.message.size() <= 1000))
+        && (request.resource.data.get('displayName', null) == null
+            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 200))
+        && (request.resource.data.get('photoURL', null) == null
+            || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2000));
+
+      // Only the owner approves, denies, revokes, sets canReadBooks or deletes.
+      allow update, delete: if isOwner();
     }
   }
 }

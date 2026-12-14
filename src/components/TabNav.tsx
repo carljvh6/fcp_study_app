@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useIsOwner } from "@/components/auth/AuthGate";
+import { useAccessRequests } from "@/lib/access/client";
 import { navTabs } from "@/lib/nav";
 import { useUploads } from "@/lib/uploads/client";
 
@@ -23,11 +25,27 @@ function useInboxCount() {
   return data ? data.filter((u) => u.status === "inbox").length : null;
 }
 
+/** The number of access requests waiting, on the owner's Access tab. */
+function PendingRequestsBadge() {
+  const { data } = useAccessRequests();
+  const count = data?.filter((r) => r.status === "pending").length ?? 0;
+  if (!count) return null;
+  return (
+    <span
+      className="ml-1.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white"
+      aria-label={`${count} waiting`}
+    >
+      {count}
+    </span>
+  );
+}
+
 function TabList({ isActive }: { isActive: (href: string) => boolean }) {
   const inboxCount = useInboxCount();
+  const isOwner = useIsOwner();
   return (
     <nav aria-label="Study tools" className="-mb-px flex gap-1 overflow-x-auto">
-      {navTabs.map((tab) => {
+      {navTabs.filter((tab) => !tab.ownerOnly || isOwner).map((tab) => {
         const active = isActive(tab.href);
         return (
           <Link
@@ -50,6 +68,7 @@ function TabList({ isActive }: { isActive: (href: string) => boolean }) {
                 {inboxCount}
               </span>
             )}
+            {tab.href === "/access" && <PendingRequestsBadge />}
           </Link>
         );
       })}

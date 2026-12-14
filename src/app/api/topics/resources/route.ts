@@ -1,10 +1,10 @@
-import { requireOwner } from "@/lib/firebase/admin";
+import { requireAccess } from "@/lib/firebase/admin";
 import { getTopicResources } from "@/lib/resources/topic-resources";
 import type { GroupKind } from "@/lib/syllabus/types";
 
-/** GET /api/topics/resources?section=<syllabus heading>&name=<bullet text>[&kind=<group kind>]. Owner only. */
+/** GET /api/topics/resources?section=<syllabus heading>&name=<bullet text>[&kind=<group kind>]. Owner or approved users. */
 export async function GET(request: Request) {
-  const denied = await requireOwner(request);
+  const denied = await requireAccess(request);
   if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const section = searchParams.get("section") ?? "";
