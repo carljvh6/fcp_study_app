@@ -5,12 +5,13 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
 import { addFeatureRequest } from "@/lib/feature-requests/client";
 import { saveNote, startUpload, useUploads, type UploadInput } from "@/lib/uploads/client";
-import { cleanUrl, MAX_UPLOAD_BYTES, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { cleanUrl, LIBRARIES, libraryLabel, MAX_UPLOAD_BYTES, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 import {
   confirmDelete,
   formatSize,
   inputClass,
+  LibraryPicker,
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
@@ -51,12 +52,21 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const [chosen, setChosen] = useState<UploadTopic[]>([]);
   const [showTopics, setShowTopics] = useState(false);
   const [pii, setPii] = useState(false);
+  const [library, setLibrary] = useState<LibraryKind | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
   const task = useRef<UploadTask | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string; inbox?: boolean } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string; inbox?: boolean; library?: LibraryKind | null } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const phoneCamera = useRef<HTMLInputElement>(null);
+
+  // ?library=ecg (from the Image library tab's "Add" buttons) starts a file for that library.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("library");
+    const match = LIBRARIES.find((l) => l.kind === wanted);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address on arrival
+    if (match) setLibrary(match.kind);
+  }, []);
 
   // A preview of the picked image.
   useEffect(() => {
@@ -100,11 +110,15 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     setChosen([]);
     setShowTopics(false);
     setPii(false);
+    setLibrary(null);
     if (fileInput.current) fileInput.current.value = "";
     if (phoneCamera.current) phoneCamera.current.value = "";
   };
 
   const linkUrl = url.trim() ? cleanUrl(url) : null;
+  // Files and links can go in the ECG or Imaging library.
+  const canLibrary = kind === "file" || kind === "link";
+  const inLibraryKind = canLibrary ? library : null;
   const problem =
     kind === "feature"
       ? !title.trim() && "Say what the app should do."
@@ -113,7 +127,9 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
         ? "Stop the recording first."
         : !voice && "Record a voice note first."
       : kind === "file"
-      ? !picked && "Choose a file or take a photo."
+      ? !picked
+        ? "Choose a file or take a photo."
+        : library && url.trim() && !linkUrl && "The link should be a web link (http or https)."
       : kind === "link"
         ? !url.trim()
           ? "Paste the link."
@@ -124,13 +140,14 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   const saved = (name: string) => {
     const inbox = chosen.length === 0 || kind === "feature";
+    const inLibrary = inLibraryKind ? ` It's in the ${libraryLabel(inLibraryKind)} library.` : "";
     const text =
       kind === "feature"
         ? `Saved your feature request “${name}”. It's under Feature requests in the Inbox.`
         : inbox
-          ? `Saved “${name}” to your Inbox to sort later.`
-          : `Saved “${name}”.`;
-    setMessage({ ok: true, inbox, text });
+          ? `Saved “${name}” to your Inbox to sort later.${inLibrary}`
+          : `Saved “${name}”.${inLibrary}`;
+    setMessage({ ok: true, inbox, library: inLibraryKind, text });
     reset();
   };
 
@@ -158,20 +175,26 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     }
     if (kind !== "file") {
       const name = title.trim() || (kind === "podcast" ? [podcastName.trim(), episodeName.trim()].filter(Boolean).join(": ") : linkUrl ?? "");
-      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen });
+      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen, library: inLibraryKind });
       saved(name);
       return;
     }
     if (!picked) return;
     await upload(
-      { file: picked.file, fileName: picked.file.name || (picked.source === "camera" ? "photo.jpg" : "file"), source: picked.source },
+      {
+        file: picked.file,
+        fileName: picked.file.name || (picked.source === "camera" ? "photo.jpg" : "file"),
+        source: picked.source,
+        library: inLibraryKind,
+        url: inLibraryKind ? linkUrl : null,
+      },
       title.trim() || picked.file.name,
     );
   };
 
   /** Upload a file, photo or voice note, with progress, then save its details. */
   const upload = async (
-    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source">,
+    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source" | "library" | "url">,
     shownTitle: string,
   ) => {
     setBusy(true);
@@ -219,6 +242,13 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
             </button>
           ))}
         </div>
+
+        {canLibrary && (
+          <div>
+            <span className={label}>Image library</span>
+            <LibraryPicker value={library} onChange={setLibrary} />
+          </div>
+        )}
 
         {kind === "file" && (
           <div>
@@ -290,10 +320,10 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           </div>
         )}
 
-        {(kind === "link" || kind === "podcast") && (
+        {(kind === "link" || kind === "podcast" || (kind === "file" && library)) && (
           <div>
             <label htmlFor="resource-url" className={label}>
-              {kind === "link" ? "Link" : <>Link to the episode {optional}</>}
+              {kind === "link" ? "Link" : kind === "file" ? <>Link to the source {optional}</> : <>Link to the episode {optional}</>}
             </label>
             <input
               id="resource-url"
@@ -336,14 +366,22 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
         <div>
           <label htmlFor="resource-notes" className={label}>
-            {kind === "feature" ? "Details" : "Notes"} {optional}
+            {kind === "feature" ? "Details" : inLibraryKind ? "Description" : "Notes"} {optional}
           </label>
           <textarea
             id="resource-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={kind === "feature" ? 5 : 3}
-            placeholder={kind === "feature" ? "Why you want it, where in the app, how it should work…" : undefined}
+            placeholder={
+              kind === "feature"
+                ? "Why you want it, where in the app, how it should work…"
+                : inLibraryKind === "ecg"
+                  ? "e.g. Sinus rhythm, ST elevation V1–V4 with reciprocal inferior depression"
+                  : inLibraryKind === "imaging"
+                    ? "e.g. CXR: bilateral hilar lymphadenopathy, clear lung fields"
+                    : undefined
+            }
             className={inputClass}
           />
         </div>
@@ -388,6 +426,14 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           {message && (
             <p className={`text-sm ${message.ok ? "text-teal-700 dark:text-teal-300" : "text-rose-600"}`}>
               {message.text}
+              {message.library && (
+                <>
+                  {" "}
+                  <Link href={`/library?type=${message.library}`} className="font-medium underline">
+                    Open library
+                  </Link>
+                </>
+              )}
               {message.inbox && (
                 <>
                   {" "}

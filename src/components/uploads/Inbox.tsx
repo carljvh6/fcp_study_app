@@ -9,8 +9,8 @@ import {
   type FeatureRequest,
 } from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
-import { cleanUrl, hasUrl, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
-import { confirmDelete, inputClass, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, TopicPicker, useOpenResource } from "./shared";
+import { cleanUrl, hasUrl, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { confirmDelete, inputClass, LibraryPicker, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, TopicPicker, useOpenResource } from "./shared";
 
 /** The Inbox: resources to sort, then your feature requests for the app. */
 export function Inbox({ topics }: { topics: UploadTopic[] }) {
@@ -70,14 +70,18 @@ function InboxItem({
   const [url, setUrl] = useState(r.url ?? "");
   const [chosen, setChosen] = useState<UploadTopic[]>(r.topics);
   const [pii, setPii] = useState(r.containsPii);
+  const [library, setLibrary] = useState<LibraryKind | null>(r.library ?? null);
   const [warning, setWarning] = useState<string | null>(null);
 
+  // Files and links can go in the ECG or Imaging library; library files can keep their source link.
+  const canLibrary = r.kind === "file" || r.kind === "link";
+  const showUrl = hasUrl(r) || (r.kind === "file" && (!!library || !!r.url));
   const changed =
-    title !== r.title || notes !== (r.notes ?? "") || url !== (r.url ?? "") || pii !== r.containsPii || JSON.stringify(chosen.map((t) => t.id)) !== JSON.stringify(r.topics.map((t) => t.id));
+    title !== r.title || notes !== (r.notes ?? "") || url !== (r.url ?? "") || pii !== r.containsPii || library !== (r.library ?? null) || JSON.stringify(chosen.map((t) => t.id)) !== JSON.stringify(r.topics.map((t) => t.id));
 
   const save = (sorted: boolean) => {
     let cleanedUrl: string | null | undefined;
-    if (hasUrl(r)) {
+    if (showUrl) {
       cleanedUrl = url.trim() ? cleanUrl(url) : null;
       if (url.trim() && !cleanedUrl) return setWarning("That link should be a web link (http or https).");
       if (r.kind === "link" && !cleanedUrl) return setWarning("A link needs its URL.");
@@ -89,6 +93,7 @@ function InboxItem({
       notes,
       containsPii: pii,
       topics: chosen,
+      ...(canLibrary ? { library } : {}),
       ...(cleanedUrl !== undefined ? { url: cleanedUrl } : {}),
       ...(sorted ? { status: "sorted" as const } : {}),
     });
@@ -111,17 +116,23 @@ function InboxItem({
           </label>
           <input id={`title-${r.id}`} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
         </div>
-        {hasUrl(r) && (
+        {canLibrary && (
+          <div>
+            <span className={label}>Image library</span>
+            <LibraryPicker value={library} onChange={setLibrary} />
+          </div>
+        )}
+        {showUrl && (
           <div>
             <label className={label} htmlFor={`url-${r.id}`}>
-              Link {r.kind === "podcast" && "(optional)"}
+              Link {r.kind !== "link" && "(optional)"}
             </label>
             <input id={`url-${r.id}`} type="text" inputMode="url" autoCapitalize="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={inputClass} />
           </div>
         )}
         <div>
           <label className={label} htmlFor={`notes-${r.id}`}>
-            Notes
+            {library ? "Description" : "Notes"}
           </label>
           <textarea id={`notes-${r.id}`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass} />
         </div>
