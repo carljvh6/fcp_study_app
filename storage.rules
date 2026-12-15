@@ -52,8 +52,13 @@ service firebase.storage {
     match /index/{allPaths=**} {
       allow read: if isOwner() || canReadBooks();
     }
+    // Treatment guideline PDFs (guidelines/<id>.pdf, Treatment guidelines tab): the same people.
+    // Many are copyrighted, so they follow the textbooks' "Can read textbooks" permission.
+    match /guidelines/{allPaths=**} {
+      allow read: if isOwner() || canReadBooks();
+    }
 
-    // Everything else, and writing books/ and index/: the owner only. Rules that match the same
+    // Everything else, and writing books/, index/ and guidelines/: the owner only. Rules that match the same
     // file add up, so this one leaves uploads/ to the rule above (and its size limit).
     match /{folder}/{allPaths=**} {
       allow read, write: if isOwner() && folder != 'uploads';

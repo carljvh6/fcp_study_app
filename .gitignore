@@ -55,3 +55,6 @@ next-env.d.ts
 # PDF.js worker and data, copied from node_modules by scripts/copy-pdfjs-assets.mjs
 /public/pdfjs/
 /public/sqlite-wasm/
+
+# Guideline PDFs downloaded by scripts/download_guideline_pdfs.py (uploaded to the bucket, not committed)
+docs/guidelines/
