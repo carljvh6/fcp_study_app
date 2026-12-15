@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
 import { addFeatureRequest } from "@/lib/feature-requests/client";
 import { saveNote, startUpload, useUploads, type UploadInput } from "@/lib/uploads/client";
-import { cleanUrl, LIBRARIES, libraryLabel, MAX_UPLOAD_BYTES, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { cleanUrl, LIBRARIES, LINK_CATEGORIES, libraryLabel, MAX_UPLOAD_BYTES, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 import {
   confirmDelete,
@@ -68,12 +68,19 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const phoneCamera = useRef<HTMLInputElement>(null);
 
-  // ?library=ecg (from the Image library tab's "Add" buttons) starts a file for that library.
+  // ?library=ecg (from the Image library tab's "Add" buttons) starts a file for that library;
+  // ?link=guideline (from the Treatment guidelines tab) starts a link of that type.
   useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get("library");
-    const match = LIBRARIES.find((l) => l.kind === wanted);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address on arrival
+    const params = new URLSearchParams(window.location.search);
+    const match = LIBRARIES.find((l) => l.kind === params.get("library"));
+    const linkType = LINK_CATEGORIES.find((c) => c.kind === params.get("link"));
+    /* eslint-disable react-hooks/set-state-in-effect -- read once from the address on arrival */
     if (match) setLibrary(match.kind);
+    if (linkType) {
+      setKind("link");
+      setLinkCategory(linkType.kind);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   // A preview of the picked image.
