@@ -13,9 +13,11 @@ Run it on your own computer (the cloud sandbox can't reach most publishers):
 Where a guideline's PDF comes from, in order:
   1. its "pdf" field: a direct PDF link, or {"pages": [...], "match": regex} to find the PDF link on
      the publisher's page (KDIGO, GOLD, GINA, WHO, NICE);
-  2. Europe PMC: the open-access copy of the paper (by PMC id, PubMed id, or a title search).
+  2. the citation_pdf_url of its article page (Springer and other journals);
+  3. Europe PMC / PMC: the open-access copy of the paper (by PMC id, PubMed id, or a title search).
 Anything it can't get is listed at the end and in docs/guidelines/_missing.md with its link, so you
 can save it by hand as docs/guidelines/<id>.pdf (or attach it to the card in the app).
+Downloads use curl, which on a Mac uses the system's certificates.
 
 PDFs are never committed: docs/guidelines/ is git-ignored and the repo is public.
 """
@@ -25,11 +27,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,10 +43,65 @@ EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 STOP = {"the", "and", "for", "with", "from", "into", "update", "guideline", "guidelines", "clinical", "practice", "management", "adults", "patients", "official", "recommendations"}
 
 
-def get(url: str, accept: str = "*/*", timeout: int = 60) -> tuple[bytes, str]:
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
-    with urllib.request.urlopen(req, timeout=timeout) as res:
-        return res.read(), res.geturl()
+class FetchError(Exception):
+    pass
+
+
+def get(url: str, accept: str = "*/*", timeout: int = 120, tries: int = 3) -> tuple[bytes, str]:
+    """
+    Fetch with curl (macOS's curl uses the system certificates; Python's often has none). Busy
+    answers (429, 503) are tried again after a pause.
+    """
+    for attempt in range(tries):
+        with tempfile.NamedTemporaryFile() as body:
+            res = subprocess.run(
+                ["curl", "-sSL", "--fail", "--compressed", "--max-time", str(timeout), "-A", UA, "-H", f"Accept: {accept}",
+                 "-o", body.name, "-w", "%{url_effective}", url],
+                capture_output=True, text=True,
+            )
+            if res.returncode == 0:
+                return Path(body.name).read_bytes(), res.stdout.strip() or url
+            message = res.stderr.strip().splitlines()[-1] if res.stderr.strip() else f"curl exit {res.returncode}"
+            if not re.search(r"\b(429|50[234])\b", message) or attempt == tries - 1:
+                raise FetchError(message)
+            time.sleep(5 * (attempt + 1))
+    raise FetchError("unreachable")
+
+
+def meta_pdf_link(html: bytes, base: str) -> str | None:
+    """The citation_pdf_url meta tag most journal and PMC article pages carry."""
+    m = re.search(rb'<meta[^>]+name=["\']citation_pdf_url["\'][^>]+content=["\']([^"\']+)', html, re.I) or re.search(
+        rb'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']citation_pdf_url', html, re.I
+    )
+    return urllib.parse.urljoin(base, m.group(1).decode().replace("&amp;", "&")) if m else None
+
+
+def from_article_page(url: str) -> bytes | None:
+    """The PDF linked from an article page's citation_pdf_url (Springer, Wiley, PMC, ...)."""
+    if "pubmed.ncbi.nlm.nih.gov/?term=" in url or url.lower().endswith(".pdf"):
+        return None
+    try:
+        html, final = get(url, "text/html")
+    except FetchError as err:
+        print(f"      {url}: {err}")
+        return None
+    if is_pdf(html):
+        return html
+    link = meta_pdf_link(html, final)
+    return try_pdf(link) if link else None
+
+
+def from_pmc_oa(pmcid: str) -> bytes | None:
+    """PMC's open-access service: a PDF on the NCBI FTP site, for articles in the OA subset."""
+    try:
+        xml, _ = get(f"https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi?id={pmcid}", "application/xml")
+    except FetchError as err:
+        print(f"      PMC OA service: {err}")
+        return None
+    m = re.search(rb'format="pdf"[^>]*href="([^"]+)"', xml)
+    if not m:
+        return None
+    return try_pdf(m.group(1).decode().replace("ftp://", "https://"))
 
 
 def is_pdf(data: bytes) -> bool:
@@ -53,7 +111,7 @@ def is_pdf(data: bytes) -> bool:
 def try_pdf(url: str) -> bytes | None:
     try:
         data, _ = get(url, "application/pdf,*/*")
-    except (urllib.error.URLError, TimeoutError, ValueError) as err:
+    except FetchError as err:
         print(f"      {url}: {err}")
         return None
     if is_pdf(data):
@@ -67,7 +125,7 @@ def from_page(pages: list[str], pattern: str) -> bytes | None:
     for page in pages:
         try:
             html, final = get(page, "text/html")
-        except (urllib.error.URLError, TimeoutError) as err:
+        except FetchError as err:
             print(f"      {page}: {err}")
             continue
         seen = []
@@ -88,7 +146,7 @@ def epmc_search(query: str) -> list[dict]:
     url = f"{EPMC}?{urllib.parse.urlencode({'query': query, 'format': 'json', 'resultType': 'core', 'pageSize': 15})}"
     try:
         data, _ = get(url, "application/json")
-    except (urllib.error.URLError, TimeoutError) as err:
+    except FetchError as err:
         print(f"      Europe PMC search failed: {err}")
         return []
     return json.loads(data).get("resultList", {}).get("result", [])
@@ -130,15 +188,18 @@ def from_epmc(g: dict) -> bytes | None:
     if not pmcid:
         print("      no open-access copy found on Europe PMC")
         return None
+    print(f"      {pmcid}")
+    data = from_pmc_oa(pmcid)
+    if data:
+        return data
     for url in (
-        f"https://europepmc.org/articles/{pmcid}?pdf=render",
         f"https://europepmc.org/backend/ptpmcrender.fcgi?accid={pmcid}&blobtype=pdf",
-        f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/pdf/",
+        f"https://europepmc.org/articles/{pmcid}?pdf=render",
     ):
         data = try_pdf(url)
         if data:
             return data
-    return None
+    return from_article_page(f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/")
 
 
 def fetch(g: dict) -> bytes | None:
@@ -151,7 +212,7 @@ def fetch(g: dict) -> bytes | None:
         data = from_page(pdf["pages"], pdf["match"])
         if data:
             return data
-    return from_epmc(g)
+    return from_article_page(g["url"]) or from_epmc(g)
 
 
 def main() -> int:
@@ -159,6 +220,9 @@ def main() -> int:
     ap.add_argument("ids", nargs="*", help="only these guideline ids")
     ap.add_argument("--force", action="store_true", help="download again even if the file exists")
     args = ap.parse_args()
+    if not shutil.which("curl"):
+        print("This script needs curl.")
+        return 1
 
     guidelines = json.loads(DATA.read_text())
     if args.ids:
@@ -179,7 +243,7 @@ def main() -> int:
             print(f"      saved {target.relative_to(ROOT)} ({len(data) / 1e6:.1f} MB)")
         else:
             missing.append(g)
-        time.sleep(0.5)
+        time.sleep(1.5)
 
     lines = [
         "# Guideline PDFs to get by hand",
