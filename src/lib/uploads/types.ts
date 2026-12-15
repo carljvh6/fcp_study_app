@@ -10,11 +10,12 @@ export type ResourceKind = "file" | "voice" | "link" | "podcast";
 export const MAX_VOICE_SECONDS = 30 * 60;
 
 /** The image library a resource belongs to (shown on the Image library tab). */
-export type LibraryKind = "ecg" | "imaging";
+export type LibraryKind = "ecg" | "imaging" | "algorithm";
 
 export const LIBRARIES: { kind: LibraryKind; label: string; icon: string }[] = [
   { kind: "ecg", label: "ECG", icon: "🫀" },
   { kind: "imaging", label: "Imaging", icon: "🩻" },
+  { kind: "algorithm", label: "Algorithm", icon: "🧭" },
 ];
 
 export const libraryLabel = (kind: LibraryKind) => LIBRARIES.find((l) => l.kind === kind)?.label ?? kind;
@@ -44,7 +45,7 @@ export type StoredUpload = {
    * src/lib/community/client.ts) and approved users can open its file. Never with containsPii.
    */
   shared?: boolean;
-  /** In the ECG or Imaging library (null or missing: not in the library). */
+  /** In the ECG, Imaging or Algorithm library (null or missing: not in the library). */
   library?: LibraryKind | null;
 
   // Files, photos and voice notes (kinds "file" and "voice"): the file is at storagePath in bucket.
@@ -95,7 +96,7 @@ export function normaliseResource(id: string, data: StoredUpload): UploadedResou
 /** Pictures you can see in the Image library (images, not PDFs or other files). */
 export const isImageFile = (r: UploadedResource) => isFileResource(r) && r.contentType.startsWith("image/");
 
-/** What the Image library shows of yours: everything in the ECG or Imaging library, and every picture. */
+/** What the Image library shows of yours: everything in the ECG, Imaging or Algorithm library, and every picture. */
 export const inImageLibrary = (r: UploadedResource) => !!r.library || isImageFile(r);
 
 /** Only files and links can be shared, and never with PII. */

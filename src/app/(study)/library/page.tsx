@@ -12,7 +12,7 @@ export default function LibraryPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Image library</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
-          Every picture you&apos;ve uploaded, and your ECGs and imaging (X-rays, CTs, MRIs, ultrasound), each with its
+          Every picture you&apos;ve uploaded, and your ECGs, imaging (X-rays, CTs, MRIs, ultrasound) and graphic algorithms, each with its
           topics, a description and where it came from. Community shows what everyone has chosen to share. Filter by
           library or topic, or search the descriptions.
         </p>

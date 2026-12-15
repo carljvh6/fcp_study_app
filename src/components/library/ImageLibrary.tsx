@@ -30,7 +30,7 @@ import {
 } from "@/components/uploads/shared";
 
 type View = "mine" | "community";
-/** "all", one library, or "other": pictures you didn't put in the ECG or Imaging library. */
+/** "all", one library, or "other": pictures you didn't put in the ECG, Imaging or Algorithm library. */
 type Filter = "all" | LibraryKind | "other";
 
 const FILTERS: { key: Filter; label: string }[] = [
@@ -101,7 +101,7 @@ export function ImageLibrary({ topics }: { topics: UploadTopic[] }) {
           .toLowerCase()
           .includes(q)),
   );
-  const addHref = `/add-resource${filter === "ecg" || filter === "imaging" ? `?library=${filter}` : ""}`;
+  const addHref = `/add-resource${filter === "all" || filter === "other" ? "" : `?library=${filter}`}`;
   const tab = (active: boolean) =>
     `rounded px-3 py-1.5 text-sm font-medium ${
       active ? "bg-white shadow-sm dark:bg-zinc-800" : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
@@ -119,7 +119,7 @@ export function ImageLibrary({ topics }: { topics: UploadTopic[] }) {
           </button>
         </div>
         <Link href={addHref} className="rounded-md bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
-          + Add {filter === "ecg" ? "an ECG" : filter === "imaging" ? "imaging" : "an image"}
+          + Add {filter === "ecg" ? "an ECG" : filter === "imaging" ? "imaging" : filter === "algorithm" ? "an algorithm" : "an image"}
         </Link>
       </div>
 

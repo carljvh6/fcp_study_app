@@ -387,7 +387,9 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
                   ? "e.g. Sinus rhythm, ST elevation V1–V4 with reciprocal inferior depression"
                   : inLibraryKind === "imaging"
                     ? "e.g. CXR: bilateral hilar lymphadenopathy, clear lung fields"
-                    : undefined
+                    : inLibraryKind === "algorithm"
+                      ? "e.g. ESC 2023 approach to acute heart failure: congestion and perfusion"
+                      : undefined
             }
             className={inputClass}
           />
