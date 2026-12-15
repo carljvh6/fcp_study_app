@@ -1,4 +1,5 @@
 import "server-only";
+import { gunzipSync } from "node:zlib";
 import type { Guideline } from "./data";
 
 /**
@@ -19,13 +20,22 @@ const STOP = new Set(
 
 export type Found = { data: Uint8Array; source: string };
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function get(url: string, accept = "*/*"): Promise<{ body: Uint8Array; url: string; type: string }> {
-  const res = await fetch(url, {
-    headers: { "User-Agent": UA, Accept: accept },
-    redirect: "follow",
-    cache: "no-store",
-    signal: AbortSignal.timeout(90_000),
-  });
+  let res: Response | null = null;
+  // Busy answers (429, 503) are tried again after a pause.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    res = await fetch(url, {
+      headers: { "User-Agent": UA, Accept: accept },
+      redirect: "follow",
+      cache: "no-store",
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (res.status !== 429 && res.status !== 503) break;
+    await sleep(4000 * (attempt + 1));
+  }
+  if (!res) throw new Error("no response");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const size = Number(res.headers.get("content-length") ?? 0);
   if (size > MAX_BYTES) throw new Error(`too big (${Math.round(size / 1e6)} MB)`);
@@ -129,6 +139,23 @@ async function findPmcid(g: Guideline, log: string[]): Promise<string | null> {
   return bestScore >= 0.6 ? best : null;
 }
 
+/** The largest PDF inside a .tar.gz (PMC's open-access package). */
+function pdfFromTarGz(gz: Uint8Array): Uint8Array | null {
+  const tar = gunzipSync(gz);
+  const str = (a: number, b: number) => new TextDecoder().decode(tar.subarray(a, b)).replace(/\0[\s\S]*$/, "");
+  let best: Uint8Array | null = null;
+  for (let off = 0; off + 512 <= tar.length; ) {
+    const name = str(off, off + 100);
+    if (!name) break;
+    const size = parseInt(str(off + 124, off + 136).trim() || "0", 8);
+    const full = `${str(off + 345, off + 500)}${name}`;
+    const start = off + 512;
+    if (/\.pdf$/i.test(full) && (!best || size > best.byteLength)) best = tar.subarray(start, start + size);
+    off = start + Math.ceil(size / 512) * 512;
+  }
+  return best && isPdf(best) ? new Uint8Array(best) : null;
+}
+
 async function fromPmc(g: Guideline, log: string[]): Promise<Found | null> {
   const pmcid = await findPmcid(g, log);
   if (!pmcid) {
@@ -137,10 +164,22 @@ async function fromPmc(g: Guideline, log: string[]): Promise<Found | null> {
   }
   try {
     const { body } = await get(`https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi?id=${pmcid}`, "application/xml");
-    const href = text(body).match(/format="pdf"[^>]*href="([^"]+)"/)?.[1];
-    if (href) {
-      const found = await tryPdf(href.replace(/^ftp:\/\//, "https://"), log);
+    const xml = text(body);
+    const https = (href: string) => href.replace(/^ftp:\/\//, "https://");
+    const pdfHref = xml.match(/format="pdf"[^>]*href="([^"]+)"/)?.[1];
+    if (pdfHref) {
+      const found = await tryPdf(https(pdfHref), log);
       if (found) return found;
+    }
+    // Most open-access articles come only as a package (.tar.gz) that holds the PDF.
+    const tgzHref = xml.match(/format="tgz"[^>]*href="([^"]+)"/)?.[1];
+    if (tgzHref) {
+      const { body: gz } = await get(https(tgzHref));
+      const pdf = pdfFromTarGz(gz);
+      if (pdf) return { data: pdf, source: https(tgzHref) };
+      log.push(`${pmcid}: no PDF in the open-access package`);
+    } else if (!pdfHref) {
+      log.push(`${pmcid}: not in PMC's open-access set`);
     }
   } catch (err) {
     log.push(`PMC OA service: ${err instanceof Error ? err.message : String(err)}`);

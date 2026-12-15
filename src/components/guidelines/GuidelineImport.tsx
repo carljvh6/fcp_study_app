@@ -39,6 +39,13 @@ export function GuidelineImport({ guidelines }: { guidelines: Item[] }) {
         add(`✗ ${gid}: ${err.error ?? `HTTP ${res.status}`}${err.log?.length ? ` (${err.log.slice(-3).join("; ")})` : ""}`);
         return false;
       }
+      if (res.headers.get("Content-Type")?.includes("application/json")) {
+        const saved = (await res.json()) as { saved?: boolean; size?: number; source?: string };
+        if (saved.saved) {
+          add(`✓ ${gid}: ${((saved.size ?? 0) / 1e6).toFixed(1)} MB from ${saved.source ?? "?"}`);
+          return true;
+        }
+      }
       const blob = await res.blob();
       if (!(await looksLikePdf(blob))) {
         add(`✗ ${gid}: the server's answer isn't a PDF.`);
