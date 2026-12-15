@@ -11,6 +11,7 @@ import {
   MAX_UPLOAD_BYTES,
   normaliseResource,
   type FileResource,
+  type LibraryKind,
   type ResourceStatus,
   type StoredUpload,
   type UploadedResource,
@@ -73,6 +74,10 @@ export type UploadInput = {
   source: "file" | "camera";
   /** The topics it's about (from the topic picker, which gets them from the server). May be empty. */
   topics: UploadTopic[];
+  /** The ECG or Imaging library, if it belongs in one. */
+  library?: LibraryKind | null;
+  /** Where it came from (library files), already cleaned with cleanUrl. */
+  url?: string | null;
   /** Fixed id (the dev import uses one per old row, so running it twice doesn't add copies). */
   uploadId?: string;
   createdAt?: string;
@@ -117,6 +122,8 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
           bucket,
           containsPii: input.containsPii,
           source: input.source,
+          ...(input.library ? { library: input.library } : {}),
+          ...(input.url ? { url: input.url } : {}),
           createdAt: input.createdAt ?? new Date().toISOString(),
         };
         // Wait for the server here: the file is already uploaded, so this needs to be online anyway.
@@ -136,6 +143,7 @@ export type NoteInput = {
   episodeName?: string | null;
   containsPii: boolean;
   topics: UploadTopic[];
+  library?: LibraryKind | null;
 };
 
 /**
@@ -157,13 +165,14 @@ export function saveNote(input: NoteInput): string {
     podcastName: input.kind === "podcast" ? input.podcastName?.trim().slice(0, 300) || null : null,
     episodeName: input.kind === "podcast" ? input.episodeName?.trim().slice(0, 300) || null : null,
     containsPii: input.containsPii,
+    ...(input.library ? { library: input.library } : {}),
     createdAt: now(),
   };
   setDoc(docRef, data).catch(logFailure("save the resource"));
   return docRef.id;
 }
 
-export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName">> & {
+export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library">> & {
   topics?: UploadTopic[];
   status?: ResourceStatus;
 };

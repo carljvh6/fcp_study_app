@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { deleteUpload, openUpload, uploadBlob } from "@/lib/uploads/client";
-import { formatDuration, isFileResource, type FileResource, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { formatDuration, isFileResource, LIBRARIES, type FileResource, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import { VoiceAudio } from "./VoiceAudio";
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -195,6 +195,34 @@ export function resourceMeta(r: UploadedResource) {
   if (isFileResource(r)) return `${date} · ${formatSize(r.size)} · ${r.source === "camera" ? "photo" : r.fileName}`;
   if (r.kind === "podcast") return [date, "podcast", r.podcastName, r.episodeName].filter(Boolean).join(" · ");
   return [date, "link", r.url ? hostOf(r.url) : null].filter(Boolean).join(" · ");
+}
+
+/** Choose whether a resource goes in the ECG or Imaging library, or neither. */
+export function LibraryPicker({ value, onChange }: { value: LibraryKind | null; onChange: (value: LibraryKind | null) => void }) {
+  const options: { kind: LibraryKind | null; label: string }[] = [
+    { kind: null, label: "Not in the library" },
+    ...LIBRARIES.map((l) => ({ kind: l.kind, label: `${l.icon} ${l.label}` })),
+  ];
+  return (
+    <div role="radiogroup" aria-label="Image library" className="flex flex-wrap gap-1.5">
+      {options.map((o) => (
+        <button
+          key={o.kind ?? "none"}
+          type="button"
+          role="radio"
+          aria-checked={value === o.kind}
+          onClick={() => onChange(o.kind)}
+          className={`rounded-full border px-3 py-1 text-sm ${
+            value === o.kind
+              ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
+              : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** The "Contains PII" tick box. */

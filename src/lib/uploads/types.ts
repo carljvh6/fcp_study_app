@@ -9,6 +9,16 @@ export type ResourceKind = "file" | "voice" | "link" | "podcast";
 /** Longest voice note: at the recorder's 64 kbit/s, 30 minutes is about 15 MB, well under MAX_UPLOAD_BYTES. */
 export const MAX_VOICE_SECONDS = 30 * 60;
 
+/** The image library a resource belongs to (shown on the Image library tab). */
+export type LibraryKind = "ecg" | "imaging";
+
+export const LIBRARIES: { kind: LibraryKind; label: string; icon: string }[] = [
+  { kind: "ecg", label: "ECG", icon: "🫀" },
+  { kind: "imaging", label: "Imaging", icon: "🩻" },
+];
+
+export const libraryLabel = (kind: LibraryKind) => LIBRARIES.find((l) => l.kind === kind)?.label ?? kind;
+
 /** "inbox": waiting for you to review and file under topics. "sorted": done. */
 export type ResourceStatus = "inbox" | "sorted";
 
@@ -29,6 +39,8 @@ export type StoredUpload = {
   createdAt: string;
   status?: ResourceStatus;
   sortedAt?: string | null;
+  /** In the ECG or Imaging library (null or missing: not in the library). */
+  library?: LibraryKind | null;
 
   // Files, photos and voice notes (kinds "file" and "voice"): the file is at storagePath in bucket.
   fileName?: string;
@@ -43,7 +55,8 @@ export type StoredUpload = {
   // Voice notes (kind "voice"): length of the recording.
   durationSeconds?: number;
 
-  // Links (kind "link", required) and podcasts (kind "podcast", optional).
+  // Links (kind "link", required), podcasts (kind "podcast", optional), and the source of a
+  // library file (kind "file", optional, e.g. the LITFL page an ECG came from).
   url?: string | null;
   // Podcasts (kind "podcast").
   podcastName?: string | null;

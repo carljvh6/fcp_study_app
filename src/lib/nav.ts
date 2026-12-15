@@ -42,6 +42,11 @@ export const navTabs: NavTab[] = [
     description: "Read Kumar & Clark and Harrison's, online or downloaded",
   },
   {
+    href: "/library",
+    label: "Image library",
+    description: "Your ECGs and imaging, by topic, with descriptions and source links",
+  },
+  {
     href: "/history",
     label: "History",
     description: "Every topic, textbook page and podcast you've opened",
