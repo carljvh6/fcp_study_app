@@ -44,7 +44,7 @@ export const navTabs: NavTab[] = [
   {
     href: "/library",
     label: "Image library",
-    description: "Your ECGs and imaging, by topic, with descriptions and source links",
+    description: "All your uploaded images, your ECGs and imaging, and what the community has shared",
   },
   {
     href: "/history",

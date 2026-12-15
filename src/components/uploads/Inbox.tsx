@@ -10,7 +10,7 @@ import {
 } from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
 import { cleanUrl, hasUrl, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
-import { confirmDelete, inputClass, LibraryPicker, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, TopicPicker, useOpenResource } from "./shared";
+import { confirmDelete, inputClass, LibraryPicker, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
 
 /** The Inbox: resources to sort, then your feature requests for the app. */
 export function Inbox({ topics }: { topics: UploadTopic[] }) {
@@ -71,13 +71,14 @@ function InboxItem({
   const [chosen, setChosen] = useState<UploadTopic[]>(r.topics);
   const [pii, setPii] = useState(r.containsPii);
   const [library, setLibrary] = useState<LibraryKind | null>(r.library ?? null);
+  const [shared, setShared] = useState(!!r.shared);
   const [warning, setWarning] = useState<string | null>(null);
 
   // Files and links can go in the ECG or Imaging library; library files can keep their source link.
   const canLibrary = r.kind === "file" || r.kind === "link";
   const showUrl = hasUrl(r) || (r.kind === "file" && (!!library || !!r.url));
   const changed =
-    title !== r.title || notes !== (r.notes ?? "") || url !== (r.url ?? "") || pii !== r.containsPii || library !== (r.library ?? null) || JSON.stringify(chosen.map((t) => t.id)) !== JSON.stringify(r.topics.map((t) => t.id));
+    title !== r.title || notes !== (r.notes ?? "") || url !== (r.url ?? "") || pii !== r.containsPii || library !== (r.library ?? null) || shared !== !!r.shared || JSON.stringify(chosen.map((t) => t.id)) !== JSON.stringify(r.topics.map((t) => t.id));
 
   const save = (sorted: boolean) => {
     let cleanedUrl: string | null | undefined;
@@ -93,10 +94,10 @@ function InboxItem({
       notes,
       containsPii: pii,
       topics: chosen,
-      ...(canLibrary ? { library } : {}),
+      ...(canLibrary ? { library, shared: shared && !pii } : {}),
       ...(cleanedUrl !== undefined ? { url: cleanedUrl } : {}),
       ...(sorted ? { status: "sorted" as const } : {}),
-    });
+    }, r);
   };
 
   const label = "mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400";
@@ -141,6 +142,7 @@ function InboxItem({
           <TopicPicker topics={topics} chosen={chosen} onChange={setChosen} inputClass={inputClass} />
         </div>
         <PiiCheckbox checked={pii} onChange={setPii} />
+        {canLibrary && <ShareCheckbox checked={shared} onChange={setShared} pii={pii} />}
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"

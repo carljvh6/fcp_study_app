@@ -39,6 +39,11 @@ export type StoredUpload = {
   createdAt: string;
   status?: ResourceStatus;
   sortedAt?: string | null;
+  /**
+   * Shared with the community: a copy of its details is in community/{id} (see
+   * src/lib/community/client.ts) and approved users can open its file. Never with containsPii.
+   */
+  shared?: boolean;
   /** In the ECG or Imaging library (null or missing: not in the library). */
   library?: LibraryKind | null;
 
@@ -86,6 +91,15 @@ export function normaliseResource(id: string, data: StoredUpload): UploadedResou
     status: data.status ?? (topics.length > 0 ? "sorted" : "inbox"),
   };
 }
+
+/** Pictures you can see in the Image library (images, not PDFs or other files). */
+export const isImageFile = (r: UploadedResource) => isFileResource(r) && r.contentType.startsWith("image/");
+
+/** What the Image library shows of yours: everything in the ECG or Imaging library, and every picture. */
+export const inImageLibrary = (r: UploadedResource) => !!r.library || isImageFile(r);
+
+/** Only files and links can be shared, and never with PII. */
+export const canShare = (r: { kind: ResourceKind; containsPii: boolean }) => (r.kind === "file" || r.kind === "link") && !r.containsPii;
 
 export const isFileResource = (r: UploadedResource): r is FileResource =>
   (r.kind === "file" || r.kind === "voice") && !!r.storagePath && !!r.bucket;

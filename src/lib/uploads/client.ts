@@ -5,8 +5,10 @@ import { deleteObject, getBlob, getStorage, ref, uploadBytesResumable, type Uplo
 import { getFirebaseApp } from "@/lib/firebase/client";
 import { currentUid, userCollection, userDoc } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
+import { publishToCommunity, removeFromCommunity } from "@/lib/community/client";
 import { bucketFor, UPLOADS_FOLDER } from "./config";
 import {
+  canShare,
   isFileResource,
   MAX_UPLOAD_BYTES,
   normaliseResource,
@@ -78,6 +80,8 @@ export type UploadInput = {
   library?: LibraryKind | null;
   /** Where it came from (library files), already cleaned with cleanUrl. */
   url?: string | null;
+  /** Share it with the community (ignored with containsPii). */
+  shared?: boolean;
   /** Fixed id (the dev import uses one per old row, so running it twice doesn't add copies). */
   uploadId?: string;
   createdAt?: string;
@@ -124,10 +128,14 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
           source: input.source,
           ...(input.library ? { library: input.library } : {}),
           ...(input.url ? { url: input.url } : {}),
+          ...(input.shared && !input.containsPii ? { shared: true } : {}),
           createdAt: input.createdAt ?? new Date().toISOString(),
         };
         // Wait for the server here: the file is already uploaded, so this needs to be online anyway.
-        setDoc(userDoc("uploads", uploadId), data).then(() => resolve(uploadId), reject);
+        setDoc(userDoc("uploads", uploadId), data).then(() => {
+          if (data.shared) publishToCommunity(uploadId, data);
+          resolve(uploadId);
+        }, reject);
       },
     );
   });
@@ -144,6 +152,7 @@ export type NoteInput = {
   containsPii: boolean;
   topics: UploadTopic[];
   library?: LibraryKind | null;
+  shared?: boolean;
 };
 
 /**
@@ -166,19 +175,24 @@ export function saveNote(input: NoteInput): string {
     episodeName: input.kind === "podcast" ? input.episodeName?.trim().slice(0, 300) || null : null,
     containsPii: input.containsPii,
     ...(input.library ? { library: input.library } : {}),
+    ...(input.shared && input.kind === "link" && !input.containsPii ? { shared: true } : {}),
     createdAt: now(),
   };
   setDoc(docRef, data).catch(logFailure("save the resource"));
+  if (data.shared) publishToCommunity(docRef.id, data);
   return docRef.id;
 }
 
-export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library">> & {
+export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library" | "shared">> & {
   topics?: UploadTopic[];
   status?: ResourceStatus;
 };
 
-/** Edit a resource (title, notes, topics, PII, done sorting...). Works offline too. */
-export function updateResource(id: string, changes: ResourceChanges) {
+/**
+ * Edit a resource (title, notes, topics, PII, sharing, done sorting...). Works offline too. Pass
+ * the resource as it was, so its shared copy in the community library is kept up to date.
+ */
+export function updateResource(id: string, changes: ResourceChanges, current?: UploadedResource) {
   const patch: Record<string, unknown> = { ...changes, updatedAt: now() };
   if (changes.topics) {
     const topics = cleanTopics(changes.topics);
@@ -188,12 +202,23 @@ export function updateResource(id: string, changes: ResourceChanges) {
   if (changes.status) patch.sortedAt = changes.status === "sorted" ? now() : null;
   if (typeof changes.title === "string") patch.title = changes.title.trim().slice(0, 300) || "Untitled";
   if (changes.notes !== undefined) patch.notes = changes.notes?.trim().slice(0, 5000) || null;
+  if (current) {
+    const merged = { ...current, ...patch } as UploadedResource;
+    if (merged.shared && canShare(merged)) {
+      publishToCommunity(id, merged);
+    } else if (current.shared || merged.shared) {
+      // Unshared, or it now has PII: take it out of the community library.
+      patch.shared = false;
+      removeFromCommunity(id);
+    }
+  }
   updateDoc(userDoc("uploads", id), patch).catch(logFailure("update the resource"));
 }
 
 /** Delete the details and, for a file, the file. */
 export async function deleteUpload(u: UploadedResource) {
   // Not awaited for the server, so deleting works offline too (the file waits until you're online).
+  if (u.shared) removeFromCommunity(u.id);
   deleteDoc(userDoc("uploads", u.id)).catch(logFailure("delete the resource"));
   if (!isFileResource(u)) return;
   await deleteObject(fileRef(u)).catch((err: { code?: string }) => {

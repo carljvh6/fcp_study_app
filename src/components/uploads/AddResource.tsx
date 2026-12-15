@@ -15,6 +15,7 @@ import {
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
+  ShareCheckbox,
   resourceMeta,
   TopicPicker,
   useOpenResource,
@@ -53,10 +54,11 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const [showTopics, setShowTopics] = useState(false);
   const [pii, setPii] = useState(false);
   const [library, setLibrary] = useState<LibraryKind | null>(null);
+  const [shared, setShared] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
   const task = useRef<UploadTask | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string; inbox?: boolean; library?: LibraryKind | null } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string; inbox?: boolean; library?: LibraryKind | null; shared?: boolean } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const phoneCamera = useRef<HTMLInputElement>(null);
 
@@ -111,6 +113,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     setShowTopics(false);
     setPii(false);
     setLibrary(null);
+    setShared(false);
     if (fileInput.current) fileInput.current.value = "";
     if (phoneCamera.current) phoneCamera.current.value = "";
   };
@@ -119,6 +122,8 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   // Files and links can go in the ECG or Imaging library.
   const canLibrary = kind === "file" || kind === "link";
   const inLibraryKind = canLibrary ? library : null;
+  // Files and links can be shared with the community (not with PII).
+  const share = canLibrary && shared && !pii;
   const problem =
     kind === "feature"
       ? !title.trim() && "Say what the app should do."
@@ -140,14 +145,15 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   const saved = (name: string) => {
     const inbox = chosen.length === 0 || kind === "feature";
-    const inLibrary = inLibraryKind ? ` It's in the ${libraryLabel(inLibraryKind)} library.` : "";
+    const inLibrary =
+      (inLibraryKind ? ` It's in the ${libraryLabel(inLibraryKind)} library.` : "") + (share ? " Shared with the community." : "");
     const text =
       kind === "feature"
         ? `Saved your feature request “${name}”. It's under Feature requests in the Inbox.`
         : inbox
           ? `Saved “${name}” to your Inbox to sort later.${inLibrary}`
           : `Saved “${name}”.${inLibrary}`;
-    setMessage({ ok: true, inbox, library: inLibraryKind, text });
+    setMessage({ ok: true, inbox, library: inLibraryKind, shared: share, text });
     reset();
   };
 
@@ -175,7 +181,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     }
     if (kind !== "file") {
       const name = title.trim() || (kind === "podcast" ? [podcastName.trim(), episodeName.trim()].filter(Boolean).join(": ") : linkUrl ?? "");
-      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen, library: inLibraryKind });
+      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen, library: inLibraryKind, shared: share });
       saved(name);
       return;
     }
@@ -187,6 +193,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
         source: picked.source,
         library: inLibraryKind,
         url: inLibraryKind ? linkUrl : null,
+        shared: share,
       },
       title.trim() || picked.file.name,
     );
@@ -194,7 +201,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   /** Upload a file, photo or voice note, with progress, then save its details. */
   const upload = async (
-    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source" | "library" | "url">,
+    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source" | "library" | "url" | "shared">,
     shownTitle: string,
   ) => {
     setBusy(true);
@@ -406,6 +413,8 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
         {kind !== "feature" && <PiiCheckbox checked={pii} onChange={setPii} />}
 
+        {canLibrary && <ShareCheckbox checked={shared} onChange={setShared} pii={pii} />}
+
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
@@ -426,10 +435,10 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           {message && (
             <p className={`text-sm ${message.ok ? "text-teal-700 dark:text-teal-300" : "text-rose-600"}`}>
               {message.text}
-              {message.library && (
+              {(message.library || message.shared) && (
                 <>
                   {" "}
-                  <Link href={`/library?type=${message.library}`} className="font-medium underline">
+                  <Link href={message.shared ? "/library?view=community" : `/library?type=${message.library}`} className="font-medium underline">
                     Open library
                   </Link>
                 </>

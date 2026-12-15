@@ -225,6 +225,24 @@ export function LibraryPicker({ value, onChange }: { value: LibraryKind | null; 
   );
 }
 
+/** The "Share with the community" tick box. Not allowed with PII. */
+export function ShareCheckbox({ checked, onChange, pii }: { checked: boolean; onChange: (value: boolean) => void; pii: boolean }) {
+  const on = checked && !pii;
+  return (
+    <label className={`flex items-start gap-2 rounded-md border px-3 py-2 ${on ? "border-teal-300 bg-teal-50 dark:border-teal-900 dark:bg-teal-950/40" : "border-zinc-200 dark:border-zinc-800"} ${pii ? "opacity-60" : ""}`}>
+      <input type="checkbox" checked={on} disabled={pii} onChange={(e) => onChange(e.target.checked)} className="mt-1 accent-teal-600" />
+      <span>
+        <span className={`text-sm font-medium ${on ? "text-teal-800 dark:text-teal-200" : ""}`}>🌍 Share with the community</span>
+        <span className="block text-xs text-zinc-500">
+          {pii
+            ? "Things with PII can't be shared. Remove the patient details (crop or cover them) and untick Contains PII first."
+            : "Everyone with access to the app can see it in the community Image library, with your name. You can stop sharing any time."}
+        </span>
+      </span>
+    </label>
+  );
+}
+
 /** The "Contains PII" tick box. */
 export function PiiCheckbox({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
   return (
