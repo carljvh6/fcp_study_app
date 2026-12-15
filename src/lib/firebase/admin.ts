@@ -39,6 +39,20 @@ async function isApproved(uid: string, token: string): Promise<boolean> {
   return ok;
 }
 
+/** null if the request is from the owner (signed in), else the response to send (401, 403 or 503). */
+export async function requireOwner(request: Request): Promise<Response | null> {
+  const owner = process.env.NEXT_PUBLIC_OWNER_UID;
+  if (!owner) return Response.json({ error: "The server has no owner configured (NEXT_PUBLIC_OWNER_UID)." }, { status: 503 });
+  const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
+  if (!token) return Response.json({ error: "Sign in first." }, { status: 401 });
+  try {
+    if ((await adminAuth().verifyIdToken(token)).uid === owner) return null;
+  } catch {
+    return Response.json({ error: "Your sign-in has expired or isn't valid. Reload the page." }, { status: 401 });
+  }
+  return Response.json({ error: "Only the owner can do this." }, { status: 403 });
+}
+
 /**
  * null if the request is from the owner or an approved user, else the response to send (401, 403
  * or 503). The owner is NEXT_PUBLIC_OWNER_UID; approved users have access/{uid}.status "approved".
