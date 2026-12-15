@@ -23,6 +23,32 @@ service cloud.firestore {
         && (isOwner() || isApproved(uid));
     }
 
+    // The community library: resources people shared (src/lib/community/client.ts), keyed by the
+    // upload's id. Everyone with access reads them; only the sharer writes theirs, never with PII,
+    // and a shared file must be in the sharer's own uploads/{uid}/{id}/ folder (storage.rules
+    // lets others read that file while this document exists). The owner can take any down.
+    match /community/{itemId} {
+      function mayUse() {
+        return request.auth != null && (isOwner() || isApproved(request.auth.uid));
+      }
+
+      function validShare() {
+        let d = request.resource.data;
+        return d.ownerUid == request.auth.uid
+          && d.containsPii == false
+          && d.kind in ['file', 'link']
+          && d.title is string && d.title.size() <= 300
+          && (d.get('notes', null) == null || (d.notes is string && d.notes.size() <= 5000))
+          && (d.get('storagePath', null) == null
+              || d.storagePath.matches('uploads/' + request.auth.uid + '/' + itemId + '/[^/]+'));
+      }
+
+      allow read: if mayUse();
+      allow create: if mayUse() && validShare();
+      allow update: if mayUse() && resource.data.ownerUid == request.auth.uid && validShare();
+      allow delete: if request.auth != null && (resource.data.ownerUid == request.auth.uid || isOwner());
+    }
+
     // Access requests: one per person, keyed by their uid.
     match /access/{uid} {
       // The requester may read their own (to see pending / approved / denied); the owner reads all.

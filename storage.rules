@@ -37,6 +37,14 @@ service firebase.storage {
         && request.resource.size <= 25 * 1024 * 1024;
     }
 
+    // Files shared with the community: anyone with access may read one while its
+    // community/{uploadId} document exists and names this folder's owner (see firestore.rules).
+    match /uploads/{uid}/{uploadId}/{fileName} {
+      allow read: if (isOwner() || isApproved())
+        && firestore.exists(/databases/(default)/documents/community/$(uploadId))
+        && firestore.get(/databases/(default)/documents/community/$(uploadId)).data.ownerUid == uid;
+    }
+
     // The textbook PDFs and their search index: the owner, and approved users the owner lets read them.
     match /books/{allPaths=**} {
       allow read: if isOwner() || canReadBooks();

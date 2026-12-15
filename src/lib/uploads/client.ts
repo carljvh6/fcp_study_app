@@ -5,13 +5,16 @@ import { deleteObject, getBlob, getStorage, ref, uploadBytesResumable, type Uplo
 import { getFirebaseApp } from "@/lib/firebase/client";
 import { currentUid, userCollection, userDoc } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
+import { publishToCommunity, removeFromCommunity } from "@/lib/community/client";
 import { bucketFor, UPLOADS_FOLDER } from "./config";
 import {
-  isFileResource,
+  canShare,
+  hasStoredFile,
   MAX_UPLOAD_BYTES,
   normaliseResource,
-  type FileResource,
   type LibraryKind,
+  type LinkCategory,
+  type StoredFile,
   type ResourceStatus,
   type StoredUpload,
   type UploadedResource,
@@ -62,8 +65,10 @@ function safeFileName(name: string) {
 }
 
 export type UploadInput = {
-  /** "file" (default) for files and photos, "voice" for a recording made in the app. */
-  kind?: "file" | "voice";
+  /** "file" (default) for files and photos, "voice" for a recording made in the app, "link" for a link with its PDF. */
+  kind?: "file" | "voice" | "link";
+  /** Links: what kind of link it is. */
+  linkCategory?: LinkCategory | null;
   /** Voice notes: the recording's length. */
   durationSeconds?: number;
   file: Blob & { name?: string };
@@ -78,6 +83,8 @@ export type UploadInput = {
   library?: LibraryKind | null;
   /** Where it came from (library files), already cleaned with cleanUrl. */
   url?: string | null;
+  /** Share it with the community (ignored with containsPii). */
+  shared?: boolean;
   /** Fixed id (the dev import uses one per old row, so running it twice doesn't add copies). */
   uploadId?: string;
   createdAt?: string;
@@ -124,10 +131,15 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
           source: input.source,
           ...(input.library ? { library: input.library } : {}),
           ...(input.url ? { url: input.url } : {}),
+          ...(input.kind === "link" ? { linkCategory: input.linkCategory ?? null } : {}),
+          ...(input.shared && !input.containsPii ? { shared: true } : {}),
           createdAt: input.createdAt ?? new Date().toISOString(),
         };
         // Wait for the server here: the file is already uploaded, so this needs to be online anyway.
-        setDoc(userDoc("uploads", uploadId), data).then(() => resolve(uploadId), reject);
+        setDoc(userDoc("uploads", uploadId), data).then(() => {
+          if (data.shared) publishToCommunity(uploadId, data);
+          resolve(uploadId);
+        }, reject);
       },
     );
   });
@@ -144,6 +156,8 @@ export type NoteInput = {
   containsPii: boolean;
   topics: UploadTopic[];
   library?: LibraryKind | null;
+  shared?: boolean;
+  linkCategory?: LinkCategory | null;
 };
 
 /**
@@ -166,19 +180,25 @@ export function saveNote(input: NoteInput): string {
     episodeName: input.kind === "podcast" ? input.episodeName?.trim().slice(0, 300) || null : null,
     containsPii: input.containsPii,
     ...(input.library ? { library: input.library } : {}),
+    ...(input.shared && input.kind === "link" && !input.containsPii ? { shared: true } : {}),
+    ...(input.kind === "link" ? { linkCategory: input.linkCategory ?? null } : {}),
     createdAt: now(),
   };
   setDoc(docRef, data).catch(logFailure("save the resource"));
+  if (data.shared) publishToCommunity(docRef.id, data);
   return docRef.id;
 }
 
-export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library">> & {
+export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library" | "shared" | "linkCategory">> & {
   topics?: UploadTopic[];
   status?: ResourceStatus;
 };
 
-/** Edit a resource (title, notes, topics, PII, done sorting...). Works offline too. */
-export function updateResource(id: string, changes: ResourceChanges) {
+/**
+ * Edit a resource (title, notes, topics, PII, sharing, done sorting...). Works offline too. Pass
+ * the resource as it was, so its shared copy in the community library is kept up to date.
+ */
+export function updateResource(id: string, changes: ResourceChanges, current?: UploadedResource) {
   const patch: Record<string, unknown> = { ...changes, updatedAt: now() };
   if (changes.topics) {
     const topics = cleanTopics(changes.topics);
@@ -188,14 +208,73 @@ export function updateResource(id: string, changes: ResourceChanges) {
   if (changes.status) patch.sortedAt = changes.status === "sorted" ? now() : null;
   if (typeof changes.title === "string") patch.title = changes.title.trim().slice(0, 300) || "Untitled";
   if (changes.notes !== undefined) patch.notes = changes.notes?.trim().slice(0, 5000) || null;
+  if (current) {
+    const merged = { ...current, ...patch } as UploadedResource;
+    if (merged.shared && canShare(merged)) {
+      publishToCommunity(id, merged);
+    } else if (current.shared || merged.shared) {
+      // Unshared, or it now has PII: take it out of the community library.
+      patch.shared = false;
+      removeFromCommunity(id);
+    }
+  }
   updateDoc(userDoc("uploads", id), patch).catch(logFailure("update the resource"));
+}
+
+/**
+ * Attach a PDF to a link you've already saved (or replace its PDF). Uploads it to the link's own
+ * folder, then records it; the old PDF is deleted. Returns the task (for cancel()) and a promise.
+ */
+export function attachPdf(r: UploadedResource, file: File, onProgress: (sent: number, total: number) => void): { task: UploadTask; done: Promise<void> } {
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error(`That file is over ${MAX_UPLOAD_BYTES / 1024 ** 2} MB.`);
+  const fileName = safeFileName(file.name || "document.pdf");
+  const bucket = bucketFor(r.containsPii);
+  const storagePath = `${UPLOADS_FOLDER}/${currentUid()}/${r.id}/${fileName}`;
+  const contentType = file.type.split(";")[0].trim() || "application/pdf";
+  const task = uploadBytesResumable(fileRef({ bucket, storagePath }), file, {
+    contentType,
+    contentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+  });
+  const done = new Promise<void>((resolve, reject) => {
+    task.on(
+      "state_changed",
+      (s) => onProgress(s.bytesTransferred, s.totalBytes),
+      reject,
+      () => {
+        const fields = { fileName, contentType, size: file.size, storagePath, bucket, source: "file" as const, updatedAt: now() };
+        updateDoc(userDoc("uploads", r.id), fields).then(async () => {
+          if (r.shared && canShare(r)) publishToCommunity(r.id, { ...r, ...fields });
+          // The old PDF, if it had another name or bucket.
+          if (hasStoredFile(r) && (r.storagePath !== storagePath || r.bucket !== bucket)) {
+            await deleteObject(fileRef(r)).catch(() => undefined);
+          }
+          resolve();
+        }, reject);
+      },
+    );
+  });
+  return { task, done };
+}
+
+/** Take the PDF off a link (the link stays). */
+export async function removePdf(r: UploadedResource) {
+  if (!hasStoredFile(r)) return;
+  const cleared = { fileName: null, contentType: null, size: null, storagePath: null, bucket: null, source: null, updatedAt: now() };
+  await updateDoc(userDoc("uploads", r.id), cleared);
+  if (r.shared && canShare(r)) {
+    publishToCommunity(r.id, { ...r, fileName: undefined, contentType: undefined, size: undefined, storagePath: undefined, bucket: undefined, source: undefined });
+  }
+  await deleteObject(fileRef(r)).catch((err: { code?: string }) => {
+    if (err?.code !== "storage/object-not-found") throw err;
+  });
 }
 
 /** Delete the details and, for a file, the file. */
 export async function deleteUpload(u: UploadedResource) {
   // Not awaited for the server, so deleting works offline too (the file waits until you're online).
+  if (u.shared) removeFromCommunity(u.id);
   deleteDoc(userDoc("uploads", u.id)).catch(logFailure("delete the resource"));
-  if (!isFileResource(u)) return;
+  if (!hasStoredFile(u)) return;
   await deleteObject(fileRef(u)).catch((err: { code?: string }) => {
     if (err?.code !== "storage/object-not-found") throw err;
   });
@@ -205,13 +284,13 @@ export async function deleteUpload(u: UploadedResource) {
 const INLINE = /^(image\/(jpeg|png|webp|gif|avif)|application\/pdf|text\/plain|audio\/[\w.+-]+|video\/[\w.+-]+)$/;
 
 /** The file's bytes, read with your ID token through the Storage SDK (no shareable link is made). */
-export async function uploadBlob(u: FileResource): Promise<Blob> {
+export async function uploadBlob(u: StoredFile): Promise<Blob> {
   const blob = await getBlob(fileRef(u));
   return new Blob([blob], { type: INLINE.test(u.contentType) ? u.contentType : "application/octet-stream" });
 }
 
 /** Open the file in a new tab (or download it, for types that shouldn't be shown). */
-export async function openUpload(u: FileResource) {
+export async function openUpload(u: StoredFile) {
   const inline = INLINE.test(u.contentType);
   // Open the tab now, while the click still counts as a user action, then point it at the file.
   const win = inline ? window.open("", "_blank") : null;

@@ -10,14 +10,26 @@ export type ResourceKind = "file" | "voice" | "link" | "podcast";
 export const MAX_VOICE_SECONDS = 30 * 60;
 
 /** The image library a resource belongs to (shown on the Image library tab). */
-export type LibraryKind = "ecg" | "imaging";
+export type LibraryKind = "ecg" | "imaging" | "algorithm";
 
 export const LIBRARIES: { kind: LibraryKind; label: string; icon: string }[] = [
   { kind: "ecg", label: "ECG", icon: "🫀" },
   { kind: "imaging", label: "Imaging", icon: "🩻" },
+  { kind: "algorithm", label: "Algorithm", icon: "🧭" },
 ];
 
 export const libraryLabel = (kind: LibraryKind) => LIBRARIES.find((l) => l.kind === kind)?.label ?? kind;
+
+/** What kind of link it is (links only, optional). */
+export type LinkCategory = "article" | "guideline" | "howto";
+
+export const LINK_CATEGORIES: { kind: LinkCategory; label: string; icon: string }[] = [
+  { kind: "article", label: "Academic article", icon: "🎓" },
+  { kind: "guideline", label: "Treatment guidelines", icon: "📋" },
+  { kind: "howto", label: "Simple how-to", icon: "🛠️" },
+];
+
+export const linkCategoryLabel = (kind: LinkCategory) => LINK_CATEGORIES.find((c) => c.kind === kind)?.label ?? kind;
 
 /** "inbox": waiting for you to review and file under topics. "sorted": done. */
 export type ResourceStatus = "inbox" | "sorted";
@@ -39,10 +51,18 @@ export type StoredUpload = {
   createdAt: string;
   status?: ResourceStatus;
   sortedAt?: string | null;
-  /** In the ECG or Imaging library (null or missing: not in the library). */
+  /**
+   * Shared with the community: a copy of its details is in community/{id} (see
+   * src/lib/community/client.ts) and approved users can open its file. Never with containsPii.
+   */
+  shared?: boolean;
+  /** Links: academic article, treatment guidelines or simple how-to. */
+  linkCategory?: LinkCategory | null;
+  /** In the ECG, Imaging or Algorithm library (null or missing: not in the library). */
   library?: LibraryKind | null;
 
-  // Files, photos and voice notes (kinds "file" and "voice"): the file is at storagePath in bucket.
+  // Files, photos and voice notes (kinds "file" and "voice"), and a link's attached PDF (kind
+  // "link", optional): the file is at storagePath in bucket.
   fileName?: string;
   contentType?: string;
   size?: number;
@@ -65,6 +85,15 @@ export type StoredUpload = {
 
 export type UploadedResource = StoredUpload & { id: string; kind: ResourceKind; status: ResourceStatus };
 
+/** A resource with a file in Storage (a file, photo or voice note, or a link's PDF), with its Storage fields present. */
+export type StoredFile = UploadedResource & { fileName: string; contentType: string; size: number; storagePath: string; bucket: string };
+
+/** Whether it has a file in Storage: files, photos, voice notes, and links with a PDF attached. */
+export const hasStoredFile = (r: UploadedResource): r is StoredFile => !!r.storagePath && !!r.bucket && !!r.contentType;
+
+/** A link with a PDF attached. */
+export const isLinkWithFile = (r: UploadedResource): r is StoredFile => r.kind === "link" && hasStoredFile(r);
+
 /** A resource stored as a file (a file, photo or voice note), with its Storage fields present. */
 export type FileResource = UploadedResource & {
   kind: "file" | "voice";
@@ -86,6 +115,15 @@ export function normaliseResource(id: string, data: StoredUpload): UploadedResou
     status: data.status ?? (topics.length > 0 ? "sorted" : "inbox"),
   };
 }
+
+/** Pictures you can see in the Image library (images, not PDFs or other files). */
+export const isImageFile = (r: UploadedResource) => isFileResource(r) && r.contentType.startsWith("image/");
+
+/** What the Image library shows of yours: everything in the ECG, Imaging or Algorithm library, and every picture. */
+export const inImageLibrary = (r: UploadedResource) => !!r.library || isImageFile(r);
+
+/** Only files and links can be shared, and never with PII. */
+export const canShare = (r: { kind: ResourceKind; containsPii: boolean }) => (r.kind === "file" || r.kind === "link") && !r.containsPii;
 
 export const isFileResource = (r: UploadedResource): r is FileResource =>
   (r.kind === "file" || r.kind === "voice") && !!r.storagePath && !!r.bucket;
