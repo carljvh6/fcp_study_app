@@ -42,6 +42,11 @@ export const navTabs: NavTab[] = [
     description: "Read Kumar & Clark and Harrison's, online or downloaded",
   },
   {
+    href: "/guidelines",
+    label: "Treatment guidelines",
+    description: "The leading treatment guidelines for each high-yield topic, by system, including the South African ones",
+  },
+  {
     href: "/library",
     label: "Image library",
     description: "All your uploaded images, your ECGs and imaging, and what the community has shared",
