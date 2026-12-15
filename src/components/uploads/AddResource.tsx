@@ -13,6 +13,7 @@ import {
   inputClass,
   LibraryPicker,
   LinkCategoryPicker,
+  LinkPdfControl,
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
@@ -617,6 +618,7 @@ function SortedList() {
                   ))}
                 </div>
                 {u.notes && <p className="text-xs text-zinc-600 dark:text-zinc-400">{u.notes}</p>}
+                {u.kind === "link" && <LinkPdfControl resource={u} />}
                 <p className="flex items-center text-xs text-zinc-500">
                   <span className="flex-1">{resourceMeta(u)}</span>
                   <button

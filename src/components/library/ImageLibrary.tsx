@@ -22,6 +22,7 @@ import {
   inputClass,
   LibraryPicker,
   LinkCategoryPicker,
+  LinkPdfControl,
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
@@ -379,6 +380,9 @@ function LibraryEditor({ resource: r, topics, onDone }: { resource: UploadedReso
         <div>
           <span className={label}>Type of link</span>
           <LinkCategoryPicker value={linkCategory} onChange={setLinkCategory} />
+          <div className="mt-2">
+            <LinkPdfControl resource={r} />
+          </div>
         </div>
       )}
       <div>

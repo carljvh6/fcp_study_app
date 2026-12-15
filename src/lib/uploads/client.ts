@@ -221,6 +221,54 @@ export function updateResource(id: string, changes: ResourceChanges, current?: U
   updateDoc(userDoc("uploads", id), patch).catch(logFailure("update the resource"));
 }
 
+/**
+ * Attach a PDF to a link you've already saved (or replace its PDF). Uploads it to the link's own
+ * folder, then records it; the old PDF is deleted. Returns the task (for cancel()) and a promise.
+ */
+export function attachPdf(r: UploadedResource, file: File, onProgress: (sent: number, total: number) => void): { task: UploadTask; done: Promise<void> } {
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error(`That file is over ${MAX_UPLOAD_BYTES / 1024 ** 2} MB.`);
+  const fileName = safeFileName(file.name || "document.pdf");
+  const bucket = bucketFor(r.containsPii);
+  const storagePath = `${UPLOADS_FOLDER}/${currentUid()}/${r.id}/${fileName}`;
+  const contentType = file.type.split(";")[0].trim() || "application/pdf";
+  const task = uploadBytesResumable(fileRef({ bucket, storagePath }), file, {
+    contentType,
+    contentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+  });
+  const done = new Promise<void>((resolve, reject) => {
+    task.on(
+      "state_changed",
+      (s) => onProgress(s.bytesTransferred, s.totalBytes),
+      reject,
+      () => {
+        const fields = { fileName, contentType, size: file.size, storagePath, bucket, source: "file" as const, updatedAt: now() };
+        updateDoc(userDoc("uploads", r.id), fields).then(async () => {
+          if (r.shared && canShare(r)) publishToCommunity(r.id, { ...r, ...fields });
+          // The old PDF, if it had another name or bucket.
+          if (hasStoredFile(r) && (r.storagePath !== storagePath || r.bucket !== bucket)) {
+            await deleteObject(fileRef(r)).catch(() => undefined);
+          }
+          resolve();
+        }, reject);
+      },
+    );
+  });
+  return { task, done };
+}
+
+/** Take the PDF off a link (the link stays). */
+export async function removePdf(r: UploadedResource) {
+  if (!hasStoredFile(r)) return;
+  const cleared = { fileName: null, contentType: null, size: null, storagePath: null, bucket: null, source: null, updatedAt: now() };
+  await updateDoc(userDoc("uploads", r.id), cleared);
+  if (r.shared && canShare(r)) {
+    publishToCommunity(r.id, { ...r, fileName: undefined, contentType: undefined, size: undefined, storagePath: undefined, bucket: undefined, source: undefined });
+  }
+  await deleteObject(fileRef(r)).catch((err: { code?: string }) => {
+    if (err?.code !== "storage/object-not-found") throw err;
+  });
+}
+
 /** Delete the details and, for a file, the file. */
 export async function deleteUpload(u: UploadedResource) {
   // Not awaited for the server, so deleting works offline too (the file waits until you're online).

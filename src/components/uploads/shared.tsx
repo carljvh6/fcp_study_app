@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { deleteUpload, openUpload, uploadBlob } from "@/lib/uploads/client";
+import { attachPdf, deleteUpload, openUpload, removePdf, uploadBlob } from "@/lib/uploads/client";
 import {
   formatDuration,
   hasStoredFile,
@@ -10,6 +10,7 @@ import {
   LIBRARIES,
   LINK_CATEGORIES,
   linkCategoryLabel,
+  MAX_UPLOAD_BYTES,
   type FileResource,
   type LibraryKind,
   type LinkCategory,
@@ -240,6 +241,64 @@ export function LinkCategoryPicker({ value, onChange }: { value: LinkCategory | 
           {c.icon} {c.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Attach, replace or remove a saved link's PDF. */
+export function LinkPdfControl({ resource: r }: { resource: UploadedResource }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const has = hasStoredFile(r);
+
+  const pick = async (file: File | undefined) => {
+    if (input.current) input.current.value = "";
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) return setError(`That PDF is ${formatSize(file.size)}; the limit is ${formatSize(MAX_UPLOAD_BYTES)}.`);
+    setError(null);
+    setProgress({ sent: 0, total: file.size });
+    try {
+      await attachPdf(r, file, (sent, total) => setProgress({ sent, total })).done;
+    } catch (err) {
+      setError(`Couldn't attach it: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  const remove = () => {
+    if (!confirm("Remove the PDF from this link? The link stays.")) return;
+    if (!r.url) return setError("Add the link's URL first: without it there'd be nothing left.");
+    setError(null);
+    removePdf(r).catch((err: unknown) => setError(`Couldn't remove it: ${err instanceof Error ? err.message : String(err)}`));
+  };
+
+  const button = "text-xs font-medium text-teal-700 hover:underline disabled:opacity-50 dark:text-teal-300";
+  return (
+    <div className="text-xs">
+      <input ref={input} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
+      {progress ? (
+        <span className="flex items-center gap-2 text-zinc-500">
+          <progress value={progress.sent} max={progress.total || 1} className="h-1.5 w-24 accent-teal-600" />
+          Uploading PDF…
+        </span>
+      ) : has ? (
+        <span className="flex flex-wrap items-center gap-3 text-zinc-500">
+          <span className="min-w-0 truncate">📄 {r.fileName}</span>
+          <button type="button" onClick={() => input.current?.click()} className={button}>
+            Replace PDF
+          </button>
+          <button type="button" onClick={remove} className="text-xs text-zinc-500 hover:text-rose-600 hover:underline">
+            Remove PDF
+          </button>
+        </span>
+      ) : (
+        <button type="button" onClick={() => input.current?.click()} className={button}>
+          📄 Attach a PDF
+        </button>
+      )}
+      {error && <p className="mt-1 text-rose-600">{error}</p>}
     </div>
   );
 }

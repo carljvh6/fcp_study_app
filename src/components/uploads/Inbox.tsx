@@ -10,7 +10,7 @@ import {
 } from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
 import { cleanUrl, hasStoredFile, hasUrl, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
-import { confirmDelete, inputClass, LibraryPicker, LinkCategoryPicker, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
+import { confirmDelete, inputClass, LibraryPicker, LinkCategoryPicker, LinkPdfControl, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
 
 /** The Inbox: resources to sort, then your feature requests for the app. */
 export function Inbox({ topics }: { topics: UploadTopic[] }) {
@@ -125,6 +125,7 @@ function InboxItem({
             <LinkCategoryPicker value={linkCategory} onChange={setLinkCategory} />
           </div>
         )}
+        {r.kind === "link" && <LinkPdfControl resource={r} />}
         {canLibrary && (
           <div>
             <span className={label}>Image library</span>
