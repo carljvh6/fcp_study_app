@@ -12,6 +12,7 @@ import {
   isImageFile,
   LIBRARIES,
   type LibraryKind,
+  type LinkCategory,
   type UploadedResource,
   type UploadTopic,
 } from "@/lib/uploads/types";
@@ -20,6 +21,7 @@ import {
   hostOf,
   inputClass,
   LibraryPicker,
+  LinkCategoryPicker,
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
@@ -341,12 +343,13 @@ function LibraryEditor({ resource: r, topics, onDone }: { resource: UploadedReso
   const [url, setUrl] = useState(r.url ?? "");
   const [pii, setPii] = useState(r.containsPii);
   const [shared, setShared] = useState(!!r.shared);
+  const [linkCategory, setLinkCategory] = useState<LinkCategory | null>(r.linkCategory ?? null);
   const [warning, setWarning] = useState<string | null>(null);
 
   const save = () => {
     const cleaned = url.trim() ? cleanUrl(url) : null;
     if (url.trim() && !cleaned) return setWarning("The link should be a web link (http or https).");
-    if (r.kind === "link" && !cleaned) return setWarning("A link needs its URL.");
+    if (r.kind === "link" && !cleaned && !r.storagePath) return setWarning("A link needs its URL (or a PDF).");
     if (!library && !isImageFile(r) && !confirm("Take it out of the image library? It stays with your other resources.")) return;
     updateResource(r.id, {
       title,
@@ -356,6 +359,7 @@ function LibraryEditor({ resource: r, topics, onDone }: { resource: UploadedReso
       url: cleaned,
       containsPii: pii,
       shared: shared && !pii,
+      ...(r.kind === "link" ? { linkCategory } : {}),
       // Giving it topics here files it, like Mark sorted in the Inbox.
       ...(r.status === "inbox" && chosen.length > 0 ? { status: "sorted" as const } : {}),
     }, r);
@@ -371,6 +375,12 @@ function LibraryEditor({ resource: r, topics, onDone }: { resource: UploadedReso
         </label>
         <input id={`lib-title-${r.id}`} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
       </div>
+      {r.kind === "link" && (
+        <div>
+          <span className={label}>Type of link</span>
+          <LinkCategoryPicker value={linkCategory} onChange={setLinkCategory} />
+        </div>
+      )}
       <div>
         <span className={label}>Library</span>
         <LibraryPicker value={library} onChange={setLibrary} />

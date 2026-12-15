@@ -2,7 +2,21 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { deleteUpload, openUpload, uploadBlob } from "@/lib/uploads/client";
-import { formatDuration, isFileResource, LIBRARIES, type FileResource, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import {
+  formatDuration,
+  hasStoredFile,
+  isFileResource,
+  isLinkWithFile,
+  LIBRARIES,
+  LINK_CATEGORIES,
+  linkCategoryLabel,
+  type FileResource,
+  type LibraryKind,
+  type LinkCategory,
+  type StoredFile,
+  type UploadedResource,
+  type UploadTopic,
+} from "@/lib/uploads/types";
 import { VoiceAudio } from "./VoiceAudio";
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -142,7 +156,7 @@ export function useOpenResource() {
   const [problem, setProblem] = useState<string | null>(null);
   const open = (r: UploadedResource) => {
     setProblem(null);
-    if (isFileResource(r)) {
+    if (isFileResource(r) || (!r.url && hasStoredFile(r))) {
       openUpload(r).catch((err: unknown) => setProblem(`Couldn't open it: ${err instanceof Error ? err.message : String(err)}`));
     } else if (r.url) {
       window.open(r.url, "_blank", "noopener,noreferrer");
@@ -151,12 +165,13 @@ export function useOpenResource() {
   return { open, problem, setProblem };
 }
 
-export const canOpen = (r: UploadedResource) => isFileResource(r) || !!r.url;
+export const canOpen = (r: UploadedResource) => hasStoredFile(r) || !!r.url;
 
 /** The top of a resource card: picture, file type, or link / podcast icon. Click to open. */
 export function ResourcePreview({ resource, onOpen }: { resource: UploadedResource; onOpen: () => void }) {
   const r = resource;
   if (isFileResource(r) && r.kind === "voice") return <VoiceNotePlayer upload={r} />;
+  if (isLinkWithFile(r)) return <LinkWithPdf resource={r} onOpenLink={onOpen} />;
   const body = isFileResource(r) ? (
     r.contentType.startsWith("image/") && r.contentType !== "image/heic" ? (
       <Thumbnail upload={r} />
@@ -165,7 +180,7 @@ export function ResourcePreview({ resource, onOpen }: { resource: UploadedResour
     )
   ) : (
     <div className="flex h-40 flex-col items-center justify-center gap-2 px-4 text-center">
-      <span className="text-4xl">{KIND_ICON[r.kind]}</span>
+      <span className="text-4xl">{LINK_CATEGORIES.find((c) => c.kind === r.linkCategory)?.icon ?? KIND_ICON[r.kind]}</span>
       {r.kind === "podcast" && r.podcastName && <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300">{r.podcastName}</span>}
       {r.url && <span className="max-w-full truncate text-xs text-zinc-500">{hostOf(r.url)}</span>}
     </div>
@@ -194,7 +209,69 @@ export function resourceMeta(r: UploadedResource) {
     return [date, "voice note", r.durationSeconds ? formatDuration(r.durationSeconds) : null, formatSize(r.size)].filter(Boolean).join(" · ");
   if (isFileResource(r)) return `${date} · ${formatSize(r.size)} · ${r.source === "camera" ? "photo" : r.fileName}`;
   if (r.kind === "podcast") return [date, "podcast", r.podcastName, r.episodeName].filter(Boolean).join(" · ");
-  return [date, "link", r.url ? hostOf(r.url) : null].filter(Boolean).join(" · ");
+  return [
+    date,
+    r.linkCategory ? linkCategoryLabel(r.linkCategory) : "link",
+    r.url ? hostOf(r.url) : null,
+    hasStoredFile(r) ? `PDF ${formatSize(r.size)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** A link's type: academic article, treatment guidelines or simple how-to (or none). */
+export function LinkCategoryPicker({ value, onChange }: { value: LinkCategory | null; onChange: (value: LinkCategory | null) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Type of link" className="flex flex-wrap gap-1.5">
+      {LINK_CATEGORIES.map((c) => (
+        <button
+          key={c.kind}
+          type="button"
+          role="radio"
+          aria-checked={value === c.kind}
+          // Click the chosen one again to clear it.
+          onClick={() => onChange(value === c.kind ? null : c.kind)}
+          className={`rounded-full border px-3 py-1 text-sm ${
+            value === c.kind
+              ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
+              : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          }`}
+        >
+          {c.icon} {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A link with its PDF attached: open either. */
+function LinkWithPdf({ resource: r, onOpenLink }: { resource: StoredFile; onOpenLink: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const category = LINK_CATEGORIES.find((c) => c.kind === r.linkCategory);
+  const button = "rounded-full border border-zinc-300 bg-white px-3 py-1 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800";
+  return (
+    <div className="flex h-40 flex-col items-center justify-center gap-2 bg-zinc-100 px-4 text-center dark:bg-zinc-950">
+      <span className="text-4xl">{category?.icon ?? "🔗"}</span>
+      <div className="flex flex-wrap justify-center gap-2">
+        {r.url && (
+          <button type="button" onClick={onOpenLink} className={button} title={r.url}>
+            🔗 {hostOf(r.url)}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            openUpload(r).catch((err: unknown) => setError(`Couldn't open it: ${err instanceof Error ? err.message : String(err)}`));
+          }}
+          className={button}
+        >
+          📄 PDF
+        </button>
+      </div>
+      {error && <span className="text-xs text-rose-600">{error}</span>}
+    </div>
+  );
 }
 
 /** Choose whether a resource goes in the ECG or Imaging library, or neither. */
@@ -269,7 +346,7 @@ export function PiiBadge() {
 
 /** Ask, then delete a resource (and its file). */
 export async function confirmDelete(r: UploadedResource, onError: (message: string) => void) {
-  if (!confirm(`Delete “${r.title}”?${isFileResource(r) ? " The file is deleted too." : ""}`)) return;
+  if (!confirm(`Delete “${r.title}”?${hasStoredFile(r) ? " The file is deleted too." : ""}`)) return;
   await deleteUpload(r).catch((err: unknown) => onError(`Couldn't delete it: ${err instanceof Error ? err.message : String(err)}`));
 }
 

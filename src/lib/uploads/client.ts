@@ -9,11 +9,12 @@ import { publishToCommunity, removeFromCommunity } from "@/lib/community/client"
 import { bucketFor, UPLOADS_FOLDER } from "./config";
 import {
   canShare,
-  isFileResource,
+  hasStoredFile,
   MAX_UPLOAD_BYTES,
   normaliseResource,
-  type FileResource,
   type LibraryKind,
+  type LinkCategory,
+  type StoredFile,
   type ResourceStatus,
   type StoredUpload,
   type UploadedResource,
@@ -64,8 +65,10 @@ function safeFileName(name: string) {
 }
 
 export type UploadInput = {
-  /** "file" (default) for files and photos, "voice" for a recording made in the app. */
-  kind?: "file" | "voice";
+  /** "file" (default) for files and photos, "voice" for a recording made in the app, "link" for a link with its PDF. */
+  kind?: "file" | "voice" | "link";
+  /** Links: what kind of link it is. */
+  linkCategory?: LinkCategory | null;
   /** Voice notes: the recording's length. */
   durationSeconds?: number;
   file: Blob & { name?: string };
@@ -128,6 +131,7 @@ export function startUpload(input: UploadInput, onProgress: (sent: number, total
           source: input.source,
           ...(input.library ? { library: input.library } : {}),
           ...(input.url ? { url: input.url } : {}),
+          ...(input.kind === "link" ? { linkCategory: input.linkCategory ?? null } : {}),
           ...(input.shared && !input.containsPii ? { shared: true } : {}),
           createdAt: input.createdAt ?? new Date().toISOString(),
         };
@@ -153,6 +157,7 @@ export type NoteInput = {
   topics: UploadTopic[];
   library?: LibraryKind | null;
   shared?: boolean;
+  linkCategory?: LinkCategory | null;
 };
 
 /**
@@ -176,6 +181,7 @@ export function saveNote(input: NoteInput): string {
     containsPii: input.containsPii,
     ...(input.library ? { library: input.library } : {}),
     ...(input.shared && input.kind === "link" && !input.containsPii ? { shared: true } : {}),
+    ...(input.kind === "link" ? { linkCategory: input.linkCategory ?? null } : {}),
     createdAt: now(),
   };
   setDoc(docRef, data).catch(logFailure("save the resource"));
@@ -183,7 +189,7 @@ export function saveNote(input: NoteInput): string {
   return docRef.id;
 }
 
-export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library" | "shared">> & {
+export type ResourceChanges = Partial<Pick<StoredUpload, "title" | "notes" | "containsPii" | "url" | "podcastName" | "episodeName" | "library" | "shared" | "linkCategory">> & {
   topics?: UploadTopic[];
   status?: ResourceStatus;
 };
@@ -220,7 +226,7 @@ export async function deleteUpload(u: UploadedResource) {
   // Not awaited for the server, so deleting works offline too (the file waits until you're online).
   if (u.shared) removeFromCommunity(u.id);
   deleteDoc(userDoc("uploads", u.id)).catch(logFailure("delete the resource"));
-  if (!isFileResource(u)) return;
+  if (!hasStoredFile(u)) return;
   await deleteObject(fileRef(u)).catch((err: { code?: string }) => {
     if (err?.code !== "storage/object-not-found") throw err;
   });
@@ -230,13 +236,13 @@ export async function deleteUpload(u: UploadedResource) {
 const INLINE = /^(image\/(jpeg|png|webp|gif|avif)|application\/pdf|text\/plain|audio\/[\w.+-]+|video\/[\w.+-]+)$/;
 
 /** The file's bytes, read with your ID token through the Storage SDK (no shareable link is made). */
-export async function uploadBlob(u: FileResource): Promise<Blob> {
+export async function uploadBlob(u: StoredFile): Promise<Blob> {
   const blob = await getBlob(fileRef(u));
   return new Blob([blob], { type: INLINE.test(u.contentType) ? u.contentType : "application/octet-stream" });
 }
 
 /** Open the file in a new tab (or download it, for types that shouldn't be shown). */
-export async function openUpload(u: FileResource) {
+export async function openUpload(u: StoredFile) {
   const inline = INLINE.test(u.contentType);
   // Open the tab now, while the click still counts as a user action, then point it at the file.
   const win = inline ? window.open("", "_blank") : null;

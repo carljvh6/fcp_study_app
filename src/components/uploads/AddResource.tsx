@@ -5,13 +5,14 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
 import { addFeatureRequest } from "@/lib/feature-requests/client";
 import { saveNote, startUpload, useUploads, type UploadInput } from "@/lib/uploads/client";
-import { cleanUrl, LIBRARIES, libraryLabel, MAX_UPLOAD_BYTES, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { cleanUrl, LIBRARIES, libraryLabel, MAX_UPLOAD_BYTES, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 import {
   confirmDelete,
   formatSize,
   inputClass,
   LibraryPicker,
+  LinkCategoryPicker,
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
@@ -55,6 +56,10 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
   const [pii, setPii] = useState(false);
   const [library, setLibrary] = useState<LibraryKind | null>(null);
   const [shared, setShared] = useState(false);
+  const [linkCategory, setLinkCategory] = useState<LinkCategory | null>(null);
+  // A PDF attached to a link (the article or guideline itself).
+  const [linkPdf, setLinkPdf] = useState<File | null>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
   const task = useRef<UploadTask | null>(null);
@@ -114,6 +119,9 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     setPii(false);
     setLibrary(null);
     setShared(false);
+    setLinkCategory(null);
+    setLinkPdf(null);
+    if (pdfInput.current) pdfInput.current.value = "";
     if (fileInput.current) fileInput.current.value = "";
     if (phoneCamera.current) phoneCamera.current.value = "";
   };
@@ -137,7 +145,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
         : library && url.trim() && !linkUrl && "The link should be a web link (http or https)."
       : kind === "link"
         ? !url.trim()
-          ? "Paste the link."
+          ? !linkPdf && "Paste the link or attach a PDF."
           : !linkUrl && "That doesn't look like a web link (http or https)."
         : !podcastName.trim()
           ? "Give the podcast's name."
@@ -179,9 +187,16 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
       await upload({ kind: "voice", durationSeconds: voice.seconds, file: voice.blob, fileName, source: "file" }, shownTitle);
       return;
     }
+    if (kind === "link" && linkPdf) {
+      await upload(
+        { kind: "link", file: linkPdf, fileName: linkPdf.name || "document.pdf", source: "file", library: inLibraryKind, url: linkUrl, shared: share, linkCategory },
+        title.trim() || linkPdf.name.replace(/\.pdf$/i, "") || linkUrl || "PDF",
+      );
+      return;
+    }
     if (kind !== "file") {
       const name = title.trim() || (kind === "podcast" ? [podcastName.trim(), episodeName.trim()].filter(Boolean).join(": ") : linkUrl ?? "");
-      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen, library: inLibraryKind, shared: share });
+      saveNote({ kind, title, notes, url: linkUrl, podcastName, episodeName, containsPii: pii, topics: chosen, library: inLibraryKind, shared: share, linkCategory });
       saved(name);
       return;
     }
@@ -201,7 +216,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   /** Upload a file, photo or voice note, with progress, then save its details. */
   const upload = async (
-    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source" | "library" | "url" | "shared">,
+    what: Pick<UploadInput, "kind" | "durationSeconds" | "file" | "fileName" | "source" | "library" | "url" | "shared" | "linkCategory">,
     shownTitle: string,
   ) => {
     setBusy(true);
@@ -327,10 +342,17 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           </div>
         )}
 
+        {kind === "link" && (
+          <div>
+            <span className={label}>Type of link {optional}</span>
+            <LinkCategoryPicker value={linkCategory} onChange={setLinkCategory} />
+          </div>
+        )}
+
         {(kind === "link" || kind === "podcast" || (kind === "file" && library)) && (
           <div>
             <label htmlFor="resource-url" className={label}>
-              {kind === "link" ? "Link" : kind === "file" ? <>Link to the source {optional}</> : <>Link to the episode {optional}</>}
+              {kind === "link" ? (linkPdf ? <>Link {optional}</> : "Link") : kind === "file" ? <>Link to the source {optional}</> : <>Link to the episode {optional}</>}
             </label>
             <input
               id="resource-url"
@@ -345,6 +367,55 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
               placeholder="e.g. www.nejm.org/… or https://…"
               className={inputClass}
             />
+          </div>
+        )}
+
+        {kind === "link" && (
+          <div>
+            <span className={label}>PDF {optional}</span>
+            <input
+              ref={pdfInput}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > MAX_UPLOAD_BYTES) {
+                  setMessage({ ok: false, text: `That PDF is ${formatSize(file.size)}; the limit is ${formatSize(MAX_UPLOAD_BYTES)}.` });
+                  return;
+                }
+                setMessage(null);
+                setLinkPdf(file);
+                if (!title) setTitle(file.name.replace(/\.pdf$/i, ""));
+              }}
+            />
+            {linkPdf ? (
+              <div className="flex items-center gap-3 rounded-md bg-zinc-50 p-3 text-sm dark:bg-zinc-950">
+                <span className="text-lg">📄</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {linkPdf.name} <span className="text-xs text-zinc-500">· {formatSize(linkPdf.size)}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLinkPdf(null);
+                    if (pdfInput.current) pdfInput.current.value = "";
+                  }}
+                  className="text-xs text-zinc-500 hover:text-rose-600"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => pdfInput.current?.click()}
+                className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              >
+                📄 Attach a PDF
+              </button>
+            )}
           </div>
         )}
 

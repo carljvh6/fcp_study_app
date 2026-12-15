@@ -9,8 +9,8 @@ import {
   type FeatureRequest,
 } from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
-import { cleanUrl, hasUrl, type LibraryKind, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
-import { confirmDelete, inputClass, LibraryPicker, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
+import { cleanUrl, hasStoredFile, hasUrl, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
+import { confirmDelete, inputClass, LibraryPicker, LinkCategoryPicker, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
 
 /** The Inbox: resources to sort, then your feature requests for the app. */
 export function Inbox({ topics }: { topics: UploadTopic[] }) {
@@ -72,20 +72,21 @@ function InboxItem({
   const [pii, setPii] = useState(r.containsPii);
   const [library, setLibrary] = useState<LibraryKind | null>(r.library ?? null);
   const [shared, setShared] = useState(!!r.shared);
+  const [linkCategory, setLinkCategory] = useState<LinkCategory | null>(r.linkCategory ?? null);
   const [warning, setWarning] = useState<string | null>(null);
 
   // Files and links can go in the ECG or Imaging library; library files can keep their source link.
   const canLibrary = r.kind === "file" || r.kind === "link";
   const showUrl = hasUrl(r) || (r.kind === "file" && (!!library || !!r.url));
   const changed =
-    title !== r.title || notes !== (r.notes ?? "") || url !== (r.url ?? "") || pii !== r.containsPii || library !== (r.library ?? null) || shared !== !!r.shared || JSON.stringify(chosen.map((t) => t.id)) !== JSON.stringify(r.topics.map((t) => t.id));
+    title !== r.title || notes !== (r.notes ?? "") || url !== (r.url ?? "") || pii !== r.containsPii || library !== (r.library ?? null) || shared !== !!r.shared || linkCategory !== (r.linkCategory ?? null) || JSON.stringify(chosen.map((t) => t.id)) !== JSON.stringify(r.topics.map((t) => t.id));
 
   const save = (sorted: boolean) => {
     let cleanedUrl: string | null | undefined;
     if (showUrl) {
       cleanedUrl = url.trim() ? cleanUrl(url) : null;
       if (url.trim() && !cleanedUrl) return setWarning("That link should be a web link (http or https).");
-      if (r.kind === "link" && !cleanedUrl) return setWarning("A link needs its URL.");
+      if (r.kind === "link" && !cleanedUrl && !hasStoredFile(r)) return setWarning("A link needs its URL (or a PDF).");
     }
     if (sorted && chosen.length === 0 && !confirm("Mark it sorted without any topics?")) return;
     setWarning(null);
@@ -95,6 +96,7 @@ function InboxItem({
       containsPii: pii,
       topics: chosen,
       ...(canLibrary ? { library, shared: shared && !pii } : {}),
+      ...(r.kind === "link" ? { linkCategory } : {}),
       ...(cleanedUrl !== undefined ? { url: cleanedUrl } : {}),
       ...(sorted ? { status: "sorted" as const } : {}),
     }, r);
@@ -117,6 +119,12 @@ function InboxItem({
           </label>
           <input id={`title-${r.id}`} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
         </div>
+        {r.kind === "link" && (
+          <div>
+            <span className={label}>Type of link</span>
+            <LinkCategoryPicker value={linkCategory} onChange={setLinkCategory} />
+          </div>
+        )}
         {canLibrary && (
           <div>
             <span className={label}>Image library</span>

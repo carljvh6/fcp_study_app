@@ -20,6 +20,17 @@ export const LIBRARIES: { kind: LibraryKind; label: string; icon: string }[] = [
 
 export const libraryLabel = (kind: LibraryKind) => LIBRARIES.find((l) => l.kind === kind)?.label ?? kind;
 
+/** What kind of link it is (links only, optional). */
+export type LinkCategory = "article" | "guideline" | "howto";
+
+export const LINK_CATEGORIES: { kind: LinkCategory; label: string; icon: string }[] = [
+  { kind: "article", label: "Academic article", icon: "🎓" },
+  { kind: "guideline", label: "Treatment guidelines", icon: "📋" },
+  { kind: "howto", label: "Simple how-to", icon: "🛠️" },
+];
+
+export const linkCategoryLabel = (kind: LinkCategory) => LINK_CATEGORIES.find((c) => c.kind === kind)?.label ?? kind;
+
 /** "inbox": waiting for you to review and file under topics. "sorted": done. */
 export type ResourceStatus = "inbox" | "sorted";
 
@@ -45,10 +56,13 @@ export type StoredUpload = {
    * src/lib/community/client.ts) and approved users can open its file. Never with containsPii.
    */
   shared?: boolean;
+  /** Links: academic article, treatment guidelines or simple how-to. */
+  linkCategory?: LinkCategory | null;
   /** In the ECG, Imaging or Algorithm library (null or missing: not in the library). */
   library?: LibraryKind | null;
 
-  // Files, photos and voice notes (kinds "file" and "voice"): the file is at storagePath in bucket.
+  // Files, photos and voice notes (kinds "file" and "voice"), and a link's attached PDF (kind
+  // "link", optional): the file is at storagePath in bucket.
   fileName?: string;
   contentType?: string;
   size?: number;
@@ -70,6 +84,15 @@ export type StoredUpload = {
 };
 
 export type UploadedResource = StoredUpload & { id: string; kind: ResourceKind; status: ResourceStatus };
+
+/** A resource with a file in Storage (a file, photo or voice note, or a link's PDF), with its Storage fields present. */
+export type StoredFile = UploadedResource & { fileName: string; contentType: string; size: number; storagePath: string; bucket: string };
+
+/** Whether it has a file in Storage: files, photos, voice notes, and links with a PDF attached. */
+export const hasStoredFile = (r: UploadedResource): r is StoredFile => !!r.storagePath && !!r.bucket && !!r.contentType;
+
+/** A link with a PDF attached. */
+export const isLinkWithFile = (r: UploadedResource): r is StoredFile => r.kind === "link" && hasStoredFile(r);
 
 /** A resource stored as a file (a file, photo or voice note), with its Storage fields present. */
 export type FileResource = UploadedResource & {

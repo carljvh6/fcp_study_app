@@ -16,7 +16,7 @@ import type { StoredUpload, UploadedResource } from "@/lib/uploads/types";
 /** community/{id}: the shared fields of users/{ownerUid}/uploads/{id}, plus who shared it. */
 export type StoredCommunityItem = Pick<
   StoredUpload,
-  "kind" | "title" | "notes" | "topicIds" | "topics" | "library" | "url" | "fileName" | "contentType" | "size" | "storagePath" | "bucket" | "source" | "createdAt"
+  "kind" | "title" | "notes" | "linkCategory" | "topicIds" | "topics" | "library" | "url" | "fileName" | "contentType" | "size" | "storagePath" | "bucket" | "source" | "createdAt"
 > & {
   containsPii: false;
   ownerUid: string;
@@ -41,6 +41,7 @@ export function publishToCommunity(id: string, r: StoredUpload) {
     topicIds: r.topicIds,
     topics: r.topics,
     library: r.library ?? null,
+    linkCategory: r.linkCategory ?? null,
     url: r.url ?? null,
     fileName: r.fileName,
     contentType: r.contentType,
