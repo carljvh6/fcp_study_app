@@ -1,0 +1,1248 @@
+[
+  {
+    "id": "sa-stg-hospital",
+    "topic": "Standard Treatment Guidelines (adult hospital level)",
+    "title": "Standard Treatment Guidelines and Essential Medicines List for South Africa: Hospital Level, Adults, 6th edition",
+    "body": "SA National Department of Health",
+    "year": 2024,
+    "systems": [
+      "General"
+    ],
+    "sa": true,
+    "url": "https://www.health.gov.za/wp-content/uploads/2025/07/Hospital-Level-Adults-Standard-Treatment-Guidelines-and-Essential-Medicines-List-6th-Edition-2024.pdf",
+    "note": "The state-sector reference for every system: first-line drugs and doses as used in SA public hospitals.",
+    "pdf": "https://www.health.gov.za/wp-content/uploads/2025/07/Hospital-Level-Adults-Standard-Treatment-Guidelines-and-Essential-Medicines-List-6th-Edition-2024.pdf"
+  },
+  {
+    "id": "sa-stg-eml-hub",
+    "topic": "STG/EML chapter updates",
+    "title": "NHI Essential Drugs Programme: Standard Treatment Guidelines and Essential Medicines List (all levels, chapter updates)",
+    "body": "SA National Department of Health",
+    "year": 2025,
+    "systems": [
+      "General"
+    ],
+    "sa": true,
+    "url": "https://www.health.gov.za/nhi-edp-stgs-eml/",
+    "note": "Chapters are revised one at a time; check here for the latest version of a chapter and the NEMLC reviews behind it."
+  },
+  {
+    "id": "esc-hf-2026",
+    "topic": "Heart failure",
+    "title": "2026 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure",
+    "body": "ESC",
+    "year": 2026,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Heart-Failure",
+    "note": "Replaces the 2021 guideline and 2023 focused update."
+  },
+  {
+    "id": "esc-umi-2026",
+    "topic": "Myocardial infarction: definition",
+    "title": "Fifth Universal Definition of Myocardial Infarction",
+    "body": "ESC/ACC/AHA/WHF",
+    "year": 2026,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/universal-definition-myocardial-infarction/",
+    "note": "Type 1-5 MI and myocardial injury: the troponin definitions examiners use."
+  },
+  {
+    "id": "esc-acs-2023",
+    "topic": "Acute coronary syndromes",
+    "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
+    "body": "ESC",
+    "year": 2023,
+    "systems": [
+      "Cardiology",
+      "Emergency and critical care"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes/",
+    "note": "STEMI and NSTE-ACS in one guideline; 0/1-h hs-troponin algorithm."
+  },
+  {
+    "id": "acc-aha-acs-2025",
+    "topic": "Acute coronary syndromes",
+    "title": "2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes",
+    "body": "ACC/AHA",
+    "year": 2025,
+    "systems": [
+      "Cardiology",
+      "Emergency and critical care"
+    ],
+    "url": "https://www.acc.org/Guidelines/Guidelines/2025/02/27/17/21/Acute-Coronary-Syndromes-2025"
+  },
+  {
+    "id": "esc-ccs-2024",
+    "topic": "Chronic coronary syndromes",
+    "title": "2024 ESC Guidelines for the management of chronic coronary syndromes",
+    "body": "ESC",
+    "year": 2024,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/chronic-coronary-syndromes/"
+  },
+  {
+    "id": "esc-af-2024",
+    "topic": "Atrial fibrillation",
+    "title": "2024 ESC Guidelines for the management of atrial fibrillation",
+    "body": "ESC/EACTS",
+    "year": 2024,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/atrial-fibrillation/",
+    "note": "AF-CARE pathway; CHA2DS2-VA (sex dropped from the score)."
+  },
+  {
+    "id": "esc-htn-2024",
+    "topic": "Hypertension",
+    "title": "2024 ESC Guidelines for the management of elevated blood pressure and hypertension",
+    "body": "ESC",
+    "year": 2024,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/elevated-blood-pressure-and-hypertension/",
+    "note": "New 'elevated BP' category; treated target 120-129 systolic if tolerated."
+  },
+  {
+    "id": "aha-acc-htn-2025",
+    "topic": "Hypertension",
+    "title": "2025 AHA/ACC/multisociety Guideline for the Prevention, Detection, Evaluation and Management of High Blood Pressure in Adults",
+    "body": "AHA/ACC",
+    "year": 2025,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=2025%20AHA%2FACC%20guideline%20prevention%20detection%20evaluation%20management%20high%20blood%20pressure%20adults"
+  },
+  {
+    "id": "sahs-htn-2014",
+    "topic": "Hypertension",
+    "title": "South African Hypertension Practice Guideline 2014",
+    "body": "Southern African Hypertension Society",
+    "year": 2014,
+    "systems": [
+      "Cardiology"
+    ],
+    "sa": true,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4327181/",
+    "note": "Still the SA society guideline; the 2024 STG cardiovascular chapter has the state-sector drug choices."
+  },
+  {
+    "id": "esc-vhd-2025",
+    "topic": "Valvular heart disease",
+    "title": "2025 ESC/EACTS Guidelines for the management of valvular heart disease",
+    "body": "ESC/EACTS",
+    "year": 2025,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/valvular-heart-disease/",
+    "note": "Includes rheumatic heart disease, still common in SA."
+  },
+  {
+    "id": "esc-ie-2023",
+    "topic": "Infective endocarditis",
+    "title": "2023 ESC Guidelines for the management of endocarditis",
+    "body": "ESC",
+    "year": 2023,
+    "systems": [
+      "Cardiology",
+      "Infectious diseases"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/endocarditis/",
+    "note": "2023 Duke-ISCVID / ESC criteria, partial oral therapy, surgery timing."
+  },
+  {
+    "id": "esc-myoperi-2025",
+    "topic": "Myocarditis and pericarditis",
+    "title": "2025 ESC Guidelines for the management of myocarditis and pericarditis",
+    "body": "ESC",
+    "year": 2025,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/myocarditis-and-pericarditis/",
+    "note": "Covers TB pericarditis, a common SA exam case."
+  },
+  {
+    "id": "esc-cmp-2023",
+    "topic": "Cardiomyopathies",
+    "title": "2023 ESC Guidelines for the management of cardiomyopathies",
+    "body": "ESC",
+    "year": 2023,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiomyopathy/"
+  },
+  {
+    "id": "esc-pe-2019",
+    "topic": "Pulmonary embolism",
+    "title": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism",
+    "body": "ESC/ERS",
+    "year": 2019,
+    "systems": [
+      "Cardiology",
+      "Respiratory",
+      "Emergency and critical care"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-pulmonary-embolism/",
+    "note": "Risk stratification (PESI, RV, troponin) and thrombolysis criteria."
+  },
+  {
+    "id": "esc-ph-2022",
+    "topic": "Pulmonary hypertension",
+    "title": "2022 ESC/ERS Guidelines for the diagnosis and treatment of pulmonary hypertension",
+    "body": "ESC/ERS",
+    "year": 2022,
+    "systems": [
+      "Cardiology",
+      "Respiratory"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/pulmonary-hypertension/",
+    "note": "mPAP threshold lowered to >20 mmHg."
+  },
+  {
+    "id": "esc-va-2022",
+    "topic": "Ventricular arrhythmias and sudden death",
+    "title": "2022 ESC Guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death",
+    "body": "ESC",
+    "year": 2022,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/ventricular-arrhythmias-and-the-prevention-of-sudden-cardiac-death/"
+  },
+  {
+    "id": "esc-svt-2019",
+    "topic": "Supraventricular tachycardia",
+    "title": "2019 ESC Guidelines for the management of patients with supraventricular tachycardia",
+    "body": "ESC",
+    "year": 2019,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/supraventricular-tachycardia/"
+  },
+  {
+    "id": "esc-syncope-2018",
+    "topic": "Syncope",
+    "title": "2018 ESC Guidelines for the diagnosis and management of syncope",
+    "body": "ESC",
+    "year": 2018,
+    "systems": [
+      "Cardiology",
+      "Cardinal manifestations"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/syncope/"
+  },
+  {
+    "id": "esc-lipids-2025",
+    "topic": "Dyslipidaemia",
+    "title": "2025 Focused Update of the 2019 ESC/EAS Guidelines for the management of dyslipidaemias",
+    "body": "ESC/EAS",
+    "year": 2025,
+    "systems": [
+      "Cardiology",
+      "Endocrinology and metabolism"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/dyslipidaemias/",
+    "note": "Read with the 2019 guideline it updates (LDL targets, SCORE2)."
+  },
+  {
+    "id": "esc-prevention-2021",
+    "topic": "Cardiovascular prevention",
+    "title": "2021 ESC Guidelines on cardiovascular disease prevention in clinical practice",
+    "body": "ESC",
+    "year": 2021,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-prevention/"
+  },
+  {
+    "id": "esc-pad-2024",
+    "topic": "Peripheral arterial and aortic disease",
+    "title": "2024 ESC Guidelines for the management of peripheral arterial and aortic diseases",
+    "body": "ESC",
+    "year": 2024,
+    "systems": [
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/peripheral-arterial-and-aortic-diseases/"
+  },
+  {
+    "id": "gold-2027",
+    "topic": "COPD",
+    "title": "GOLD 2027 Report: Global Strategy for Prevention, Diagnosis and Management of COPD",
+    "body": "GOLD",
+    "year": 2027,
+    "systems": [
+      "Respiratory"
+    ],
+    "url": "https://goldcopd.org/",
+    "note": "Updated every November; the 2027 report makes a LAMA the preferred start for group A.",
+    "pdf": {
+      "pages": [
+        "https://goldcopd.org/2027-gold-report-and-pocket-guide/",
+        "https://goldcopd.org/"
+      ],
+      "match": "[^\\\"' ]*GOLD-REPORT-2027[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "gina-2026",
+    "topic": "Asthma",
+    "title": "Global Strategy for Asthma Management and Prevention (GINA 2026)",
+    "body": "GINA",
+    "year": 2026,
+    "systems": [
+      "Respiratory"
+    ],
+    "url": "https://ginasthma.org/2026-gina-strategy-report",
+    "note": "Track 1 ICS-formoterol reliever; no SABA-only treatment.",
+    "pdf": {
+      "pages": [
+        "https://ginasthma.org/2026-gina-strategy-report/",
+        "https://ginasthma.org/download-your-free-copy-of-the-new-2026-gina-strategy-report/"
+      ],
+      "match": "[^\\\"' ]*GINA-?2026(?![^\\\"' ]*Summary)[^\\\"' ]*\\.pdf|[^\\\"' ]*GINA-Strategy-Report-2026[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "ats-idsa-cap-2019",
+    "topic": "Community-acquired pneumonia",
+    "title": "Diagnosis and Treatment of Adults with Community-acquired Pneumonia (ATS/IDSA)",
+    "body": "ATS/IDSA",
+    "year": 2019,
+    "systems": [
+      "Respiratory",
+      "Infectious diseases"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Diagnosis%20and%20Treatment%20of%20Adults%20with%20Community-acquired%20Pneumonia%20official%20clinical%20practice%20guideline%20American%20Thoracic%20Society%20Infectious%20Diseases%20Society%20of%20America%202019"
+  },
+  {
+    "id": "ats-cap-2025",
+    "topic": "Community-acquired pneumonia",
+    "title": "2025 ATS clinical practice guideline update: diagnosis and management of community-acquired pneumonia",
+    "body": "ATS",
+    "year": 2025,
+    "systems": [
+      "Respiratory",
+      "Infectious diseases"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=American%20Thoracic%20Society%202025%20community-acquired%20pneumonia%20clinical%20practice%20guideline%20update",
+    "note": "Adds corticosteroids for severe CAP; IDSA did not co-sign this update."
+  },
+  {
+    "id": "ers-ats-ipf-2022",
+    "topic": "Interstitial lung disease (IPF and PPF)",
+    "title": "Idiopathic Pulmonary Fibrosis (an Update) and Progressive Pulmonary Fibrosis in Adults",
+    "body": "ATS/ERS/JRS/ALAT",
+    "year": 2022,
+    "systems": [
+      "Respiratory"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Idiopathic%20Pulmonary%20Fibrosis%20(an%20Update)%20and%20Progressive%20Pulmonary%20Fibrosis%20in%20Adults%20ATS%2FERS%2FJRS%2FALAT%202022"
+  },
+  {
+    "id": "bts-pleural-2023",
+    "topic": "Pleural disease",
+    "title": "British Thoracic Society Guideline for pleural disease",
+    "body": "BTS",
+    "year": 2023,
+    "systems": [
+      "Respiratory"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=British%20Thoracic%20Society%20Guideline%20for%20pleural%20disease%202023%20Thorax",
+    "note": "Effusion work-up, pneumothorax, pleural infection."
+  },
+  {
+    "id": "ers-bronchiectasis-2017",
+    "topic": "Bronchiectasis",
+    "title": "European Respiratory Society guidelines for the management of adult bronchiectasis",
+    "body": "ERS",
+    "year": 2017,
+    "systems": [
+      "Respiratory"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=European%20Respiratory%20Society%20guidelines%20for%20the%20management%20of%20adult%20bronchiectasis%202017"
+  },
+  {
+    "id": "ssc-2026",
+    "topic": "Sepsis and septic shock",
+    "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026",
+    "body": "SCCM/ESICM",
+    "year": 2026,
+    "systems": [
+      "Emergency and critical care",
+      "Infectious diseases"
+    ],
+    "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+    "note": "Replaces the 2021 guideline."
+  },
+  {
+    "id": "erc-als-2025",
+    "topic": "Cardiac arrest (ALS)",
+    "title": "European Resuscitation Council Guidelines 2025: Adult Advanced Life Support",
+    "body": "ERC",
+    "year": 2025,
+    "systems": [
+      "Emergency and critical care"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41117572/"
+  },
+  {
+    "id": "aha-cpr-2025",
+    "topic": "Cardiac arrest (ACLS)",
+    "title": "2025 American Heart Association Guidelines for CPR and Emergency Cardiovascular Care",
+    "body": "AHA",
+    "year": 2025,
+    "systems": [
+      "Emergency and critical care"
+    ],
+    "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines"
+  },
+  {
+    "id": "esicm-ards-2023",
+    "topic": "ARDS",
+    "title": "ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies",
+    "body": "ESICM",
+    "year": 2023,
+    "systems": [
+      "Emergency and critical care",
+      "Respiratory"
+    ],
+    "url": "https://link.springer.com/article/10.1007/s00134-023-07050-7"
+  },
+  {
+    "id": "ats-ards-2024",
+    "topic": "ARDS",
+    "title": "An Official ATS Clinical Practice Guideline: Update on the Management of Adult ARDS",
+    "body": "ATS",
+    "year": 2024,
+    "systems": [
+      "Emergency and critical care",
+      "Respiratory"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=American%20Thoracic%20Society%20clinical%20practice%20guideline%20update%20management%20acute%20respiratory%20distress%20syndrome%202024",
+    "note": "Steroids, prone positioning, neuromuscular blockade, ECMO."
+  },
+  {
+    "id": "hyperglycaemic-crises-2024",
+    "topic": "DKA and HHS",
+    "title": "Hyperglycemic Crises in Adults With Diabetes: A Consensus Report (ADA/EASD/JBDS/AACE/DTS)",
+    "body": "ADA/EASD/JBDS",
+    "year": 2024,
+    "systems": [
+      "Endocrinology and metabolism",
+      "Emergency and critical care"
+    ],
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900/",
+    "note": "New DKA definition (glucose ≥11 or known diabetes) and euglycaemic DKA."
+  },
+  {
+    "id": "wao-anaphylaxis-2020",
+    "topic": "Anaphylaxis",
+    "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+    "body": "WAO",
+    "year": 2020,
+    "systems": [
+      "Emergency and critical care",
+      "Immunology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=World%20Allergy%20Organization%20Anaphylaxis%20Guidance%202020"
+  },
+  {
+    "id": "aes-se-2016",
+    "topic": "Status epilepticus",
+    "title": "Evidence-Based Guideline: Treatment of Convulsive Status Epilepticus in Children and Adults",
+    "body": "American Epilepsy Society",
+    "year": 2016,
+    "systems": [
+      "Neurology",
+      "Emergency and critical care"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Evidence-Based%20Guideline%3A%20Treatment%20of%20Convulsive%20Status%20Epilepticus%20in%20Children%20and%20Adults%20American%20Epilepsy%20Society",
+    "note": "Benzodiazepine at 5 min, second-line agent at 20 min (ESETT: levetiracetam = valproate = fosphenytoin)."
+  },
+  {
+    "id": "ada-soc",
+    "topic": "Diabetes",
+    "title": "Standards of Care in Diabetes—2027",
+    "body": "American Diabetes Association",
+    "year": 2027,
+    "systems": [
+      "Endocrinology and metabolism"
+    ],
+    "url": "https://professional.diabetes.org/standards-of-care",
+    "note": "Updated every January; the pharmacotherapy chapter (9) is the one to know."
+  },
+  {
+    "id": "semdsa-2017",
+    "topic": "Type 2 diabetes",
+    "title": "SEMDSA 2017 Guidelines for the Management of Type 2 Diabetes Mellitus",
+    "body": "SEMDSA",
+    "year": 2017,
+    "systems": [
+      "Endocrinology and metabolism"
+    ],
+    "sa": true,
+    "url": "https://www.semdsa.org.za/for-members/guidelines",
+    "note": "Published as a JEMDSA supplement. For state-sector choices see the 2025 STG endocrine chapter."
+  },
+  {
+    "id": "esc-dm-2023",
+    "topic": "Cardiovascular disease in diabetes",
+    "title": "2023 ESC Guidelines for the management of cardiovascular disease in patients with diabetes",
+    "body": "ESC",
+    "year": 2023,
+    "systems": [
+      "Endocrinology and metabolism",
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-and-diabetes/"
+  },
+  {
+    "id": "ata-hyperthyroid-2016",
+    "topic": "Hyperthyroidism and thyrotoxicosis",
+    "title": "2016 American Thyroid Association Guidelines for Diagnosis and Management of Hyperthyroidism and Other Causes of Thyrotoxicosis",
+    "body": "ATA",
+    "year": 2016,
+    "systems": [
+      "Endocrinology and metabolism"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=2016%20American%20Thyroid%20Association%20Guidelines%20for%20Diagnosis%20and%20Management%20of%20Hyperthyroidism%20and%20Other%20Causes%20of%20Thyrotoxicosis",
+    "note": "Includes thyroid storm (Burch-Wartofsky) and Graves' ophthalmopathy."
+  },
+  {
+    "id": "es-adrenal-2016",
+    "topic": "Adrenal insufficiency",
+    "title": "Diagnosis and Treatment of Primary Adrenal Insufficiency: An Endocrine Society Clinical Practice Guideline",
+    "body": "Endocrine Society",
+    "year": 2016,
+    "systems": [
+      "Endocrinology and metabolism"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Diagnosis%20and%20Treatment%20of%20Primary%20Adrenal%20Insufficiency%20Endocrine%20Society%20Clinical%20Practice%20Guideline%202016"
+  },
+  {
+    "id": "es-aldo-2016",
+    "topic": "Primary aldosteronism",
+    "title": "The Management of Primary Aldosteronism: Case Detection, Diagnosis, and Treatment (Endocrine Society)",
+    "body": "Endocrine Society",
+    "year": 2016,
+    "systems": [
+      "Endocrinology and metabolism",
+      "Cardiology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Management%20of%20Primary%20Aldosteronism%3A%20Case%20Detection%2C%20Diagnosis%2C%20and%20Treatment%20Endocrine%20Society%20Clinical%20Practice%20Guideline"
+  },
+  {
+    "id": "eu-hyponatraemia-2014",
+    "topic": "Hyponatraemia",
+    "title": "Clinical practice guideline on diagnosis and treatment of hyponatraemia (ESE/ESICM/ERA-EDTA)",
+    "body": "ESE/ESICM/ERA-EDTA",
+    "year": 2014,
+    "systems": [
+      "Endocrinology and metabolism",
+      "Nephrology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Clinical%20practice%20guideline%20on%20diagnosis%20and%20treatment%20of%20hyponatraemia%20Spasovski%202014",
+    "note": "150 ml 3% saline bolus for severe symptoms; limit correction to 10 mmol/L in 24 h."
+  },
+  {
+    "id": "es-osteoporosis-2019",
+    "topic": "Osteoporosis",
+    "title": "Pharmacological Management of Osteoporosis in Postmenopausal Women: An Endocrine Society Guideline (2019, 2020 update)",
+    "body": "Endocrine Society",
+    "year": 2020,
+    "systems": [
+      "Endocrinology and metabolism",
+      "Women’s and men’s health",
+      "Geriatric medicine"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Pharmacological%20Management%20of%20Osteoporosis%20in%20Postmenopausal%20Women%20Endocrine%20Society%20Clinical%20Practice%20Guideline"
+  },
+  {
+    "id": "kdigo-ckd-2024",
+    "topic": "Chronic kidney disease",
+    "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD",
+    "body": "KDIGO",
+    "year": 2024,
+    "systems": [
+      "Nephrology"
+    ],
+    "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+    "note": "SGLT2 inhibitors for most CKD; eGFR without race.",
+    "pdf": "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf"
+  },
+  {
+    "id": "kdigo-aki",
+    "topic": "Acute kidney injury",
+    "title": "KDIGO Clinical Practice Guideline for Acute Kidney Injury (2012; AKI/AKD update in progress 2026)",
+    "body": "KDIGO",
+    "year": 2012,
+    "systems": [
+      "Nephrology",
+      "Emergency and critical care"
+    ],
+    "url": "https://kdigo.org/guidelines/acute-kidney-injury/",
+    "note": "The staging criteria still in use; the 2026 AKI/AKD draft went out for public review in 2026.",
+    "pdf": {
+      "pages": [
+        "https://kdigo.org/guidelines/acute-kidney-injury/"
+      ],
+      "match": "[^\\\"' ]*KDIGO-2012-AKI-Guideline-English\\.pdf|[^\\\"' ]*AKI[^\\\"' ]*Guideline[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "kdigo-gn-2021",
+    "topic": "Glomerular disease (incl. lupus nephritis)",
+    "title": "KDIGO 2021 Clinical Practice Guideline for the Management of Glomerular Diseases (and later updates for lupus nephritis, IgAN, ANCA vasculitis)",
+    "body": "KDIGO",
+    "year": 2021,
+    "systems": [
+      "Nephrology",
+      "Rheumatology"
+    ],
+    "url": "https://kdigo.org/guidelines/gd/",
+    "pdf": {
+      "pages": [
+        "https://kdigo.org/guidelines/gd/"
+      ],
+      "match": "[^\\\"' ]*Glomerular-Diseases-Guideline[^\\\"' ]*\\.pdf|[^\\\"' ]*GN-GL[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "kdigo-dm-ckd-2022",
+    "topic": "Diabetes in CKD",
+    "title": "KDIGO 2022 Clinical Practice Guideline for Diabetes Management in Chronic Kidney Disease",
+    "body": "KDIGO",
+    "year": 2022,
+    "systems": [
+      "Nephrology",
+      "Endocrinology and metabolism"
+    ],
+    "url": "https://kdigo.org/guidelines/diabetes-ckd/",
+    "pdf": {
+      "pages": [
+        "https://kdigo.org/guidelines/diabetes-ckd/"
+      ],
+      "match": "[^\\\"' ]*Diabetes-Management[^\\\"' ]*\\.pdf|[^\\\"' ]*Diabetes[^\\\"' ]*(GL|Guideline)[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "kdigo-bp-2021",
+    "topic": "Blood pressure in CKD",
+    "title": "KDIGO 2021 Clinical Practice Guideline for the Management of Blood Pressure in CKD",
+    "body": "KDIGO",
+    "year": 2021,
+    "systems": [
+      "Nephrology",
+      "Cardiology"
+    ],
+    "url": "https://kdigo.org/guidelines/blood-pressure-in-ckd/",
+    "pdf": {
+      "pages": [
+        "https://kdigo.org/guidelines/blood-pressure-in-ckd/"
+      ],
+      "match": "[^\\\"' ]*BP-GL[^\\\"' ]*\\.pdf|[^\\\"' ]*Blood-Pressure[^\\\"' ]*Guideline[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "kdigo-anaemia-2025",
+    "topic": "Anaemia in CKD",
+    "title": "KDIGO 2025 Clinical Practice Guideline for Anemia in CKD",
+    "body": "KDIGO",
+    "year": 2025,
+    "systems": [
+      "Nephrology",
+      "Haematology and oncology"
+    ],
+    "url": "https://kdigo.org/guidelines/anemia-in-ckd/",
+    "pdf": {
+      "pages": [
+        "https://kdigo.org/guidelines/anemia-in-ckd/"
+      ],
+      "match": "[^\\\"' ]*Anemia[^\\\"' ]*Guideline[^\\\"' ]*\\.pdf"
+    }
+  },
+  {
+    "id": "esc-cvd-ckd-2026",
+    "topic": "Cardiovascular disease in CKD",
+    "title": "2026 ESC Guidelines on cardiovascular disease and chronic kidney disease",
+    "body": "ESC",
+    "year": 2026,
+    "systems": [
+      "Nephrology",
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-chronic-kidney-disease/"
+  },
+  {
+    "id": "easl-decomp-2018",
+    "topic": "Decompensated cirrhosis",
+    "title": "EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis",
+    "body": "EASL",
+    "year": 2018,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EASL%20Clinical%20Practice%20Guidelines%20for%20the%20management%20of%20patients%20with%20decompensated%20cirrhosis",
+    "note": "Ascites, SBP, HRS-AKI, hepatic encephalopathy."
+  },
+  {
+    "id": "baveno-vii-2022",
+    "topic": "Portal hypertension and varices",
+    "title": "Baveno VII: Renewing consensus in portal hypertension",
+    "body": "Baveno Cooperation",
+    "year": 2022,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Baveno%20VII%20Renewing%20consensus%20in%20portal%20hypertension",
+    "note": "Carvedilol for CSPH; pre-emptive TIPS in variceal bleeding."
+  },
+  {
+    "id": "acg-ugib-2021",
+    "topic": "Upper GI bleeding",
+    "title": "ACG Clinical Guideline: Upper Gastrointestinal and Ulcer Bleeding",
+    "body": "ACG",
+    "year": 2021,
+    "systems": [
+      "Gastroenterology and hepatology",
+      "Emergency and critical care"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33929377/",
+    "note": "Glasgow-Blatchford ≤1 for outpatient care; endoscopy within 24 h."
+  },
+  {
+    "id": "acg-ald-2024",
+    "topic": "Alcohol-associated liver disease",
+    "title": "ACG Clinical Guideline: Alcohol-Associated Liver Disease",
+    "body": "ACG",
+    "year": 2024,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38174913/",
+    "note": "Alcoholic hepatitis: MELD and Lille, prednisolone."
+  },
+  {
+    "id": "acg-pancreatitis-2024",
+    "topic": "Acute pancreatitis",
+    "title": "American College of Gastroenterology Guidelines: Management of Acute Pancreatitis",
+    "body": "ACG",
+    "year": 2024,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=American%20College%20of%20Gastroenterology%20Guidelines%20Management%20of%20Acute%20Pancreatitis%202024%20Tenner",
+    "note": "Moderate (not aggressive) fluids after WATERFALL."
+  },
+  {
+    "id": "easl-hbv-2025",
+    "topic": "Hepatitis B",
+    "title": "EASL Clinical Practice Guidelines on the management of hepatitis B virus infection",
+    "body": "EASL",
+    "year": 2025,
+    "systems": [
+      "Gastroenterology and hepatology",
+      "Infectious diseases"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EASL%20Clinical%20Practice%20Guidelines%20on%20the%20management%20of%20hepatitis%20B%20virus%20infection%202025"
+  },
+  {
+    "id": "who-hbv-2024",
+    "topic": "Hepatitis B",
+    "title": "Guidelines for the prevention, diagnosis, care and treatment for people with chronic hepatitis B infection",
+    "body": "WHO",
+    "year": 2024,
+    "systems": [
+      "Gastroenterology and hepatology",
+      "Infectious diseases"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=WHO%20guidelines%20prevention%20diagnosis%20care%20treatment%20chronic%20hepatitis%20B%20infection%202024",
+    "note": "Simplified, broader treatment criteria suited to SA.",
+    "pdf": {
+      "pages": [
+        "https://www.who.int/publications/i/item/9789240090903"
+      ],
+      "match": "iris\\.who\\.int/[^\\\"' ]+"
+    }
+  },
+  {
+    "id": "easl-masld-2024",
+    "topic": "MASLD (fatty liver)",
+    "title": "EASL-EASD-EASO Clinical Practice Guidelines on the management of metabolic dysfunction-associated steatotic liver disease",
+    "body": "EASL/EASD/EASO",
+    "year": 2024,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EASL-EASD-EASO%20Clinical%20Practice%20Guidelines%20management%20metabolic%20dysfunction-associated%20steatotic%20liver%20disease%20MASLD"
+  },
+  {
+    "id": "easl-aih-2025",
+    "topic": "Autoimmune hepatitis",
+    "title": "EASL Clinical Practice Guidelines on the management of autoimmune hepatitis",
+    "body": "EASL",
+    "year": 2025,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EASL%20Clinical%20Practice%20Guidelines%20on%20the%20management%20of%20autoimmune%20hepatitis%202025"
+  },
+  {
+    "id": "ecco-uc",
+    "topic": "Inflammatory bowel disease",
+    "title": "ECCO Guidelines on Therapeutics in Ulcerative Colitis (2026) and Crohn's Disease (2019; update underway)",
+    "body": "ECCO",
+    "year": 2026,
+    "systems": [
+      "Gastroenterology and hepatology"
+    ],
+    "url": "https://www.ecco-ibd.eu/publications/ecco-guidelines-science.html"
+  },
+  {
+    "id": "aha-ais-2026",
+    "topic": "Acute ischaemic stroke",
+    "title": "2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke",
+    "body": "AHA/ASA",
+    "year": 2026,
+    "systems": [
+      "Neurology",
+      "Emergency and critical care"
+    ],
+    "url": "https://professional.heart.org/en/guidelines-statements/2026-guideline-for-the-early-management-of-patients-with-acute-ischemic-strokestr0000000000000513",
+    "note": "Tenecteplase as an alternative to alteplase; wider thrombectomy windows."
+  },
+  {
+    "id": "aha-ich-2022",
+    "topic": "Intracerebral haemorrhage",
+    "title": "2022 Guideline for the Management of Patients With Spontaneous Intracerebral Hemorrhage",
+    "body": "AHA/ASA",
+    "year": 2022,
+    "systems": [
+      "Neurology",
+      "Emergency and critical care"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=2022%20Guideline%20for%20the%20Management%20of%20Patients%20With%20Spontaneous%20Intracerebral%20Hemorrhage%20AHA%2FASA"
+  },
+  {
+    "id": "nice-epilepsy-2022",
+    "topic": "Epilepsy",
+    "title": "Epilepsies in children, young people and adults (NICE NG217)",
+    "body": "NICE",
+    "year": 2022,
+    "systems": [
+      "Neurology"
+    ],
+    "url": "https://www.nice.org.uk/guidance/ng217",
+    "note": "Choice of antiseizure drug by seizure type; valproate in women of childbearing potential.",
+    "pdf": {
+      "pages": [
+        "https://www.nice.org.uk/guidance/ng217"
+      ],
+      "match": "/guidance/ng217/resources/[^\\\"' ]*-pdf-\\d+"
+    }
+  },
+  {
+    "id": "ean-gbs-2023",
+    "topic": "Guillain-Barré syndrome",
+    "title": "European Academy of Neurology / Peripheral Nerve Society guideline on diagnosis and treatment of Guillain-Barré syndrome",
+    "body": "EAN/PNS",
+    "year": 2023,
+    "systems": [
+      "Neurology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=European%20Academy%20of%20Neurology%20Peripheral%20Nerve%20Society%20guideline%20diagnosis%20treatment%20Guillain-Barre%20syndrome%202023"
+  },
+  {
+    "id": "mg-consensus-2020",
+    "topic": "Myasthenia gravis",
+    "title": "International Consensus Guidance for Management of Myasthenia Gravis: 2020 Update",
+    "body": "MGFA",
+    "year": 2020,
+    "systems": [
+      "Neurology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=International%20Consensus%20Guidance%20for%20Management%20of%20Myasthenia%20Gravis%202020%20Update"
+  },
+  {
+    "id": "nice-parkinsons-2017",
+    "topic": "Parkinson's disease",
+    "title": "Parkinson's disease in adults (NICE NG71)",
+    "body": "NICE",
+    "year": 2017,
+    "systems": [
+      "Neurology",
+      "Geriatric medicine"
+    ],
+    "url": "https://www.nice.org.uk/guidance/ng71",
+    "pdf": {
+      "pages": [
+        "https://www.nice.org.uk/guidance/ng71"
+      ],
+      "match": "/guidance/ng71/resources/[^\\\"' ]*-pdf-\\d+"
+    }
+  },
+  {
+    "id": "sa-art-2023",
+    "topic": "HIV: antiretroviral therapy",
+    "title": "2023 ART Clinical Guidelines for the Management of HIV in Adults, Pregnancy and Breastfeeding, Adolescents, Children, Infants and Neonates",
+    "body": "SA National Department of Health",
+    "year": 2023,
+    "systems": [
+      "Infectious diseases"
+    ],
+    "sa": true,
+    "url": "https://knowledgehub.health.gov.za/system/files/elibdownloads/2023-06/National%20ART%20Clinical%20Guideline%202023_06_06%20version%203%20Web.pdf",
+    "note": "TLD first line, switching and second-line algorithms, cotrimoxazole and TPT.",
+    "pdf": "https://knowledgehub.health.gov.za/system/files/elibdownloads/2023-06/National%20ART%20Clinical%20Guideline%202023_06_06%20version%203%20Web.pdf"
+  },
+  {
+    "id": "sahcs-art-2023",
+    "topic": "HIV: antiretroviral therapy",
+    "title": "Southern African HIV Clinicians Society Adult Antiretroviral Therapy Guidelines 2023",
+    "body": "SA HIV Clinicians Society",
+    "year": 2023,
+    "systems": [
+      "Infectious diseases"
+    ],
+    "sa": true,
+    "url": "https://sahivsoc.org/Files/SAHCS%20Adult%20ART%202023%20Guidelines%20(1107).pdf",
+    "note": "More detail than the national guideline: resistance, drug interactions, special situations.",
+    "pdf": "https://sahivsoc.org/Files/SAHCS%20Adult%20ART%202023%20Guidelines%20(1107).pdf"
+  },
+  {
+    "id": "who-tb-m4-2025",
+    "topic": "Tuberculosis treatment",
+    "title": "WHO consolidated guidelines on tuberculosis: Module 4: treatment and care",
+    "body": "WHO",
+    "year": 2025,
+    "systems": [
+      "Infectious diseases",
+      "Respiratory"
+    ],
+    "url": "https://www.who.int/publications/i/item/9789240107243",
+    "note": "Drug-susceptible and drug-resistant TB in one module; 6-month BPaLM and other short regimens.",
+    "pdf": {
+      "pages": [
+        "https://www.who.int/publications/i/item/9789240107243"
+      ],
+      "match": "iris\\.who\\.int/[^\\\"' ]+"
+    }
+  },
+  {
+    "id": "sa-rrtb-2023",
+    "topic": "Drug-resistant TB",
+    "title": "Updated Clinical Guidelines for the Management of Rifampicin-Resistant TB (South Africa)",
+    "body": "SA National Department of Health",
+    "year": 2023,
+    "systems": [
+      "Infectious diseases",
+      "Respiratory"
+    ],
+    "sa": true,
+    "url": "https://sahivsoc.org/Files/Updated%20RR-TB%20Clinical%20Guidelines%20September%202023.pdf",
+    "pdf": "https://sahivsoc.org/Files/Updated%20RR-TB%20Clinical%20Guidelines%20September%202023.pdf"
+  },
+  {
+    "id": "who-crypto-2022",
+    "topic": "Cryptococcal meningitis",
+    "title": "Guidelines for diagnosing, preventing and managing cryptococcal disease among adults, adolescents and children living with HIV",
+    "body": "WHO",
+    "year": 2022,
+    "systems": [
+      "Infectious diseases",
+      "Neurology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=WHO%20guidelines%20diagnosing%20preventing%20managing%20cryptococcal%20disease%20adults%20adolescents%20children%20living%20with%20HIV%202022",
+    "note": "Single high-dose liposomal amphotericin B plus flucytosine and fluconazole.",
+    "pdf": {
+      "pages": [
+        "https://www.who.int/publications/i/item/9789240052178"
+      ],
+      "match": "iris\\.who\\.int/[^\\\"' ]+"
+    }
+  },
+  {
+    "id": "escmid-meningitis-2016",
+    "topic": "Bacterial meningitis",
+    "title": "ESCMID guideline: diagnosis and treatment of acute bacterial meningitis",
+    "body": "ESCMID",
+    "year": 2016,
+    "systems": [
+      "Infectious diseases",
+      "Neurology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ESCMID%20guideline%20diagnosis%20and%20treatment%20of%20acute%20bacterial%20meningitis%202016"
+  },
+  {
+    "id": "who-malaria",
+    "topic": "Malaria",
+    "title": "WHO Guidelines for malaria",
+    "body": "WHO",
+    "year": 2026,
+    "systems": [
+      "Infectious diseases"
+    ],
+    "url": "https://www.who.int/publications/i/item/guidelines-for-malaria",
+    "note": "Living guideline; IV artesunate for severe malaria.",
+    "pdf": {
+      "pages": [
+        "https://www.who.int/publications/i/item/guidelines-for-malaria"
+      ],
+      "match": "iris\\.who\\.int/[^\\\"' ]+"
+    }
+  },
+  {
+    "id": "ash-vte-2020",
+    "topic": "Venous thromboembolism",
+    "title": "American Society of Hematology 2020 guidelines for management of venous thromboembolism: treatment of DVT and PE",
+    "body": "ASH",
+    "year": 2020,
+    "systems": [
+      "Haematology and oncology",
+      "Respiratory"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=American%20Society%20of%20Hematology%202020%20guidelines%20for%20management%20of%20venous%20thromboembolism%20treatment%20of%20deep%20vein%20thrombosis%20and%20pulmonary%20embolism"
+  },
+  {
+    "id": "ash-itp-2019",
+    "topic": "Immune thrombocytopenia",
+    "title": "American Society of Hematology 2019 guidelines for immune thrombocytopenia",
+    "body": "ASH",
+    "year": 2019,
+    "systems": [
+      "Haematology and oncology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=American%20Society%20of%20Hematology%202019%20guidelines%20for%20immune%20thrombocytopenia"
+  },
+  {
+    "id": "isth-ttp-2020",
+    "topic": "Thrombotic thrombocytopenic purpura",
+    "title": "ISTH guidelines for treatment of thrombotic thrombocytopenic purpura",
+    "body": "ISTH",
+    "year": 2020,
+    "systems": [
+      "Haematology and oncology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ISTH%20guidelines%20for%20treatment%20of%20thrombotic%20thrombocytopenic%20purpura%202020",
+    "note": "TTP with HIV is common in SA."
+  },
+  {
+    "id": "asco-idsa-fn-2018",
+    "topic": "Febrile neutropenia",
+    "title": "Outpatient Management of Fever and Neutropenia in Adults Treated for Malignancy: ASCO and IDSA Clinical Practice Guideline Update",
+    "body": "ASCO/IDSA",
+    "year": 2018,
+    "systems": [
+      "Haematology and oncology",
+      "Infectious diseases"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Outpatient%20Management%20of%20Fever%20and%20Neutropenia%20in%20Adults%20Treated%20for%20Malignancy%20ASCO%20IDSA%20Clinical%20Practice%20Guideline%20Update",
+    "note": "MASCC score for who can go home."
+  },
+  {
+    "id": "eular-ra-2025",
+    "topic": "Rheumatoid arthritis",
+    "title": "EULAR recommendations for the management of rheumatoid arthritis with synthetic and biological DMARDs: 2025 update",
+    "body": "EULAR",
+    "year": 2025,
+    "systems": [
+      "Rheumatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EULAR%20recommendations%20management%20rheumatoid%20arthritis%20synthetic%20biological%20disease-modifying%20antirheumatic%20drugs%202025%20update"
+  },
+  {
+    "id": "acr-ra-2021",
+    "topic": "Rheumatoid arthritis",
+    "title": "2021 American College of Rheumatology Guideline for the Treatment of Rheumatoid Arthritis",
+    "body": "ACR",
+    "year": 2021,
+    "systems": [
+      "Rheumatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=2021%20American%20College%20of%20Rheumatology%20Guideline%20for%20the%20Treatment%20of%20Rheumatoid%20Arthritis"
+  },
+  {
+    "id": "eular-sle-2023",
+    "topic": "Systemic lupus erythematosus",
+    "title": "EULAR recommendations for the management of systemic lupus erythematosus: 2023 update",
+    "body": "EULAR",
+    "year": 2023,
+    "systems": [
+      "Rheumatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EULAR%20recommendations%20for%20the%20management%20of%20systemic%20lupus%20erythematosus%202023%20update"
+  },
+  {
+    "id": "acr-gout-2020",
+    "topic": "Gout",
+    "title": "2020 American College of Rheumatology Guideline for the Management of Gout",
+    "body": "ACR",
+    "year": 2020,
+    "systems": [
+      "Rheumatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=2020%20American%20College%20of%20Rheumatology%20Guideline%20for%20the%20Management%20of%20Gout",
+    "note": "Treat-to-target urate <0.36 mmol/L; start allopurinol low and titrate."
+  },
+  {
+    "id": "eular-aav-2022",
+    "topic": "ANCA-associated vasculitis",
+    "title": "EULAR recommendations for the management of ANCA-associated vasculitis: 2022 update",
+    "body": "EULAR",
+    "year": 2022,
+    "systems": [
+      "Rheumatology",
+      "Nephrology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EULAR%20recommendations%20for%20the%20management%20of%20ANCA-associated%20vasculitis%202022%20update"
+  },
+  {
+    "id": "eular-lvv-2023",
+    "topic": "Giant cell arteritis and Takayasu",
+    "title": "EULAR recommendations for the management of large vessel vasculitis: 2023 update",
+    "body": "EULAR",
+    "year": 2023,
+    "systems": [
+      "Rheumatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EULAR%20recommendations%20for%20the%20management%20of%20large%20vessel%20vasculitis%202023%20update"
+  },
+  {
+    "id": "asas-eular-axspa-2022",
+    "topic": "Axial spondyloarthritis",
+    "title": "ASAS-EULAR recommendations for the management of axial spondyloarthritis: 2022 update",
+    "body": "ASAS/EULAR",
+    "year": 2022,
+    "systems": [
+      "Rheumatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ASAS-EULAR%20recommendations%20for%20the%20management%20of%20axial%20spondyloarthritis%202022%20update"
+  },
+  {
+    "id": "bad-sjs-ten-2016",
+    "topic": "SJS/TEN",
+    "title": "U.K. guidelines for the management of Stevens-Johnson syndrome/toxic epidermal necrolysis in adults 2016",
+    "body": "British Association of Dermatologists",
+    "year": 2016,
+    "systems": [
+      "Dermatology",
+      "Emergency and critical care"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=U.K.%20guidelines%20for%20the%20management%20of%20Stevens-Johnson%20syndrome%2Ftoxic%20epidermal%20necrolysis%20in%20adults%202016",
+    "note": "SCORTEN; drug reactions to nevirapine, cotrimoxazole and anti-TB drugs are an SA classic."
+  },
+  {
+    "id": "euroguiderm-psoriasis",
+    "topic": "Psoriasis",
+    "title": "EuroGuiDerm Guideline on the systemic treatment of psoriasis vulgaris",
+    "body": "EuroGuiDerm/EADV",
+    "year": 2023,
+    "systems": [
+      "Dermatology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=EuroGuiDerm%20Guideline%20on%20the%20systemic%20treatment%20of%20Psoriasis%20vulgaris"
+  },
+  {
+    "id": "wao-hae-2021",
+    "topic": "Hereditary angioedema",
+    "title": "The international WAO/EAACI guideline for the management of hereditary angioedema: the 2021 revision and update",
+    "body": "WAO/EAACI",
+    "year": 2021,
+    "systems": [
+      "Immunology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=international%20WAO%2FEAACI%20guideline%20for%20the%20management%20of%20hereditary%20angioedema%202021%20revision%20and%20update"
+  },
+  {
+    "id": "ags-beers-2023",
+    "topic": "Inappropriate prescribing in older adults",
+    "title": "American Geriatrics Society 2023 Updated AGS Beers Criteria for Potentially Inappropriate Medication Use in Older Adults",
+    "body": "AGS",
+    "year": 2023,
+    "systems": [
+      "Geriatric medicine"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=American%20Geriatrics%20Society%202023%20updated%20AGS%20Beers%20Criteria"
+  },
+  {
+    "id": "nice-delirium",
+    "topic": "Delirium",
+    "title": "Delirium: prevention, diagnosis and management in hospital and long-term care (NICE CG103)",
+    "body": "NICE",
+    "year": 2023,
+    "systems": [
+      "Geriatric medicine",
+      "Neurology"
+    ],
+    "url": "https://www.nice.org.uk/guidance/cg103",
+    "pdf": {
+      "pages": [
+        "https://www.nice.org.uk/guidance/cg103"
+      ],
+      "match": "/guidance/cg103/resources/[^\\\"' ]*-pdf-\\d+"
+    }
+  },
+  {
+    "id": "world-falls-2022",
+    "topic": "Falls",
+    "title": "World guidelines for falls prevention and management for older adults: a global initiative",
+    "body": "World Falls Guidelines Task Force",
+    "year": 2022,
+    "systems": [
+      "Geriatric medicine"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=World%20guidelines%20for%20falls%20prevention%20and%20management%20for%20older%20adults%20a%20global%20initiative%202022"
+  },
+  {
+    "id": "esc-pregnancy-2025",
+    "topic": "Heart disease in pregnancy",
+    "title": "2025 ESC Guidelines for the management of cardiovascular disease and pregnancy",
+    "body": "ESC",
+    "year": 2025,
+    "systems": [
+      "Women’s and men’s health",
+      "Cardiology"
+    ],
+    "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiovascular-diseases-during-pregnancy-management-of/",
+    "note": "Peripartum cardiomyopathy and rheumatic valve disease in pregnancy."
+  },
+  {
+    "id": "isshp-2021",
+    "topic": "Hypertension in pregnancy",
+    "title": "The 2021 ISSHP classification, diagnosis and management recommendations for hypertensive disorders of pregnancy",
+    "body": "ISSHP",
+    "year": 2021,
+    "systems": [
+      "Women’s and men’s health",
+      "Cardiology"
+    ],
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=hypertensive%20disorders%20of%20pregnancy%20ISSHP%20classification%20diagnosis%20management%20recommendations%20international%20practice%202021"
+  },
+  {
+    "id": "hpcsa-ethics",
+    "topic": "Ethical rules and consent",
+    "title": "HPCSA Guidelines for Good Practice in the Health Care Professions (Booklets 1-20)",
+    "body": "HPCSA",
+    "year": 2024,
+    "systems": [
+      "Ethics and law"
+    ],
+    "sa": true,
+    "url": "https://www.hpcsa.co.za/",
+    "note": "Consent, confidentiality, withholding treatment, HIV, end of life. Find them under Conduct & Ethics."
+  }
+]
