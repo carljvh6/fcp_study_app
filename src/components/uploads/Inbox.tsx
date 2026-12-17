@@ -10,7 +10,7 @@ import {
 } from "@/lib/feature-requests/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
 import { cleanUrl, hasStoredFile, hasUrl, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
-import { confirmDelete, inputClass, LibraryPicker, LinkCategoryPicker, LinkPdfControl, PiiBadge, PiiCheckbox, ResourcePreview, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
+import { confirmDelete, inputClass, LibraryPicker, LinkCategoryPicker, LinkPdfControl, PiiBadge, PiiCheckbox, ResourcePreview, ResourceShareButton, resourceMeta, ShareCheckbox, TopicPicker, useOpenResource } from "./shared";
 
 /** The Inbox: resources to sort, then your feature requests for the app. */
 export function Inbox({ topics }: { topics: UploadTopic[] }) {
@@ -107,9 +107,10 @@ function InboxItem({
     <li className="flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white sm:flex-row dark:border-zinc-800 dark:bg-zinc-900">
       <div className="sm:w-56 sm:shrink-0">
         <ResourcePreview resource={r} onOpen={onOpen} />
-        <p className="flex items-center gap-2 px-3 py-2 text-xs text-zinc-500">
+        <p className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs text-zinc-500">
           <span className="flex-1">{resourceMeta(r)}</span>
           {r.containsPii && <PiiBadge />}
+          <ResourceShareButton resource={r} />
         </p>
       </div>
       <div className="flex-1 space-y-3 p-4">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIsOwner } from "@/components/auth/AuthGate";
+import { ShareButton } from "@/components/uploads/ShareButton";
 import { hostOf, resourceMeta, useOpenResource } from "@/components/uploads/shared";
 import { guidelinePdfBlob, uploadGuidelinePdf, useGuidelinePdfs } from "@/lib/guidelines/client";
 import type { Guideline } from "@/lib/guidelines/data";
@@ -319,6 +320,7 @@ function BulkUpload({ guidelines, onDone }: { guidelines: Guideline[]; onDone: (
 /** The guideline's PDF in the browser's own viewer, filling the window. Esc closes it. */
 function PdfViewer({ guideline: g, onClose }: { guideline: Guideline; onClose: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [pdf, setPdf] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -327,7 +329,9 @@ function PdfViewer({ guideline: g, onClose }: { guideline: Guideline; onClose: (
     guidelinePdfBlob(g.id).then(
       (blob) => {
         objectUrl = URL.createObjectURL(blob);
-        if (live) setUrl(objectUrl);
+        if (!live) return;
+        setUrl(objectUrl);
+        setPdf(new File([blob], `${g.id}.pdf`, { type: "application/pdf" }));
       },
       (err: unknown) => live && setError(err instanceof Error ? err.message : String(err)),
     );
@@ -361,6 +365,7 @@ function PdfViewer({ guideline: g, onClose }: { guideline: Guideline; onClose: (
             <a href={url} download={`${g.id}.pdf`} className={button}>
               Download
             </a>
+            {pdf && <ShareButton title={g.title} getFile={() => Promise.resolve(pdf)} className={button} />}
           </>
         )}
         <button type="button" onClick={onClose} className={button}>
