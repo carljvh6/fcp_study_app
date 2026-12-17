@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { attachPdf, deleteUpload, openUpload, removePdf, uploadBlob } from "@/lib/uploads/client";
+import { attachPdf, deleteUpload, openUpload, removePdf, uploadBlob, uploadFile } from "@/lib/uploads/client";
 import {
   formatDuration,
   hasStoredFile,
@@ -18,6 +18,7 @@ import {
   type UploadedResource,
   type UploadTopic,
 } from "@/lib/uploads/types";
+import { ShareButton } from "./ShareButton";
 import { VoiceAudio } from "./VoiceAudio";
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -167,6 +168,20 @@ export function useOpenResource() {
 }
 
 export const canOpen = (r: UploadedResource) => hasStoredFile(r) || !!r.url;
+
+/** Share a resource out of the app: its file (picture, PDF, voice note) if it has one, else its link. */
+export function ResourceShareButton({ resource: r, className }: { resource: UploadedResource; className?: string }) {
+  const stored = hasStoredFile(r) ? r : null;
+  return (
+    <ShareButton
+      title={r.title}
+      getFile={stored ? () => uploadFile(stored) : undefined}
+      url={r.url}
+      pii={r.containsPii}
+      className={className}
+    />
+  );
+}
 
 /** The top of a resource card: picture, file type, or link / podcast icon. Click to open. */
 export function ResourcePreview({ resource, onOpen }: { resource: UploadedResource; onOpen: () => void }) {

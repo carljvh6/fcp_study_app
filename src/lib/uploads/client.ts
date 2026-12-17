@@ -289,6 +289,12 @@ export async function uploadBlob(u: StoredFile): Promise<Blob> {
   return new Blob([blob], { type: INLINE.test(u.contentType) ? u.contentType : "application/octet-stream" });
 }
 
+/** The file as a named File with its real type, for handing to the phone's share sheet. */
+export async function uploadFile(u: StoredFile): Promise<File> {
+  const blob = await getBlob(fileRef(u));
+  return new File([blob], u.fileName, { type: u.contentType || blob.type || "application/octet-stream" });
+}
+
 /** Open the file in a new tab (or download it, for types that shouldn't be shown). */
 export async function openUpload(u: StoredFile) {
   const inline = INLINE.test(u.contentType);

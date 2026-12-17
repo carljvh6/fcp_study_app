@@ -26,6 +26,7 @@ import {
   PiiBadge,
   PiiCheckbox,
   ResourcePreview,
+  ResourceShareButton,
   resourceMeta,
   ShareCheckbox,
   TopicPicker,
@@ -257,10 +258,11 @@ function CommunityCard({ item: r, onOpen, onTopic }: { item: CommunityItem; onOp
             🔗 {hostOf(source)}
           </a>
         )}
-        <p className="flex items-center gap-3 text-xs text-zinc-500">
+        <p className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
           <span className="flex-1">
             Shared by {yours ? "you" : (r.ownerName ?? "someone")} · {date}
           </span>
+          <ResourceShareButton resource={r} />
           {(yours || isOwner) && (
             <button type="button" onClick={remove} className="invisible text-zinc-400 hover:text-rose-600 group-hover:visible">
               {yours ? "Stop sharing" : "Remove"}
@@ -320,8 +322,9 @@ function LibraryCard({
               🔗 {hostOf(source)}
             </a>
           )}
-          <p className="flex items-center gap-3 text-xs text-zinc-500">
+          <p className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
             <span className="flex-1">{resourceMeta(r)}</span>
+            <ResourceShareButton resource={r} />
             <button type="button" onClick={() => setEditing(true)} className="hover:text-zinc-900 hover:underline dark:hover:text-zinc-100">
               Edit
             </button>
