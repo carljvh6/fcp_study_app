@@ -1,4 +1,4 @@
-/** A place a syllabus topic is covered in Harrison's or Kumar & Clark. */
+/** A place a syllabus topic is covered in Harrison's, Kumar & Clark or the SAASP antibiotic guide. */
 export type TextbookRef = {
   book: string;
   /** Slug of the PDF in the Textbooks tab, if that book's PDF is in docs/. */

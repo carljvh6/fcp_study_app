@@ -5362,5 +5362,217 @@
    "pdfPageEnd": 3443,
    "bookPageStart": 1337
   }
+ ],
+ "saasp-2026": [
+  {
+   "id": "1",
+   "number": 1,
+   "title": "Principles for appropriate antibiotic prescribing",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 7,
+   "pdfPageEnd": 16,
+   "bookPageStart": 7
+  },
+  {
+   "id": "2",
+   "number": 2,
+   "title": "Interpreting test results",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 17,
+   "pdfPageEnd": 18,
+   "bookPageStart": 17
+  },
+  {
+   "id": "3",
+   "number": 3,
+   "title": "Correct techniques of microbiological sampling",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 19,
+   "pdfPageEnd": 20,
+   "bookPageStart": 19
+  },
+  {
+   "id": "4",
+   "number": 4,
+   "title": "Infection prevention and control (IPC)",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 21,
+   "pdfPageEnd": 25,
+   "bookPageStart": 21
+  },
+  {
+   "id": "5",
+   "number": 5,
+   "title": "Changing antibiotics",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 26,
+   "pdfPageEnd": 27,
+   "bookPageStart": 26
+  },
+  {
+   "id": "6",
+   "number": 6,
+   "title": "Acute upper respiratory tract infection",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 28,
+   "pdfPageEnd": 31,
+   "bookPageStart": 28
+  },
+  {
+   "id": "7",
+   "number": 7,
+   "title": "Lower respiratory tract infection",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 32,
+   "pdfPageEnd": 37,
+   "bookPageStart": 32
+  },
+  {
+   "id": "8",
+   "number": 8,
+   "title": "Intra-abdominal infection",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 38,
+   "pdfPageEnd": 41,
+   "bookPageStart": 38
+  },
+  {
+   "id": "9",
+   "number": 9,
+   "title": "Acute diarrhoea",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 42,
+   "pdfPageEnd": 44,
+   "bookPageStart": 42
+  },
+  {
+   "id": "10",
+   "number": 10,
+   "title": "Urinary tract infections",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 45,
+   "pdfPageEnd": 46,
+   "bookPageStart": 45
+  },
+  {
+   "id": "11",
+   "number": 11,
+   "title": "Sexually transmitted infections",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 47,
+   "pdfPageEnd": 48,
+   "bookPageStart": 47
+  },
+  {
+   "id": "12",
+   "number": 12,
+   "title": "Acute meningitis",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 49,
+   "pdfPageEnd": 50,
+   "bookPageStart": 49
+  },
+  {
+   "id": "13",
+   "number": 13,
+   "title": "Peripheral line infection",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 51,
+   "pdfPageEnd": 51,
+   "bookPageStart": 51
+  },
+  {
+   "id": "14",
+   "number": 14,
+   "title": "Staphylococcus aureus bacteraemia",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 52,
+   "pdfPageEnd": 52,
+   "bookPageStart": 52
+  },
+  {
+   "id": "15",
+   "number": 15,
+   "title": "Skin and soft tissue infections",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 53,
+   "pdfPageEnd": 56,
+   "bookPageStart": 53
+  },
+  {
+   "id": "16",
+   "number": 16,
+   "title": "Infective endocarditis",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 57,
+   "pdfPageEnd": 60,
+   "bookPageStart": 57
+  },
+  {
+   "id": "17",
+   "number": 17,
+   "title": "Bone and joint infection",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 61,
+   "pdfPageEnd": 64,
+   "bookPageStart": 61
+  },
+  {
+   "id": "18",
+   "number": 18,
+   "title": "Ophthalmic infections",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 65,
+   "pdfPageEnd": 65,
+   "bookPageStart": 65
+  },
+  {
+   "id": "19",
+   "number": 19,
+   "title": "An approach to hospital-acquired infection",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 66,
+   "pdfPageEnd": 68,
+   "bookPageStart": 66
+  },
+  {
+   "id": "20",
+   "number": 20,
+   "title": "Stewardship of reserve antibiotics",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 69,
+   "pdfPageEnd": 70,
+   "bookPageStart": 69
+  },
+  {
+   "id": "21",
+   "number": 21,
+   "title": "Prophylaxis",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 71,
+   "pdfPageEnd": 72,
+   "bookPageStart": 71
+  }
  ]
 }

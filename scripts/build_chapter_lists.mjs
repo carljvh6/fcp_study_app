@@ -20,6 +20,38 @@ const BOOKS = [
   { slug: "kumar-clark-9e", match: /kumar/i, contents: "kumar-clark-9e-contents.md" },
 ];
 
+// Books whose PDF has no bookmarks: chapters typed in from the printed contents page.
+// [number, title, start page]; PDF page = printed page. The last chapter runs to `lastPage`.
+const STATIC_BOOKS = [
+  {
+    slug: "saasp-2026",
+    lastPage: 72,
+    chapters: [
+      [1, "Principles for appropriate antibiotic prescribing", 7],
+      [2, "Interpreting test results", 17],
+      [3, "Correct techniques of microbiological sampling", 19],
+      [4, "Infection prevention and control (IPC)", 21],
+      [5, "Changing antibiotics", 26],
+      [6, "Acute upper respiratory tract infection", 28],
+      [7, "Lower respiratory tract infection", 32],
+      [8, "Intra-abdominal infection", 38],
+      [9, "Acute diarrhoea", 42],
+      [10, "Urinary tract infections", 45],
+      [11, "Sexually transmitted infections", 47],
+      [12, "Acute meningitis", 49],
+      [13, "Peripheral line infection", 51],
+      [14, "Staphylococcus aureus bacteraemia", 52],
+      [15, "Skin and soft tissue infections", 53],
+      [16, "Infective endocarditis", 57],
+      [17, "Bone and joint infection", 61],
+      [18, "Ophthalmic infections", 65],
+      [19, "An approach to hospital-acquired infection", 66],
+      [20, "Stewardship of reserve antibiotics", 69],
+      [21, "Prophylaxis", 71],
+    ],
+  },
+];
+
 async function outlineOf(file) {
   const doc = await getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0 }).promise;
   const flat = [];
@@ -87,6 +119,20 @@ for (const book of BOOKS) {
   });
   result[book.slug] = chapters;
   console.log(`${book.slug}: ${chapters.length} chapters`);
+}
+
+for (const book of STATIC_BOOKS) {
+  result[book.slug] = book.chapters.map(([number, title, page], i) => ({
+    id: String(number),
+    number,
+    title,
+    part: null,
+    section: null,
+    pdfPageStart: page,
+    pdfPageEnd: (book.chapters[i + 1]?.[2] ?? book.lastPage + 1) - 1,
+    bookPageStart: page,
+  }));
+  console.log(`${book.slug}: ${book.chapters.length} chapters (static list)`);
 }
 
 writeFileSync(join(ROOT, "src/data/chapters.json"), JSON.stringify(result, null, 1) + "\n");

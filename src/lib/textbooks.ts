@@ -4,13 +4,16 @@
  * Each book's file there is found by name: the first PDF in books/ whose name matches `match`
  * (see src/lib/textbook-storage.ts). To pin an exact object instead, set `storagePath`.
  */
+/** The books as named in the page maps and reference data (src/data/reference). */
+export type RefBook = "Harrison 22e" | "Kumar & Clark 9e" | "SAASP 2026";
+
 export type Textbook = {
   slug: string;
   title: string;
   /** A short name, e.g. for "Last read". */
   shortTitle: string;
   /** The book as named in the page maps and reference data (src/data/reference). */
-  refBook: "Harrison 22e" | "Kumar & Clark 9e";
+  refBook: RefBook;
   /** Matches the book's file name, in books/ in Storage and in docs/ for the search index. */
   match: RegExp;
   /** Exact object path in the bucket, if you'd rather not rely on the name match. */
@@ -31,6 +34,13 @@ export const TEXTBOOKS: readonly Textbook[] = [
     shortTitle: "Kumar & Clark",
     refBook: "Kumar & Clark 9e",
     match: /kumar/i,
+  },
+  {
+    slug: "saasp-2026",
+    title: "SAASP Guide to Antibiotic Prescribing for Adults in South Africa (2026)",
+    shortTitle: "SAASP antibiotics",
+    refBook: "SAASP 2026",
+    match: /saasp|antibiotic.?prescribing/i,
   },
 ];
 

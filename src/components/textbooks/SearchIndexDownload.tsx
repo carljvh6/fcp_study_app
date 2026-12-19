@@ -83,7 +83,7 @@ export function SearchIndexDownload() {
       return null;
     case "missing":
       return (
-        <button type="button" onClick={() => void download(state.remote)} className={button} title="Lets the search box find pages in both books on this device, also offline">
+        <button type="button" onClick={() => void download(state.remote)} className={button} title="Lets the search box find pages in the books on this device, also offline">
           ⤓ Download search index{state.remote ? ` (${formatSize(state.remote.size)})` : ""}
         </button>
       );

@@ -39,7 +39,7 @@ export const navTabs: NavTab[] = [
   {
     href: "/textbooks",
     label: "Textbooks",
-    description: "Read Kumar & Clark and Harrison's, online or downloaded",
+    description: "Read Kumar & Clark, Harrison's and the SAASP antibiotic guide, online or downloaded",
   },
   {
     href: "/guidelines",
