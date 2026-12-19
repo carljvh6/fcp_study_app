@@ -56,7 +56,7 @@ SALTS = {
     "sodium", "magnesium", "monohydrate", "dihydrate", "trihydrate", "hemihydrate",
     "sesquihydrate", "anhydrous", "hyclate", "tosylate", "tosilate", "arginine", "erbumine",
     "tert-butylamine", "medoxomil", "hemicalcium", "trometamol", "lysinate", "dipotassium",
-    "disodium", "nitrate", "lactate", "gluconate", "malate", "oxalate", "napadisilate", "embonate",
+    "disodium", "nitrate", "lactate", "gluconate", "malate", "oxalate", "napadisilate", "embonate", "etexilate",
 }
 # A name that is only these after the salt goes ("sodium phosphate", "ferrous sulphate") is kept whole.
 KEEP_STEMS = {
@@ -67,7 +67,17 @@ DOSE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|\?g|ug|g|ml|iu|u|units?|%|
 
 
 # Spelling slips in the registry that would otherwise split a generic in two.
-SPELLING = {"hydrochlorathiazide": "hydrochlorothiazide", "proprionate": "propionate", "cromoglycate": "cromoglicate"}
+SPELLING = {
+    "hydrochlorathiazide": "hydrochlorothiazide",
+    "proprionate": "propionate",
+    "cromoglycate": "cromoglicate",
+    "amoxycillin": "amoxicillin",
+    "amoxicilin": "amoxicillin",
+    "potassium clavulanate": "clavulanic acid",
+    "trimethoprin": "trimethoprim",
+    "benzathine penicillin": "benzathine benzylpenicillin",
+    "hydrochoride": "hydrochloride",
+}
 
 
 def base_ingredient(name: str) -> str:

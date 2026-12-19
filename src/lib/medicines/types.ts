@@ -17,7 +17,22 @@ export type MedicineProduct = {
   company: string;
 };
 
-export type GenericSummary = { name: string; count: number };
+/** An adult dose from a guideline, with where it comes from. */
+export type MedicineDose = {
+  route: string;
+  dose: string;
+  /** The condition or section it is for. */
+  for: string;
+  /** Source name, e.g. "SAASP Antibiotic Guide 2026". */
+  source: string;
+  /** Source key: saasp, eml-hosp, eml-phc, esc-hf... */
+  sourceKey: string;
+  /** PDF page in the source. */
+  page: number;
+};
+
+/** count = registered products; doses = how many doses we have for it. */
+export type GenericSummary = { name: string; count: number; doses: number };
 
 const FORMS: Record<string, string> = {
   TAB: "Tablet", TABS: "Tablet", FCT: "Film-coated tablet", ECT: "Enteric-coated tablet", SRT: "Slow-release tablet",

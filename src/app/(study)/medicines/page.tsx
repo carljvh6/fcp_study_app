@@ -21,7 +21,9 @@ export default function MedicinesPage() {
           <a href={medicineSource.url} target="_blank" rel="noreferrer" className="text-teal-700 underline dark:text-teal-400">
             Database of Medicine Prices
           </a>
-          {published && <>, {published}</>}. Discontinued products are left out.
+          {published && <>, {published}</>}. Discontinued products are left out. 💊 marks generics with adult doses,
+          each labelled with its source: the SAASP antibiotic guide, the national Essential Medicines List (hospital
+          and primary care STGs) and the main ESC, SA HIV/TB, GINA and other guidelines.
         </p>
       </div>
       <MedicineBrowser generics={genericList} />

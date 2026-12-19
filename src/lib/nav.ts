@@ -49,7 +49,7 @@ export const navTabs: NavTab[] = [
   {
     href: "/medicines",
     label: "Medicine prices",
-    description: "Every medicine registered in South Africa by generic name, with its trade names, forms and prices",
+    description: "Every medicine registered in South Africa by generic name, with its trade names, forms, prices and sourced adult doses",
   },
   {
     href: "/library",
