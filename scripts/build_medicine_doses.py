@@ -116,6 +116,32 @@ ALIASES = {
 NOT_MEDICINES = {"placebo", "pre-treat with adrenaline", "len", "high potency sunblock"}
 
 
+# STG lines aimed at children ("10–15 mg/kg/dose ... See dosing table") are left out: the tab is for adults.
+PAEDIATRIC = re.compile(r"dosing( \d+)? tables?|mg/kg/dose\b.*as required", re.I)
+
+
+def tidy_dose(dose: str) -> str:
+    """One wording for the same dose, so repeats across sections and sources merge."""
+    d = dose.replace("\uf0a7", " ").replace("\uf0b7", " ")
+    d = re.split(r"\s(?:OR|AND ADD|AND)\b(?=\s|$)|\s+e\.g\.:?\s*$", d)[0]
+    d = re.sub(r"(\d)\s*(mg|g|mcg|µg|mL|mmol|units?|U|MU|IU)\b", r"\1 \2", d)
+    d = re.sub(r"\bto(\d)", r"to \1", d)
+    d = re.sub(r"(\d[\d.,]*)\s*(mg|g|mcg|µg)?\s+to\s+(\d)", lambda m: f"{m.group(1)} {m.group(2)}–{m.group(3)}" if m.group(2) else f"{m.group(1)}–{m.group(3)}", d)
+    d = d.replace(" –", "–") if re.search(r"\d –\d", d) else d
+    d = re.sub(r"\bonce daily\b", "daily", d)
+    d = re.sub(r"\bwhen required\b", "as required", d)
+    d = re.sub(r"\(maximum of", "(to a maximum of", d)
+    d = re.sub(r"(\d),\s+(\d)", r"\1 \2", d)  # "500 mg–1 g, 4–6 hourly"
+    d = re.sub(r"(g|mg),\s+(\d)", r"\1 \2", d)
+    d = re.sub(r"\bas a single dose\b", "single dose", d)
+    d = re.sub(r"\btwice daily\b", "12 hourly", d)
+    d = re.sub(r"^(?:start|initiate)(?: with| at)?\s+", "start ", d, flags=re.I)
+    d = re.sub(r"^target dose,?\s+", "target ", d, flags=re.I)
+    d = re.sub(r"\s+", " ", d).strip(" .,;")
+    d = re.sub(r"\.\s*\d+$", "", d)  # a footnote number left at the end
+    return d
+
+
 def generic_key(drug: str) -> str:
     drug = re.sub(r"\(.*?\)", " ", drug)
     drug = re.sub(r"\s\d[\d.,]*\b.*$", "", drug)  # "Cotrimoxazole 160/800" -> "Cotrimoxazole"
@@ -139,6 +165,7 @@ def main():
         rows += [(*d, src) for d in stg_doses(pdf)]
 
     names = {g["name"].lower(): g["name"] for g in json.loads(PRICES.read_text())["generics"]}
+    # One entry per generic, route and dose wording, however many sources and conditions give it.
     doses: dict[str, OrderedDict] = {}
     for drug, route, dose, for_, page, src in rows:
         key = generic_key(drug)
@@ -146,21 +173,26 @@ def main():
             continue
         if key not in names and key.replace(" disoproxil", "") in names:
             key = key.replace(" disoproxil", "")
-        entry = doses.setdefault(key, OrderedDict())
-        k = (route.lower(), re.sub(r"\W+", " ", dose.lower()).strip(), src)
-        if k in entry:  # the same dose for several conditions: list them together
-            if for_ and for_ not in entry[k][2]:
-                entry[k][2].append(for_)
+        dose = tidy_dose(dose)
+        if not dose or (src.startswith("eml") and PAEDIATRIC.search(dose)):
             continue
-        entry[k] = [route, dose, [for_] if for_ else [], src, page]
+        entry = doses.setdefault(key, OrderedDict())
+        k = (route.lower(), re.sub(r"\W+", " ", dose.lower()).strip())
+        e = entry.setdefault(k, {"route": route, "dose": dose, "for": [], "refs": []})
+        for_ = re.sub(r"\s+", " ", for_ or "").strip()
+        if for_ and for_ not in e["for"]:
+            e["for"].append(for_)
+        if [src, page] not in e["refs"]:
+            e["refs"].append([src, page])
 
     out = {}
     for key, entry in doses.items():
-        items = sorted(entry.values(), key=lambda e: ORDER.index(e[3]))
+        items = sorted(entry.values(), key=lambda e: (min(ORDER.index(r[0]) for r in e["refs"]), -len(e["refs"])))
+        for e in items:
+            e["refs"].sort(key=lambda r: (ORDER.index(r[0]), r[1]))
         name = names.get(key, key[:1].upper() + key[1:])
-        out[name] = [[route, dose, "; ".join(fors[:4]) + (" …" if len(fors) > 4 else ""), src, page]
-                     for route, dose, fors, src, page in items]
-    data = {"sources": SOURCES, "columns": ["route", "dose", "for", "source", "page"], "doses": dict(sorted(out.items()))}
+        out[name] = [[e["route"], e["dose"], e["for"], e["refs"]] for e in items]
+    data = {"sources": SOURCES, "columns": ["route", "dose", "for (conditions)", "refs ([source, page])"], "doses": dict(sorted(out.items()))}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     matched = sum(1 for n in out if n.lower() in names)
     print(f"{sum(len(v) for v in out.values())} doses for {len(out)} generics ({matched} in the price registry) -> {OUT}")

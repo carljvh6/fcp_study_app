@@ -213,7 +213,7 @@ const SOURCE_STYLE: Record<string, string> = {
   "eml-phc": "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200",
 };
 
-/** Adult doses, each with its source and page; SAASP pages open in the textbook reader. */
+/** Adult doses, each given once with every source and page that gives it. */
 function Doses({ doses }: { doses: MedicineDose[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? doses : doses.slice(0, 8);
@@ -222,18 +222,7 @@ function Doses({ doses }: { doses: MedicineDose[] }) {
       <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Adult doses</h3>
       <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         {shown.map((d, i) => (
-          <li key={i} className="flex flex-col gap-1 px-3 py-2 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-            <div className="min-w-0">
-              <div>
-                <span className="mr-1 rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                  {d.route}
-                </span>
-                {d.dose}
-              </div>
-              {d.for && <div className="text-xs text-zinc-500">{d.for}</div>}
-            </div>
-            <SourceTag dose={d} />
-          </li>
+          <DoseRow key={i} dose={d} />
         ))}
       </ul>
       {doses.length > 8 && (
@@ -248,17 +237,61 @@ function Doses({ doses }: { doses: MedicineDose[] }) {
   );
 }
 
-function SourceTag({ dose }: { dose: MedicineDose }) {
-  const className = `shrink-0 self-start whitespace-nowrap rounded px-2 py-0.5 text-xs ${
-    SOURCE_STYLE[dose.sourceKey] ?? "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200"
+function DoseRow({ dose }: { dose: MedicineDose }) {
+  const [open, setOpen] = useState(false);
+  const conditions = open ? dose.for : dose.for.slice(0, 3);
+  // One tag per source, with its pages.
+  const bySource = new Map<string, { source: string; pages: number[] }>();
+  for (const r of dose.refs) {
+    const s = bySource.get(r.key) ?? { source: r.source, pages: [] };
+    s.pages.push(r.page);
+    bySource.set(r.key, s);
+  }
+  const more = dose.for.length - 3;
+  return (
+    <li className="space-y-1 px-3 py-2 text-sm">
+      <div>
+        <span className="mr-1 rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+          {dose.route}
+        </span>
+        {dose.dose}
+      </div>
+      {dose.for.length > 0 && (
+        <div className="text-xs text-zinc-500">
+          {conditions.join(" · ")}
+          {more > 0 && (
+            <button type="button" onClick={() => setOpen(!open)} className="ml-1 text-teal-700 dark:text-teal-400">
+              {open ? "less" : `+${more} more`}
+            </button>
+          )}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-1">
+        {[...bySource.entries()].map(([key, s]) => (
+          <SourceTag key={key} sourceKey={key} source={s.source} pages={s.pages} showAll={open} />
+        ))}
+      </div>
+    </li>
+  );
+}
+
+function SourceTag({ sourceKey, source, pages, showAll }: { sourceKey: string; source: string; pages: number[]; showAll: boolean }) {
+  const className = `whitespace-nowrap rounded px-2 py-0.5 text-xs ${
+    SOURCE_STYLE[sourceKey] ?? "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200"
   }`;
-  const label = `${dose.source}, p. ${dose.page}`;
-  if (dose.sourceKey === "saasp") {
+  const listed = showAll ? pages : pages.slice(0, 3);
+  const extra = pages.length - listed.length;
+  const pageText = `${pages.length > 1 ? "pp." : "p."} ${listed.join(", ")}${extra > 0 ? ` +${extra}` : ""}`;
+  if (sourceKey === "saasp") {
     return (
-      <a href={`/textbooks?book=saasp-2026&page=${dose.page}&from=medicine%20prices`} className={`${className} hover:underline`}>
-        {label}
+      <a href={`/textbooks?book=saasp-2026&page=${pages[0]}&from=medicine%20prices`} className={`${className} hover:underline`}>
+        {source}, {pageText}
       </a>
     );
   }
-  return <span className={className}>{label}</span>;
+  return (
+    <span className={className} title={`${source}, ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}`}>
+      {source}, {pageText}
+    </span>
+  );
 }

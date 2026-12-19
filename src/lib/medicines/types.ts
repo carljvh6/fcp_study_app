@@ -17,18 +17,22 @@ export type MedicineProduct = {
   company: string;
 };
 
-/** An adult dose from a guideline, with where it comes from. */
+/** Where a dose comes from: a source and the PDF page. */
+export type DoseRef = {
+  /** Source key: saasp, eml-hosp, eml-phc, esc-hf... */
+  key: string;
+  /** Source name, e.g. "SAASP Antibiotic Guide 2026". */
+  source: string;
+  page: number;
+};
+
+/** One adult dose, given once however many sections and sources repeat it. */
 export type MedicineDose = {
   route: string;
   dose: string;
-  /** The condition or section it is for. */
-  for: string;
-  /** Source name, e.g. "SAASP Antibiotic Guide 2026". */
-  source: string;
-  /** Source key: saasp, eml-hosp, eml-phc, esc-hf... */
-  sourceKey: string;
-  /** PDF page in the source. */
-  page: number;
+  /** The conditions or STG sections it is given for. */
+  for: string[];
+  refs: DoseRef[];
 };
 
 /** count = registered products; doses = how many doses we have for it. */
