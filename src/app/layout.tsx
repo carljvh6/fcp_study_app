@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { PlayerProvider } from "@/components/podcasts/PlayerProvider";
+import { OfflineSync } from "@/components/offline/OfflineSync";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { TabNav, TabNavFallback } from "@/components/TabNav";
 import "./globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ServiceWorker />
         <AuthGate>
           <PlayerProvider>
+            <OfflineSync />
             <header data-site-header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
               <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
                 <div className="flex items-center justify-between gap-4">

@@ -10,6 +10,7 @@ import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
 import { useTaggedEpisodes } from "@/lib/podcasts/topic-tags";
 import { TopicReviews } from "./TopicReviews";
 import { logHistoryEvent } from "@/lib/history/client";
+import { offlineTopicResources } from "@/lib/offline/topic-resources";
 import type { ListPosition } from "@/lib/priorities/types";
 import type { GroupKind } from "@/lib/syllabus/types";
 import type { PodcastRef, TextbookRef, TopicResources } from "@/lib/resources/types";
@@ -104,11 +105,24 @@ function loadResources(section: string, name: string, kind?: GroupKind) {
   if (!promise) {
     const params = new URLSearchParams({ section, name });
     if (kind) params.set("kind", kind);
-    promise = authFetch(`/api/topics/resources?${params}`).then(async (res) => {
+    promise = (async () => {
+      // Offline: the copy kept on this device (Offline tab), if there is one.
+      if (!navigator.onLine) {
+        const saved = await offlineTopicResources(section, name, kind);
+        if (saved) return saved;
+      }
+      let res: Response;
+      try {
+        res = await authFetch(`/api/topics/resources?${params}`);
+      } catch (err) {
+        const saved = await offlineTopicResources(section, name, kind);
+        if (saved) return saved;
+        throw err;
+      }
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Could not load resources.");
       return body as TopicResources;
-    });
+    })();
     promise.catch(() => cache.delete(key)); // let a failed load be retried
     cache.set(key, promise);
   }

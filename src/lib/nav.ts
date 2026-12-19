@@ -67,6 +67,11 @@ export const navTabs: NavTab[] = [
     description: "Resources to sort under topics, and your feature requests",
   },
   {
+    href: "/offline",
+    label: "Offline",
+    description: "Keep all your resources on this device, and download podcast episodes",
+  },
+  {
     href: "/access",
     label: "Access",
     description: "Who has asked to use the app: approve, deny or revoke, and who may read the textbooks",

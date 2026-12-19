@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import type { EpisodeRef } from "@/lib/playlist/types";
+import { EpisodeDownloadButton } from "./EpisodeDownloadButton";
 import { usePlayer } from "./PlayerProvider";
 
-/** "Playlist: start / end" buttons for an episode. Shows ✓ when it's already in the playlist. */
+/**
+ * "Playlist: start / end" buttons for an episode (✓ when it's already in the playlist), and its
+ * Download button.
+ */
 export function PlaylistButtons({ episode, className = "" }: { episode: EpisodeRef; className?: string }) {
   const { inPlaylist, addToPlaylist } = usePlayer();
   const [busy, setBusy] = useState(false);
@@ -24,7 +28,7 @@ export function PlaylistButtons({ episode, className = "" }: { episode: EpisodeR
   };
 
   return (
-    <span className={`inline-flex items-center gap-1 text-xs ${className}`}>
+    <span className={`inline-flex flex-wrap items-center gap-1 text-xs ${className}`}>
       <span className={listed ? "font-medium text-teal-700 dark:text-teal-300" : "text-zinc-500"}>
         {listed ? "In playlist ✓ move to" : "Playlist:"}
       </span>
@@ -41,6 +45,7 @@ export function PlaylistButtons({ episode, className = "" }: { episode: EpisodeR
         </button>
       ))}
       {error && <span className="text-rose-600">couldn&apos;t save</span>}
+      <EpisodeDownloadButton episode={episode} />
     </span>
   );
 }
