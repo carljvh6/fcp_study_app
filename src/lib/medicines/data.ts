@@ -12,8 +12,9 @@ import type { DrugClass, GenericSummary, MedicineDose, MedicineProduct } from ".
  * besylate). Rebuild it when the Health department publishes a new file.
  *
  * Doses come from src/data/medicine-doses.json (scripts/build_medicine_doses.py): the SAASP
- * antibiotic guide, the SA STGs/EML and key guidelines, each with its source and page. Generics
- * that have doses but no registered product (e.g. colistin) are listed too, with count 0.
+ * antibiotic guide, the SA STGs/EML and key guidelines, each with its source and page; children's
+ * doses from the Paediatric Hospital and PHC STGs/EML, with the PHC weight-band dosing tables.
+ * Generics that have doses but no registered product (e.g. colistin) are listed too, with count 0.
  *
  * Classes: each generic's WHO ATC codes (levels 2–4, names in src/data/atc-names.json from
  * scripts/fetch_atc_names.py) plus the everyday class names in ./classes.ts.
@@ -31,11 +32,12 @@ export const medicineSource = {
   published: registry.published,
 };
 
-type DoseRow = [string, string, string[], [string, number][]];
+type DoseRow = [string, string, string[], [string, number][], [string, string, string][]?];
 const doseSources = doseData.sources as Record<string, string>;
-const dosesByName = new Map(
-  Object.entries(doseData.doses as unknown as Record<string, DoseRow[]>).map(([name, rows]) => [name.toLowerCase(), { name, rows }]),
-);
+const byLowerName = (table: unknown) =>
+  new Map(Object.entries(table as Record<string, DoseRow[]>).map(([name, rows]) => [name.toLowerCase(), { name, rows }]));
+const dosesByName = byLowerName(doseData.doses);
+const childDosesByName = byLowerName(doseData.childDoses);
 
 const atc = atcNames as Record<string, string>;
 /** WHO names at levels 2 and 3 are in capitals: "BETA-LACTAM ANTIBACTERIALS, PENICILLINS". */
@@ -93,25 +95,40 @@ export const genericList: GenericSummary[] = [
     trades: brandsOf(g.products),
     count: g.products.length,
     doses: dosesByName.get(g.name.toLowerCase())?.rows.length ?? 0,
+    childDoses: childDosesByName.get(g.name.toLowerCase())?.rows.length ?? 0,
     classes: classesOf(g.name, g.atc ?? []),
   })),
-  ...[...dosesByName.values()]
-    .filter((d) => !byName.has(d.name.toLowerCase()))
-    .map((d) => ({ name: d.name, trades: [], count: 0, doses: d.rows.length, classes: [] })),
+  ...[...new Set([...dosesByName.keys(), ...childDosesByName.keys()])]
+    .filter((key) => !byName.has(key))
+    .map((key) => ({
+      name: (dosesByName.get(key) ?? childDosesByName.get(key))!.name,
+      trades: [],
+      count: 0,
+      doses: dosesByName.get(key)?.rows.length ?? 0,
+      childDoses: childDosesByName.get(key)?.rows.length ?? 0,
+      classes: [],
+    })),
 ].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 
+const toDose = ([route, dose, forWhat, refs, bands]: DoseRow): MedicineDose => ({
+  route,
+  dose,
+  for: forWhat,
+  refs: refs.map(([key, page]) => ({ key, source: doseSources[key] ?? key, page })),
+  ...(bands ? { bands } : {}),
+});
+
 export function dosesFor(name: string): MedicineDose[] {
-  return (dosesByName.get(name.toLowerCase())?.rows ?? []).map(([route, dose, forWhat, refs]) => ({
-    route,
-    dose,
-    for: forWhat,
-    refs: refs.map(([key, page]) => ({ key, source: doseSources[key] ?? key, page })),
-  }));
+  return (dosesByName.get(name.toLowerCase())?.rows ?? []).map(toDose);
+}
+
+export function childDosesFor(name: string): MedicineDose[] {
+  return (childDosesByName.get(name.toLowerCase())?.rows ?? []).map(toDose);
 }
 
 export function productsFor(name: string): MedicineProduct[] | null {
   const g = byName.get(name.toLowerCase());
-  if (!g) return dosesByName.has(name.toLowerCase()) ? [] : null;
+  if (!g) return dosesByName.has(name.toLowerCase()) || childDosesByName.has(name.toLowerCase()) ? [] : null;
   return g.products.map(([trade, ingredients, strength, form, pack, sep, unitPrice, type, schedule, nappi, company]) => ({
     trade,
     ingredients,

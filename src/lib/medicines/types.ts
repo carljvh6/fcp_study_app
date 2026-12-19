@@ -33,13 +33,15 @@ export type MedicineDose = {
   /** The conditions or STG sections it is given for. */
   for: string[];
   refs: DoseRef[];
+  /** A children's dosing table: [weight, dose, usual age] per weight band ("" weight: by age only). */
+  bands?: [string, string, string][];
 };
 
 /**
- * count = registered products; doses = how many doses we have for it; classes = ids in the class list;
+ * count = registered products; doses = how many adult doses we have for it; childDoses = children's; classes = ids in the class list;
  * trades = its brand names without strength or form ("Augmentin", "Augmentin BD"), shortest first.
  */
-export type GenericSummary = { name: string; trades: string[]; count: number; doses: number; classes: number[] };
+export type GenericSummary = { name: string; trades: string[]; count: number; doses: number; childDoses: number; classes: number[] };
 
 /** A drug class: a WHO ATC class (with its code) or an everyday name such as "Beta-lactams". */
 export type DrugClass = { name: string; code?: string };

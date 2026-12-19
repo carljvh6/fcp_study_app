@@ -21,9 +21,10 @@ export default function MedicinesPage() {
           <a href={medicineSource.url} target="_blank" rel="noreferrer" className="text-teal-700 underline dark:text-teal-400">
             Database of Medicine Prices
           </a>
-          {published && <>, {published}</>}. Discontinued products are left out. 💊 marks generics with adult doses,
-          each labelled with its source: the SAASP antibiotic guide, the national Essential Medicines List (hospital
-          and primary care STGs) and the main ESC, SA HIV/TB, GINA and other guidelines. Search a drug class
+          {published && <>, {published}</>}. Discontinued products are left out. 💊 marks generics with adult or
+          children&apos;s doses, each labelled with its source: the SAASP antibiotic guide, the national Essential
+          Medicines List (adult hospital, paediatric hospital and primary care STGs, with the paediatric weight-band
+          tables) and the main ESC, SA HIV/TB, GINA and other guidelines. Search a drug class
           (macrolides, bisphosphonates, beta-lactams, statins…) to see the drugs in it; classes follow the WHO ATC
           classification.
         </p>

@@ -57,7 +57,7 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
   }, [generics, q]);
 
   const matches = useMemo(() => {
-    let pool = dosedOnly ? generics.filter((g) => g.doses > 0) : generics;
+    let pool = dosedOnly ? generics.filter((g) => g.doses + g.childDoses > 0) : generics;
     if (classFilter !== null) pool = pool.filter((g) => g.classes.includes(classFilter));
     if (!q || classFilter !== null)
       return pool.filter((g) => !q || classFilter === null || g.name.toLowerCase().includes(q) || tradeMatch.has(g.name));
@@ -160,8 +160,8 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
                       ({tradeMatch.get(g.name)!.trade})
                     </span>
                   )}
-                  {g.doses > 0 && (
-                    <span className="ml-1" title={`${g.doses} dose${g.doses === 1 ? "" : "s"}`}>
+                  {g.doses + g.childDoses > 0 && (
+                    <span className="ml-1" title={`${g.doses} adult and ${g.childDoses} children's dose${g.childDoses === 1 ? "" : "s"}`}>
                       💊
                     </span>
                   )}
@@ -218,6 +218,7 @@ function Formulations({
     name: string;
     products?: MedicineProduct[];
     doses?: MedicineDose[];
+    childDoses?: MedicineDose[];
     error?: string;
   } | null>(null);
 
@@ -227,7 +228,7 @@ function Formulations({
       .then(async (res) => {
         const body = await res.json();
         if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-        if (!cancelled) setState({ name, products: body.products, doses: body.doses ?? [] });
+        if (!cancelled) setState({ name, products: body.products, doses: body.doses ?? [], childDoses: body.childDoses ?? [] });
       })
       .catch((e: Error) => !cancelled && setState({ name, error: e.message }));
     return () => {
@@ -293,7 +294,9 @@ function Formulations({
       )}
       {!current && <p className="text-sm text-zinc-500">Loading…</p>}
       {current?.error && <p className="text-sm text-red-600">Couldn&apos;t load the prices: {current.error}</p>}
-      {current?.doses && current.doses.length > 0 && <Doses doses={current.doses} />}
+      {current?.doses && current.childDoses && current.doses.length + current.childDoses.length > 0 && (
+        <Doses key={name} adult={current.doses} child={current.childDoses} />
+      )}
       {current?.products && current.products.length === 0 && (
         <p className="text-sm text-zinc-500">No product is registered in the price registry under this name.</p>
       )}
@@ -360,18 +363,42 @@ const SOURCE_STYLE: Record<string, string> = {
   saasp: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
   "eml-hosp": "bg-teal-100 text-teal-900 dark:bg-teal-900/40 dark:text-teal-200",
   "eml-phc": "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200",
+  "eml-paed": "bg-violet-100 text-violet-900 dark:bg-violet-900/40 dark:text-violet-200",
+  "eml-phc-tables": "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200",
 };
 
-/** Adult doses, each given once with every source and page that gives it. */
-function Doses({ doses }: { doses: MedicineDose[] }) {
+/** Adult and children's doses, each given once with every source and page that gives it. */
+function Doses({ adult, child }: { adult: MedicineDose[]; child: MedicineDose[] }) {
+  const [who, setWho] = useState<"adult" | "child">(adult.length ? "adult" : "child");
   const [all, setAll] = useState(false);
+  const doses = who === "adult" ? adult : child;
   const shown = all ? doses : doses.slice(0, 8);
+  const tab = (value: "adult" | "child", label: string, n: number) => (
+    <button
+      type="button"
+      onClick={() => {
+        setWho(value);
+        setAll(false);
+      }}
+      disabled={n === 0}
+      aria-pressed={who === value}
+      className={`rounded-full px-3 py-0.5 text-sm disabled:opacity-40 ${
+        who === value ? "bg-teal-700 text-white dark:bg-teal-600" : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+      }`}
+    >
+      {label} · {n}
+    </button>
+  );
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Adult doses</h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="mr-1 text-sm font-semibold uppercase tracking-wide text-zinc-500">Doses</h3>
+        {tab("adult", "Adults", adult.length)}
+        {tab("child", "Children", child.length)}
+      </div>
       <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         {shown.map((d, i) => (
-          <DoseRow key={i} dose={d} />
+          <DoseRow key={`${who}-${i}`} dose={d} />
         ))}
       </ul>
       {doses.length > 8 && (
@@ -380,7 +407,9 @@ function Doses({ doses }: { doses: MedicineDose[] }) {
         </button>
       )}
       <p className="text-xs text-zinc-500">
-        Always check the source before prescribing: doses depend on weight, renal function and the indication.
+        {who === "child"
+          ? "Children's doses are per kg unless stated; never exceed the adult dose. Weight bands come from the PHC standard paediatric dosing tables. Always check the source before prescribing."
+          : "Always check the source before prescribing: doses depend on weight, renal function and the indication."}
       </p>
     </section>
   );
@@ -388,6 +417,7 @@ function Doses({ doses }: { doses: MedicineDose[] }) {
 
 function DoseRow({ dose }: { dose: MedicineDose }) {
   const [open, setOpen] = useState(false);
+  const [bandsOpen, setBandsOpen] = useState(false);
   const conditions = open ? dose.for : dose.for.slice(0, 3);
   // One tag per source, with its pages.
   const bySource = new Map<string, { source: string; pages: number[] }>();
@@ -415,11 +445,36 @@ function DoseRow({ dose }: { dose: MedicineDose }) {
           )}
         </div>
       )}
-      <div className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         {[...bySource.entries()].map(([key, s]) => (
           <SourceTag key={key} sourceKey={key} source={s.source} pages={s.pages} showAll={open} />
         ))}
+        {dose.bands && (
+          <button type="button" onClick={() => setBandsOpen(!bandsOpen)} className="text-xs text-teal-700 dark:text-teal-400">
+            {bandsOpen ? "Hide weight bands" : "⚖️ Weight bands"}
+          </button>
+        )}
       </div>
+      {dose.bands && bandsOpen && (
+        <table className="mt-1 text-xs">
+          <thead className="text-zinc-500">
+            <tr>
+              <th className="pr-4 text-left font-normal">{dose.bands.some((b) => b[0]) ? "Weight" : ""}</th>
+              <th className="pr-4 text-left font-normal">Dose</th>
+              <th className="text-left font-normal">Usual age</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dose.bands.map(([weight, amount, age], i) => (
+              <tr key={i}>
+                <td className="pr-4 whitespace-nowrap">{weight}</td>
+                <td className="pr-4 whitespace-nowrap font-medium">{amount}</td>
+                <td className="text-zinc-500">{age}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </li>
   );
 }
