@@ -58,3 +58,4 @@ next-env.d.ts
 
 # Guideline PDFs downloaded by scripts/download_guideline_pdfs.py (uploaded to the bucket, not committed)
 docs/guidelines/
+__pycache__/
