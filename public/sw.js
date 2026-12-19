@@ -6,18 +6,34 @@
  * - Next's hashed build files (/_next/static/), icons, and the PDF.js and SQLite files: cache
  *   first (their URLs change when their contents do).
  * - Never cached here: the app's API routes, React Server Component requests, and anything on
- *   another origin (Firebase Auth, Firestore, Storage: book PDFs, the search index and uploads have
- *   their own stores on the device, and Firebase keeps its own offline cache).
+ *   another origin (Firebase Auth, Firestore, Storage: book PDFs, the search index, guideline PDFs,
+ *   your files and podcast episodes have their own stores on the device (src/lib/offline/), and
+ *   Firebase keeps its own offline cache).
+ * - The Offline tab can ask it to save every tab again ({ type: "precache" } message, answered on
+ *   the message's port).
  *
  * Bump VERSION to drop everything cached by an older worker.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const STATIC_LIMIT = 400;
 
 // Every tab of the app (src/lib/nav.ts). Saved at install, with the build files they load.
-const PAGES = ["/topics", "/priorities", "/reviews", "/podcasts", "/playlist", "/textbooks", "/history", "/add-resource", "/inbox"];
+const PAGES = [
+  "/topics",
+  "/priorities",
+  "/reviews",
+  "/podcasts",
+  "/playlist",
+  "/textbooks",
+  "/guidelines",
+  "/library",
+  "/history",
+  "/add-resource",
+  "/inbox",
+  "/offline",
+];
 const ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -128,4 +144,15 @@ self.addEventListener("fetch", (event) => {
   if (neverCache(request, url)) return;
   if (request.mode === "navigate") event.respondWith(networkFirstPage(request));
   else if (isStatic(url)) event.respondWith(cacheFirst(request));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "precache") return;
+  const port = event.ports[0];
+  event.waitUntil(
+    precache().then(
+      () => port?.postMessage({ ok: true }),
+      (err) => port?.postMessage({ ok: false, error: String(err) }),
+    ),
+  );
 });

@@ -2,48 +2,11 @@ import "server-only";
 import { podcastIndex } from "@/lib/podcasts";
 import { listTextbooks } from "@/lib/textbooks";
 import type { GroupKind } from "@/lib/syllabus/types";
+import { buildTopicIndex } from "./match";
 import { podcastRefsFor, textbookRefsFor, topics, type ReferenceTopic } from "./reference";
 import type { PodcastRef, TextbookRef, TopicResources } from "./types";
 
-/** Same normalisation as norm() in scripts/build_resources_db.py, so syllabus text matches topics. */
-function norm(text: string) {
-  return text
-    .normalize("NFKC")
-    .replace(/’/g, "'")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-/** Topic category for each kind of syllabus group. */
-const CATEGORY_FOR_KIND: Record<GroupKind, string> = {
-  presentations: "presentation",
-  "must-know": "must_know",
-  "must-recognise": "must_recognise",
-  procedures: "procedure",
-  interpretation: "interpretation",
-  other: "topic",
-};
-
-const topicIndex = new Map<string, ReferenceTopic>();
-for (const t of topics) {
-  topicIndex.set(`${norm(t.syllabusSection)}|${t.category}|${norm(t.name)}`, t);
-  const loose = `${norm(t.syllabusSection)}|${norm(t.name)}`;
-  if (!topicIndex.has(loose)) topicIndex.set(loose, t);
-}
-
-/**
- * A topic is identified by section, category and name: some tests appear twice in a section, as a
- * procedure and under interpretation. Without a kind, the first topic with that section and name.
- */
-function findTopic(section: string, name: string, kind?: GroupKind) {
-  const category = kind && CATEGORY_FOR_KIND[kind];
-  return (
-    (category && topicIndex.get(`${norm(section)}|${category}|${norm(name)}`)) ||
-    topicIndex.get(`${norm(section)}|${norm(name)}`) ||
-    null
-  );
-}
+const findTopic = buildTopicIndex(topics);
 
 /**
  * Textbook references and podcast episodes for one syllabus entry, looked up by its section
@@ -55,8 +18,15 @@ export async function getTopicResources(
   kind?: GroupKind,
 ): Promise<TopicResources | null> {
   const topic = findTopic(section, name, kind);
-  if (!topic) return null;
+  return topic ? resourcesFor(topic) : null;
+}
 
+/** Every topic's resources, for keeping the topic boxes on a device for offline use. */
+export async function getAllTopicResources(): Promise<TopicResources[]> {
+  return Promise.all(topics.map(resourcesFor));
+}
+
+async function resourcesFor(topic: ReferenceTopic): Promise<TopicResources> {
   const books = await listTextbooks();
   const slugFor = (book: string) => books.find((b) => b.refBook === book)?.slug ?? null;
 

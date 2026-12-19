@@ -6,6 +6,8 @@ import { getFirebaseApp } from "@/lib/firebase/client";
 import { currentUid, userCollection, userDoc } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { publishToCommunity, removeFromCommunity } from "@/lib/community/client";
+import { deleteCachedFile, getCachedFile, putCachedFile, uploadKey } from "@/lib/offline/files";
+import { getOfflineSettings } from "@/lib/offline/settings";
 import { bucketFor, UPLOADS_FOLDER } from "./config";
 import {
   canShare,
@@ -245,6 +247,7 @@ export function attachPdf(r: UploadedResource, file: File, onProgress: (sent: nu
         updateDoc(userDoc("uploads", r.id), fields).then(async () => {
           if (r.shared && canShare(r)) publishToCommunity(r.id, { ...r, ...fields });
           // The old PDF, if it had another name or bucket.
+          forgetOfflineCopy(r);
           if (hasStoredFile(r) && (r.storagePath !== storagePath || r.bucket !== bucket)) {
             await deleteObject(fileRef(r)).catch(() => undefined);
           }
@@ -259,6 +262,7 @@ export function attachPdf(r: UploadedResource, file: File, onProgress: (sent: nu
 /** Take the PDF off a link (the link stays). */
 export async function removePdf(r: UploadedResource) {
   if (!hasStoredFile(r)) return;
+  forgetOfflineCopy(r);
   const cleared = { fileName: null, contentType: null, size: null, storagePath: null, bucket: null, source: null, updatedAt: now() };
   await updateDoc(userDoc("uploads", r.id), cleared);
   if (r.shared && canShare(r)) {
@@ -274,6 +278,7 @@ export async function deleteUpload(u: UploadedResource) {
   // Not awaited for the server, so deleting works offline too (the file waits until you're online).
   if (u.shared) removeFromCommunity(u.id);
   deleteDoc(userDoc("uploads", u.id)).catch(logFailure("delete the resource"));
+  forgetOfflineCopy(u);
   if (!hasStoredFile(u)) return;
   await deleteObject(fileRef(u)).catch((err: { code?: string }) => {
     if (err?.code !== "storage/object-not-found") throw err;
@@ -283,15 +288,41 @@ export async function deleteUpload(u: UploadedResource) {
 /** Shown in the browser. Anything else downloads, so an uploaded page can't run as part of the app. */
 const INLINE = /^(image\/(jpeg|png|webp|gif|avif)|application\/pdf|text\/plain|audio\/[\w.+-]+|video\/[\w.+-]+)$/;
 
-/** The file's bytes, read with your ID token through the Storage SDK (no shareable link is made). */
-export async function uploadBlob(u: StoredFile): Promise<Blob> {
+/**
+ * The file's bytes: the copy kept on this device if there is one (Offline tab), else read with
+ * your ID token through the Storage SDK (no shareable link is made). With "Keep everything on this
+ * device" on, a file read from Storage is kept here too.
+ */
+async function storedBytes(u: StoredFile): Promise<Blob> {
+  const key = uploadKey(u.storagePath);
+  const kept = await getCachedFile(key).catch(() => null);
+  if (kept) return kept;
   const blob = await getBlob(fileRef(u));
+  if (getOfflineSettings().keepEverything) putCachedFile(key, blob).catch(() => undefined);
+  return blob;
+}
+
+/** Keep the file on this device for offline use (if it isn't already). */
+export async function keepUploadOffline(u: StoredFile) {
+  const key = uploadKey(u.storagePath);
+  if (await getCachedFile(key)) return false;
+  await putCachedFile(key, await getBlob(fileRef(u)));
+  return true;
+}
+
+const forgetOfflineCopy = (u: UploadedResource) => {
+  if (hasStoredFile(u)) deleteCachedFile(uploadKey(u.storagePath)).catch(() => undefined);
+};
+
+/** The file's bytes, for showing in the app. */
+export async function uploadBlob(u: StoredFile): Promise<Blob> {
+  const blob = await storedBytes(u);
   return new Blob([blob], { type: INLINE.test(u.contentType) ? u.contentType : "application/octet-stream" });
 }
 
 /** The file as a named File with its real type, for handing to the phone's share sheet. */
 export async function uploadFile(u: StoredFile): Promise<File> {
-  const blob = await getBlob(fileRef(u));
+  const blob = await storedBytes(u);
   return new File([blob], u.fileName, { type: u.contentType || blob.type || "application/octet-stream" });
 }
 

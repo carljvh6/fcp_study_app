@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { setOfflineSettings, useOfflineSettings } from "@/lib/offline/settings";
+import { EpisodeDownloadButton } from "./EpisodeDownloadButton";
 import { formatTime, usePlayer } from "./PlayerProvider";
 
 /** The Playlist tab: the queue, with what's playing now, reordering and removing. */
@@ -20,6 +22,7 @@ export function PlaylistView() {
     autoNext,
     setAutoNext,
   } = usePlayer();
+  const offline = useOfflineSettings();
   const [error, setError] = useState<string | null>(null);
 
   const run = (fn: () => Promise<void>) => {
@@ -75,6 +78,18 @@ export function PlaylistView() {
             <input type="checkbox" checked={autoNext} onChange={(e) => setAutoNext(e.target.checked)} className="accent-teal-600" />
             Play the next one automatically
           </label>
+          <label
+            className="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400"
+            title="Downloads every episode in the playlist to this device while it's on Wi-Fi, and removes them again once they leave the playlist (finished or removed). Episodes you downloaded yourself stay."
+          >
+            <input
+              type="checkbox"
+              checked={offline.playlistOnWifi}
+              onChange={(e) => setOfflineSettings({ playlistOnWifi: e.target.checked })}
+              className="accent-teal-600"
+            />
+            Download on Wi‑Fi
+          </label>
           {playlist.length > 0 && (
             <button
               type="button"
@@ -126,6 +141,9 @@ export function PlaylistView() {
                       <a href={item.link} target="_blank" rel="noreferrer" className="hover:underline">
                         Show notes ↗
                       </a>
+                    </p>
+                    <p className="mt-0.5 text-xs">
+                      <EpisodeDownloadButton episode={item} />
                     </p>
                     {progress > 0 && (
                       <div className="mt-1 h-1 w-40 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">

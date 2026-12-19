@@ -17,25 +17,45 @@ import {
 import type { EpisodeRef, PlaylistItem } from "@/lib/playlist/types";
 import { authFetch } from "@/lib/firebase/auth-fetch";
 import { audioLookupUrl } from "@/lib/podcasts/types";
+import { offlineEpisodeAudio } from "@/lib/offline/podcasts";
 
-/** The current episode's audio file URL, asked of the server (which checks your sign-in). */
+/**
+ * The current episode's audio: the copy downloaded to this device if there is one (a blob: URL),
+ * else the audio file's URL, asked of the server (which checks your sign-in).
+ */
 function useAudioUrl(episode: EpisodeRef | null) {
-  const [found, setFound] = useState<{ id: string; url: string | null; error: string | null } | null>(null);
+  const [found, setFound] = useState<{ id: string; url: string | null; error: string | null; offline: boolean } | null>(null);
   useEffect(() => {
     if (!episode) return;
     let live = true;
-    authFetch(audioLookupUrl(episode))
-      .then(async (res) => {
-        const body = (await res.json()) as { url?: string; error?: string };
-        if (!res.ok || !body.url) throw new Error(body.error ?? `HTTP ${res.status}`);
-        return body.url;
-      })
-      .then(
-        (url) => live && setFound({ id: episode.id, url, error: null }),
-        (err: unknown) => live && setFound({ id: episode.id, url: null, error: err instanceof Error ? err.message : String(err) }),
-      );
+    let objectUrl: string | null = null;
+    (async () => {
+      const local = await offlineEpisodeAudio(episode.id).catch(() => null);
+      if (local) {
+        objectUrl = URL.createObjectURL(local);
+        return { url: objectUrl, offline: true };
+      }
+      const res = await authFetch(audioLookupUrl(episode));
+      const body = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !body.url) throw new Error(body.error ?? `HTTP ${res.status}`);
+      return { url: body.url, offline: false };
+    })().then(
+      ({ url, offline }) => {
+        if (live) setFound({ id: episode.id, url, error: null, offline });
+        else if (objectUrl) URL.revokeObjectURL(objectUrl);
+      },
+      (err: unknown) =>
+        live &&
+        setFound({
+          id: episode.id,
+          url: null,
+          error: navigator.onLine ? (err instanceof Error ? err.message : String(err)) : "You're offline and this episode isn't downloaded.",
+          offline: false,
+        }),
+    );
     return () => {
       live = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [episode]);
   return found && episode && found.id === episode.id ? found : null;
@@ -48,6 +68,8 @@ type PlayerState = {
   play: (episode: EpisodeRef, source?: string) => void;
   toggle: () => void;
   playlist: PlaylistItem[];
+  /** The playlist has loaded (until then it's empty). */
+  playlistReady: boolean;
   /** Episode ids in the playlist, for quick lookups. */
   inPlaylist: Set<string>;
   addToPlaylist: (episode: EpisodeRef, at: "start" | "end") => Promise<void>;
@@ -269,6 +291,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     play,
     toggle,
     playlist,
+    playlistReady: !!saved,
     inPlaylist: new Set(playlist.map((p) => p.id)),
     addToPlaylist,
     removeFromPlaylist,
@@ -305,6 +328,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 <Link href="/playlist" className="hover:underline">
                   Playlist ({playlist.length})
                 </Link>
+                {audioFile?.offline && <span title="Playing the copy downloaded to this device"> · ✓ Downloaded</span>}
               </p>
               {error && <p className="text-xs text-rose-600">{error}</p>}
             </div>
