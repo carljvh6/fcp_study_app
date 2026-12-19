@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { MedicineBrowser } from "@/components/medicines/MedicineBrowser";
+import { genericList, medicineSource } from "@/lib/medicines/data";
+
+export const metadata: Metadata = {
+  title: "Medicine prices",
+};
+
+export default function MedicinesPage() {
+  const published = medicineSource.published
+    ? new Date(medicineSource.published).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })
+    : null;
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Medicine prices</h1>
+        <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
+          Every medicine registered in South Africa, by generic name. Pick one to see its trade names, forms, pack sizes
+          and Single Exit Prices (private-sector price incl. VAT, before the dispensing fee). From the Health
+          department&apos;s{" "}
+          <a href={medicineSource.url} target="_blank" rel="noreferrer" className="text-teal-700 underline dark:text-teal-400">
+            Database of Medicine Prices
+          </a>
+          {published && <>, {published}</>}. Discontinued products are left out. 💊 marks generics with adult doses,
+          each labelled with its source: the SAASP antibiotic guide, the national Essential Medicines List (hospital
+          and primary care STGs) and the main ESC, SA HIV/TB, GINA and other guidelines.
+        </p>
+      </div>
+      <MedicineBrowser generics={genericList} />
+    </div>
+  );
+}

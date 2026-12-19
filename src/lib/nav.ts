@@ -47,6 +47,11 @@ export const navTabs: NavTab[] = [
     description: "The leading treatment guidelines for each high-yield topic, by system, including the South African ones",
   },
   {
+    href: "/medicines",
+    label: "Medicine prices",
+    description: "Every medicine registered in South Africa by generic name, with its trade names, forms, prices and sourced adult doses",
+  },
+  {
     href: "/library",
     label: "Image library",
     description: "All your uploaded images, your ECGs and imaging, and what the community has shared",

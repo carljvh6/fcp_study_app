@@ -1,0 +1,213 @@
+drug	route	dose	for	page	source
+Phenoxymethylpenicillin	oral	250 mg 12 hourly for 10 days (500 mg if >11 years)	Pharyngotonsillitis, age ≤21	29	saasp
+Benzathine benzylpenicillin	IM	2.4 MU single dose	Bacterial pharyngotonsillitis, age >21	29	saasp
+Amoxicillin	oral	1 g 8 hourly for 10 days	Bacterial pharyngotonsillitis, age >21	29	saasp
+Azithromycin	oral	500 mg daily for 3 days	Pharyngotonsillitis, beta-lactam allergy	29	saasp
+Amoxicillin	oral	1 g 12 hourly for 5–10 days	Acute otitis media (if worsening at 48 h or systemically unwell)	30	saasp
+Azithromycin	oral	500 mg daily for 3 days	Acute otitis media, severe penicillin allergy	30	saasp
+Amoxicillin	oral	1 g 8 hourly for 5 days	Acute bacterial sinusitis	31	saasp
+Azithromycin	oral	500 mg daily for 3 days	Acute bacterial sinusitis, severe penicillin allergy	31	saasp
+Amoxicillin	oral	1 g 8 hourly for 5 days	Acute exacerbation of chronic lung disease with CRP ≥40	33	saasp
+Doxycycline	oral	100 mg 12 hourly for 5 days	Acute exacerbation of chronic lung disease with CRP ≥40	33	saasp
+Amoxicillin/clavulanic acid	oral	1 g 12 hourly	Infective bronchiectasis or lung abscess (7–14 days; abscess 6 weeks)	33	saasp
+Amoxicillin/clavulanic acid	oral	1 g 12 hourly for 5 days	AECOPD, well enough for outpatient care	35	saasp
+Amoxicillin/clavulanic acid	IV	1.2 g 8 hourly for 5 days	AECOPD needing admission	35	saasp
+Ceftriaxone	IV	2 g daily for 5 days	AECOPD needing admission (alternative)	35	saasp
+Azithromycin	oral	250 mg three times a week	Prophylaxis in frequent AECOPD (after pulmonologist review)	35	saasp
+Azithromycin	oral	500 mg daily for max 3 days (or single 1.5 g dose)	Severe CAP (CRB-65 ≥3) or suspected atypical CAP, with a beta-lactam	36	saasp
+Amoxicillin	oral	1 g 8 hourly for 5 days	Non-severe CAP, age <65, no significant comorbidity	37	saasp
+Doxycycline	oral	100 mg 12 hourly for 5 days	Non-severe CAP, age <65, no significant comorbidity (alternative)	37	saasp
+Ampicillin	IV	1 g 6 hourly for 5 days	Non-severe CAP, not well enough for oral	37	saasp
+Amoxicillin/clavulanic acid	oral	1 g 12 hourly for 5 days	Non-severe CAP, age ≥65 or significant comorbidity	37	saasp
+Ceftriaxone	IV	2 g daily for 5 days	CAP, age ≥65/comorbidity and unable to take oral, or severe CAP (+ azithromycin)	37	saasp
+Amoxicillin/clavulanic acid	IV	1.2 g 8 hourly for 5 days	CAP, age ≥65/comorbidity and unable to take oral, or severe CAP (+ azithromycin)	37	saasp
+Azithromycin	IV/oral	500 mg daily for 3 days	Severe CAP, added to the beta-lactam	37	saasp
+Moxifloxacin	oral/IV	400 mg daily	CAP, severe penicillin allergy	37	saasp
+Ceftriaxone	IV	1 g daily	Community-acquired spontaneous bacterial peritonitis (5 days)	39	saasp
+Ampicillin	IV	1 g 6 hourly	SBP, added only if criteria met (e.g. fulminant hepatic failure, deep jaundice, biliary disease)	39	saasp
+Ertapenem	IV	1 g daily, max 5 days (full loading dose whatever the eGFR)	Hospital-acquired SBP with deep jaundice and/or eGFR <50	39	saasp
+Piperacillin/tazobactam	IV	4.5 g 8 hourly for 5 days (with amikacin 15 mg/kg daily for 3 days)	Hospital-acquired SBP without deep jaundice or eGFR <50	39	saasp
+Amikacin	IV	15 mg/kg daily for 3 days (with piperacillin/tazobactam)	Hospital-acquired SBP without deep jaundice or eGFR <50	39	saasp
+Amoxicillin/clavulanic acid	oral	1 g 12 hourly (or 1.2 g IV 8 hourly if unable to take oral)	Acute cholecystitis or cholangitis	40	saasp
+Ampicillin	IV	1 g 8 hourly (+ gentamicin + metronidazole)	Cholecystitis or cholangitis, alternative regimen	40	saasp
+Gentamicin	IV	5 mg/kg daily (+ ampicillin + metronidazole)	Cholecystitis or cholangitis, alternative regimen	40	saasp
+Metronidazole	IV	500 mg 8 hourly (with ampicillin + gentamicin, or ceftriaxone)	Cholecystitis or cholangitis, alternative regimen	40	saasp
+Ceftriaxone	IV	1 g daily (+ metronidazole)	Cholecystitis or cholangitis, alternative regimen	40	saasp
+Albendazole	oral	400 mg 12 hourly for at least 28 days (with specialist referral)	Hydatid liver cyst	41	saasp
+Metronidazole	oral	800 mg 8 hourly for 10 days	Amoebic liver abscess (serology positive); with amoxicillin/clavulanic acid if serology unavailable	41	saasp
+Amoxicillin/clavulanic acid	oral	1 g 12 hourly (or 1.2 g IV 8 hourly)	Pyogenic liver abscess, or with metronidazole when amoebic serology is unavailable	41	saasp
+Ceftriaxone	IV	1 g daily for 3 days	Community-acquired diarrhoea with dysentery, fever ≥38 °C or severe dehydration	43	saasp
+Ciprofloxacin	oral	500 mg 12 hourly for 3 days	Community-acquired diarrhoea with dysentery, fever ≥38 °C or severe dehydration	43	saasp
+Vancomycin	oral	125 mg 6 hourly for 10 days	C. difficile infection, non-severe	43	saasp
+Vancomycin	oral	500 mg 6 hourly for 10 days (+ metronidazole IV)	C. difficile infection, severe (WBC >15, AKI or colitis)	43	saasp
+Metronidazole	IV	500 mg 8 hourly for 10 days (with oral vancomycin)	C. difficile infection, severe	43	saasp
+Vancomycin	oral	125 mg 6 hourly 10 days, then 12 hourly 7 days, daily 7 days, alternate days 8 weeks	C. difficile, second or later recurrence (taper)	44	saasp
+Metronidazole	oral	800 mg 8 hourly for 7–10 days, then a luminal cysticide	Amoebic dysentery	44	saasp
+Diloxanide	oral	500 mg 8 hourly for 10 days	Amoebic dysentery, luminal cysticide	44	saasp
+Paromomycin	oral	25 mg/kg/day in 3 divided doses for 7 days	Amoebic dysentery, luminal cysticide	44	saasp
+Nitazoxanide	oral	500 mg 12 hourly for 10 days	Amoebic dysentery, luminal cysticide	44	saasp
+Ceftriaxone	IV	2 g daily (mild) or 12 hourly (severe), 10 days total	Enteric (typhoid) fever	44	saasp
+Ciprofloxacin	oral	500 mg 12 hourly, 10 days total	Enteric fever, only if the isolate is susceptible	44	saasp
+Ciprofloxacin	oral	500 mg 12 hourly for 6 weeks	Typhoid carrier	44	saasp
+Gentamicin	IM	5 mg/kg single dose	Uncomplicated cystitis (non-pregnant)	46	saasp
+Fosfomycin	oral	3 g single dose	Uncomplicated cystitis (including pregnancy)	46	saasp
+Nitrofurantoin	oral	100 mg 6 hourly for 5 days	Uncomplicated cystitis (including pregnancy)	46	saasp
+Ciprofloxacin	oral	500 mg 12 hourly for 14 days	Acute prostatitis without urethritis	46	saasp
+Gentamicin	IV	6 mg/kg daily (normal eGFR), 5–7 days total	Complicated UTI or pyelonephritis needing IV therapy	46	saasp
+Ceftriaxone	IV	1 g daily, 5–7 days total	Complicated UTI or pyelonephritis needing IV therapy	46	saasp
+Ciprofloxacin	oral	500 mg 12 hourly, 5–7 days total	Complicated UTI or pyelonephritis, IV therapy not needed	46	saasp
+Aciclovir	oral	400 mg 8 hourly for 7 days	Genital ulcer syndrome (and HSV reactivation)	48	saasp
+Benzathine benzylpenicillin	IM	2.4 MU single dose	Genital ulcer syndrome, syndromic management	48	saasp
+Azithromycin	oral	1 g single dose	Genital ulcer syndrome (alternative: doxycycline 100 mg 12 hourly 14 days); male urethritis; vaginal discharge	48	saasp
+Doxycycline	oral	100 mg 12 hourly for 14 days	Genital ulcer syndrome, alternative to azithromycin	48	saasp
+Ceftriaxone	IM	250 mg single dose	Male urethritis syndrome; vaginal discharge (not sexually active in last 3 months pathway)	48	saasp
+Metronidazole	oral	2 g single dose	Vaginal discharge; persistent male urethritis	48	saasp
+Metronidazole	oral	400 mg 12 hourly for 7 days	Persistent vaginal discharge	48	saasp
+Clotrimazole	vaginal	pessary, single dose	Vaginal discharge with evidence of candida	48	saasp
+Ceftriaxone	IV	2 g 12 hourly, 10–14 days	Community-acquired bacterial meningitis (empirical)	49	saasp
+Ampicillin	IV	3 g 6 hourly for 21 days	Listeria meningitis	49	saasp
+Benzylpenicillin	IV	5 MU 6 hourly for 10 days	Neurosyphilis	49	saasp
+Clindamycin	oral	450 mg 8 hourly for 5 days	Peripheral line infection with a large area of erythema, no systemic symptoms	51	saasp
+Vancomycin	IV	loading 25–30 mg/kg (max 3 g) whatever the renal function, then 15–20 mg/kg 12 hourly (eGFR ≥50) or 24 hourly (eGFR 20–49); trough before 3rd dose	Line infection with systemic features; hospital-acquired S. aureus bacteraemia	51	saasp
+Cefazolin	IV	2 g 8 hourly (≥2 weeks; ≥4 weeks if 72-hour cultures positive)	Community-acquired S. aureus bacteraemia	52	saasp
+Cefalexin	oral	500 mg 6 hourly for 5 days	Cellulitis, outpatient (or step-down after IV)	53	saasp
+Flucloxacillin	oral	500 mg 6 hourly for 5 days	Cellulitis, outpatient (or step-down after IV)	53	saasp
+Cefazolin	IV	1 g 8 hourly for 5 days	Cellulitis, inpatient	53	saasp
+Clindamycin	oral/IV	450 mg oral 6–8 hourly or 500 mg IV 8 hourly	Cellulitis not responding at 72 hours	53	saasp
+Amoxicillin/clavulanic acid	IV	1.2 g 8 hourly (+ clindamycin 900 mg IV 8 hourly)	Necrotising fasciitis, with surgical debridement	54	saasp
+Piperacillin/tazobactam	IV	4.5 g 8 hourly (+ clindamycin 900 mg IV 8 hourly)	Necrotising fasciitis, with surgical debridement	54	saasp
+Clindamycin	IV	900 mg 8 hourly (+ ciprofloxacin 400 mg IV 8 hourly if severe penicillin allergy)	Necrotising fasciitis (toxin suppression)	54	saasp
+Flucloxacillin	oral	500 mg 6 hourly for 3–5 days	Complicated cutaneous abscess, after drainage	54	saasp
+Cefalexin	oral	500 mg 8 hourly for 3–5 days	Complicated cutaneous abscess, after drainage	54	saasp
+Clindamycin	oral	450 mg 8 hourly	Cutaneous abscess or mild/moderate diabetic foot, severe penicillin allergy	54	saasp
+Flucloxacillin	oral	500 mg 6 hourly for 7–14 days	Mild diabetic foot infection	56	saasp
+Cefalexin	oral	500 mg 6 hourly for 7–14 days	Mild diabetic foot infection	56	saasp
+Sulfamethoxazole/trimethoprim	oral	960 mg 12 hourly	Diabetic foot infection with MRSA risk	56	saasp
+Doxycycline	oral	100 mg 12 hourly	Diabetic foot infection with MRSA risk	56	saasp
+Amoxicillin/clavulanic acid	oral	1 g 12 hourly for 7–14 days (4 weeks if osteomyelitis)	Moderate diabetic foot infection	56	saasp
+Ciprofloxacin	oral	750 mg 12 hourly	Moderate diabetic foot infection with Pseudomonas risk	56	saasp
+Amoxicillin/clavulanic acid	IV	1.2 g 8 hourly for 7–14 days (4 weeks if osteomyelitis)	Severe diabetic foot infection or critical limb ischaemia	56	saasp
+Ceftazidime	IV	2 g 8 hourly	Severe diabetic foot infection with Pseudomonas risk	56	saasp
+Cefepime	IV	2 g 8 hourly	Severe diabetic foot infection with Pseudomonas risk	56	saasp
+Meropenem	IV	1–2 g 8 hourly	Severe diabetic foot infection with Pseudomonas risk	56	saasp
+Clindamycin	IV	600–900 mg 8 hourly (+ ciprofloxacin 400 mg IV 8 hourly)	Severe diabetic foot infection, severe penicillin allergy	56	saasp
+Ampicillin	IV	3 g 6 hourly (+ gentamicin)	Native valve endocarditis, empirical	58	saasp
+Benzylpenicillin	IV	6 MU 6 hourly (+ gentamicin)	Native valve endocarditis, empirical (alternative to ampicillin)	58	saasp
+Gentamicin	IV	3 mg/kg daily	Endocarditis, empirical (native or prosthetic valve)	58	saasp
+Cefazolin	IV	2 g 8 hourly	Native valve endocarditis in people who inject drugs (added)	58	saasp
+Vancomycin	IV	30 mg/kg loading, then 10–15 mg/kg (TDM) (+ gentamicin + rifampicin)	Prosthetic valve endocarditis, empirical	58	saasp
+Rifampicin	oral/IV	600 mg 12 hourly (+ vancomycin + gentamicin)	Prosthetic valve endocarditis, empirical	58	saasp
+Amoxicillin	oral	1 g 6 hourly (± rifampicin 600 mg daily)	Endocarditis, oral step-down for penicillin-sensitive streptococci or enterococci	59	saasp
+Linezolid	oral	600 mg 12 hourly	Endocarditis, oral step-down (Gram-positive cocci)	59	saasp
+Moxifloxacin	oral	400 mg daily (always with a second agent)	Endocarditis, oral step-down	59	saasp
+Levofloxacin	oral	750 mg 12–24 hourly (with rifampicin or linezolid)	Staphylococcal endocarditis, oral step-down	59	saasp
+Sulfamethoxazole/trimethoprim	oral	1920 mg 12 hourly	Staphylococcal endocarditis, oral step-down (first line)	60	saasp
+Rifampicin	oral	600 mg daily (adjunct only)	Endocarditis, oral step-down	59	saasp
+Cefazolin	IV	2 g 8 hourly	Septic arthritis, Gram-positive cocci on aspirate	62	saasp
+Ceftriaxone	IV	1 g daily for 7 days (or switch to ciprofloxacin 750 mg 12 hourly if sensitive)	Gonococcal septic arthritis	62	saasp
+Ceftriaxone	IV	2 g daily	Septic arthritis, Gram-negative bacilli, no Pseudomonas risk	62	saasp
+Ceftazidime	IV	2 g 8 hourly	Septic arthritis, Gram-negative bacilli with Pseudomonas risk	62	saasp
+Ciprofloxacin	oral	750 mg 12 hourly	Gonococcal septic arthritis step-down; Gram-negative prosthetic joint infection	62	saasp
+Sulfamethoxazole/trimethoprim	oral	1920 mg 12 hourly	Prosthetic joint infection, oral (S. aureus or Enterobacterales)	63	saasp
+Clindamycin	oral	600 mg 6 hourly	S. aureus prosthetic joint infection, oral	63	saasp
+Linezolid	oral	600 mg 12 hourly	S. aureus prosthetic joint infection, oral	63	saasp
+Chloramphenicol	eye ointment	1% applied 6 hourly	Bacterial conjunctivitis	65	saasp
+Ceftriaxone	IM	250 mg single dose (+ azithromycin 1 g oral)	Suspected gonococcal conjunctivitis	65	saasp
+Ceftriaxone	IV	2 g daily (+ intravitreal ceftazidime and vancomycin)	Endogenous endophthalmitis	65	saasp
+Ceftazidime	intravitreal	2.25 mg single dose	Endophthalmitis (with intravitreal vancomycin 1 mg)	65	saasp
+Vancomycin	intravitreal	1 mg single dose	Endophthalmitis (with intravitreal ceftazidime)	65	saasp
+Vancomycin	IV	30 mg/kg loading, then 10–15 mg/kg with TDM	Hospital-acquired infection (surgical site, line, HAP/VAP with MRSA risk)	67	saasp
+Meropenem	IV	1–2 g 8 hourly (over 3 hours if Pseudomonas risk and eGFR ≤50)	Hospital-acquired infection with Pseudomonas risk	67	saasp
+Imipenem/cilastatin	IV	500 mg–1 g 8 hourly	HAP/VAP, empirical Pseudomonas cover	67	saasp
+Piperacillin/tazobactam	IV	4.5 g 8 hourly for 5 days (6 hourly if Pseudomonas risk) (+ amikacin)	Hospital-acquired infection, eGFR >50 (Groote Schuur example)	68	saasp
+Amikacin	IV	25 mg/kg loading in sepsis, then ≥15 mg/kg daily to complete 3 days	Hospital-acquired infection with piperacillin/tazobactam, eGFR >50	68	saasp
+Ertapenem	IV	1 g daily for 5 days (eGFR ≤30: 1 g load then 500 mg daily)	Hospital-acquired infection, eGFR ≤50, no Pseudomonas risk	68	saasp
+Ceftazidime/avibactam	IV	2.5 g (2 g/0.5 g) 8 hourly over 2 hours	Reserve: carbapenem-resistant Enterobacterales (KPC, OXA-48)	69	saasp
+Ceftolozane/tazobactam	IV	1.5–3 g 8 hourly over 1 hour	Reserve: MDR Pseudomonas	69	saasp
+Colistin	IV	9–12 MU loading, then 4.5 MU 12 hourly (renally adjusted)	Reserve: carbapenem-resistant Gram-negatives	69	saasp
+Linezolid	oral/IV	600 mg 12 hourly	Reserve: resistant Gram-positives (S. aureus, E. faecium)	69	saasp
+Tigecycline	IV	100 mg loading (200 mg if severely ill), then 50–100 mg 12 hourly	Reserve: resistant infections, e.g. complicated intra-abdominal	70	saasp
+Cefazolin	IV	2 g single dose (3 g if >120 kg), 30–60 min before incision	Surgical prophylaxis (cardiothoracic, upper GI, neuro, orthopaedic, implants)	71	saasp
+Metronidazole	IV	500 mg single dose (with cefazolin)	Surgical prophylaxis: colorectal, biliary, pelvic, ENT, amputation, open fracture	71	saasp
+Ciprofloxacin	oral	500 mg 2 hours before	ERCP with obstruction, prophylaxis	71	saasp
+Cefuroxime	IV	1.5 g 1 hour before	ERCP with obstruction or prosthetic implant, prophylaxis	71	saasp
+Vancomycin	IV	1 g single dose	Prophylaxis for prosthetic implant (alternative), or GU/GI biopsy if penicillin allergic	71	saasp
+Amoxicillin	oral	2 g single dose before the procedure	Endocarditis prophylaxis for dental procedures	72	saasp
+Clindamycin	oral	600 mg single dose	Endocarditis prophylaxis for dental procedures, serious penicillin allergy	72	saasp
+Ampicillin	IV	2 g single dose (+ gentamicin 1.5 mg/kg)	Endocarditis prophylaxis for GU, GI or biliary biopsy	72	saasp
+Gentamicin	IV	1.5 mg/kg single dose (with ampicillin)	Endocarditis prophylaxis for GU, GI or biliary biopsy	72	saasp
+Ceftriaxone	IV	2 g (+ metronidazole) for 5 days	Compound depressed skull fracture or penetrating spinal injury	72	saasp
+Captopril	oral	start 6.25 mg 8 hourly, target 50 mg 8 hourly	HFrEF	36	esc-hf
+Enalapril	oral	start 2.5 mg 12 hourly, target 10–20 mg 12 hourly	HFrEF	36	esc-hf
+Lisinopril	oral	start 2.5–5 mg daily, target 20–35 mg daily	HFrEF	36	esc-hf
+Ramipril	oral	start 1.25–2.5 mg 12 hourly, target 5 mg 12 hourly	HFrEF	36	esc-hf
+Trandolapril	oral	start 0.5 mg daily, target 4 mg daily	HFrEF (post-MI)	36	esc-hf
+Sacubitril/valsartan	oral	start 49/51 mg 12 hourly (24/26 mg if hypotension, ACE-I naive or eGFR 30–60), target 97/103 mg 12 hourly	HFrEF	36	esc-hf
+Candesartan	oral	start 4 mg daily, target 32 mg daily	HFrEF	36	esc-hf
+Losartan	oral	start (12.5) 25–50 mg daily, target 150 mg daily	HFrEF	36	esc-hf
+Valsartan	oral	start 40 mg 12 hourly, target 160 mg 12 hourly	HFrEF	36	esc-hf
+Bisoprolol	oral	start 1.25 mg daily, target 10 mg daily	HFrEF	36	esc-hf
+Carvedilol	oral	start 3.125 mg 12 hourly, target 25 mg 12 hourly (50 mg 12 hourly if >85 kg)	HFrEF	36	esc-hf
+Metoprolol	oral	succinate CR/XL: start 12.5–25 mg daily, target 200 mg daily	HFrEF	36	esc-hf
+Nebivolol	oral	start 1.25 mg daily, target 10 mg daily	HFrEF	36	esc-hf
+Eplerenone	oral	start 25 mg daily, target 50 mg daily	HFrEF	36	esc-hf
+Spironolactone	oral	start 12.5–25 mg daily, target 50 mg daily	HFrEF	36	esc-hf
+Finerenone	oral	eGFR ≤60: 10–20 mg daily; eGFR >60: 20–40 mg daily	Heart failure	36	esc-hf
+Dapagliflozin	oral	10 mg daily	Heart failure	36	esc-hf
+Empagliflozin	oral	10 mg daily	Heart failure	36	esc-hf
+Digoxin	oral	start 62.5 µg daily, up to 250 µg daily (titrate to levels)	Heart failure	36	esc-hf
+Ivabradine	oral	start 5 mg 12 hourly, target 7.5 mg 12 hourly	HFrEF in sinus rhythm, HR ≥70	36	esc-hf
+Vericiguat	oral	start 2.5 mg daily, target 10 mg daily	HFrEF after worsening	36	esc-hf
+Hydralazine	oral	start 37.5 mg 8 hourly, target 75 mg 8 hourly (with isosorbide dinitrate)	HFrEF	36	esc-hf
+Isosorbide dinitrate	oral	start 20 mg 8 hourly, target 40 mg 8 hourly (with hydralazine)	HFrEF	36	esc-hf
+Apixaban	oral	5 mg 12 hourly; 2.5 mg 12 hourly if 2 of: age ≥80, weight ≤60 kg, creatinine ≥133 µmol/L	Atrial fibrillation, stroke prevention	32	esc-af
+Dabigatran	oral	150 mg 12 hourly; 110 mg 12 hourly if age ≥80 or on verapamil (consider if 75–80, CrCl 30–50, GI risk)	Atrial fibrillation, stroke prevention	32	esc-af
+Edoxaban	oral	60 mg daily; 30 mg daily if CrCl 15–50, weight ≤60 kg or interacting drugs	Atrial fibrillation, stroke prevention	32	esc-af
+Rivaroxaban	oral	20 mg daily; 15 mg daily if CrCl 15–49	Atrial fibrillation, stroke prevention	32	esc-af
+Metoprolol	IV/oral	IV tartrate 2.5–5 mg over 2 min (max 15 mg); oral tartrate 25–100 mg 12 hourly or succinate XL 50–200 mg daily	AF rate control	39	esc-af
+Bisoprolol	oral	1.25–20 mg daily	AF rate control	39	esc-af
+Atenolol	oral	25–100 mg daily	AF rate control	39	esc-af
+Esmolol	IV	500 µg/kg over 1 min, then 50–300 µg/kg/min	AF rate control	39	esc-af
+Nebivolol	oral	2.5–10 mg daily	AF rate control	39	esc-af
+Carvedilol	oral	3.125–50 mg 12 hourly	AF rate control	39	esc-af
+Verapamil	IV/oral	IV 2.5–10 mg over 5 min; oral 40 mg 12 hourly up to 480 mg (XR) daily (not if LVEF ≤40%)	AF rate control	40	esc-af
+Diltiazem	IV/oral	IV 0.25 mg/kg over 5 min then 5–15 mg/h; oral 60 mg 8 hourly up to 360 mg (XR) daily (not if LVEF ≤40%)	AF rate control	40	esc-af
+Digoxin	IV/oral	IV 0.5 mg bolus (0.75–1.5 mg over 24 h in divided doses); oral 0.0625–0.25 mg daily	AF rate control	40	esc-af
+Amiodarone	IV/oral	300 mg IV over 30–60 min, then 900–1200 mg IV over 24 h (or 200 mg oral 8 hourly for 4 weeks); long-term 200 mg daily	AF cardioversion or rate control	44	esc-af
+Flecainide	oral/IV	oral 200–300 mg once (pill-in-the-pocket) or IV 1–2 mg/kg over 10 min; long-term 50–150 mg 12 hourly	AF cardioversion (no structural heart disease)	44	esc-af
+Propafenone	oral/IV	oral 450–600 mg once or IV 1.5–2 mg/kg over 10 min; long-term 150–300 mg 8 hourly	AF cardioversion (no structural heart disease)	44	esc-af
+Ibutilide	IV	1 mg over 10 min (0.01 mg/kg if <60 kg), repeat once after 10–20 min	AF/flutter cardioversion (CCU, QT monitoring)	44	esc-af
+Vernakalant	IV	3 mg/kg over 10 min (max 339 mg), then 2 mg/kg (max 226 mg) after 10–15 min	Recent-onset AF cardioversion	44	esc-af
+Aspirin	oral/IV	load 150–300 mg oral (or 75–250 mg IV), then 75–100 mg daily	Acute coronary syndrome	32	esc-acs
+Clopidogrel	oral	load 300–600 mg, then 75 mg daily (with fibrinolysis: 300 mg, or 75 mg if >75 years)	Acute coronary syndrome	32	esc-acs
+Prasugrel	oral	load 60 mg, then 10 mg daily (5 mg if <60 kg or ≥75 years); contraindicated after stroke	Acute coronary syndrome	32	esc-acs
+Ticagrelor	oral	load 180 mg, then 90 mg 12 hourly	Acute coronary syndrome	32	esc-acs
+Eptifibatide	IV	180 µg/kg bolus twice 10 min apart, then 2 µg/kg/min up to 18 h (1 µg/kg/min if CrCl 30–50)	ACS / PCI	32	esc-acs
+Tirofiban	IV	25 µg/kg over 3 min, then 0.15 µg/kg/min up to 18 h (0.075 if CrCl ≤60)	ACS / PCI	32	esc-acs
+Heparin	IV	70–100 U/kg bolus, then infusion to aPTT 60–80 s	Acute coronary syndrome	32	esc-acs
+Enoxaparin	SC	1 mg/kg 12 hourly (daily if CrCl <30); 0.3 mg/kg IV at PCI if last dose >8 h before	Acute coronary syndrome	32	esc-acs
+Bivalirudin	IV	0.75 mg/kg bolus, then 1.75 mg/kg/h for 4 h after the procedure (1 mg/kg/h if CrCl <30)	Primary PCI	32	esc-acs
+Fondaparinux	SC	2.5 mg daily (avoid if CrCl <20)	Acute coronary syndrome	32	esc-acs
+Dolutegravir + lamivudine + tenofovir disoproxil	oral	1 tablet (TDF 300 mg/3TC 300 mg/DTG 50 mg) daily (TLD)	HIV first-line ART	11	sa-art
+Dolutegravir	oral	50 mg daily; 50 mg 12 hourly with rifampicin, carbamazepine or phenytoin (add DTG 50 mg 12 h after TLD)	HIV ART	11	sa-art
+Metformin	oral	maximum 500 mg 12 hourly while on dolutegravir	HIV on DTG with diabetes	12	sa-art
+Lopinavir + ritonavir	oral	2 × 200/50 mg tablets 12 hourly (≥40 kg); double dose (4 tablets 12 hourly) with rifampicin	HIV second-line ART	37	sa-art
+Atazanavir + ritonavir	oral	300/100 mg daily (≥40 kg)	HIV second-line ART	37	sa-art
+Efavirenz	oral	600 mg at night (≥40 kg)	HIV ART (TEE)	37	sa-art
+Isoniazid	oral	300 mg daily for 12 months (with pyridoxine)	TB preventive therapy in adults with HIV	11	sa-art
+Linezolid	oral	600 mg daily (at least 8 weeks; may pause up to 8 weeks total for toxicity)	RR-TB (BPaL/BPaL-L)	24	sa-rrtb
+Pretomanid	oral	200 mg daily	RR-TB (BPaL/BPaL-L)	24	sa-rrtb
+Bedaquiline	oral	reload 400 mg daily for 3, 7 or 14 days after a 2–4 week, 1–12 month or >12 month interruption	RR-TB, after a treatment interruption	28	sa-rrtb
+Levofloxacin	oral	750–1000 mg three times a week if CrCl <30 or on dialysis	RR-TB with renal impairment	31	sa-rrtb
+Terizidone	oral	250 mg daily or 500 mg three times a week if CrCl <30 or on dialysis	RR-TB with renal impairment	31	sa-rrtb
+Ethambutol	oral	15–25 mg/kg three times a week if CrCl <30 or on dialysis	TB with renal impairment	31	sa-rrtb
+Pyrazinamide	oral	25–35 mg/kg three times a week if CrCl <30 or on dialysis	TB with renal impairment	31	sa-rrtb
+Insulin	IV	fixed-rate 0.1 U/kg/h (optional 0.1 U/kg bolus); reduce to 0.05 U/kg/h when glucose <13.9 mmol/L; delay until K >3.5	DKA, mixed DKA/HHS (HHS alone: 0.05 U/kg/h)	11	ada-dka
+Potassium chloride	IV	20–30 mmol per litre of fluid once K <5.0 (target 4–5); 10 mmol/h before insulin if K <3.5	DKA / HHS	13	ada-dka
+Sodium bicarbonate	IV	100 mmol (8.4%) in 400 mL water every 2 h, only if pH <7.0	Severe DKA acidosis	13	ada-dka
+Adrenaline	IM	0.01 mg/kg of 1 mg/mL (1:1000), max 0.5 mg (adults and teenagers 0.5 mg) into the mid-outer thigh; repeat after 5–15 min if needed	Anaphylaxis	12	wao-ana
+Beclometasone	inhaled	total daily dose: low 200–500 µg, medium >500–1000 µg, high >1000 µg (standard particle); extrafine 100–200 / >200–400 / >400 µg	Asthma, adults and adolescents	78	gina
+Budesonide	inhaled	total daily dose: low 200–400 µg, medium >400–800 µg, high >800 µg	Asthma, adults and adolescents	78	gina
+Ciclesonide	inhaled	total daily dose: low 80–160 µg, medium >160–320 µg, high >320 µg	Asthma, adults and adolescents	78	gina
+Fluticasone furoate	inhaled	low 100 µg daily, high 200 µg daily	Asthma, adults and adolescents	78	gina
+Fluticasone propionate	inhaled	total daily dose: low 100–250 µg, medium >250–500 µg, high >500 µg	Asthma, adults and adolescents	78	gina
