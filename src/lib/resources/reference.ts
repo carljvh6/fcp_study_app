@@ -2,6 +2,7 @@ import "server-only";
 import podcastRefsJson from "@/data/reference/podcast-refs.json";
 import textbookRefsJson from "@/data/reference/textbook-refs.json";
 import topicsJson from "@/data/reference/topics.json";
+import type { RefBook } from "@/lib/textbooks";
 
 /**
  * Read-only reference data: syllabus topics, textbook page references and podcast links.
@@ -84,7 +85,7 @@ export function podcastRefsFor(topicId: number): readonly ReferencePodcastRef[] 
  * The book chapter containing a PDF page, from the page maps: the narrowest chapter reference
  * whose PDF page range includes it, e.g. "Ch 16 Abdominal Pain". Null if none does.
  */
-export function bookChapterFor(book: "Harrison 22e" | "Kumar & Clark 9e", pdfPage: number): string | null {
+export function bookChapterFor(book: RefBook, pdfPage: number): string | null {
   let best: ReferenceTextbookRef | null = null;
   let bestSpan = Infinity;
   for (const r of textbookRefs) {

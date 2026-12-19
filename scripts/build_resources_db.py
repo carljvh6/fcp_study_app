@@ -4,7 +4,7 @@ resources and holding your review history.
 
 Tables
   topics            one row per syllabus topic, with the chapter (system) it falls under
-  textbook_refs     one row per Harrison's / Kumar & Clark reference for a topic,
+  textbook_refs     one row per Harrison's / Kumar & Clark / SAASP guide reference for a topic,
                     marked 'chapter' (a whole chapter or dedicated section) or 'mention'
   podcast_episodes  one row per podcast episode (from docs/podcast_topics.md)
   podcast_refs      one row per (topic, episode) where the episode addresses the topic
@@ -20,7 +20,8 @@ Re-running updates the database in place; it never deletes the file:
 - review_events and review_schedule are yours: the script only creates them if missing.
 
 Sources (all in docs/): fcp-part-2-syllabus.md, fcp-part-2-harrison-pages.md,
-fcp-part-2-kumar-clark-pages.md + kumar-clark-9e-contents.md, podcast_topics.md.
+fcp-part-2-kumar-clark-pages.md + kumar-clark-9e-contents.md, fcp-part-2-saasp-pages.md
+(SAASP antibiotic prescribing guide, same format as the Harrison map), podcast_topics.md.
 
 Afterwards it exports the reference tables (not your reviews) to JSON in src/data/reference/,
 which is what the app reads: see scripts/export_reference_json.py. Commit those JSON files.
@@ -448,7 +449,7 @@ DERIVED_SCHEMA = """
 CREATE TABLE IF NOT EXISTS textbook_refs (
   id INTEGER PRIMARY KEY,
   topic_id INTEGER NOT NULL REFERENCES topics(id),
-  book TEXT NOT NULL,               -- 'Harrison 22e' | 'Kumar & Clark 9e'
+  book TEXT NOT NULL,               -- 'Harrison 22e' | 'Kumar & Clark 9e' | 'SAASP 2026'
   ref_type TEXT NOT NULL CHECK (ref_type IN ('chapter', 'mention')),
   chapter_number TEXT,
   chapter_title TEXT,
@@ -482,6 +483,7 @@ CREATE VIEW topic_resource_counts AS
 SELECT t.id, t.chapter, t.category, t.name,
   (SELECT count(*) FROM textbook_refs r WHERE r.topic_id = t.id AND r.book LIKE 'Harrison%') AS harrison_refs,
   (SELECT count(*) FROM textbook_refs r WHERE r.topic_id = t.id AND r.book LIKE 'Kumar%') AS kumar_clark_refs,
+  (SELECT count(*) FROM textbook_refs r WHERE r.topic_id = t.id AND r.book LIKE 'SAASP%') AS saasp_refs,
   (SELECT count(*) FROM podcast_refs p WHERE p.topic_id = t.id) AS podcast_episodes
 FROM topics t;
 
@@ -535,12 +537,15 @@ def main():
     topics = parse_syllabus(read("fcp-part-2-syllabus.md"))
     harrison_md = read("fcp-part-2-harrison-pages.md")
     kc_md, kc_contents = read("fcp-part-2-kumar-clark-pages.md"), read("kumar-clark-9e-contents.md")
+    saasp_md = read("fcp-part-2-saasp-pages.md")
     podcasts_md = read("podcast_topics.md")
     books = {}
     if harrison_md:
         books["Harrison 22e"] = parse_harrison(harrison_md)
     if kc_md and kc_contents:
         books["Kumar & Clark 9e"] = parse_kumar_clark(kc_md, kc_chapters(kc_contents))
+    if saasp_md:
+        books["SAASP 2026"] = parse_harrison(saasp_md)  # same entry format as the Harrison map
     episodes = parse_podcasts(podcasts_md) if podcasts_md else None
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -584,7 +589,7 @@ def main():
     if kept:
         print("  kept because you have reviews for them, though they're no longer in the syllabus:", kept)
     print("textbook_refs:", q("SELECT book, ref_type, count(*) FROM textbook_refs GROUP BY 1, 2"))
-    skipped = [b for b in ("Harrison 22e", "Kumar & Clark 9e") if b not in books]
+    skipped = [b for b in ("Harrison 22e", "Kumar & Clark 9e", "SAASP 2026") if b not in books]
     if skipped:
         print("  page map missing, existing references kept for:", skipped)
     print("topics without an entry in the page maps:", unmatched)

@@ -95,7 +95,7 @@ export function TextbookSearch({ books }: { books: { slug: string; title: string
           aria-label="Which book to search"
           className="rounded-md border border-zinc-300 bg-white px-2 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         >
-          <option value="">Both books</option>
+          <option value="">All books</option>
           {books.map((b) => (
             <option key={b.slug} value={b.slug}>
               {b.title}

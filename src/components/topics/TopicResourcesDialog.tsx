@@ -243,18 +243,27 @@ function pages(r: TextbookRef) {
     : `p. ${r.bookPageStart}`;
 }
 
+const BOOK_HEADINGS = [
+  { book: "Harrison 22e", label: "Harrison’s 22e" },
+  { book: "Kumar & Clark 9e", label: "Kumar & Clark 9e" },
+  { book: "SAASP 2026", label: "SAASP antibiotic prescribing guide 2026" },
+] as const;
+
 function TextbookSection({ refs }: { refs: TextbookRef[] }) {
-  const byBook = ["Harrison 22e", "Kumar & Clark 9e"].map((book) => ({
+  // Harrison's and Kumar & Clark always show (with "no pages mapped" if empty); the SAASP
+  // antibiotic guide only covers infection topics, so it shows only where it has pages.
+  const byBook = BOOK_HEADINGS.map(({ book, label }) => ({
     book,
+    label,
     refs: refs.filter((r) => r.book === book),
-  }));
+  })).filter(({ book, refs }) => book !== "SAASP 2026" || refs.length > 0);
   return (
     <section>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Textbooks</h3>
       <div className="space-y-4">
-        {byBook.map(({ book, refs }) => (
+        {byBook.map(({ book, label, refs }) => (
           <div key={book}>
-            <h4 className="mb-1 text-sm font-medium">{book === "Harrison 22e" ? "Harrison’s 22e" : "Kumar & Clark 9e"}</h4>
+            <h4 className="mb-1 text-sm font-medium">{label}</h4>
             {refs.length === 0 ? (
               <p className="text-sm text-zinc-500">No pages mapped for this topic yet.</p>
             ) : (

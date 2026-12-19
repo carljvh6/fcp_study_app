@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build db/textbook_search.sqlite: a full-text index of every page of the textbook PDFs.
 
-Reads the Harrison's and Kumar & Clark PDFs in docs/ (any PDF with "harrison" or "kumar" in its
-name), extracts each page's text with pdftotext (from poppler: `brew install poppler`), and stores
-it in an SQLite FTS5 table that the Textbooks tab searches.
+Reads the Harrison's, Kumar & Clark and SAASP antibiotic guide PDFs in docs/ (any PDF with
+"harrison", "kumar" or "saasp" in its name), extracts each page's text with pdftotext (from
+poppler: `brew install poppler`), and stores it in an SQLite FTS5 table that the Textbooks tab searches.
 
 The index holds the books' text, so like the PDFs it stays on this computer (it's git-ignored).
 Rebuild it when you add or replace a PDF:
@@ -21,7 +21,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 OUT = os.path.join(ROOT, "db", "textbook_search.sqlite")
-BOOKS = [("harrison", "Harrison's 22e"), ("kumar", "Kumar & Clark 9e")]
+BOOKS = [("harrison", "Harrison's 22e"), ("kumar", "Kumar & Clark 9e"), ("saasp", "SAASP antibiotic guide 2026")]
 
 
 def page_texts(pdf):
@@ -44,7 +44,7 @@ def main():
                 if key in name.lower():
                     pdfs.append((name, label))
     if not pdfs:
-        sys.exit("No Harrison's or Kumar & Clark PDF found in docs/")
+        sys.exit("No Harrison's, Kumar & Clark or SAASP PDF found in docs/")
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     tmp = OUT + ".tmp"
