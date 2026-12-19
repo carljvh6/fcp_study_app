@@ -1,7 +1,9 @@
 import "server-only";
+import atcNames from "@/data/atc-names.json";
 import doseData from "@/data/medicine-doses.json";
 import registry from "@/data/medicine-prices.json";
-import type { GenericSummary, MedicineDose, MedicineProduct } from "./types";
+import { COMMON_CLASSES } from "./classes";
+import type { DrugClass, GenericSummary, MedicineDose, MedicineProduct } from "./types";
 
 /**
  * The SA Database of Medicine Prices (Single Exit Price registry), built into
@@ -12,11 +14,14 @@ import type { GenericSummary, MedicineDose, MedicineProduct } from "./types";
  * Doses come from src/data/medicine-doses.json (scripts/build_medicine_doses.py): the SAASP
  * antibiotic guide, the SA STGs/EML and key guidelines, each with its source and page. Generics
  * that have doses but no registered product (e.g. colistin) are listed too, with count 0.
+ *
+ * Classes: each generic's WHO ATC codes (levels 2–4, names in src/data/atc-names.json from
+ * scripts/fetch_atc_names.py) plus the everyday class names in ./classes.ts.
  */
 
 type Row = [string, string, string, string, string, number | null, number | null, string, string, number, string];
 
-const generics = registry.generics as unknown as { name: string; products: Row[] }[];
+const generics = registry.generics as unknown as { name: string; atc: string[]; products: Row[] }[];
 const byName = new Map(generics.map((g) => [g.name.toLowerCase(), g]));
 
 export const medicineSource = {
@@ -32,11 +37,48 @@ const dosesByName = new Map(
   Object.entries(doseData.doses as unknown as Record<string, DoseRow[]>).map(([name, rows]) => [name.toLowerCase(), { name, rows }]),
 );
 
+const atc = atcNames as Record<string, string>;
+/** WHO names at levels 2 and 3 are in capitals: "BETA-LACTAM ANTIBACTERIALS, PENICILLINS". */
+const sentenceCase = (s: string) => (s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s);
+
+export const drugClasses: DrugClass[] = [];
+const classIds = new Map<string, number>();
+function classId(name: string, code?: string) {
+  const key = name.toLowerCase();
+  let id = classIds.get(key);
+  if (id === undefined) {
+    id = drugClasses.push({ name, code }) - 1;
+    classIds.set(key, id);
+  }
+  return id;
+}
+
+function classesOf(name: string, codes: string[]): number[] {
+  const ids = new Set<number>();
+  for (const code of codes) {
+    for (const len of [3, 4, 5]) {
+      const level = code.slice(0, len);
+      if (atc[level]) ids.add(classId(sentenceCase(atc[level]), level));
+    }
+  }
+  for (const c of COMMON_CLASSES) {
+    if (codes.some((code) => c.atc.some((p) => code.startsWith(p))) || c.generics?.includes(name.toLowerCase())) {
+      ids.add(classId(c.name));
+    }
+  }
+  return [...ids];
+}
+
 export const genericList: GenericSummary[] = [
-  ...generics.map((g) => ({ name: g.name, count: g.products.length, doses: dosesByName.get(g.name.toLowerCase())?.rows.length ?? 0 })),
+  ...generics.map((g) => ({
+    name: g.name,
+    count: g.products.length,
+    doses: dosesByName.get(g.name.toLowerCase())?.rows.length ?? 0,
+    classes: classesOf(g.name, g.atc ?? []),
+  })),
   ...[...dosesByName.values()]
     .filter((d) => !byName.has(d.name.toLowerCase()))
-    .map((d) => ({ name: d.name, count: 0, doses: d.rows.length })),
+    .map((d) => ({ name: d.name, count: 0, doses: d.rows.length, classes: [] })),
 ].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 
 export function dosesFor(name: string): MedicineDose[] {

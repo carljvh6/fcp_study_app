@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MedicineBrowser } from "@/components/medicines/MedicineBrowser";
-import { genericList, medicineSource } from "@/lib/medicines/data";
+import { drugClasses, genericList, medicineSource } from "@/lib/medicines/data";
 
 export const metadata: Metadata = {
   title: "Medicine prices",
@@ -23,10 +23,12 @@ export default function MedicinesPage() {
           </a>
           {published && <>, {published}</>}. Discontinued products are left out. 💊 marks generics with adult doses,
           each labelled with its source: the SAASP antibiotic guide, the national Essential Medicines List (hospital
-          and primary care STGs) and the main ESC, SA HIV/TB, GINA and other guidelines.
+          and primary care STGs) and the main ESC, SA HIV/TB, GINA and other guidelines. Search a drug class
+          (macrolides, bisphosphonates, beta-lactams, statins…) to see the drugs in it; classes follow the WHO ATC
+          classification.
         </p>
       </div>
-      <MedicineBrowser generics={genericList} />
+      <MedicineBrowser generics={genericList} classes={drugClasses} />
     </div>
   );
 }
