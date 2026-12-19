@@ -26,7 +26,7 @@ export const medicineSource = {
   published: registry.published,
 };
 
-type DoseRow = [string, string, string, string, number];
+type DoseRow = [string, string, string[], [string, number][]];
 const doseSources = doseData.sources as Record<string, string>;
 const dosesByName = new Map(
   Object.entries(doseData.doses as unknown as Record<string, DoseRow[]>).map(([name, rows]) => [name.toLowerCase(), { name, rows }]),
@@ -40,13 +40,11 @@ export const genericList: GenericSummary[] = [
 ].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 
 export function dosesFor(name: string): MedicineDose[] {
-  return (dosesByName.get(name.toLowerCase())?.rows ?? []).map(([route, dose, forWhat, sourceKey, page]) => ({
+  return (dosesByName.get(name.toLowerCase())?.rows ?? []).map(([route, dose, forWhat, refs]) => ({
     route,
     dose,
     for: forWhat,
-    source: doseSources[sourceKey] ?? sourceKey,
-    sourceKey,
-    page,
+    refs: refs.map(([key, page]) => ({ key, source: doseSources[key] ?? key, page })),
   }));
 }
 
