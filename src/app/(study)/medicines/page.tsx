@@ -15,7 +15,7 @@ export default function MedicinesPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Medicine prices</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
-          Every medicine registered in South Africa, by generic name. Pick one to see its trade names, forms, pack sizes
+          Every medicine registered in South Africa, by generic name (search a trade name such as Augmentin to find its generic). Pick one to see its trade names, forms, pack sizes
           and Single Exit Prices (private-sector price incl. VAT, before the dispensing fee). From the Health
           department&apos;s{" "}
           <a href={medicineSource.url} target="_blank" rel="noreferrer" className="text-teal-700 underline dark:text-teal-400">

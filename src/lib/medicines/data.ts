@@ -69,16 +69,35 @@ function classesOf(name: string, codes: string[]): number[] {
   return [...ids];
 }
 
+const FORM_WORDS = /\b(tablets?|tabets|tabs?|capsules?|caps|suspension|syrup|injection|infusion|solution|cream|ointment|drops|sachets?|granules|powder|iv|im|vials?|ampoules?)\b/gi;
+/** Trade name without its strength and form: "AMLOVASC TABLETS 10 mg" -> "Amlovasc". */
+function brand(trade: string) {
+  let b = trade.split(/\s+(?=[\d,.]*\d)/)[0].replace(FORM_WORDS, "").replace(/\s+/g, " ").trim();
+  if (!b) b = trade.trim();
+  if (b === b.toUpperCase() && /[A-Z]{3}/.test(b)) b = b.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
+  return b;
+}
+/** Each generic's brand names, deduplicated and shortest first, for searching by trade name. */
+function brandsOf(products: Row[]) {
+  const seen = new Map<string, string>();
+  for (const p of products) {
+    const b = brand(p[0]);
+    if (b.toLowerCase() !== b.toUpperCase() && !seen.has(b.toLowerCase())) seen.set(b.toLowerCase(), b);
+  }
+  return [...seen.values()].sort((a, b) => a.length - b.length || a.localeCompare(b));
+}
+
 export const genericList: GenericSummary[] = [
   ...generics.map((g) => ({
     name: g.name,
+    trades: brandsOf(g.products),
     count: g.products.length,
     doses: dosesByName.get(g.name.toLowerCase())?.rows.length ?? 0,
     classes: classesOf(g.name, g.atc ?? []),
   })),
   ...[...dosesByName.values()]
     .filter((d) => !byName.has(d.name.toLowerCase()))
-    .map((d) => ({ name: d.name, count: 0, doses: d.rows.length, classes: [] })),
+    .map((d) => ({ name: d.name, trades: [], count: 0, doses: d.rows.length, classes: [] })),
 ].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 
 export function dosesFor(name: string): MedicineDose[] {
