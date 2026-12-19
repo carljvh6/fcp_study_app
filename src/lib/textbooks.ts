@@ -5,7 +5,7 @@
  * (see src/lib/textbook-storage.ts). To pin an exact object instead, set `storagePath`.
  */
 /** The books as named in the page maps and reference data (src/data/reference). */
-export type RefBook = "Harrison 22e" | "Kumar & Clark 9e" | "SAASP 2026";
+export type RefBook = "Harrison 22e" | "Kumar & Clark 9e" | "SAASP 2026" | "Talley & O'Connor 9e";
 
 export type Textbook = {
   slug: string;
@@ -41,6 +41,13 @@ export const TEXTBOOKS: readonly Textbook[] = [
     shortTitle: "SAASP antibiotics",
     refBook: "SAASP 2026",
     match: /saasp|antibiotic.?prescribing/i,
+  },
+  {
+    slug: "talley-oconnor-9e",
+    title: "Talley and O’Connor’s Examination Medicine (9th ed.)",
+    shortTitle: "Talley & O’Connor",
+    refBook: "Talley & O'Connor 9e",
+    match: /talley/i,
   },
 ];
 

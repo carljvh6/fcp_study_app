@@ -18,6 +18,7 @@ const DOCS = join(ROOT, "docs");
 const BOOKS = [
   { slug: "harrison-22e", match: /harrison/i, bookPageOffset: 43 },
   { slug: "kumar-clark-9e", match: /kumar/i, contents: "kumar-clark-9e-contents.md" },
+  { slug: "talley-oconnor-9e", match: /talley/i, bookPageOffset: 21 },
 ];
 
 // Books whose PDF has no bookmarks: chapters typed in from the printed contents page.

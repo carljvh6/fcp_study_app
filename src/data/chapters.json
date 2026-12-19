@@ -5574,5 +5574,167 @@
    "pdfPageEnd": 72,
    "bookPageStart": 71
   }
+ ],
+ "talley-oconnor-9e": [
+  {
+   "id": "1",
+   "number": 1,
+   "title": "Basic physician training",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 22,
+   "pdfPageEnd": 29,
+   "bookPageStart": 1
+  },
+  {
+   "id": "2",
+   "number": 2,
+   "title": "The written examination",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 30,
+   "pdfPageEnd": 36,
+   "bookPageStart": 9
+  },
+  {
+   "id": "3",
+   "number": 3,
+   "title": "The clinical examination",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 37,
+   "pdfPageEnd": 53,
+   "bookPageStart": 16
+  },
+  {
+   "id": "4",
+   "number": 4,
+   "title": "The long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 54,
+   "pdfPageEnd": 65,
+   "bookPageStart": 33
+  },
+  {
+   "id": "5",
+   "number": 5,
+   "title": "The cardiovascular long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 66,
+   "pdfPageEnd": 118,
+   "bookPageStart": 45
+  },
+  {
+   "id": "6",
+   "number": 6,
+   "title": "The respiratory long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 119,
+   "pdfPageEnd": 170,
+   "bookPageStart": 98
+  },
+  {
+   "id": "7",
+   "number": 7,
+   "title": "The gastrointestinal long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 171,
+   "pdfPageEnd": 213,
+   "bookPageStart": 150
+  },
+  {
+   "id": "8",
+   "number": 8,
+   "title": "The haematological long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 214,
+   "pdfPageEnd": 254,
+   "bookPageStart": 193
+  },
+  {
+   "id": "9",
+   "number": 9,
+   "title": "The rheumatological long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 255,
+   "pdfPageEnd": 296,
+   "bookPageStart": 234
+  },
+  {
+   "id": "10",
+   "number": 10,
+   "title": "The endocrine long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 297,
+   "pdfPageEnd": 329,
+   "bookPageStart": 276
+  },
+  {
+   "id": "11",
+   "number": 11,
+   "title": "The renal long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 330,
+   "pdfPageEnd": 352,
+   "bookPageStart": 309
+  },
+  {
+   "id": "12",
+   "number": 12,
+   "title": "The neurological long case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 353,
+   "pdfPageEnd": 377,
+   "bookPageStart": 332
+  },
+  {
+   "id": "13",
+   "number": 13,
+   "title": "Other important long cases",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 378,
+   "pdfPageEnd": 404,
+   "bookPageStart": 357
+  },
+  {
+   "id": "14",
+   "number": 14,
+   "title": "Think like a physician, think like an examiner – an approach with long-case examples",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 405,
+   "pdfPageEnd": 424,
+   "bookPageStart": 384
+  },
+  {
+   "id": "15",
+   "number": 15,
+   "title": "The short case",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 425,
+   "pdfPageEnd": 431,
+   "bookPageStart": 404
+  },
+  {
+   "id": "16",
+   "number": 16,
+   "title": "Common short cases",
+   "part": null,
+   "section": null,
+   "pdfPageStart": 432,
+   "pdfPageEnd": 598,
+   "bookPageStart": 411
+  }
  ]
 }
