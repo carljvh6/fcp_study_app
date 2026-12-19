@@ -16,6 +16,8 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
   const [dosedOnly, setDosedOnly] = useState(false);
   const [classFilter, setClassFilter] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  /** The trade name the selected generic was found by, so its products are shown first. */
+  const [selectedTrade, setSelectedTrade] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
   const memberCount = useMemo(() => {
@@ -38,21 +40,43 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
       );
   }, [classes, q, classFilter, memberCount]);
 
+  // The trade name a generic matches, when the search is a brand rather than a generic name:
+  // "augmentin" finds "Amoxicillin + clavulanic acid (Augmentin)". Names that start with the
+  // search win, then the shortest (the list is shortest first).
+  const tradeMatch = useMemo(() => {
+    const found = new Map<string, { trade: string; starts: boolean }>();
+    if (q.length < 3) return found;
+    for (const g of generics) {
+      if (g.name.toLowerCase().includes(q)) continue;
+      const hits = g.trades.filter((t) => t.toLowerCase().includes(q));
+      if (!hits.length) continue;
+      const starts = hits.find((t) => t.toLowerCase().startsWith(q) || t.toLowerCase().includes(` ${q}`) || t.toLowerCase().includes(`-${q}`));
+      found.set(g.name, { trade: starts ?? hits[0], starts: !!starts });
+    }
+    return found;
+  }, [generics, q]);
+
   const matches = useMemo(() => {
     let pool = dosedOnly ? generics.filter((g) => g.doses > 0) : generics;
     if (classFilter !== null) pool = pool.filter((g) => g.classes.includes(classFilter));
-    if (!q || classFilter !== null) return pool.filter((g) => !q || classFilter === null || g.name.toLowerCase().includes(q));
+    if (!q || classFilter !== null)
+      return pool.filter((g) => !q || classFilter === null || g.name.toLowerCase().includes(q) || tradeMatch.has(g.name));
     const byName = (g: GenericSummary) => g.name.toLowerCase();
     const starts = pool.filter((g) => byName(g).startsWith(q));
     const contains = pool.filter((g) => !byName(g).startsWith(q) && byName(g).includes(q));
+    // Then generics with a matching trade name, brands that start with the search first.
+    const viaTrade = pool.filter((g) => tradeMatch.has(g.name)).sort((a, b) => {
+        const [ta, tb] = [tradeMatch.get(a.name)!, tradeMatch.get(b.name)!];
+        return Number(tb.starts) - Number(ta.starts) || ta.trade.length - tb.trade.length;
+      });
     // Then members of the classes that match, so "macrolides" lists azithromycin, clarithromycin...
     const classIdsMatched = new Set(matchingClasses.map((c) => c.id));
-    const viaClass = pool.filter((g) => !byName(g).includes(q) && g.classes.some((c) => classIdsMatched.has(c)));
-    return [...starts, ...contains, ...viaClass];
-  }, [generics, q, dosedOnly, classFilter, matchingClasses]);
+    const viaClass = pool.filter((g) => !byName(g).includes(q) && !tradeMatch.has(g.name) && g.classes.some((c) => classIdsMatched.has(c)));
+    return [...starts, ...contains, ...viaTrade, ...viaClass];
+  }, [generics, q, dosedOnly, classFilter, matchingClasses, tradeMatch]);
 
   const classLabel = (g: GenericSummary) => {
-    if (!q || classFilter !== null || g.name.toLowerCase().includes(q)) return null;
+    if (!q || classFilter !== null || g.name.toLowerCase().includes(q) || tradeMatch.has(g.name)) return null;
     // The most specific class that matches: everyday names, then the deepest ATC level.
     const c = g.classes
       .map((id) => classes[id])
@@ -65,6 +89,7 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
     setClassFilter(id);
     setQuery("");
     setSelected(null);
+    setSelectedTrade(null);
   };
 
   return (
@@ -74,8 +99,8 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search: amlodipine, macrolides…"
-          aria-label="Search generic names and drug classes"
+          placeholder="Search: amlodipine, Augmentin, macrolides…"
+          aria-label="Search generic names, trade names and drug classes"
           autoFocus
           className="w-full rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         />
@@ -119,13 +144,22 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
             <li key={g.name}>
               <button
                 type="button"
-                onClick={() => setSelected(g.name)}
+                onClick={() => {
+                  setSelected(g.name);
+                  setSelectedTrade(tradeMatch.get(g.name) ? q : null);
+                }}
                 className={`flex w-full items-baseline justify-between gap-2 px-3 py-1.5 text-left text-sm hover:bg-teal-50 dark:hover:bg-zinc-800 ${
                   selected === g.name ? "bg-teal-100 font-medium dark:bg-zinc-800" : ""
                 }`}
               >
                 <span className="min-w-0 break-words">
                   {g.name}
+                  {tradeMatch.get(g.name) && (
+                    <span className="text-zinc-500" title="Trade name">
+                      {" "}
+                      ({tradeMatch.get(g.name)!.trade})
+                    </span>
+                  )}
                   {g.doses > 0 && (
                     <span className="ml-1" title={`${g.doses} dose${g.doses === 1 ? "" : "s"}`}>
                       💊
@@ -149,6 +183,7 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
         {selected ? (
           <Formulations
             name={selected}
+            trade={selectedTrade}
             classes={(generics.find((g) => g.name === selected)?.classes ?? []).map((id) => ({ id, ...classes[id] }))}
             onClass={showClass}
             onBack={() => setSelected(null)}
@@ -167,11 +202,14 @@ const sameAs = (p: MedicineProduct) => `${p.form}|${p.strength.toLowerCase()}`;
 
 function Formulations({
   name,
+  trade,
   classes,
   onClass,
   onBack,
 }: {
   name: string;
+  /** A trade-name search that led here: those products are listed first and highlighted. */
+  trade: string | null;
   classes: (DrugClass & { id: number })[];
   onClass: (id: number) => void;
   onBack: () => void;
@@ -198,6 +236,12 @@ function Formulations({
   }, [name]);
 
   const current = state?.name === name ? state : null;
+  const isTrade = (p: MedicineProduct) => !!trade && p.trade.toLowerCase().includes(trade);
+  const products = useMemo(() => {
+    const all = current?.products ?? [];
+    return trade ? [...all.filter((p) => isTrade(p)), ...all.filter((p) => !isTrade(p))] : all;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, trade]);
   // The cheapest per-unit price for each form and strength, when more than one product has it.
   const cheapest = useMemo(() => {
     const groups = new Map<string, { min: number; n: number }>();
@@ -269,8 +313,8 @@ function Formulations({
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {current.products.map((p) => (
-                <tr key={p.nappi} className="align-top">
+              {products.map((p) => (
+                <tr key={p.nappi} className={`align-top ${isTrade(p) ? "bg-amber-50 dark:bg-amber-900/20" : ""}`}>
                   <td className="px-3 py-1.5">
                     <div className="font-medium">{p.trade}</div>
                     <div className="text-xs text-zinc-500">

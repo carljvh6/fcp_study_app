@@ -35,8 +35,11 @@ export type MedicineDose = {
   refs: DoseRef[];
 };
 
-/** count = registered products; doses = how many doses we have for it; classes = ids in the class list. */
-export type GenericSummary = { name: string; count: number; doses: number; classes: number[] };
+/**
+ * count = registered products; doses = how many doses we have for it; classes = ids in the class list;
+ * trades = its brand names without strength or form ("Augmentin", "Augmentin BD"), shortest first.
+ */
+export type GenericSummary = { name: string; trades: string[]; count: number; doses: number; classes: number[] };
 
 /** A drug class: a WHO ATC class (with its code) or an everyday name such as "Beta-lactams". */
 export type DrugClass = { name: string; code?: string };

@@ -110,6 +110,7 @@ DOSE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|\?g|ug|g|ml|iu|u|units?|%|
 
 # Spelling slips in the registry that would otherwise split a generic in two.
 SPELLING = {
+    "paracetemol": "paracetamol",
     "hydrochlorathiazide": "hydrochlorothiazide",
     "proprionate": "propionate",
     "cromoglycate": "cromoglicate",
@@ -145,6 +146,9 @@ def generic_name(ingredients: list[str]) -> str:
     parts = sorted({b for b in (base_ingredient(i) for i in ingredients if i) if b})
     name = " + ".join(parts)
     return name[:1].upper() + name[1:]
+
+
+CO_AMOXICLAV = re.compile(r"augm|clav|amoclan", re.I)
 
 
 def strength(r) -> str:
@@ -214,6 +218,12 @@ def main():
         name = generic_name(p["ingredients"])
         if not name:
             continue
+        if name == "Amoxicillin" and (p["atc"].startswith("J01CR") or CO_AMOXICLAV.search(p["trade"])):
+            # The registry lists some co-amoxiclav products (Augmentin, Augmaxcil...) with the
+            # amoxicillin row only, so they would be filed under plain amoxicillin.
+            name = "Amoxicillin + clavulanic acid"
+            p["atc"] = "J01CR02"
+            p["ingredients"].append("clavulanic acid (not listed in the registry)")
         g = generics.setdefault(name.lower(), {"name": name, "products": [], "atcCounts": {}})
         if re.match(r"^[A-Z]\d\d[A-Z][A-Z]", p["atc"]):
             code = p["atc"][:5]
