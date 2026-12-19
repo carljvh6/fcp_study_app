@@ -244,19 +244,21 @@ function pages(r: TextbookRef) {
 }
 
 const BOOK_HEADINGS = [
-  { book: "Harrison 22e", label: "Harrison’s 22e" },
-  { book: "Kumar & Clark 9e", label: "Kumar & Clark 9e" },
-  { book: "SAASP 2026", label: "SAASP antibiotic prescribing guide 2026" },
+  { book: "Harrison 22e", label: "Harrison’s 22e", always: true },
+  { book: "Kumar & Clark 9e", label: "Kumar & Clark 9e", always: true },
+  { book: "Talley & O'Connor 9e", label: "Talley & O’Connor 9e", always: false },
+  { book: "SAASP 2026", label: "SAASP antibiotic prescribing guide 2026", always: false },
 ] as const;
 
 function TextbookSection({ refs }: { refs: TextbookRef[] }) {
   // Harrison's and Kumar & Clark always show (with "no pages mapped" if empty); the SAASP
-  // antibiotic guide only covers infection topics, so it shows only where it has pages.
-  const byBook = BOOK_HEADINGS.map(({ book, label }) => ({
+  // antibiotic guide and Talley & O'Connor cover fewer topics, so they show only where they have pages.
+  const byBook = BOOK_HEADINGS.map(({ book, label, always }) => ({
+    always,
     book,
     label,
     refs: refs.filter((r) => r.book === book),
-  })).filter(({ book, refs }) => book !== "SAASP 2026" || refs.length > 0);
+  })).filter(({ always, refs }) => always || refs.length > 0);
   return (
     <section>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Textbooks</h3>
