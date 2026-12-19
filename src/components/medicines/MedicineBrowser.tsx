@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { authFetch } from "@/lib/firebase/auth-fetch";
-import { formLabel, type GenericSummary, type MedicineDose, type MedicineProduct } from "@/lib/medicines/types";
+import { formLabel, type DrugClass, type GenericSummary, type MedicineDose, type MedicineProduct } from "@/lib/medicines/types";
 
 const rand = (n: number | null) =>
   n === null ? "–" : `R${n.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -11,19 +11,61 @@ const rand = (n: number | null) =>
  * The Medicine prices tab: a searchable list of generic names on the left, and every
  * formulation of the chosen generic (trade name, strength, form, pack, prices) on the right.
  */
-export function MedicineBrowser({ generics }: { generics: GenericSummary[] }) {
+export function MedicineBrowser({ generics, classes }: { generics: GenericSummary[]; classes: DrugClass[] }) {
   const [query, setQuery] = useState("");
   const [dosedOnly, setDosedOnly] = useState(false);
+  const [classFilter, setClassFilter] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
+  const memberCount = useMemo(() => {
+    const n = new Map<number, number>();
+    for (const g of generics) for (const c of g.classes) n.set(c, (n.get(c) ?? 0) + 1);
+    return n;
+  }, [generics]);
+
+  // Classes whose name (or ATC code) matches the search, everyday names first.
+  const matchingClasses = useMemo(() => {
+    if (q.length < 3 || classFilter !== null) return [];
+    return classes
+      .map((c, id) => ({ ...c, id }))
+      .filter((c) => c.name.toLowerCase().includes(q) || c.code?.toLowerCase() === q)
+      .sort(
+        (a, b) =>
+          Number(!!a.code) - Number(!!b.code) ||
+          (b.code?.length ?? 0) - (a.code?.length ?? 0) ||
+          (memberCount.get(b.id) ?? 0) - (memberCount.get(a.id) ?? 0),
+      );
+  }, [classes, q, classFilter, memberCount]);
+
   const matches = useMemo(() => {
-    const pool = dosedOnly ? generics.filter((g) => g.doses > 0) : generics;
-    if (!q) return pool;
-    const starts = pool.filter((g) => g.name.toLowerCase().startsWith(q));
-    const contains = pool.filter((g) => !g.name.toLowerCase().startsWith(q) && g.name.toLowerCase().includes(q));
-    return [...starts, ...contains];
-  }, [generics, q, dosedOnly]);
+    let pool = dosedOnly ? generics.filter((g) => g.doses > 0) : generics;
+    if (classFilter !== null) pool = pool.filter((g) => g.classes.includes(classFilter));
+    if (!q || classFilter !== null) return pool.filter((g) => !q || classFilter === null || g.name.toLowerCase().includes(q));
+    const byName = (g: GenericSummary) => g.name.toLowerCase();
+    const starts = pool.filter((g) => byName(g).startsWith(q));
+    const contains = pool.filter((g) => !byName(g).startsWith(q) && byName(g).includes(q));
+    // Then members of the classes that match, so "macrolides" lists azithromycin, clarithromycin...
+    const classIdsMatched = new Set(matchingClasses.map((c) => c.id));
+    const viaClass = pool.filter((g) => !byName(g).includes(q) && g.classes.some((c) => classIdsMatched.has(c)));
+    return [...starts, ...contains, ...viaClass];
+  }, [generics, q, dosedOnly, classFilter, matchingClasses]);
+
+  const classLabel = (g: GenericSummary) => {
+    if (!q || classFilter !== null || g.name.toLowerCase().includes(q)) return null;
+    // The most specific class that matches: everyday names, then the deepest ATC level.
+    const c = g.classes
+      .map((id) => classes[id])
+      .filter((c) => c.name.toLowerCase().includes(q) || c.code?.toLowerCase() === q)
+      .sort((a, b) => (b.code?.length ?? 9) - (a.code?.length ?? 9))[0];
+    return c?.name ?? null;
+  };
+
+  const showClass = (id: number) => {
+    setClassFilter(id);
+    setQuery("");
+    setSelected(null);
+  };
 
   return (
     <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
@@ -32,11 +74,37 @@ export function MedicineBrowser({ generics }: { generics: GenericSummary[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search: amlodipine, insulin…"
-          aria-label="Search generic names"
+          placeholder="Search: amlodipine, macrolides…"
+          aria-label="Search generic names and drug classes"
           autoFocus
           className="w-full rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         />
+        {classFilter !== null && (
+          <div className="flex items-center justify-between gap-2 rounded-md bg-teal-50 px-3 py-1.5 text-sm dark:bg-zinc-800">
+            <span>
+              <span className="font-medium">{classes[classFilter].name}</span>
+              {classes[classFilter].code && <span className="ml-1 text-xs text-zinc-500">ATC {classes[classFilter].code}</span>}
+            </span>
+            <button type="button" onClick={() => setClassFilter(null)} className="text-xs text-teal-700 dark:text-teal-400">
+              ✕ All drugs
+            </button>
+          </div>
+        )}
+        {matchingClasses.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {matchingClasses.slice(0, 8).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => showClass(c.id)}
+                title={c.code ? `WHO ATC ${c.code}` : undefined}
+                className="rounded-full border border-teal-600 px-2 py-0.5 text-xs text-teal-800 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-zinc-800"
+              >
+                {c.name} · {memberCount.get(c.id) ?? 0}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
           <span>
             {matches.length.toLocaleString("en-ZA")} of {generics.length.toLocaleString("en-ZA")} generics
@@ -63,6 +131,7 @@ export function MedicineBrowser({ generics }: { generics: GenericSummary[] }) {
                       💊
                     </span>
                   )}
+                  {classLabel(g) && <span className="block text-xs text-zinc-500">{classLabel(g)}</span>}
                 </span>
                 <span className="shrink-0 text-xs text-zinc-500" title="Registered products">
                   {g.count || "–"}
@@ -78,7 +147,12 @@ export function MedicineBrowser({ generics }: { generics: GenericSummary[] }) {
       </div>
       <div className={selected ? "" : "hidden md:block"}>
         {selected ? (
-          <Formulations name={selected} onBack={() => setSelected(null)} />
+          <Formulations
+            name={selected}
+            classes={(generics.find((g) => g.name === selected)?.classes ?? []).map((id) => ({ id, ...classes[id] }))}
+            onClass={showClass}
+            onBack={() => setSelected(null)}
+          />
         ) : (
           <p className="rounded-md border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700">
             Pick a generic name to see its formulations and prices.
@@ -91,7 +165,17 @@ export function MedicineBrowser({ generics }: { generics: GenericSummary[] }) {
 
 const sameAs = (p: MedicineProduct) => `${p.form}|${p.strength.toLowerCase()}`;
 
-function Formulations({ name, onBack }: { name: string; onBack: () => void }) {
+function Formulations({
+  name,
+  classes,
+  onClass,
+  onBack,
+}: {
+  name: string;
+  classes: (DrugClass & { id: number })[];
+  onClass: (id: number) => void;
+  onBack: () => void;
+}) {
   const [state, setState] = useState<{
     name: string;
     products?: MedicineProduct[];
@@ -142,6 +226,27 @@ function Formulations({ name, onBack }: { name: string; onBack: () => void }) {
           </span>
         )}
       </div>
+      {classes.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {[...classes]
+            .sort((a, b) => (b.code?.length ?? 9) - (a.code?.length ?? 9))
+            .map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => onClass(c.id)}
+                title={c.code ? `WHO ATC ${c.code}: show every drug in this class` : "Show every drug in this class"}
+                className={`rounded-full px-2 py-0.5 text-xs hover:underline ${
+                  c.code
+                    ? "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                    : "bg-teal-100 text-teal-900 dark:bg-teal-900/40 dark:text-teal-200"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+        </div>
+      )}
       {!current && <p className="text-sm text-zinc-500">Loading…</p>}
       {current?.error && <p className="text-sm text-red-600">Couldn&apos;t load the prices: {current.error}</p>}
       {current?.doses && current.doses.length > 0 && <Doses doses={current.doses} />}
