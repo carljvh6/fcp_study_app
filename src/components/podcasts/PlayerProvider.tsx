@@ -72,6 +72,7 @@ export function usePlayer() {
 }
 
 const AUTO_NEXT_KEY = "podcast-auto-next";
+const MINIMISED_KEY = "podcast-player-minimised";
 const RATES = [1, 1.25, 1.5, 1.75, 2];
 /** How often to save your position while listening (each save is a Firestore write). */
 const SAVE_EVERY_SECONDS = 15;
@@ -101,6 +102,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const { data: saved } = usePlayerData();
   const playlist = useMemo<PlaylistItem[]>(() => saved?.playlist ?? [], [saved]);
   const [autoNext, setAutoNextState] = useState(true);
+  /** The player bar shrunk to one slim line (handy on a phone). Remembered on this device. */
+  const [minimised, setMinimisedState] = useState(false);
+  const setMinimised = (v: boolean) => {
+    setMinimisedState(v);
+    localStorage.setItem(MINIMISED_KEY, v ? "1" : "0");
+  };
   const autoplay = useRef(false);
   /** Where to start the episode that's loading: a number, or a lookup of its saved position. */
   const startAt = useRef<number | Promise<number>>(0);
@@ -122,6 +129,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setCurrent(saved.last.episode);
     }
     setAutoNextState(localStorage.getItem(AUTO_NEXT_KEY) !== "0");
+    setMinimisedState(localStorage.getItem(MINIMISED_KEY) === "1");
   }, [saved]);
 
   useEffect(() => {
@@ -290,6 +298,36 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       {children}
       {current && (
         <div data-player-bar className="sticky bottom-0 z-20 border-t border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
+          {minimised ? (
+            <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1.5 sm:px-6">
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? "Pause" : "Play"}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs text-white hover:bg-teal-700"
+              >
+                {playing ? "❚❚" : "▶"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMinimised(false)}
+                className="min-w-0 flex-1 truncate text-left text-xs"
+                title="Show the full player"
+              >
+                <span className="font-medium">{current.title}</span>
+                <span className="text-zinc-500 tabular-nums"> · {formatTime(time)}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMinimised(false)}
+                aria-label="Show the full player"
+                title="Show the full player"
+                className="shrink-0 rounded px-2 py-1 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                ▴
+              </button>
+            </div>
+          ) : (
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
             <div className="min-w-0 flex-1 basis-64">
               <p className="truncate text-sm font-medium" title={current.title}>
@@ -370,6 +408,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               </select>
               <button
                 type="button"
+                aria-label="Minimise player"
+                title="Minimise player"
+                onClick={() => setMinimised(true)}
+                className="rounded px-1.5 py-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                ▾
+              </button>
+              <button
+                type="button"
                 aria-label="Close player"
                 title="Close player"
                 onClick={() => {
@@ -385,6 +432,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
           </div>
+          )}
           {audioFile?.error && (
             <p className="mx-auto max-w-6xl px-4 pb-2 text-xs text-rose-600 sm:px-6">Couldn&apos;t load this episode&apos;s audio: {audioFile.error}</p>
           )}
