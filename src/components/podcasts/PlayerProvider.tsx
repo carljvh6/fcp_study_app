@@ -207,10 +207,61 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (autoNext && next) play(next, "playlist");
   };
 
-  const skip = (delta: number) => {
+  const skip = useCallback((delta: number) => {
     const audio = audioRef.current;
     if (audio) audio.currentTime = Math.max(0, Math.min(audio.duration || Infinity, audio.currentTime + delta));
-  };
+  }, []);
+
+  // Lock-screen and notification controls (Media Session API). Android's media notification only
+  // has one "seek forward" button, so: seek forward = +10 s, and the "next track" button = +30 s.
+  // Back is -15 s, like the player bar.
+  useEffect(() => {
+    if (!current || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    ms.metadata = new MediaMetadata({
+      title: current.title,
+      artist: current.showName || current.show,
+      album: "FCP Study podcasts",
+    });
+    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ["play", () => void audioRef.current?.play()],
+      ["pause", () => audioRef.current?.pause()],
+      ["seekbackward", (d) => skip(-(d.seekOffset ?? 15))],
+      ["seekforward", (d) => skip(d.seekOffset ?? 10)],
+      ["nexttrack", () => skip(30)],
+      [
+        "seekto",
+        (d) => {
+          const audio = audioRef.current;
+          if (audio && d.seekTime != null) audio.currentTime = d.seekTime;
+        },
+      ],
+    ];
+    for (const [action, handler] of handlers) {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // This browser doesn't support that action.
+      }
+    }
+    return () => {
+      for (const [action] of handlers) {
+        try {
+          ms.setActionHandler(action, null);
+        } catch {}
+      }
+    };
+  }, [current, skip]);
+
+  // Keep the lock-screen progress bar in step with the episode.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    navigator.mediaSession.playbackState = current ? (playing ? "playing" : "paused") : "none";
+    if (!current || !Number.isFinite(duration) || duration <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({ duration, playbackRate: rate, position: Math.min(time, duration) });
+    } catch {}
+  }, [current, playing, time, duration, rate]);
 
   const value: PlayerState = {
     current,
@@ -268,6 +319,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-600 text-white hover:bg-teal-700"
               >
                 {playing ? "❚❚" : "▶"}
+              </button>
+              <button type="button" onClick={() => skip(10)} title="Forward 10 seconds" className="rounded px-2 py-1 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                10 ↻
               </button>
               <button type="button" onClick={() => skip(30)} title="Forward 30 seconds" className="rounded px-2 py-1 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">
                 30 ↻
