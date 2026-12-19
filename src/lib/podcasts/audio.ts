@@ -6,6 +6,13 @@ const FEED_TTL_MS = 6 * 60 * 60 * 1000;
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) FCPStudyBuddy/1.0";
 
+// Mirror feeds tried when a show's own feed refuses the server or doesn't list the episode.
+// CardioNerds' WordPress feed returns 403 to cloud servers (seen 2026-12-19); its host,
+// Blubrry, publishes the same episodes with the same audio files.
+const MIRROR_FEEDS: Record<string, string[]> = {
+  cardionerds: ["https://feeds.blubrry.com/feeds/cardionerds.xml"],
+};
+
 type FeedAudio = { byLink: Map<string, string>; byTitle: Map<string, string> };
 const feedCache = new Map<string, { at: number; audio: Promise<FeedAudio> }>();
 
@@ -76,9 +83,19 @@ export async function resolveEpisodeAudio(showSlug: string, link: string): Promi
   const audioboomId = link.match(/^https:\/\/audioboom\.com\/posts\/(\d+)/)?.[1];
   if (audioboomId) return `https://audioboom.com/posts/${audioboomId}.mp3`;
 
-  if (!show.feedUrl) return null;
-  const feed = await loadFeed(show.feedUrl);
-  return (
-    feed.byLink.get(normaliseLink(link)) ?? feed.byTitle.get(normaliseTitle(episode.title)) ?? null
-  );
+  const feeds = [show.feedUrl, ...(MIRROR_FEEDS[showSlug] ?? [])].filter(Boolean);
+  let firstError: unknown = null;
+  for (const feedUrl of feeds) {
+    try {
+      const feed = await loadFeed(feedUrl);
+      const audio =
+        feed.byLink.get(normaliseLink(link)) ?? feed.byTitle.get(normaliseTitle(episode.title));
+      if (audio) return audio;
+    } catch (err) {
+      firstError ??= err;
+    }
+  }
+  // Every feed that loaded lacked the episode: report a failed feed if there was one.
+  if (firstError) throw firstError;
+  return null;
 }
