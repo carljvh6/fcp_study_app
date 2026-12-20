@@ -44,6 +44,7 @@
 - **Acute cholecystitis**: Ch 8 *Intra-abdominal Infection*, pp. 38–41 (PDF 38–41); see also p. 40 (PDF 40) acute cholecystitis and cholangitis
 - **Ascites**: see p. 38–39 (PDF 38–39) spontaneous bacterial peritonitis
 - **Chronic liver disease**: see p. 38–39 (PDF 38–39) spontaneous bacterial peritonitis
+- **Dysentry**: Ch 9 *Acute Diarrhoea*, pp. 42–44 (PDF 42–44); see also p. 44 (PDF 44) Entamoeba histolytica dysentery
 - **Liver abscess**: Ch 8 *Intra-abdominal Infection*, pp. 38–41 (PDF 38–41); see also p. 40–41 (PDF 40–41) liver abscess
 - **Pseudomembranous colitis**: Ch 9 *Acute Diarrhoea*, pp. 42–44 (PDF 42–44); see also p. 44 (PDF 44) recurrent C. difficile
 
@@ -68,6 +69,7 @@
 ### Must know
 
 - **Meningitis**: Ch 12 *Acute Meningitis*, pp. 49–50 (PDF 49–50)
+- **Meningo-encephalitis**: Ch 12 *Acute Meningitis*, pp. 49–50 (PDF 49–50)
 
 ### Interpretation
 

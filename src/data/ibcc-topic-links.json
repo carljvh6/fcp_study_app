@@ -1,4 +1,10 @@
 {
+"100": [
+"bradycardia"
+],
+"102": [
+"checkpoint"
+],
 "103": [
 "myocarditis"
 ],
@@ -6,17 +12,66 @@
 "svt",
 "storm"
 ],
+"105": [
+"takotsubo",
+"lvoto"
+],
+"106": [
+"cxr"
+],
+"108": [
+"rhc"
+],
 "11": [
 "chest-pain"
+],
+"110": [
+"bradycardia"
 ],
 "111": [
 "aortic-dissection"
 ],
+"114": [
+"tamponade"
+],
+"115": [
+"ecg"
+],
+"117": [
+"troponin"
+],
+"118": [
+"cxr"
+],
+"119": [
+"ecg"
+],
+"129": [
+"systemic",
+"ctd-ild"
+],
+"13": [
+"coma"
+],
+"132": [
+"ctd-ild",
+"nm"
+],
 "14": [
 "constipation"
 ],
+"140": [
+"ctd-ild"
+],
+"143": [
+"dah"
+],
 "152": [
 "mi"
+],
+"154": [
+"delirium",
+"catatonia"
 ],
 "155": [
 "ards"
@@ -40,6 +95,9 @@
 "161": [
 "tamponade"
 ],
+"162": [
+"coma"
+],
 "163": [
 "dka",
 "hhs",
@@ -57,6 +115,10 @@
 "168": [
 "hemoptysis"
 ],
+"17": [
+"methemoglobinemia",
+"vbg"
+],
 "170": [
 "chf"
 ],
@@ -71,11 +133,20 @@
 "status-epilepticus",
 "ncse"
 ],
+"174": [
+"airway",
+"epiglottitis",
+"angioedema"
+],
 "175": [
 "tox"
 ],
 "176": [
 "adrenal-crisis"
+],
+"177": [
+"bradycardia",
+"brash"
 ],
 "178": [
 "mh",
@@ -84,6 +155,12 @@
 "179": [
 "myasthenia"
 ],
+"18": [
+"coma"
+],
+"180": [
+"myxedema"
+],
 "181": [
 "nephron",
 "hyponatremia",
@@ -91,8 +168,36 @@
 "hyperkalemia",
 "hypokalemia"
 ],
+"182": [
+"svt",
+"storm",
+"af"
+],
+"183": [
+"hypocalcemia"
+],
 "184": [
 "thyroid-storm"
+],
+"185": [
+"tube"
+],
+"187": [
+"rhc"
+],
+"188": [
+"af",
+"svt"
+],
+"189": [
+"post-arrest",
+"storm"
+],
+"19": [
+"cdiff"
+],
+"190": [
+"line"
 ],
 "191": [
 "post-arrest"
@@ -100,17 +205,60 @@
 "192": [
 "tube"
 ],
+"193": [
+"support",
+"aprv",
+"extubation"
+],
+"194": [
+"rhc",
+"fluid"
+],
+"195": [
+"adrenal-crisis"
+],
+"196": [
+"glucose",
+"dka"
+],
 "199": [
 "thyroid-storm"
 ],
 "200": [
 "myxedema"
 ],
+"204": [
+"hyponatremia"
+],
+"206": [
+"food",
+"refeeding"
+],
+"207": [
+"wernicke"
+],
+"208": [
+"adrenal-crisis"
+],
+"211": [
+"hypernatremia"
+],
+"212": [
+"hypercalcemia",
+"hypocalcemia"
+],
+"219": [
+"hypercalcemia",
+"hypocalcemia"
+],
 "225": [
 "hypoglycemia"
 ],
 "24": [
 "fever"
+],
+"241": [
+"biliary"
 ],
 "242": [
 "alf",
@@ -131,18 +279,37 @@
 "HE",
 "aclf"
 ],
+"248": [
+"pharmacokinetics"
+],
 "249": [
 "alf"
 ],
 "253": [
 "tuberculosis"
 ],
+"257": [
+"gi-bleeding",
+"gib"
+],
 "258": [
 "cirrhosis",
 "gi-bleeding"
 ],
+"260": [
+"cdiff"
+],
+"266": [
+"biliary"
+],
 "272": [
 "pancreatitis"
+],
+"287": [
+"gi-bleeding"
+],
+"294": [
+"gi"
 ],
 "297": [
 "transfusion"
@@ -153,6 +320,9 @@
 "299": [
 "coma"
 ],
+"30": [
+"gi-bleeding"
+],
 "302": [
 "nephron",
 "hyponatremia",
@@ -162,8 +332,19 @@
 "303": [
 "syncope"
 ],
+"311": [
+"food",
+"refeeding",
+"wernicke"
+],
 "32": [
 "hemoptysis"
+],
+"326": [
+"food"
+],
+"327": [
+"preoperative"
 ],
 "328": [
 "transfusion"
@@ -171,12 +352,63 @@
 "33": [
 "headache"
 ],
+"332": [
+"thrombocytopenia"
+],
+"333": [
+"caps"
+],
 "334": [
 "tma"
+],
+"335": [
+"transfusion",
+"mtp",
+"reverse"
+],
+"336": [
+"coag",
+"anticoagulant-reversal"
+],
+"337": [
+"thrombocytopenia"
+],
+"338": [
+"thrombocytopenia"
+],
+"339": [
+"sickle-chest"
+],
+"340": [
+"apl",
+"tumor-lysis-syndrome"
 ],
 "349": [
 "coag",
 "dic"
+],
+"350": [
+"cbc"
+],
+"351": [
+"transfusion"
+],
+"352": [
+"sickle-chest"
+],
+"354": [
+"anaphylaxis",
+"penicillin"
+],
+"356": [
+"immunosuppression"
+],
+"358": [
+"immunosuppression",
+"lt"
+],
+"359": [
+"penicillin"
 ],
 "365": [
 "fever"
@@ -194,14 +426,39 @@
 "pulm-id",
 "id"
 ],
+"372": [
+"antibiotics",
+"necfas",
+"urosepsis"
+],
 "375": [
 "sepsis"
+],
+"378": [
+"tick"
 ],
 "379": [
 "tuberculosis"
 ],
+"38": [
+"htn",
+"hypertensive-emergency"
+],
+"39": [
+"gi"
+],
 "390": [
 "etoh"
+],
+"391": [
+"gbs"
+],
+"392": [
+"ais",
+"ICH",
+"sah",
+"cvt",
+"dissection"
 ],
 "393": [
 "headache"
@@ -209,14 +466,34 @@
 "394": [
 "coma"
 ],
+"396": [
+"sz",
+"status-epilepticus"
+],
 "397": [
 "meningitis"
 ],
 "398": [
 "meningitis"
 ],
+"399": [
+"id",
+"cryptococcus"
+],
+"401": [
+"nm"
+],
+"402": [
+"nm"
+],
 "403": [
 "cord"
+],
+"404": [
+"icp"
+],
+"409": [
+"nm"
 ],
 "41": [
 "lymphadenopathy"
@@ -224,13 +501,54 @@
 "410": [
 "move"
 ],
+"411": [
+"myelin"
+],
+"412": [
+"myasthenia"
+],
+"413": [
+"myelin"
+],
+"414": [
+"rhabdo",
+"nm"
+],
+"417": [
+"rads"
+],
 "418": [
 "eeg"
+],
+"420": [
+"rads"
+],
+"423": [
+"id",
+"meningitis"
+],
+"425": [
+"rads"
+],
+"426": [
+"id",
+"meningitis"
 ],
 "427": [
 "ph"
 ],
 "428": [
+"acute-kidney-injury"
+],
+"429": [
+"acute-kidney-injury"
+],
+"432": [
+"gfr",
+"pharmacokinetics"
+],
+"433": [
+"contrast",
 "acute-kidney-injury"
 ],
 "435": [
@@ -243,11 +561,24 @@
 "urosepsis",
 "cauti"
 ],
+"449": [
+"nagma"
+],
+"45": [
+"focal-deficit",
+"nm"
+],
+"457": [
+"gfr"
+],
 "46": [
 "move"
 ],
 "461": [
 "nephron"
+],
+"462": [
+"gfr"
 ],
 "467": [
 "hypercapnia",
@@ -272,8 +603,15 @@
 "474": [
 "hypercapnia"
 ],
+"475": [
+"pleural"
+],
 "476": [
 "lung-abscess"
+],
+"477": [
+"nodule",
+"cxr"
 ],
 "478": [
 "pleural"
@@ -308,7 +646,14 @@
 "ards"
 ],
 "487": [
-"gi-bleeding"
+"dah"
+],
+"488": [
+"svcs",
+"lymphadenopathy"
+],
+"489": [
+"pneumoconiosis"
 ],
 "490": [
 "cystic-fibrosis"
@@ -319,19 +664,66 @@
 "492": [
 "sarcoidosis"
 ],
+"493": [
+"pneumomediastinum"
+],
 "494": [
 "drug-induced-lung-disease"
+],
+"495": [
+"eosinophil"
 ],
 "496": [
 "lung-cancer"
 ],
+"498": [
+"ipf",
+"nsip",
+"hp",
+"cop",
+"ctd-ild",
+"aeild",
+"sarcoidosis"
+],
 "50": [
 "antiemetic"
+],
+"502": [
+"cxr"
+],
+"503": [
+"pleural"
+],
+"504": [
+"cxr",
+"reticular",
+"ggo"
 ],
 "506": [
 "sleep"
 ],
+"507": [
+"pulmonary-embolism"
+],
+"509": [
+"pulmonary-embolism"
+],
+"510": [
+"pfts"
+],
+"512": [
+"asthma-2"
+],
 "513": [
+"pleural"
+],
+"514": [
+"support",
+"aprv",
+"extubation"
+],
+"515": [
+"pneumothorax",
 "pleural"
 ],
 "516": [
@@ -340,11 +732,41 @@
 "517": [
 "pleural"
 ],
+"518": [
+"asthma",
+"AECOPD"
+],
+"519": [
+"vbg",
+"ph"
+],
+"521": [
+"vbg",
+"ph"
+],
+"522": [
+"cxr"
+],
+"523": [
+"asthma-2"
+],
 "524": [
 "vbg"
 ],
+"525": [
+"pfts"
+],
+"526": [
+"pleural"
+],
+"527": [
+"pulmonary-embolism"
+],
 "528": [
 "candida"
+],
+"529": [
+"necfas"
 ],
 "554": [
 "ob",
@@ -357,14 +779,29 @@
 "568": [
 "brain-death"
 ],
+"57": [
+"cbc",
+"transfusion"
+],
+"58": [
+"svt",
+"af"
+],
 "586": [
 "brain-death"
 ],
 "66": [
 "gi-bleeding"
 ],
+"67": [
+"status-epilepticus",
+"sz"
+],
 "68": [
 "shock"
+],
+"70": [
+"focal-deficit"
 ],
 "72": [
 "syncope"
@@ -373,8 +810,27 @@
 "svt",
 "storm"
 ],
+"75": [
+"pulmonary-embolism",
+"heparin",
+"dvt"
+],
+"76": [
+"move"
+],
+"82": [
+"asthma-2",
+"asthma"
+],
+"83": [
+"wernicke"
+],
 "84": [
 "af"
+],
+"85": [
+"rv",
+"pah"
 ],
 "86": [
 "chf"
@@ -383,11 +839,19 @@
 "chf",
 "rv"
 ],
+"88": [
+"htn",
+"hypertensive-emergency"
+],
 "89": [
 "endo"
 ],
 "9": [
 "bradycardia"
+],
+"90": [
+"troponin",
+"mi"
 ],
 "91": [
 "tamponade"

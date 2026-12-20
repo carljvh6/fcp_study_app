@@ -5,6 +5,8 @@
 > Topics are the cardinal manifestations, the must-know and must-recognise conditions, and the ethical and legal topics in [fcp-part-2-syllabus.md](fcp-part-2-syllabus.md). Procedure lists are not included.
 >
 > **Book page** is the printed page from the book’s index (where that topic is covered). **PDF page** is the page to open in this file. PDF pages are estimated from the chapter contents, so start a page or two either side if the heading is not at the top of that page. Where the index uses a different heading from the syllabus, that heading is shown.
+>
+> **Test interpretation topics** (added Dec 2026) are not in the book’s index under the syllabus wording, so they point to the section of the chapter that covers the test, taken from [kumar-clark-9e-contents.md](kumar-clark-9e-contents.md). The section runs to the page where the next section starts, so scan within it.
 
 ## CARDINAL MANIFESTATIONS OF ILLNESS
 
@@ -122,6 +124,13 @@
 - Other arrhythmias — book pp. 962–980 (PDF p. 2420), indexed as cardiac arrhythmias
 - Other cardiomyopathies — book pp. 1037–1042 (PDF p. 2599), indexed as cardiomyopathy
 
+### Interpretation of diagnostic test results (section from the contents)
+
+- Biomarkers of cardiac disease — book pp. 933–962 (PDF p. 2349), section: chapter 23 opening pages (cardiac investigations)
+- Chest X-ray — book pp. 933–962 (PDF p. 2349), section: chapter 23 opening pages (cardiac investigations)
+- Electrocardiography — book pp. 933–962 (PDF p. 2349), section: chapter 23 opening pages (cardiac investigations)
+- Exercise stress test — book pp. 933–962 (PDF p. 2349), section: chapter 23 opening pages (cardiac investigations)
+
 ## DISORDERS OF CONNECTIVE TISSUE, SOFT TISSUE AND JOINTS
 
 ### Must know
@@ -153,6 +162,12 @@
 - Spondyloarthropathies — book pp. 682–687 (PDF p. 1714), indexed as spondyloarthritis
 - Systemic vasculitis — book pp. 699–703 (PDF p. 1758), indexed as systemic inflammatory vasculitis
 - Undifferentiated / mixed connective tissue disorders — book p. 699 (PDF p. 1758), indexed as overlap syndromes and undifferentiated disease
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- Autoimmune serology — book pp. 648–652 (PDF p. 1625), section: Clinical Approach to the Patient with Rheumatic Disease; book pp. 692–699 (PDF p. 1740), section: Autoimmune Rheumatic Diseases
+- Interpretation of x-rays of peripheral joints — book pp. 648–652 (PDF p. 1625), section: Clinical Approach to the Patient with Rheumatic Disease
+- Synovial fluid analysis — book pp. 648–652 (PDF p. 1625), section: Clinical Approach to the Patient with Rheumatic Disease; book pp. 690–692 (PDF p. 1734), section: Infections of Joints
 
 ## EMERGENCY CARE AND CRITICAL CARE
 
@@ -195,6 +210,10 @@
 - Tetany — book p. 1238 (PDF p. 3084)
 - Thyroid storm — book pp. 1204–1209 (PDF p. 2999), indexed as hyperthyroidism, including thyroid storm
 
+### Interpretation of diagnostic test results (section from the contents)
+
+- Central venous pressure monitoring — book pp. 1142–1149 (PDF p. 2850), section: Applied Cardiorespiratory Physiology
+
 ## DISORDERS OF THE ENDOCRINE SYSTEM AND METABOLISM
 
 ### Must know
@@ -235,6 +254,15 @@
 - Spontaneous hypoglycaemia — book p. 851 (PDF p. 2136), indexed as hypoglycaemia
 - Syndromes of multiple endocrine dysfunction — book pp. 1239–1240 (PDF p. 3087), indexed as multiple endocrine neoplasia (MEN)
 - Virilisation — book pp. 1223–1224 (PDF p. 3044), indexed as sexual differentiation disorders and virilizing tumours
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- Bone mass measurement (DEXA) — book pp. 708–715 (PDF p. 1782), section: Clinical Approach to the Patient with Bone Disease, and Osteoporosis
+- Fasting lipid profile — book pp. 1277–1284 (PDF p. 3178), section: Disorders of Lipid Metabolism
+- Glucose tolerance test — book pp. 1245–1252 (PDF p. 3101), section: Classification of Diabetes, and Clinical Approach to the Patient with Diabetes
+- Glycated haemoglobin — book pp. 1245–1252 (PDF p. 3101), section: Classification of Diabetes, and Clinical Approach to the Patient with Diabetes
+- Microalbuminuria — book pp. 1264–1273 (PDF p. 3149), section: Complications of Diabetes (diabetic kidney disease)
+- Thyroid isotope scan — book pp. 1199–1212 (PDF p. 2987), section: The Thyroid Axis
 
 ## DISORDERS OF THE GASTROINTESTINAL AND HEPATOBILIARY SYSTEM
 
@@ -280,6 +308,16 @@
 - Vascular abnormalities of liver — book p. 482 (PDF p. 1225), indexed as Budd-Chiari syndrome
 - Vascular abnormalities of GIT — book p. 418 (PDF p. 1064), indexed as ischaemic colitis
 - Whipple’s disease — book p. 400 (PDF p. 1019); book p. 867 (PDF p. 2177)
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- 72-hour stool collection for faecal fat — book pp. 388–404 (PDF p. 991), section: The Small Intestine (malabsorption)
+- Autoimmune serology — book pp. 443–448 (PDF p. 1126), section: Clinical Approach to the Patient with Liver Disease; book pp. 463–464 (PDF p. 1176), section: Autoimmune Hepatitis
+- Evaluation of H. pylori infection — book pp. 376–384 (PDF p. 961), section: The Stomach and Duodenum
+- Evaluation of malabsorption — book pp. 388–404 (PDF p. 991), section: The Small Intestine
+- Liver enzymes and synthetic function — book pp. 441–448 (PDF p. 1120), section: Functions of the Liver, and Clinical Approach to the Patient with Liver Disease
+- Stool occult blood test — book pp. 415–425 (PDF p. 1055), section: The Colon and Rectum (colorectal cancer screening)
+- Viral hepatitis serology — book pp. 451–462 (PDF p. 1145), section: Hepatitis
 
 ## GERIATRIC MEDICINE
 
@@ -333,6 +371,14 @@
 - Myeloproliferative disorders — book pp. 548–552 (PDF p. 1383)
 - Paraneoplastic syndromes — book pp. 592–593 (PDF p. 1486); book p. 705 (PDF p. 1774); book p. 881 (PDF p. 2216)
 
+### Interpretation of diagnostic test results (section from the contents)
+
+- Coagulation profile — book pp. 564–582 (PDF p. 1420), section: Haemostasis and Thrombosis
+- Full blood count and smear — book pp. 519–552 (PDF p. 1312), section: The Red Cell; book pp. 562–564 (PDF p. 1415), section: The White Cell
+- Haematinic markers — book pp. 519–552 (PDF p. 1312), section: The Red Cell (iron, B12 and folate deficiency)
+- Haemoglobin electrophoresis — book pp. 519–552 (PDF p. 1312), section: The Red Cell (haemoglobinopathies)
+- Protein electrophoresis — book pp. 606–629 (PDF p. 1521), section: Haematological Malignancies (myeloma)
+
 ## DISORDERS OF THE IMMUNE SYSTEM
 
 ### Must know
@@ -345,6 +391,11 @@
 - Other acquired immunodeficiency syndromes — book pp. 138–142 (PDF p. 372); book pp. 338–339 (PDF p. 864), indexed as immunodeficiency
 - Primary immunodeficiency syndrome — book pp. 138–142 (PDF p. 372); book pp. 338–339 (PDF p. 864), indexed as immunodeficiency
 - Transplant rejection — book p. 146 (PDF p. 392), indexed as organ rejection
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- Complement assays — book pp. 138–142 (PDF p. 372), section: Laboratory Investigations of the Immune System, and Clinical Immunodeficiency
+- Immunoglobulin assays — book pp. 138–142 (PDF p. 372), section: Laboratory Investigations of the Immune System, and Clinical Immunodeficiency
 
 ## INFECTIOUS DISEASES
 
@@ -375,6 +426,14 @@
 ### Must recognise
 
 - Travel medicine — book pp. 60–61 (PDF p. 187), indexed as travel
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- CD 4 count — book pp. 332–357 (PDF p. 850), section: Human Immunodeficiency Virus and Acquired Immunodeficiency Syndrome
+- HIV viral load — book pp. 332–357 (PDF p. 850), section: Human Immunodeficiency Virus and Acquired Immunodeficiency Syndrome
+- Immunoglobulin and complement assays — book pp. 138–142 (PDF p. 372), section: Laboratory Investigations of the Immune System, and Clinical Immunodeficiency
+- Microscopy and culture of body fluids and tissue samples — book pp. 222–246 (PDF p. 577), section: Infection and Infectious Disease (diagnosis of infection)
+- Serological tests — book pp. 222–246 (PDF p. 577), section: Infection and Infectious Disease (diagnosis of infection)
 
 ## DISORDERS OF THE NERVOUS SYSTEM
 
@@ -410,6 +469,11 @@
 - Other muscle disorders — book pp. 888–892 (PDF p. 2234), indexed as muscle diseases
 - Paraneoplastic syndromes — book pp. 592–593 (PDF p. 1486); book p. 705 (PDF p. 1774); book p. 881 (PDF p. 2216)
 
+### Interpretation of diagnostic test results (section from the contents)
+
+- CT and MRI of the brain and spinal cord — book pp. 821–825 (PDF p. 2055), section: Investigation of Neurological Disease
+- Lumbar puncture — book pp. 821–825 (PDF p. 2055), section: Investigation of Neurological Disease
+
 ## DISORDERS OF THE RENAL SYSTEM, FLUID AND ELECTROLYTE BALANCE
 
 ### Must know
@@ -440,6 +504,16 @@
 - Renal and bladder cancer — book pp. 640–641 (PDF p. 1606); book p. 791 (PDF p. 1978), indexed as renal cell carcinoma
 - Renal artery stenosis — book p. 1047 (PDF p. 2626)
 - Renal tubular acidosis — book pp. 177–178 (PDF p. 466)
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- Captopril renogram — book pp. 751–753 (PDF p. 1878), section: Hypertension and the Kidney (renovascular disease)
+- Electrolytes, urea, creatinine and osmolality of blood and urine — book pp. 149–174 (PDF p. 397), section: Water and Electrolytes; book pp. 730–733 (PDF p. 1824), section: Clinical Approach to the Patient with Kidney and Urinary Tract Disease
+- Glomerular filtration rate calculation — book pp. 730–733 (PDF p. 1824), section: Clinical Approach to the Patient with Kidney and Urinary Tract Disease
+- Microscopy of urine sediment — book pp. 730–733 (PDF p. 1824), section: Clinical Approach to the Patient with Kidney and Urinary Tract Disease
+- Urine dipstick examination — book pp. 730–733 (PDF p. 1824), section: Clinical Approach to the Patient with Kidney and Urinary Tract Disease
+- Urine protein estimation (24-hour collection) — book pp. 730–733 (PDF p. 1824), section: Clinical Approach to the Patient with Kidney and Urinary Tract Disease
+- Urine protein estimation (spot sample) — book pp. 730–733 (PDF p. 1824), section: Clinical Approach to the Patient with Kidney and Urinary Tract Disease
 
 ## DISORDERS OF THE RESPIRATORY SYSTEM
 
@@ -482,6 +556,16 @@
 - Diffuse parenchymal lung disease — book pp. 1117–1118 (PDF p. 2796), indexed as interstitial lung disease
 - Paraneoplastic syndromes — book pp. 592–593 (PDF p. 1486); book p. 705 (PDF p. 1774); book p. 881 (PDF p. 2216)
 - Mesothelioma — book pp. 1125–1126 (PDF p. 2813); book p. 1133 (PDF p. 2830)
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- Arterial blood gas — book pp. 174–183 (PDF p. 459), section: Acid–Base Disorders; book pp. 1161–1167 (PDF p. 2899), section: Respiratory Failure
+- Chest X-ray — book pp. 1066–1074 (PDF p. 2669), section: Clinical Approach to the Patient with Respiratory Disease
+- Peak flow measurement — book pp. 1066–1074 (PDF p. 2669), section: Clinical Approach to the Patient with Respiratory Disease
+- Pulse oximetry — book pp. 1066–1074 (PDF p. 2669), section: Clinical Approach to the Patient with Respiratory Disease; book pp. 1161–1167 (PDF p. 2899), section: Respiratory Failure
+- Spirometry and flow volume loop — book pp. 1066–1074 (PDF p. 2669), section: Clinical Approach to the Patient with Respiratory Disease
+- Thoracocentesis — book pp. 1134–1137 (PDF p. 2832), section: Disorders of the Chest Wall and Pleura
+- Ventilation-perfusion scan — book pp. 1029–1035 (PDF p. 2579), section: Pulmonary Heart Disease (pulmonary embolism)
 
 ## DISORDERS OF THE SKIN
 
@@ -533,6 +617,10 @@
 - Prostate cancer — book pp. 641–642 (PDF p. 1608); book pp. 792–793 (PDF p. 1981)
 - Prostatism — book pp. 792–793 (PDF p. 1981), indexed as benign prostatic hypertrophy
 - Scrotal mass — book pp. 642–643 (PDF p. 1611), indexed as testicular cancer
+
+### Interpretation of diagnostic test results (section from the contents)
+
+- PSA levels — book pp. 791–793 (PDF p. 1978), section: Tumours of the Kidney and Genitourinary Tract, and Diseases of the Prostate Gland
 
 ## ETHICAL AND LEGAL ASPECTS OF MEDICAL PRACTICE
 

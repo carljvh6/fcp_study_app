@@ -178,7 +178,8 @@ def kc_chapters(contents_md):
 
 
 def parse_kumar_clark(md, chapter_starts):
-    """Lines like: - Item — book pp. 980–991 (PDF p. 2464); book p. 55 (PDF p. 177), indexed as X"""
+    """Lines like: - Item — book pp. 980–991 (PDF p. 2464); book p. 55 (PDF p. 177), indexed as X
+    or, for test interpretation: - Item — book pp. 730–733 (PDF p. 1824), section: Clinical Approach ..."""
     refs, section = {}, None
     for line in md.split("\n"):
         h = re.match(r"^##\s+(.+)$", line)
@@ -192,8 +193,10 @@ def parse_kumar_clark(md, chapter_starts):
         indexed = re.search(r", indexed as (.+)$", body)
         note = f"indexed as {indexed.group(1)}" if indexed else None
         out = []
-        for r in re.finditer(r"book pp?\. (\d+)(?:–(\d+))? \(PDF p\. (\d+)\)", body):
+        for r in re.finditer(r"book pp?\. (\d+)(?:–(\d+))? \(PDF p\. (\d+)\)(?:, section: ([^;]+))?", body):
             a = int(r.group(1)); b = int(r.group(2) or a); pdf = int(r.group(3))
+            # Test-interpretation entries name the contents section they point to, one per reference.
+            ref_note = f"section: {r.group(4).strip()}" if r.group(4) else note
             # A reference spanning 3+ pages is a dedicated chapter or section; shorter ones are mentions.
             kind = "chapter" if b - a >= 2 else "mention"
             title = None
@@ -204,7 +207,7 @@ def parse_kumar_clark(md, chapter_starts):
                     break
             out.append(dict(ref_type=kind, chapter_number=None, chapter_title=title,
                             book_page_start=a, book_page_end=b, pdf_page_start=pdf,
-                            pdf_page_end=pdf + (b - a), note=note))
+                            pdf_page_end=pdf + (b - a), note=ref_note))
         refs.setdefault((section, norm(name)), []).extend(out)
     return refs
 
@@ -321,7 +324,7 @@ EXTRA_TERMS = {
     "toxic epidermal necrolysis": ["ten", "toxic epidermal"],
     "eczema / dermatitis": ["eczema", "dermatitis"],
     "immunisation and vaccines": ["vaccine", "vaccines", "vaccination", "immunization"],
-    "opportunistic infections": ["opportunistic"],
+    "opportunistic infections": ["opportunistic", "invasive fungal", "fungal infections"],
     "nosocomial infections": ["hospital acquired", "nosocomial"],
     "sepsis": ["sepsis", "septic shock"],
     "fever of unknown origin": ["fuo"],
@@ -349,7 +352,364 @@ EXTRA_TERMS = {
 NO_NAME_MATCH = {"pain", "shock" , "skin lesions", "other arrhythmias", "other cardiomyopathies",
                  "other muscle disorders", "other chronic hepatitis", "other common infections in adults",
                  "other acquired immunodeficiency syndromes", "paraneoplastic syndromes", "anaemia",
-                 "movement disorders", "hypertension", "syncope", "fatigue", "weight loss", "cough"}
+                 "movement disorders", "weight loss"}
+
+# Added in the Dec 2026 re-read of every episode title: terms for topics that had no episode, or
+# whose syllabus wording rarely appears in titles. Merged with EXTRA_TERMS in terms_for().
+MORE_TERMS = {
+    # Cardinal manifestations
+    "alopecia": ["hair loss"],
+    "alteration in bowel habits": ["diarrhoea", "constipation", "bowel habits"],
+    "ataxia": ["cerebellar"],
+    "bruising and easy bleeding": ["bleeding disorder", "bleeding disorders", "easy bruising", "bleeding diathesis", "von willebrand"],
+    "co-ordination impairment": ["ataxia", "cerebellar"],
+    "cough": ["chronic cough"],
+    "cyanosis": ["methaemoglobinaemia"],
+    "depressed level of consciousness": ["coma", "altered mental status", "unresponsive", "decreased level of consciousness"],
+    "fever and rigors": ["fever", "febrile"],
+    "flushing": ["carcinoid"],
+    "gait disturbances": ["gait"],
+    "galactorrhoea": ["prolactin", "prolactinoma", "hyperprolactinaemia"],
+    "gaze disturbances": ["diplopia", "double vision", "nystagmus", "eye movements"],
+    "haematemesis, and/or melaena": ["gi bleed", "gi bleeding", "upper gi bleed", "upper gi bleeding", "gastrointestinal bleeding", "variceal bleeding", "variceal bleed"],
+    "hearing disturbances": ["hearing loss", "tinnitus"],
+    "hirsutism": ["pcos", "polycystic ovary syndrome", "hyperandrogenism"],
+    "hypertension": ["hypertensive", "blood pressure", "htn"],
+    "memory impairment": ["memory loss", "cognitive impairment", "dementia"],
+    "meningism": ["meningitis"],
+    "menstrual disturbances": ["menstrual", "amenorrhoea", "heavy menstrual bleeding", "abnormal uterine bleeding"],
+    "mono-, hemi-, para-, quadriparesis": ["weakness", "hemiparesis", "paraparesis", "paraplegia", "quadriplegia", "tetraplegia"],
+    "movement disorders": ["movement disorder", "tremor", "parkinson", "parkinsonism", "chorea", "dystonia", "huntington"],
+    "muscle cramps": ["cramps", "cramping"],
+    "muscle weakness": ["weakness", "myopathy", "myositis"],
+    "musculoskeletal aches and pains": ["musculoskeletal", "joint pain", "arthralgia", "myalgia", "fibromyalgia"],
+    "nausea and vomiting": ["nausea", "vomiting", "hyperemesis", "gastroparesis", "cyclic vomiting"],
+    "oral manifestations of illness": ["oral ulcers", "mouth ulcers", "oral health"],
+    "pain": ["chronic pain", "pain management", "analgesia", "pain control", "opioid", "opioids"],
+    "pallor": ["anaemia"],
+    "paraesthesia": ["paraesthesias", "numbness", "tingling", "neuropathy"],
+    "pigmentary changes of skin": ["hyperpigmentation", "pigmentation", "vitiligo"],
+    "polydipsia": ["polyuria", "diabetes insipidus"],
+    "proptosis": ["thyroid eye disease", "exophthalmos", "orbital cellulitis"],
+    "proteinuria": ["nephrotic", "albuminuria"],
+    "rectal bleeding": ["lower gi bleed", "lower gi bleeding", "haematochezia", "lgib"],
+    "shock": ["cardiogenic shock", "septic shock", "vasopressor", "vasopressors", "pressors"],
+    "skin lesions": ["rash", "rashes", "skin findings"],
+    "speech disturbances": ["aphasia", "dysarthria"],
+    "tachypnoea": ["respiratory distress"],
+    "visual disturbances": ["vision loss", "visual loss", "blurry vision", "blurred vision", "diplopia", "red eye"],
+    "weight loss": ["unintentional weight loss", "unexplained weight loss", "cachexia"],
+    "wheezing": ["wheeze", "asthma"],
+    # Cardiology
+    "beri-beri": ["beriberi", "thiamine", "wernicke"],
+    "cor pulmonale": ["right heart failure", "right ventricular failure", "rv failure"],
+    "dilated cardiomyopathy": ["cardiomyopathy", "peripartum cardiomyopathy"],
+    "rheumatic fever": ["rheumatic heart disease"],
+    "acute peripheral arterial occlusion": ["acute limb ischaemia", "limb ischaemia"],
+    "atrial myxoma": ["myxoma", "cardiac tumour", "cardiac tumours", "cardiac mass"],
+    "conduction disturbances": ["heart block", "av block", "bundle branch block", "conduction system", "bradycardia", "bradyarrhythmias"],
+    "congenital heart disease in adults": ["congenital heart disease", "adult congenital", "achd", "patent foramen ovale", "pfo", "bicuspid aortic valve", "tetralogy", "fontan"],
+    "drug-induced cardiac injury": ["cardiotoxicity", "cardio oncology", "anthracycline", "qt prolongation"],
+    "other arrhythmias": ["arrhythmia", "arrhythmias", "svt", "supraventricular tachycardia", "ventricular tachycardia", "wpw", "wolff parkinson white", "pvc", "pvcs", "atrial flutter", "long qt", "brugada", "tachyarrhythmias"],
+    "other cardiomyopathies": ["hypertrophic cardiomyopathy", "hcm", "cardiac amyloid", "cardiac amyloidosis", "amyloidosis", "cardiac sarcoidosis", "takotsubo", "myocarditis", "restrictive cardiomyopathy", "arvc"],
+    "cardiac catheterisation": ["cardiac catheterization", "cath lab", "right heart cath", "right heart catheterization", "coronary angiography", "pci"],
+    "radionuclide studies": ["nuclear cardiology", "spect", "myocardial perfusion imaging", "nuclear stress"],
+    "pacemaker insertion": ["pacemaker", "pacemakers", "transvenous pacing", "pacing", "leadless pacemaker", "cied"],
+    "venous doppler studies": ["dvt", "deep vein thrombosis"],
+    "arterial doppler studies": ["peripheral artery disease", "ankle brachial index"],
+    "exercise stress test": ["stress test", "stress testing", "exercise testing", "treadmill"],
+    "biomarkers of cardiac disease": ["troponin", "troponins", "bnp", "natriuretic peptide", "cardiac biomarkers"],
+    # Rheumatology
+    "mechanical back pain": ["back pain", "low back pain"],
+    "raynaud’s phenomenon": ["raynaud", "raynaud s"],
+    "soft tissue rheumatism": ["tendinopathy", "bursitis", "shoulder pain", "knee pain", "hip pain", "plantar fasciitis", "rotator cuff", "fibromyalgia"],
+    "hereditary connective tissue disorders": ["ehlers danlos", "marfan", "hypermobility"],
+    "inflammatory myositis": ["myositis", "dermatomyositis", "polymyositis", "inflammatory myopathy"],
+    "neuropathic arthritis": ["charcot"],
+    "osteonecrosis": ["avascular necrosis"],
+    "polymyalgia rheumatica": ["pmr", "polymyalgia", "giant cell arteritis"],
+    "pseudogout": ["cppd", "calcium pyrophosphate", "crystal arthritis"],
+    "scleroderma": ["systemic sclerosis"],
+    "sicca syndrome": ["sjogren", "sjögren", "sjogren s", "sjögren s"],
+    "spondyloarthropathies": ["spondyloarthropathy", "axial spondyloarthritis", "psoriatic arthritis", "sacroiliitis"],
+    "undifferentiated / mixed connective tissue disorders": ["mixed connective tissue disease", "mctd", "connective tissue disease"],
+    "injection and / or aspiration of knee": ["arthrocentesis", "joint aspiration", "joint injection"],
+    "autoimmune serology": ["ana", "antinuclear antibody", "autoantibodies", "anca"],
+    "synovial fluid analysis": ["synovial fluid", "arthrocentesis", "joint aspiration"],
+    # Emergency and critical care
+    "acute psychosis": ["psychosis", "agitation", "agitated patient", "schizophrenia", "antipsychotics"],
+    "acute respiratory distress": ["respiratory failure", "hypoxaemic respiratory failure", "shortness of breath", "dyspnoea", "high flow nasal cannula", "niv", "bipap"],
+    "angio-oedema": ["angioedema", "hereditary angioedema"],
+    "heat exhaustion and heat stroke": ["heat stroke", "heatstroke", "heat illness", "hyperthermia"],
+    "lightning strike or electrocution": ["electrical injury", "electrical injuries", "lightning", "electrocution"],
+    "near drowning": ["drowning"],
+    "respiratory arrest": ["airway management", "difficult airway", "respiratory failure"],
+    "stridor": ["upper airway obstruction", "epiglottitis", "angioedema"],
+    "addisonian crisis": ["adrenal crisis", "adrenal insufficiency", "addison", "addison s"],
+    "bradyarrhythmias": ["bradycardia", "heart block", "transvenous pacing"],
+    "myasthenic crisis": ["myasthenia", "myasthenia gravis"],
+    "tetany": ["hypocalcaemia"],
+    "emergency cricothyroidotomy": ["cricothyrotomy", "cric", "surgical airway", "front of neck access"],
+    "arterial line insertion": ["arterial line", "arterial lines"],
+    "swan ganz catheter insertion": ["swan ganz", "pulmonary artery catheter", "right heart catheterization"],
+    "central venous line insertion": ["central line", "central lines", "central venous catheter", "vascular access"],
+    "endotracheal intubation": ["intubation", "rsi", "rapid sequence intubation", "laryngoscopy", "airway management", "peri intubation"],
+    "central venous pressure monitoring": ["cvp", "central venous pressure", "fluid responsiveness"],
+    # Endocrinology
+    "goitre": ["thyroid nodule", "thyroid nodules"],
+    "syndrome of inappropriate adh": ["siadh", "hyponatraemia"],
+    "undernutrition": ["malnutrition", "refeeding", "enteral nutrition", "tube feeding"],
+    "vitamin deficiencies": ["vitamin b12", "b12", "vitamin d", "thiamine", "scurvy", "folate"],
+    "diabetes insipidus": ["polyuria", "arginine vasopressin"],
+    "iron overload": ["haemochromatosis"],
+    "lipodystrophies": ["lipodystrophy"],
+    "metabolic bone disease": ["osteoporosis", "osteomalacia", "bone health", "bone density"],
+    "paget’s disease": ["paget s disease"],
+    "paraneoplastic syndromes": ["paraneoplastic"],
+    "sexual differentiation disorders": ["differences of sex development", "intersex"],
+    "syndromes of multiple endocrine dysfunction": ["multiple endocrine neoplasia", "men1", "men2", "polyglandular"],
+    "virilisation": ["hyperandrogenism", "pcos"],
+    "bone mass measurement (dexa)": ["dxa", "bone density", "osteoporosis"],
+    "ct / mri of pituitary fossa, adrenal glands": ["adrenal incidentaloma", "pituitary incidentaloma", "incidentaloma", "incidentalomas"],
+    "dynamic endocrine tests": ["dexamethasone suppression", "cosyntropin", "stimulation test"],
+    "fnab of thyroid": ["thyroid nodule", "thyroid nodules", "thyroid biopsy"],
+    "thyroid isotope scan": ["hyperthyroidism", "thyrotoxicosis", "thyroiditis"],
+    "thyroid ultrasound": ["thyroid nodule", "thyroid nodules"],
+    "glucose tolerance test": ["prediabetes", "gestational diabetes", "ogtt", "diabetes screening"],
+    "fasting lipid profile": ["lipids", "lipid", "cholesterol", "lipoprotein", "ldl", "triglycerides", "hypertriglyceridaemia"],
+    "glycated haemoglobin": ["a1c", "hba1c", "prediabetes"],
+    "microalbuminuria": ["albuminuria", "diabetic kidney disease"],
+    # Gastroenterology and hepatology
+    "diverticular disease": ["diverticulitis", "diverticulosis"],
+    "drug handling in liver disease": ["drugs and the liver", "prescribing in cirrhosis"],
+    "drug-induced liver injury": ["dili", "drug induced liver injury", "hepatotoxicity", "acetaminophen", "paracetamol", "tylenol"],
+    "dysentry": ["dysentery", "bloody diarrhoea", "shigella", "infectious diarrhoea", "gastroenteritis"],
+    "gastrointestinal tuberculosis": ["abdominal tb", "abdominal tuberculosis", "intestinal tb"],
+    "liver abscess": ["hepatic abscess"],
+    "peptic ulcer disease": ["peptic ulcer", "pud", "h pylori", "helicobacter", "dyspepsia"],
+    "portal hypertension": ["varices", "variceal", "ascites", "hepatorenal", "cirrhosis"],
+    "primary liver cancer": ["hepatocellular carcinoma", "hcc", "liver cancer"],
+    "ano-rectal disorders": ["haemorrhoids", "anal fissure", "anorectal", "pruritus ani"],
+    "cancer of the colon": ["colon cancer", "colorectal cancer", "colorectal cancer screening", "crc", "colonoscopy"],
+    "cancer of the oesophagus": ["oesophageal cancer", "barrett", "barrett s"],
+    "coeliac disease": ["coeliac"],
+    "gall stones": ["gallstone", "gallstones", "cholecystitis", "biliary colic", "choledocholithiasis", "ascending cholangitis", "biliary sepsis", "biliary testing", "gallbladder"],
+    "malabsorption syndromes": ["malabsorption", "coeliac", "sibo", "bacterial overgrowth", "exocrine pancreatic insufficiency"],
+    "metastatic liver cancer": ["liver mass", "liver lesion", "liver lesions"],
+    "oesophageal dysmotility": ["achalasia", "dysphagia", "oesophageal motility", "eosinophilic oesophagitis"],
+    "other chronic hepatitis": ["autoimmune hepatitis", "wilson disease", "wilson s disease", "alpha 1 antitrypsin", "hepatitis e", "hepatitis d", "primary biliary cholangitis"],
+    "sclerosing cholangitis": ["primary sclerosing cholangitis", "psc", "primary biliary cholangitis", "pbc"],
+    "stomach cancer": ["gastric cancer"],
+    "vascular abnormalities of liver": ["budd chiari", "portal vein thrombosis"],
+    "vascular abnormalities of git": ["mesenteric ischaemia", "ischaemic colitis", "angiodysplasia"],
+    "24-hour oesophageal ph monitoring": ["gerd", "reflux"],
+    "ercp / mrcp": ["ercp", "mrcp"],
+    "evaluation of h. pylori infection": ["h pylori", "helicobacter", "pylori"],
+    "evaluation of malabsorption": ["malabsorption", "coeliac", "sibo", "steatorrhoea"],
+    "evaluation of oesophageal reflux": ["gerd", "reflux"],
+    "lower git endoscopy": ["colonoscopy", "sigmoidoscopy"],
+    "ultrasound of the abdomen": ["abdominal ultrasound", "right upper quadrant ultrasound", "ruq ultrasound"],
+    "upper git endoscopy": ["endoscopy", "egd"],
+    "percutaneous liver biopsy": ["liver biopsy"],
+    "72-hour stool collection for faecal fat": ["steatorrhoea", "faecal fat", "malabsorption"],
+    "liver enzymes and synthetic function": ["liver enzymes", "lfts", "lft", "liver tests", "liver function tests", "abnormal liver tests", "transaminases", "elevated liver enzymes"],
+    "stool occult blood test": ["fit test", "fobt", "faecal occult blood", "colorectal cancer screening", "colon cancer screening", "cologuard"],
+    "viral hepatitis serology": ["hepatitis b", "hepatitis c", "hbv", "hcv", "hepatitis serology"],
+    # Geriatric medicine
+    "anaemia": ["anaemia", "iron deficiency"],
+    "dermatological: pressure ulcers, leg ulcers, pruritis, dermatitis and skin neoplasms": ["pressure ulcer", "pressure injury", "pressure injuries", "leg ulcer", "pruritus", "itch", "itching", "skin cancer"],
+    "dizzy spells and syncope": ["dizziness", "dizzy", "vertigo", "syncope"],
+    "frailty": ["frail"],
+    "functional assessment": ["functional status", "activities of daily living", "geriatric assessment"],
+    "immunosenescence and infections": ["vaccines for older adults", "infections in older adults"],
+    "legal and ethical issues": ["decision making capacity", "capacity", "guardianship", "advance care planning"],
+    "nutritional deficiencies": ["malnutrition", "vitamin b12", "b12", "vitamin d", "nutrition"],
+    "faecal incontinence": ["incontinence"],
+    "assessment of elder abuse": ["elder abuse", "elder mistreatment"],
+    "cognitive tests": ["cognitive impairment", "cognitive screening", "dementia", "moca", "mmse"],
+    "cognitive assessment – mmse": ["cognitive impairment", "cognitive screening", "dementia", "moca"],
+    "driving safety assessment": ["driving"],
+    "evaluation of carer stress and burnout.": ["caregiver", "caregivers", "caregiving"],
+    "tilt table testing": ["pots", "postural orthostatic tachycardia", "orthostatic hypotension", "dysautonomia"],
+    "clinical assessment of frailty": ["frailty", "frail"],
+    "comprehensive geriatric assessment": ["geriatric assessment", "geriatrics"],
+    "geriatric depression scale.": ["depression in older adults", "late life depression", "geriatric depression"],
+    "nutritional assessment – mini-nutritional assessment.": ["malnutrition"],
+    # Haematology and oncology
+    "polycythaemia": ["erythrocytosis", "polycythaemia vera"],
+    "thrombocytopaenia": ["itp", "hit", "heparin induced thrombocytopenia", "low platelets"],
+    "clotting factor disorders": ["haemophilia", "von willebrand", "bleeding disorder", "bleeding disorders", "coagulopathy"],
+    "disorders of platelets": ["itp", "platelet disorders", "thrombocytopenia", "thrombocytosis"],
+    "drug-induced haemopoietic injury": ["agranulocytosis", "hit", "heparin induced thrombocytopenia"],
+    "haemoglobinopathies": ["sickle cell", "thalassaemia", "haemoglobinopathy"],
+    "lymphomas": ["hodgkin", "non hodgkin"],
+    "myelodysplasic syndromes": ["myelodysplastic", "mds"],
+    "myeloproliferative disorders": ["myeloproliferative", "polycythaemia vera", "essential thrombocythaemia", "myelofibrosis", "cml", "mpn"],
+    "excision lymph node biopsy": ["lymphadenopathy"],
+    "plasmapheresis": ["plasma exchange", "plex"],
+    "bone marrow aspirate and trephine": ["bone marrow"],
+    "coagulation profile": ["coagulation", "coagulopathy", "inr", "coags", "dic"],
+    "full blood count and smear": ["cbc", "complete blood count", "blood smear", "peripheral smear", "cytopenia", "cytopenias", "pancytopenia", "leukocytosis", "eosinophilia", "neutropenia"],
+    "haematinic markers": ["iron deficiency", "ferritin", "b12", "folate", "iron studies"],
+    "haemoglobin electrophoresis": ["sickle cell", "thalassaemia"],
+    "protein electrophoresis": ["mgus", "myeloma", "multiple myeloma", "paraprotein", "spep"],
+    # Immunology
+    "hypersensitivity reactions": ["allergy", "allergies", "allergic", "drug allergy", "penicillin allergy", "hypersensitivity", "anaphylaxis"],
+    "graft vs host diseases": ["graft versus host", "gvhd", "stem cell transplant", "bone marrow transplant"],
+    "other acquired immunodeficiency syndromes": ["immunocompromised", "immunosuppressed", "asplenia"],
+    "primary immunodeficiency syndrome": ["primary immunodeficiency", "cvid", "immunodeficiency"],
+    "transplant rejection": ["transplant", "transplantation", "kidney transplant", "liver transplant", "rejection", "allograft"],
+    "skin prick tests": ["allergy testing", "penicillin allergy"],
+    "complement assays": ["complement"],
+    "immunoglobulin assays": ["immunoglobulin", "ivig", "igg4", "hypogammaglobulinaemia"],
+    # Infectious diseases
+    "amoebiasis": ["amoebic", "amebic", "amebiasis", "entamoeba"],
+    "cysticercosis": ["neurocysticercosis", "taenia"],
+    "fever of unknown origin": ["fever of unknown origin", "pyrexia of unknown origin", "fuo"],
+    "hydatid disease": ["echinococcus", "echinococcosis", "hydatid"],
+    "nosocomial infections": ["hospital acquired", "healthcare associated", "cauti", "clabsi", "vap", "ventilator associated", "c diff", "c difficile"],
+    "opportunistic infections": ["pneumocystis", "cryptococcal", "cryptococcus", "toxoplasmosis", "cmv", "immunocompromised"],
+    "other common infections in adults": ["cellulitis", "uti", "utis", "urinary tract infection", "pyelonephritis", "skin and soft tissue infection", "osteomyelitis", "influenza"],
+    "schistosomiasis": ["bilharzia"],
+    "tick bite fever": ["tick", "ticks", "tick borne", "rickettsia", "rickettsial"],
+    "typhoid": ["enteric fever", "salmonella"],
+    "viral hemorrhagic fevers": ["ebola", "lassa", "marburg", "dengue", "haemorrhagic fever", "viral haemorrhagic"],
+    "cd 4 count": ["cd4"],
+    "hiv viral load": ["viral load", "hiv testing"],
+    "immunoglobulin and complement assays": ["complement", "immunoglobulin", "hypogammaglobulinaemia"],
+    "microscopy and culture of body fluids and tissue samples": ["blood culture", "blood cultures", "gram stain", "microbiology", "cultures"],
+    "serological tests": ["serology", "serologies", "serologic"],
+    # Neurology
+    "meningo-encephalitis": ["meningitis", "encephalitis", "meningoencephalitis"],
+    "neurological manifestations of hiv infection / aids": ["cryptococcal meningitis", "pml", "progressive multifocal"],
+    "peripheral neuropathy": ["neuropathy", "polyneuropathy", "neuropathies"],
+    "proximal myopathy": ["myopathy", "myositis"],
+    "spinal cord syndromes": ["spinal cord", "cord compression", "myelopathy", "transverse myelitis", "cauda equina", "epidural abscess"],
+    "benign intracranial hypertension": ["idiopathic intracranial hypertension", "iih", "pseudotumor cerebri"],
+    "cerebellar disorders": ["ataxia", "cerebellar"],
+    "cranial nerve palsies": ["bell s palsy", "bells palsy", "facial palsy", "facial nerve palsy", "cranial nerve", "cranial neuropathy"],
+    "mononeuropathy": ["carpal tunnel", "foot drop", "wrist drop", "ulnar neuropathy"],
+    "optic neuritis": ["neuromyelitis optica", "vision loss"],
+    "other muscle disorders": ["myopathy", "muscular dystrophy", "rhabdomyolysis", "rhabdo", "myositis"],
+    "cerebral angiography": ["thrombectomy", "cerebral angiography"],
+    "eeg study": ["eeg", "nonconvulsive"],
+    "emg study": ["emg", "electromyography"],
+    "nerve conduction study": ["nerve conduction", "emg"],
+    "bedside autonomic function testing": ["autonomic", "dysautonomia", "orthostatic hypotension", "pots"],
+    "ct and mri of the brain and spinal cord": ["neuroimaging", "head ct", "ct head", "brain mri", "mri brain", "neuroradiology"],
+    # Nephrology
+    "diabetic renal disease": ["diabetic kidney disease", "dkd", "diabetic nephropathy"],
+    "drug handling in renal disease": ["renal dosing", "drug dosing in ckd"],
+    "drug-induced renal injury": ["nephrotoxicity", "nephrotoxic", "contrast nephropathy", "contrast induced", "contrast associated", "acute interstitial nephritis"],
+    "end stage renal disease": ["esrd", "eskd", "end stage kidney disease", "dialysis", "kidney failure"],
+    "hypertensive renal disease": ["hypertensive nephrosclerosis", "hypertension and the kidney"],
+    "interstitial nephritis": ["ain", "acute interstitial nephritis"],
+    "renal manifestations of hiv infection / aids": ["hivan"],
+    "athero-embolic renal disease": ["cholesterol emboli", "atheroembolic", "cholesterol embolization"],
+    "autosomal dominant polycystic kidney disease": ["polycystic kidney", "adpkd"],
+    "kidney stones": ["kidney stone", "nephrolithiasis", "renal colic", "urolithiasis"],
+    "obstructive uropathy": ["urinary retention", "hydronephrosis", "bph"],
+    "patients on renal replacement therapy": ["dialysis", "haemodialysis", "peritoneal dialysis", "crrt", "renal replacement therapy", "kidney transplant"],
+    "renal and bladder cancer": ["bladder cancer", "kidney cancer", "renal cell carcinoma"],
+    "renal artery stenosis": ["renovascular"],
+    "captopril renogram": ["renal artery stenosis", "renovascular"],
+    "haemodialysis": ["dialysis", "crrt"],
+    "renal biopsy": ["kidney biopsy", "glomerulonephritis"],
+    "renal ultrasound": ["kidney ultrasound", "hydronephrosis"],
+    "peritoneal dialysis": ["dialysis"],
+    "glomerular filtration rate calculation": ["egfr", "gfr", "creatinine", "cystatin", "kidney function"],
+    "microscopy of urine sediment": ["urine sediment", "urine microscopy", "urinalysis", "haematuria"],
+    "urine dipstick examination": ["urinalysis", "dipstick", "haematuria"],
+    "electrolytes, urea, creatinine and osmolality of blood and urine": ["electrolytes", "electrolyte", "hyponatraemia", "hypernatraemia", "hyperkalaemia", "hypokalaemia", "osmolality", "osmolar gap", "urine electrolytes"],
+    "urine protein estimation (24-hour collection)": ["proteinuria", "albuminuria", "nephrotic"],
+    "urine protein estimation (spot sample)": ["proteinuria", "albuminuria", "nephrotic"],
+    # Respiratory
+    "atopy": ["atopic", "allergic rhinitis", "allergy", "allergies"],
+    "cavitating pulmonary lesion(s)": ["cavitary", "cavitation", "lung cavity"],
+    "empyema": ["pleural infection", "parapneumonic"],
+    "mass lesion(s) on chest x- ray": ["lung nodule", "lung nodules", "pulmonary nodule", "pulmonary nodules", "lung mass", "lung cancer"],
+    "primary lung cancer": ["lung cancer", "lung cancer screening", "nsclc"],
+    "pulmonary manifestations of hiv infection /aids": ["pneumocystis"],
+    "adult respiratory distress syndrome": ["ards", "acute respiratory distress syndrome"],
+    "pulmonary vasculitic / haemorrhage syndromes": ["diffuse alveolar haemorrhage", "haemoptysis", "goodpasture", "anti gbm"],
+    "mediastinal mass lesion(s)": ["mediastinal", "thymoma"],
+    "occupational lung disease": ["occupational lung", "silicosis", "asbestos", "pneumoconiosis"],
+    "acute mediastinitis": ["mediastinitis", "oesophageal perforation", "boerhaave"],
+    "drug-induced lung injury": ["pneumonitis", "amiodarone toxicity", "amiodarone lung"],
+    "pulmonary eosinophilia": ["eosinophilic pneumonia", "eosinophilia", "abpa", "aspergillosis", "egpa"],
+    "metastatic lung cancer": ["lung cancer"],
+    "restrictive chest wall disease": ["kyphoscoliosis", "obesity hypoventilation", "chest wall"],
+    "mesothelioma": ["asbestos"],
+    "closed thoracoscopy": ["thoracoscopy", "pleural effusion", "pleural effusions"],
+    "high-resolution ct of lungs": ["interstitial lung disease", "ild", "hrct"],
+    "sleep study": ["sleep apnoea", "osa", "polysomnography"],
+    "spiral ct of lungs": ["ctpa", "ct pulmonary angiogram", "pulmonary embolism", "lung cancer screening"],
+    "ventilation-perfusion scan": ["v q scan", "vq scan", "pulmonary embolism"],
+    "spirometry and flow volume loop": ["pft", "pfts", "pulmonary function tests", "pulmonary function testing", "spirometry"],
+    "induced sputum sample collection": ["sputum"],
+    "peak flow measurement": ["peak flow", "asthma"],
+    "closed pleural biopsy": ["pleural effusion", "pleural effusions"],
+    "insertion of intercostal drain": ["chest tube", "chest tubes", "chest drain", "pneumothorax", "pleural effusion"],
+    "pleural aspirate": ["thoracentesis", "pleural effusion", "pleural effusions", "pleural fluid"],
+    "thoracocentesis": ["thoracentesis", "pleural effusion", "pleural effusions", "pleural fluid"],
+    "administration of nebulised medication": ["nebulizer", "nebulized", "asthma exacerbation", "copd exacerbation"],
+    "demonstration of correct inhaler technique": ["inhaler", "inhalers"],
+    # Dermatology
+    "drug induced reactions – local and systemic": ["drug eruption", "drug rash", "drug allergy", "drug reactions", "adverse drug reaction", "adverse drug reactions"],
+    "herpes simplex": ["hsv", "herpes"],
+    "herpes zoster": ["shingles", "zoster", "vzv", "varicella"],
+    "impetigo": ["skin infection", "skin infections"],
+    "tinea": ["dermatophyte", "ringworm", "onychomycosis", "fungal skin"],
+    "cutaneous phakomatoses": ["neurofibromatosis", "tuberous sclerosis"],
+    "discoid lupus erythematosus": ["cutaneous lupus", "discoid"],
+    "leprosy": ["hansen s disease"],
+    "mucocutaneous manifestations of systemic disease": ["skin manifestations", "cutaneous manifestations", "skin signs"],
+    "panniculitis": ["erythema nodosum"],
+    "psoriasis": ["psoriatic"],
+    "skin cancer": ["melanoma", "basal cell carcinoma", "squamous cell carcinoma", "skin cancers"],
+    "viral warts": ["warts", "wart"],
+    "skin scraping for fungal infections": ["tinea", "dermatophyte", "fungal skin"],
+    # Imaging and end of life
+    "x-ray of peripheral joints, sacroiliac joints and spine": ["x rays", "msk x rays"],
+    "interpretation of x-rays of peripheral joints": ["x rays", "msk x rays"],
+    "end-of-life decisions, including “living will”": ["palliative care", "end of life symptoms"],
+    # Women's and men's health
+    "medical issues relevant to use of oral contraception": ["contraceptive", "contraceptives", "birth control"],
+        "scrotal mass": ["testicular", "scrotal", "testicular torsion"],
+    "mammography": ["mammogram", "mammograms", "breast cancer screening", "breast cancer"],
+    "psa levels": ["psa", "prostate cancer", "prostate cancer screening"],
+    # Ethics and law
+    "allocation of scarce resources": ["scarce resources", "rationing", "crisis standards of care"],
+    "assessment of brain death": ["brain death", "death by neurologic criteria", "brain dead"],
+    "brain death assessment": ["brain death", "death by neurologic criteria", "brain dead"],
+    "basic human rights": ["human rights", "health inequities", "health equity", "antiracism", "anti racism"],
+    "euthanasia": ["medical aid in dying", "maid", "assisted dying", "physician assisted"],
+    "organ and tissue donation": ["organ donation", "organ donor", "organ donors"],
+    "patient autonomy": ["autonomy", "shared decision making", "informed consent"],
+    "patient confidentiality": ["confidentiality", "privacy", "hipaa"],
+    "perverse incentives": ["incentives"],
+    "principles of ethics": ["ethics", "ethical", "bioethics"],
+    "professional conflict of interest": ["conflict of interest", "conflicts of interest"],
+    "religious customs relevant to end-of-life context": ["religion", "spirituality", "spiritual care", "chaplain"],
+    "religious customs relevant to tissue/blood product use": ["jehovah", "jehovah s witness", "bloodless medicine"],
+    "research on human subjects": ["research ethics", "clinical trials", "clinical trial"],
+    "the impaired practitioner": ["burnout", "physician wellness", "physician wellbeing", "physician well being", "moral injury", "impaired physician", "physician health"],
+    "unnatural causes of death": ["coroner", "forensic", "death certificate"],
+    "assault form completion": ["sexual assault", "intimate partner violence", "domestic violence"],
+    "medico-legal reporting": ["malpractice", "medicolegal", "medical legal", "lawsuit", "legal protection", "medicolegal myths"],
+    "consent form completion": ["consent", "informed consent"],
+    "death certificate completion": ["death certificate", "death certificates", "death pronouncement", "pronouncing death"],
+    "post-mortem request form": ["autopsy"],
+}
+
+# Titles that a topic's terms match but that are about something else: a term listed here for a
+# topic is ignored in titles that contain any of these phrases.
+EXCLUDE_IN_TITLE = {
+    "hypertension": ["pulmonary hypertension", "portal hypertension", "intracranial hypertension"],
+    "shock": ["electric shock", "shock wave", "shockable"],
+    "legal and ethical issues": ["surge capacity"],
+    "fever and rigors": ["rheumatic fever", "tick bite fever", "scarlet fever", "hay fever"],
+}
 
 
 def us_variants(term):
@@ -372,7 +732,8 @@ def terms_for(name):
                 base.append(part)
         if len(key) <= 60:
             base.append(key)
-    base += EXTRA_TERMS.get(key, []) + EXTRA_TERMS.get(key.replace("’", "'"), [])
+    for k in {key, key.replace("’", "'")}:
+        base += EXTRA_TERMS.get(k, []) + MORE_TERMS.get(k, [])
     terms = set()
     for t in base:
         for v in us_variants(t):
@@ -384,7 +745,8 @@ def terms_for(name):
 
 # Acronyms that are also everyday words ("All things phosphate", "Top Ten", "Bowel Prep"):
 # these match only when written with at least two capitals, as in ALL, PrEP or PE.
-WORD_ACRONYMS = {"all", "ten", "cap", "prep", "pad", "pe", "af"}
+WORD_ACRONYMS = {"all", "ten", "cap", "prep", "pad", "pe", "af",
+                 "hit", "ana", "ain", "maid", "pots", "cric", "plex", "pud", "dic", "inr"}
 
 
 def written_as_acronym(term, title):
@@ -396,12 +758,15 @@ def match_podcasts(topics, episodes):
     norm_titles = [" " + norm(e["title"]) + " " for e in episodes]
     pairs = []
     for ti, t in enumerate(topics):
+        excluded = [f" {norm(x)} " for x in EXCLUDE_IN_TITLE.get(t["name"].strip().lower(), [])]
         for term in terms_for(t["name"]):
             needle = f" {term} "
             # Very short terms (acronyms) must match exactly as words; longer ones may be plural.
             for ei, title in enumerate(norm_titles):
                 if needle in title or (len(term) >= 5 and f" {term}s " in title):
                     if term in WORD_ACRONYMS and not written_as_acronym(term, episodes[ei]["title"]):
+                        continue
+                    if any(x in title for x in excluded):
                         continue
                     pairs.append((ti, ei, term))
     seen, out = set(), []
@@ -569,7 +934,9 @@ def main():
                 if found is None:
                     unmatched[book] += 1
                     continue
-                for r in found:
+                # A test listed twice in one section (as a procedure and under interpretation) shares
+                # one key, so its references arrive twice: keep each once.
+                for r in {tuple(sorted(r.items())): r for r in found}.values():
                     db.execute("""INSERT INTO textbook_refs (topic_id, book, ref_type, chapter_number,
                                   chapter_title, book_page_start, book_page_end, pdf_page_start, pdf_page_end, note)
                                   VALUES (?,?,?,?,?,?,?,?,?,?)""",
