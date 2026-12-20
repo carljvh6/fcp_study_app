@@ -9,6 +9,8 @@ export type NavTab = {
   description: string;
   /** Only shown to the owner. */
   ownerOnly?: boolean;
+  /** Hidden in visitor mode (no Google account). */
+  noVisitors?: boolean;
 };
 
 /** A top-level tab. With `pages`, it opens its first page and shows the rest as sub-tabs. */
@@ -59,6 +61,7 @@ export const navTabs: NavSection[] = [
       {
         href: "/library",
         label: "Image library",
+        noVisitors: true,
         description: "All your uploaded images, your ECGs and imaging, and what the community has shared",
       },
       {

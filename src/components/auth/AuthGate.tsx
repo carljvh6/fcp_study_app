@@ -1,6 +1,6 @@
 "use client";
 
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import { GoogleAuthProvider, onAuthStateChanged, signInAnonymously, signInWithPopup, signOut, type User } from "firebase/auth";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { requestAccess, subscribeOwnRequest } from "@/lib/access/client";
 import { MAX_ACCESS_MESSAGE, ownerUid, type Access, type AccessRequest } from "@/lib/access/types";
@@ -28,6 +28,9 @@ export function useAuth(): AuthState {
 /** True for the owner (the Access tab and other owner-only things). */
 export const useIsOwner = () => useAuth().access.kind === "owner";
 
+/** True in visitor mode (no Google account): no textbooks, image library or file uploads. */
+export const useIsVisitor = () => useAuth().access.kind === "visitor";
+
 /** Whether the signed-in user may read the textbooks (owner, or approved with "Can read textbooks"). */
 export function useCanReadBooks() {
   const { access } = useAuth();
@@ -39,6 +42,10 @@ export function useCanReadBooks() {
  * Google". The owner (NEXT_PUBLIC_OWNER_UID) always gets in; anyone else gets in once the owner
  * approves their access request (access/{uid} in Firestore, see src/lib/access/), and until then
  * sees a "Request access" screen, then "pending" or "denied".
+ *
+ * "Look around as a visitor" on the sign-in screen signs in anonymously (Firebase anonymous auth,
+ * which must be enabled in the Firebase console): no approval needed, but no textbooks, image
+ * library or file uploads, and what they save stays in their own anonymous space.
  *
  * This only hides the UI. Real protection is in the Firebase security rules, and the Next.js
  * server routes check the same thing (src/lib/firebase/admin.ts).
@@ -60,7 +67,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const owner = ownerUid();
   const isOwner = !!user && !!owner && user.uid === owner;
-  const uid = user?.uid ?? null;
+  const isVisitor = !!user?.isAnonymous;
+  const uid = user && !isVisitor ? user.uid : null;
 
   useEffect(() => {
     if (!uid || isOwner) return;
@@ -74,12 +82,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const access: Access = useMemo(() => {
     if (!user) return { kind: "loading" };
     if (isOwner) return { kind: "owner", canReadBooks: true };
+    if (isVisitor) return { kind: "visitor", canReadBooks: false };
     if (!own || own.uid !== user.uid) return { kind: "loading" };
     const r = own.request;
     if (!r) return { kind: "none" };
     if (r.status === "approved") return { kind: "approved", canReadBooks: r.canReadBooks, request: r };
     return { kind: r.status, request: r };
-  }, [user, isOwner, own]);
+  }, [user, isOwner, isVisitor, own]);
 
   const doSignOut = useCallback(() => signOut(getAuth()), []);
   const value = useMemo(() => ({ user, loading, access, signOut: doSignOut }), [user, loading, access, doSignOut]);
@@ -99,7 +108,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         No owner is configured (NEXT_PUBLIC_OWNER_UID).
       </NoAccessScreen>
     );
-  } else if (access.kind === "owner" || access.kind === "approved") {
+  } else if (access.kind === "owner" || access.kind === "approved" || access.kind === "visitor") {
     content = children;
   } else if (access.kind === "pending") {
     content = (
@@ -226,14 +235,17 @@ function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function signIn() {
+  async function signIn(visitor: boolean) {
     setBusy(true);
     setError(null);
     try {
-      await signInWithPopup(getAuth(), new GoogleAuthProvider());
+      if (visitor) await signInAnonymously(getAuth());
+      else await signInWithPopup(getAuth(), new GoogleAuthProvider());
     } catch (err) {
       const code = (err as { code?: string }).code;
-      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+      if (code === "auth/operation-not-allowed" || code === "auth/admin-restricted-operation") {
+        setError("Visitor mode isn't switched on yet.");
+      } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
         setError(err instanceof Error ? err.message : "Sign-in failed.");
       }
     } finally {
@@ -245,9 +257,20 @@ function SignInScreen() {
     <CenteredScreen>
       <h1 className="text-2xl font-semibold tracking-tight">FCP Study Buddy</h1>
       <p className="text-sm text-zinc-500 dark:text-zinc-400">Sign in to continue.</p>
-      <button type="button" onClick={signIn} disabled={busy} className={buttonClass}>
+      <button type="button" onClick={() => void signIn(false)} disabled={busy} className={buttonClass}>
         {busy ? "Signing in…" : "Sign in with Google"}
       </button>
+      <button
+        type="button"
+        onClick={() => void signIn(true)}
+        disabled={busy}
+        className="text-sm text-teal-700 underline-offset-2 hover:underline disabled:opacity-50 dark:text-teal-400"
+      >
+        Look around as a visitor
+      </button>
+      <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
+        Visitors can try every tab except the textbooks and the image library, without an account.
+      </p>
       {error && <p className="max-w-sm text-sm text-red-600 dark:text-red-400">{error}</p>}
     </CenteredScreen>
   );

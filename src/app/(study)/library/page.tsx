@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NoVisitors } from "@/components/auth/NoVisitors";
 import { ImageLibrary } from "@/components/library/ImageLibrary";
 import { topics } from "@/lib/resources/reference";
 
@@ -17,7 +18,9 @@ export default function LibraryPage() {
           library or topic, or search the descriptions.
         </p>
       </div>
-      <ImageLibrary topics={topics.map(({ id, name, chapter, category }) => ({ id, name, chapter, category }))} />
+      <NoVisitors what="The image library">
+        <ImageLibrary topics={topics.map(({ id, name, chapter, category }) => ({ id, name, chapter, category }))} />
+      </NoVisitors>
     </div>
   );
 }

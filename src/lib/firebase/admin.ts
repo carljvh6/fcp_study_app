@@ -54,7 +54,7 @@ export async function requireOwner(request: Request): Promise<Response | null> {
 }
 
 /**
- * null if the request is from the owner or an approved user, else the response to send (401, 403
+ * null if the request is from the owner, an approved user or a visitor (anonymous sign-in), else the response to send (401, 403
  * or 503). The owner is NEXT_PUBLIC_OWNER_UID; approved users have access/{uid}.status "approved".
  */
 export async function requireAccess(request: Request): Promise<Response | null> {
@@ -64,12 +64,18 @@ export async function requireAccess(request: Request): Promise<Response | null> 
   const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
   if (!token) return Response.json({ error: "Sign in first." }, { status: 401 });
   let uid: string;
+  let visitor: boolean;
   try {
-    uid = (await adminAuth().verifyIdToken(token)).uid;
+    const decoded = await adminAuth().verifyIdToken(token);
+    uid = decoded.uid;
+    visitor = decoded.firebase.sign_in_provider === "anonymous";
   } catch {
     return Response.json({ error: "Your sign-in has expired or isn't valid. Reload the page." }, { status: 401 });
   }
   if (uid === owner) return null;
+  // Visitor mode (anonymous sign-in): the routes behind requireAccess serve the app's own data
+  // (topic boxes, medicines, podcast audio), never textbooks, guideline PDFs or other people's files.
+  if (visitor) return null;
   try {
     if (await isApproved(uid, token)) return null;
   } catch {

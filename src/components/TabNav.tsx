@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useIsOwner } from "@/components/auth/AuthGate";
+import { useIsOwner, useIsVisitor } from "@/components/auth/AuthGate";
 import { useAccessRequests } from "@/lib/access/client";
 import { isOnPath, navTabs, settingsPages, type NavSection, type NavTab } from "@/lib/nav";
 import { useUploads } from "@/lib/uploads/client";
@@ -63,7 +63,8 @@ export function CountBadge({ count, label, tone = "teal" }: { count: number | nu
 
 function TabList({ pathname }: { pathname: string | null }) {
   const isOwner = useIsOwner();
-  const visible = (p: NavTab) => !p.ownerOnly || isOwner;
+  const isVisitor = useIsVisitor();
+  const visible = (p: NavTab) => (!p.ownerOnly || isOwner) && !(p.noVisitors && isVisitor);
   const current = pathname ? navTabs.find((t) => sectionIsActive(pathname, t)) : undefined;
   const inSettings = !!pathname && settingsPages.some((p) => isOnPath(pathname, p.href));
   const subPages = inSettings ? settingsPages : current?.pages;
