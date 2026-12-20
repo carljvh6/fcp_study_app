@@ -2,12 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AppearanceSync } from "@/components/appearance/AppearanceSync";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { UserMenu, UserMenuFallback } from "@/components/auth/UserMenu";
 import { PlayerProvider } from "@/components/podcasts/PlayerProvider";
 import { OfflineSync } from "@/components/offline/OfflineSync";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { TabNav, TabNavFallback } from "@/components/TabNav";
+import { APPEARANCE_SCRIPT } from "@/lib/appearance-script";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,9 +45,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-ZA"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // The appearance script below adds the dark class and text size before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <ServiceWorker />
+        <AppearanceSync />
         <AuthGate>
           <PlayerProvider>
             <OfflineSync />

@@ -40,7 +40,7 @@ function Menu({ pathname }: { pathname: string | null }) {
   );
 }
 
-/** Opens Settings (Access for the owner, Offline, Inbox), with what's waiting there. */
+/** Opens Settings (Access for the owner, Appearance, Offline, Inbox), with what's waiting there. */
 function SettingsButton({ pathname }: { pathname: string | null }) {
   const isOwner = useIsOwner();
   const inboxCount = useInboxCount();
@@ -50,7 +50,7 @@ function SettingsButton({ pathname }: { pathname: string | null }) {
   return (
     <Link
       href={first.href}
-      title="Access, offline downloads and your Inbox"
+      title="Access, appearance, offline downloads and your Inbox"
       aria-current={active ? "page" : undefined}
       className={`flex items-center rounded px-2 py-1 ${
         active
