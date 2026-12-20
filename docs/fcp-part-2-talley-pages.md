@@ -2,7 +2,7 @@
 
 > Where Part II core syllabus topics are covered in *Talley and O’Connor’s Examination Medicine: A Guide to Physician Training*, 9th ed. (Elsevier, 2020): the long-case chapters (5–13) and the short-case examination sections (Ch 16). Only topics the book covers are listed.
 >
-> Same format as [fcp-part-2-harrison-pages.md](fcp-part-2-harrison-pages.md), so `scripts/build_resources_db.py` reads it with the same parser. Chapter titles are written as “chapter: section”. In this PDF, **PDF page = printed page + 21**. A section runs to the page before the next one starts.
+> Same format as [fcp-part-2-harrison-pages.md](fcp-part-2-harrison-pages.md), so `scripts/build_resources_db.py` reads it with the same parser. Chapter titles are written as “chapter: section”. In this PDF, **PDF page = printed page + 21**. A section runs to the page before the next one starts. Entries for test-interpretation and procedure topics, and some others added in Dec 2026, point to the long or short case that covers the topic, chosen from the section titles.
 
 ## Cardinal Manifestations Of Illness
 
@@ -35,6 +35,11 @@
 - **Thrombosis**: Ch 8 *The haematological long case: Thrombophilia*, pp. 200–204 (PDF 221–225)
 - **Tremor**: Ch 16 *Common short cases: Parkinson’s disease*, pp. 575–575 (PDF 596–596); Ch 16 *Common short cases: Cerebellum*, pp. 572–574 (PDF 593–595)
 - **Visual disturbances**: Ch 16 *Common short cases: Eyes*, pp. 525–525 (PDF 546–546)
+- **Pallor**: Ch 16 *Common short cases: The haemopoietic examination*, pp. 467–471 (PDF 488–492)
+- **Bruising and easy bleeding**: Ch 16 *Common short cases: The haemopoietic examination*, pp. 467–471 (PDF 488–492)
+- **Bradycardia**: Ch 5 *The cardiovascular long case: Cardiac arrhythmias*, pp. 83–97 (PDF 104–118)
+- **Tachycardia**: Ch 5 *The cardiovascular long case: Cardiac arrhythmias*, pp. 83–97 (PDF 104–118)
+- **Haemoptysis**: Ch 16 *Common short cases: The respiratory examination*, pp. 445–450 (PDF 466–471)
 
 ## Disorders Of The Cardiovascular System
 
@@ -61,12 +66,18 @@
 - **Scleroderma**: Ch 9 *The rheumatological long case: Systemic sclerosis (scleroderma)*, pp. 270–275 (PDF 291–296)
 - **Spondyloarthropathies**: Ch 9 *The rheumatological long case: Ankylosing spondylitis (spondyloarthritis, SPA)*, pp. 252–253 (PDF 273–274); Ch 16 *Common short cases: The back*, pp. 513–516 (PDF 534–537)
 - **Systemic vasculitis**: Ch 9 *The rheumatological long case: Systemic vasculitis*, pp. 263–267 (PDF 284–288)
+- **Giant cell arteritis**: Ch 9 *The rheumatological long case: Systemic vasculitis*, pp. 263–267 (PDF 284–288)
+- **Inflammatory myositis**: Ch 16 *Common short cases: Shoulder girdle examination*, pp. 550–550 (PDF 571–571)
+- **Injection and / or aspiration of knee**: Ch 16 *Common short cases: The knees*, pp. 504–507 (PDF 525–528)
+- **Autoimmune serology**: Ch 9 *The rheumatological long case: Systemic lupus erythematosus*, pp. 254–262 (PDF 275–283)
 
 ## Emergency Care And Critical Care
 
 - **Acute coronary syndrome**: Ch 5 *The cardiovascular long case: Ischaemic heart disease*, pp. 45–49 (PDF 66–70)
 - **Bradyarrhythmias**: Ch 5 *The cardiovascular long case: Cardiac arrhythmias*, pp. 83–97 (PDF 104–118)
 - **Tachyarrhythmias**: Ch 5 *The cardiovascular long case: Cardiac arrhythmias*, pp. 83–97 (PDF 104–118)
+- **Addisonian crisis**: Ch 16 *Common short cases: Addison’s disease*, pp. 484–486 (PDF 505–507)
+- **Myasthenic crisis**: Ch 12 *The neurological long case: Myasthenia gravis*, pp. 340–342 (PDF 361–363)
 
 ## Disorders Of The Endocrine System And Metabolism
 
@@ -86,6 +97,15 @@
 - **Parathyroid disorders**: Ch 10 *The endocrine long case: Hypercalcaemia*, pp. 283–285 (PDF 304–306)
 - **Pituitary disorders**: Ch 10 *The endocrine long case: Acromegaly*, pp. 292–295 (PDF 313–316); Ch 16 *Common short cases: Panhypopituitarism*, pp. 477–478 (PDF 498–499); Ch 16 *Common short cases: Acromegaly*, pp. 481–483 (PDF 502–504)
 - **Virilisation**: Ch 16 *Common short cases: Hirsutism*, pp. 491–492 (PDF 512–513)
+- **Bone mass measurement (DEXA)**: Ch 10 *The endocrine long case: Osteoporosis (and osteomalacia)*, pp. 276–282 (PDF 297–303)
+- **Dynamic endocrine tests**: Ch 16 *Common short cases: Cushing’s syndrome*, pp. 479–480 (PDF 500–501); Ch 16 *Common short cases: Addison’s disease*, pp. 484–486 (PDF 505–507); Ch 16 *Common short cases: Acromegaly*, pp. 481–483 (PDF 502–504)
+- **FNAB of thyroid**: Ch 16 *Common short cases: The thyroid gland*, pp. 472–476 (PDF 493–497)
+- **Thyroid isotope scan**: Ch 16 *Common short cases: The thyroid gland*, pp. 472–476 (PDF 493–497)
+- **Thyroid ultrasound**: Ch 16 *Common short cases: The thyroid gland*, pp. 472–476 (PDF 493–497)
+- **Glucose tolerance test**: Ch 10 *The endocrine long case: Types 1 and 2 diabetes mellitus*, pp. 296–308 (PDF 317–329)
+- **Glycated haemoglobin**: Ch 10 *The endocrine long case: Types 1 and 2 diabetes mellitus*, pp. 296–308 (PDF 317–329)
+- **Microalbuminuria**: Ch 10 *The endocrine long case: Types 1 and 2 diabetes mellitus*, pp. 296–308 (PDF 317–329)
+- **Fasting lipid profile**: Ch 5 *The cardiovascular long case: Hyperlipidaemia*, pp. 68–73 (PDF 89–94)
 
 ## Disorders Of The Gastrointestinal And Hepatobiliary System
 
@@ -99,6 +119,19 @@
 - **Inflammatory bowel disease**: Ch 7 *The gastrointestinal long case: Inflammatory bowel disease*, pp. 161–168 (PDF 182–189)
 - **Malabsorption syndromes**: Ch 7 *The gastrointestinal long case: Malabsorption and chronic diarrhoea*, pp. 155–160 (PDF 176–181)
 - **Evaluation of malabsorption**: Ch 7 *The gastrointestinal long case: Malabsorption and chronic diarrhoea*, pp. 155–160 (PDF 176–181)
+- **Ascites**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209); Ch 16 *Common short cases: The abdominal examination*, pp. 460–466 (PDF 481–487)
+- **Alcohol-related liver disease**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209)
+- **Non-alcoholic steatohepatitis**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209)
+- **Viral hepatitis**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209)
+- **Gastrointestinal manifestations of HIV infection / AIDS**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
+- **Evaluation of H. pylori infection**: Ch 7 *The gastrointestinal long case: Peptic ulceration*, pp. 152–154 (PDF 173–175)
+- **Upper GIT endoscopy**: Ch 7 *The gastrointestinal long case: Peptic ulceration*, pp. 152–154 (PDF 173–175)
+- **Lower GIT endoscopy**: Ch 7 *The gastrointestinal long case: Colon cancer*, pp. 169–172 (PDF 190–193)
+- **Stool occult blood test**: Ch 7 *The gastrointestinal long case: Colon cancer*, pp. 169–172 (PDF 190–193)
+- **Percutaneous liver biopsy**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209)
+- **72-hour stool collection for faecal fat**: Ch 7 *The gastrointestinal long case: Malabsorption and chronic diarrhoea*, pp. 155–160 (PDF 176–181)
+- **Liver enzymes and synthetic function**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209)
+- **Viral hepatitis serology**: Ch 7 *The gastrointestinal long case: Chronic liver disease (CLD)*, pp. 173–188 (PDF 194–209)
 
 ## Geriatric Medicine
 
@@ -114,6 +147,10 @@
 - **Lymphomas**: Ch 8 *The haematological long case: Lymphomas*, pp. 213–222 (PDF 234–243)
 - **Myeloma**: Ch 8 *The haematological long case: Multiple myeloma (myeloma)*, pp. 223–228 (PDF 244–249)
 - **Myeloproliferative disorders**: Ch 8 *The haematological long case: Polycythaemia*, pp. 205–208 (PDF 226–229); Ch 8 *The haematological long case: Idiopathic myelofibrosis*, pp. 209–210 (PDF 230–231); Ch 8 *The haematological long case: Essential thrombocythaemia*, pp. 211–211 (PDF 232–232); Ch 8 *The haematological long case: Chronic myeloid leukaemia*, pp. 212–212 (PDF 233–233)
+- **Anaemia**: Ch 8 *The haematological long case: Haemolytic anaemia*, pp. 193–199 (PDF 214–220); Ch 16 *Common short cases: The haemopoietic examination*, pp. 467–471 (PDF 488–492)
+- **Haematological manifestations of HIV infection / AIDS**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
+- **Haemoglobin electrophoresis**: Ch 8 *The haematological long case: Haemolytic anaemia*, pp. 193–199 (PDF 214–220)
+- **Protein electrophoresis**: Ch 8 *The haematological long case: Multiple myeloma (myeloma)*, pp. 223–228 (PDF 244–249)
 
 ## Disorders Of The Immune System
 
@@ -126,6 +163,8 @@
 - **HIV infection / AIDS**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
 - **Opportunistic infections**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
 - **Tuberculosis**: Ch 6 *The respiratory long case: Tuberculosis*, pp. 141–146 (PDF 162–167)
+- **CD 4 count**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
+- **HIV viral load**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
 
 ## Disorders Of The Nervous System
 
@@ -141,12 +180,20 @@
 - **Multiple sclerosis**: Ch 12 *The neurological long case: Multiple sclerosis*, pp. 332–339 (PDF 353–360)
 - **Myasthenia gravis**: Ch 12 *The neurological long case: Myasthenia gravis*, pp. 340–342 (PDF 361–363)
 - **Other muscle disorders**: Ch 16 *Common short cases: Dystrophia myotonica*, pp. 569–570 (PDF 590–591)
+- **Neurological manifestations of HIV infection / AIDS**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
+- **Proximal myopathy**: Ch 16 *Common short cases: Shoulder girdle examination*, pp. 550–550 (PDF 571–571)
+- **Mononeuropathy**: Ch 16 *Common short cases: Upper limbs*, pp. 546–549 (PDF 567–570); Ch 16 *Common short cases: Lower limbs*, pp. 551–553 (PDF 572–574)
 
 ## Disorders Of The Renal System, Fluid And Electrolyte Balance
 
 - **Chronic kidney disease**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347)
 - **End stage renal disease**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347)
 - **Patients on renal replacement therapy**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347); Ch 11 *The renal long case: Renal transplantation*, pp. 327–331 (PDF 348–352)
+- **Diabetic renal disease**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347); Ch 10 *The endocrine long case: Types 1 and 2 diabetes mellitus*, pp. 296–308 (PDF 317–329)
+- **Renal manifestations of HIV infection / AIDS**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
+- **Haemodialysis**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347)
+- **Peritoneal dialysis**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347)
+- **Glomerular filtration rate calculation**: Ch 11 *The renal long case: Chronic kidney disease (chronic renal failure)*, pp. 309–326 (PDF 330–347)
 
 ## Disorders Of The Respiratory System
 
@@ -160,7 +207,19 @@
 - **Sarcoidosis**: Ch 6 *The respiratory long case: Sarcoidosis*, pp. 132–135 (PDF 153–156)
 - **Diffuse parenchymal lung disease**: Ch 6 *The respiratory long case: Interstitial lung disease, including idiopathic pulmonary fibrosis*, pp. 119–124 (PDF 140–145)
 - **Chest X-ray**: Ch 16 *Common short cases: Chest X-ray films*, pp. 451–459 (PDF 472–480)
+- **Cavitating pulmonary lesion(s)**: Ch 16 *Common short cases: Chest X-ray films*, pp. 451–459 (PDF 472–480)
+- **Mass lesion(s) on chest X- ray**: Ch 16 *Common short cases: Chest X-ray films*, pp. 451–459 (PDF 472–480)
+- **Pleural effusion**: Ch 16 *Common short cases: The respiratory examination*, pp. 445–450 (PDF 466–471); Ch 16 *Common short cases: Chest X-ray films*, pp. 451–459 (PDF 472–480)
+- **Pneumothorax**: Ch 16 *Common short cases: Chest X-ray films*, pp. 451–459 (PDF 472–480)
+- **Pulmonary manifestations of HIV infection /AIDS**: Ch 13 *Other important long cases: HIV / AIDS*, pp. 361–371 (PDF 382–392)
+- **Metastatic lung cancer**: Ch 6 *The respiratory long case: Lung carcinoma*, pp. 102–108 (PDF 123–129)
+- **Bronchoscopy**: Ch 6 *The respiratory long case: Lung carcinoma*, pp. 102–108 (PDF 123–129)
+- **High-resolution CT of lungs**: Ch 6 *The respiratory long case: Interstitial lung disease, including idiopathic pulmonary fibrosis*, pp. 119–124 (PDF 140–145)
+- **Sleep study**: Ch 6 *The respiratory long case: Sleep apnoea*, pp. 115–118 (PDF 136–139)
+- **Spirometry and flow volume loop**: Ch 6 *The respiratory long case: Chronic obstructive pulmonary disease (COPD)*, pp. 109–114 (PDF 130–135)
 
 ## Women’S Health And Men’S Health
 
 - **Breast cancer**: Ch 13 *Other important long cases: Carcinoma of the breast*, pp. 379–383 (PDF 400–404)
+- **Breast lump**: Ch 13 *Other important long cases: Carcinoma of the breast*, pp. 379–383 (PDF 400–404)
+- **Mammography**: Ch 13 *Other important long cases: Carcinoma of the breast*, pp. 379–383 (PDF 400–404)
