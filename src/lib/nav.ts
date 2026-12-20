@@ -84,6 +84,11 @@ export const settingsPages: NavTab[] = [
     ownerOnly: true,
   },
   {
+    href: "/appearance",
+    label: "Appearance",
+    description: "Light or dark mode, and text size, on this device",
+  },
+  {
     href: "/offline",
     label: "Offline",
     description: "Keep all your resources on this device, and download podcast episodes",
