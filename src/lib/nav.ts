@@ -44,7 +44,7 @@ export const navTabs: NavSection[] = [
   {
     href: "/guidelines",
     label: "Resources",
-    description: "Treatment guidelines, medicines, your image library, and adding resources",
+    description: "Treatment guidelines, medicines, your image library, AHA resuscitation algorithms, and adding resources",
     pages: [
       {
         href: "/guidelines",
@@ -60,6 +60,11 @@ export const navTabs: NavSection[] = [
         href: "/library",
         label: "Image library",
         description: "All your uploaded images, your ECGs and imaging, and what the community has shared",
+      },
+      {
+        href: "/algorithms",
+        label: "AHA algorithms",
+        description: "Every 2025 AHA resuscitation algorithm (BLS, ACLS, special circumstances, pediatric, neonatal), opened from cpr.heart.org",
       },
       {
         href: "/add-resource",
