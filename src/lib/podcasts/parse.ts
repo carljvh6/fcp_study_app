@@ -5,7 +5,7 @@ const ROW = /^\|\s*([^|]*?)\s*\|\s*\[(.*)\]\((https?:\/\/[^)\s]+)\)\s*\|\s*(.*?)
 
 /**
  * Parse docs/podcast_topics.md: one `## Show name` section per podcast, a `Feed: <url>` line,
- * and a table of `| date | [title](link) | tags |` rows.
+ * an optional `Artwork: <url>` line, and a table of `| date | [title](link) | tags |` rows.
  */
 export function parsePodcastIndex(markdown: string): { shows: PodcastShow[]; episodes: PodcastEpisode[] } {
   const shows: PodcastShow[] = [];
@@ -15,7 +15,7 @@ export function parsePodcastIndex(markdown: string): { shows: PodcastShow[]; epi
   for (const line of markdown.split(/\r?\n/)) {
     const heading = line.match(/^##\s+(.+?)\s*$/);
     if (heading) {
-      show = { slug: slugify(heading[1].replace(/\(.*?\)/g, "")), name: heading[1], feedUrl: "" };
+      show = { slug: slugify(heading[1].replace(/\(.*?\)/g, "")), name: heading[1], feedUrl: "", artworkUrl: "" };
       shows.push(show);
       continue;
     }
@@ -23,6 +23,11 @@ export function parsePodcastIndex(markdown: string): { shows: PodcastShow[]; epi
     const feed = line.match(/^Feed:\s*<(https?:\/\/[^>]+)>/);
     if (feed) {
       show.feedUrl = feed[1];
+      continue;
+    }
+    const artwork = line.match(/^Artwork:\s*<(https:\/\/[^>]+)>/);
+    if (artwork) {
+      show.artworkUrl = artwork[1];
       continue;
     }
     const row = line.match(ROW);
