@@ -13,7 +13,7 @@ const MIRROR_FEEDS: Record<string, string[]> = {
   cardionerds: ["https://feeds.blubrry.com/feeds/cardionerds.xml"],
 };
 
-type FeedAudio = { byLink: Map<string, string>; byTitle: Map<string, string> };
+type FeedAudio = { byLink: Map<string, string>; byTitle: Map<string, string>; artwork: string | null };
 const feedCache = new Map<string, { at: number; audio: Promise<FeedAudio> }>();
 
 function normaliseLink(url: string) {
@@ -39,8 +39,14 @@ function decodeEntities(s: string) {
     .replace(/&amp;/g, "&");
 }
 
-/** Pull each <item>'s link, title and enclosure URL out of an RSS feed. */
+/** Pull each <item>'s link, title and enclosure URL, and the show's cover art, out of an RSS feed. */
 export function parseFeedAudio(xml: string): FeedAudio {
+  // The show's own art comes before the first <item> (each item can have its own <itunes:image>).
+  const channel = xml.split(/<item\b/)[0];
+  const art =
+    channel.match(/<itunes:image\b[^>]*\bhref=["']([^"']+)["']/i)?.[1] ??
+    channel.match(/<image\b[^>]*>[\s\S]*?<url>([\s\S]*?)<\/url>/i)?.[1];
+  const artwork = art ? decodeEntities(art).trim().replace(/^http:/, "https:") : null;
   const byLink = new Map<string, string>();
   const byTitle = new Map<string, string>();
   for (const [, item] of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)) {
@@ -52,7 +58,7 @@ export function parseFeedAudio(xml: string): FeedAudio {
     if (link) byLink.set(normaliseLink(decodeEntities(link)), url);
     if (title) byTitle.set(normaliseTitle(title), url);
   }
-  return { byLink, byTitle };
+  return { byLink, byTitle, artwork };
 }
 
 function loadFeed(feedUrl: string): Promise<FeedAudio> {
@@ -97,5 +103,20 @@ export async function resolveEpisodeAudio(showSlug: string, link: string): Promi
   }
   // Every feed that loaded lacked the episode: report a failed feed if there was one.
   if (firstError) throw firstError;
+  return null;
+}
+
+/**
+ * The show's cover art: the index's Artwork line if it has one, else the image its feed names.
+ * Null for a show that isn't in the index (so this can't be used to fetch arbitrary URLs).
+ */
+export async function resolveShowArtwork(showSlug: string): Promise<string | null> {
+  const show = podcastIndex.shows.find((s) => s.slug === showSlug);
+  if (!show) return null;
+  if (show.artworkUrl) return show.artworkUrl;
+  for (const feedUrl of [show.feedUrl, ...(MIRROR_FEEDS[showSlug] ?? [])].filter(Boolean)) {
+    const feed = await loadFeed(feedUrl).catch(() => null);
+    if (feed?.artwork) return feed.artwork;
+  }
   return null;
 }

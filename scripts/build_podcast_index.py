@@ -10,9 +10,15 @@ The summary table at the top is rebuilt from the sections.
 WordPress feeds only list the latest few episodes per page, so ?paged=2, 3, ... is followed
 until a page adds nothing new.
 
+Each section also records the show's cover art (the feed's <itunes:image>, else <image><url>)
+on an `Artwork: <url>` line; the Podcasts tab shows it next to each episode.
+
 Then rebuild the topic links: python3 scripts/build_resources_db.py
 
 Usage: python3 scripts/build_podcast_index.py "Show name=https://feed.url" ...
+       python3 scripts/build_podcast_index.py --artwork [Show name ...]
+           Only set the Artwork line of the named shows (all shows if none are named), from the
+           feed on each section's Feed line. Episode lists are left untouched.
 """
 import datetime, html, os, re, subprocess, sys, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -63,6 +69,15 @@ def tags_for(title, desc):
     return tags or [n for n, rx in TAG_RES if rx.search(desc[:400])][:3]
 
 
+def channel_artwork(root):
+    channel = root.find("channel")
+    if channel is None:
+        return ""
+    image = channel.find(ITUNES + "image")
+    url = (image.get("href") if image is not None else "") or channel.findtext("image/url") or ""
+    return url.strip()
+
+
 def parse_items(xml_bytes):
     root = ET.fromstring(xml_bytes)
     is_wordpress = "wordpress" in (root.findtext("channel/generator") or "").lower()
@@ -83,17 +98,18 @@ def parse_items(xml_bytes):
         except Exception:
             date = ""
         out.append((date, title, link, tags_for(title, desc)))
-    return out, is_wordpress
+    return out, is_wordpress, channel_artwork(root)
 
 
 def episodes(feed_url):
-    items, paged = parse_items(fetch(feed_url))
+    """The feed's episodes, newest first, and the show's cover art URL."""
+    items, paged, artwork = parse_items(fetch(feed_url))
     seen = {e[2] for e in items}
     page = 2
     while paged:
         sep = "&" if "?" in feed_url else "?"
         try:
-            more, _ = parse_items(fetch(f"{feed_url}{sep}paged={page}"))
+            more, _, _ = parse_items(fetch(f"{feed_url}{sep}paged={page}"))
         except (subprocess.CalledProcessError, ET.ParseError):
             break
         new = [e for e in more if e[2] not in seen]
@@ -111,15 +127,18 @@ def episodes(feed_url):
         keys.update((e[2], key2))
         unique.append(e)
     unique.sort(key=lambda e: e[0], reverse=True)
-    return unique
+    return unique, artwork
 
 
 def md_escape(s):
     return s.replace("|", "\\|")
 
 
-def section(name, feed_url, eps):
-    lines = [f"## {name}", "", f"Feed: <{feed_url}>", "", "| Date | Episode | Tags |", "|---|---|---|"]
+def section(name, feed_url, eps, artwork):
+    lines = [f"## {name}", "", f"Feed: <{feed_url}>"]
+    if artwork:
+        lines.append(f"Artwork: <{artwork}>")
+    lines += ["", "| Date | Episode | Tags |", "|---|---|---|"]
     for d, t, link, tags in eps:
         lines.append(f"| {d} | [{md_escape(t)}]({link}) | {', '.join(tags) if tags else '—'} |")
     return "\n".join(lines)
@@ -128,17 +147,45 @@ def section(name, feed_url, eps):
 ROW = re.compile(r"^\|\s*(\d{4}-\d\d-\d\d|)\s*\|\s*\[")
 
 
+def set_artwork(body, artwork):
+    body = re.sub(r"(?m)^Artwork: .*\n", "", body)
+    return re.sub(r"(?m)^(Feed: .*)$", lambda m: f"{m.group(1)}\nArtwork: <{artwork}>", body, count=1)
+
+
+def update_artwork(sections, names):
+    for name in names or list(sections):
+        if name not in sections:
+            sys.exit(f"{name}: no such show in {os.path.relpath(INDEX, ROOT)}")
+        feed = re.search(r"(?m)^Feed: <([^>]+)>", sections[name])
+        if not feed:
+            print(f"{name}: no Feed line, skipped")
+            continue
+        try:
+            artwork = channel_artwork(ET.fromstring(fetch(feed.group(1))))
+        except (subprocess.CalledProcessError, ET.ParseError) as err:
+            print(f"{name}: could not read {feed.group(1)} ({err}), skipped")
+            continue
+        if not artwork:
+            print(f"{name}: the feed has no cover art, skipped")
+            continue
+        sections[name] = set_artwork(sections[name], artwork)
+        print(f"{name}: {artwork}")
+
+
 def main(specs):
     text = open(INDEX, encoding="utf-8").read()
     head, *rest = re.split(r"(?m)^(?=## )", text)
     sections = {s.split("\n", 1)[0][3:].strip(): s.rstrip("\n") for s in rest}
 
+    if specs[0] == "--artwork":
+        update_artwork(sections, specs[1:])
+        specs = []
     for spec in specs:
         name, url = spec.split("=", 1)
-        eps = episodes(url)
+        eps, artwork = episodes(url)
         if not eps:
             sys.exit(f"{name}: no episodes found in {url}")
-        sections[name] = section(name, url, eps)  # replaces in place, or appends
+        sections[name] = section(name, url, eps, artwork)  # replaces in place, or appends
         print(f"{name}: {len(eps)} episodes, {eps[-1][0]} – {eps[0][0]}")
 
     summary = ["| Podcast | Episodes | Date range |", "|---|---|---|"]

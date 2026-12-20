@@ -41,6 +41,14 @@ export function PodcastBrowser({
   };
 
   const showName = useMemo(() => new Map(shows.map((s) => [s.slug, s.name])), [shows]);
+  const showArtwork = useMemo(
+    () =>
+      new Map(
+        // Shows without an Artwork line in the index get theirs looked up in the feed by the server.
+        shows.map((s) => [s.slug, s.artworkUrl || `/api/podcasts/artwork?show=${encodeURIComponent(s.slug)}`]),
+      ),
+    [shows],
+  );
   const tagCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const e of episodes) for (const t of e.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
@@ -128,6 +136,7 @@ export function PodcastBrowser({
           const episode = { id: e.id, show: e.show, title: e.title, link: e.link, date: e.date, showName: showName.get(e.show) ?? e.show };
           return (
             <li key={e.id} className={`flex items-start gap-3 px-4 py-3 ${isCurrent ? "bg-teal-50 dark:bg-teal-950/40" : ""}`}>
+              <ShowArtwork src={showArtwork.get(e.show)} />
               <button
                 type="button"
                 onClick={() => (isCurrent ? toggle() : play(episode, "podcasts"))}
@@ -204,5 +213,25 @@ export function PodcastBrowser({
         </button>
       )}
     </div>
+  );
+}
+
+/** The show's cover art, shown from the podcast host. Hidden when the show has none or it fails to load. */
+function ShowArtwork({ src }: { src?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <div aria-hidden className="h-12 w-12 shrink-0 rounded-md bg-zinc-100 dark:bg-zinc-800" />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- the podcast's own cover art, hotlinked from its feed, not copied
+    <img
+      src={src}
+      alt=""
+      width={48}
+      height={48}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="h-12 w-12 shrink-0 rounded-md bg-zinc-100 object-cover dark:bg-zinc-800"
+    />
   );
 }

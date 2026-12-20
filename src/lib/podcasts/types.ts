@@ -2,6 +2,8 @@ export type PodcastShow = {
   slug: string;
   name: string;
   feedUrl: string;
+  /** The show's cover art (from its feed), hotlinked from the podcast host. Empty if unknown. */
+  artworkUrl: string;
 };
 
 export type PodcastEpisode = {
