@@ -43,6 +43,14 @@ export type MedicineDose = {
  */
 export type GenericSummary = { name: string; trades: string[]; count: number; doses: number; childDoses: number; classes: number[] };
 
+/** Free drug monographs: MSF Essential drugs pages and SAHPRA package inserts, opened on their own sites. */
+export type Monographs = {
+  msf: { route: string; title: string; url: string }[];
+  sahpra: { title: string; url: string }[];
+  /** SAHPRA's own product search for this generic, for products we couldn't match. */
+  sahpraSearch: string;
+};
+
 /** A drug class: a WHO ATC class (with its code) or an everyday name such as "Beta-lactams". */
 export type DrugClass = { name: string; code?: string };
 

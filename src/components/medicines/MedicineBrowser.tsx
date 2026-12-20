@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { IBCC_DRUG_HANDBOOK, ibccChaptersForAtc } from "@/lib/ibcc/drugs";
 import { authFetch } from "@/lib/firebase/auth-fetch";
-import { formLabel, type DrugClass, type GenericSummary, type MedicineDose, type MedicineProduct } from "@/lib/medicines/types";
+import { formLabel, type DrugClass, type GenericSummary, type MedicineDose, type MedicineProduct, type Monographs } from "@/lib/medicines/types";
 
 const rand = (n: number | null) =>
   n === null ? "–" : `R${n.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -221,6 +221,7 @@ function Formulations({
     products?: MedicineProduct[];
     doses?: MedicineDose[];
     childDoses?: MedicineDose[];
+    monographs?: Monographs;
     error?: string;
   } | null>(null);
 
@@ -230,7 +231,7 @@ function Formulations({
       .then(async (res) => {
         const body = await res.json();
         if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-        if (!cancelled) setState({ name, products: body.products, doses: body.doses ?? [], childDoses: body.childDoses ?? [] });
+        if (!cancelled) setState({ name, products: body.products, doses: body.doses ?? [], childDoses: body.childDoses ?? [], monographs: body.monographs });
       })
       .catch((e: Error) => !cancelled && setState({ name, error: e.message }));
     return () => {
@@ -295,6 +296,7 @@ function Formulations({
         </div>
       )}
       <IbccLinks codes={classes.map((c) => c.code)} />
+      {current?.monographs && <MonographLinks monographs={current.monographs} />}
       {!current && <p className="text-sm text-zinc-500">Loading…</p>}
       {current?.error && <p className="text-sm text-red-600">Couldn&apos;t load the prices: {current.error}</p>}
       {current?.doses && current.childDoses && current.doses.length + current.childDoses.length > 0 && (
@@ -389,6 +391,50 @@ function IbccLinks({ codes }: { codes: (string | undefined)[] }) {
       {chapters.map((c) => link(c.slug, c.title))}
       {link(IBCC_DRUG_HANDBOOK, chapters.length ? "Drug handbook" : "Critical care drug handbook")}
     </p>
+  );
+}
+
+const EXTERNAL_CHIP =
+  "rounded-md border border-zinc-300 px-2 py-0.5 text-xs text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900";
+
+/**
+ * Free monographs in place of the SA Medicines Formulary: MSF Essential drugs (dose, contraindications,
+ * side effects, pregnancy) and the official SAHPRA package inserts. Both open on their own sites.
+ */
+function MonographLinks({ monographs }: { monographs: Monographs }) {
+  const [allInserts, setAllInserts] = useState(false);
+  const inserts = allInserts ? monographs.sahpra : monographs.sahpra.slice(0, 6);
+  const routeUnique = (route: string) => monographs.msf.filter((m) => m.route === route).length === 1;
+  // "INSULIN, LONG-ACTING injectable" -> "Insulin, long-acting injectable"
+  const msfName = (title: string) => title.split(" = ")[0].charAt(0) + title.split(" = ")[0].slice(1).toLowerCase();
+  const ext = (href: string, label: string, title?: string) => (
+    <a key={href} href={href} target="_blank" rel="noreferrer" title={title} className={EXTERNAL_CHIP}>
+      {label} ↗
+    </a>
+  );
+  return (
+    <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+      {monographs.msf.length > 0 && (
+        <p className="flex flex-wrap items-center gap-1.5">
+          <span className="font-medium" title="Médecins Sans Frontières, Essential drugs: practical guidelines">
+            MSF monograph:
+          </span>
+          {monographs.msf.map((m) => ext(m.url, routeUnique(m.route) ? m.route : msfName(m.title), m.title))}
+        </p>
+      )}
+      <p className="flex flex-wrap items-center gap-1.5">
+        <span className="font-medium" title="SAHPRA Medicines Online Directory: the official SA package insert (PI) and patient leaflet (PIL)">
+          SAHPRA package inserts:
+        </span>
+        {inserts.map((m) => ext(m.url, m.title))}
+        {monographs.sahpra.length > inserts.length && (
+          <button type="button" onClick={() => setAllInserts(true)} className="text-teal-700 hover:underline dark:text-teal-400">
+            +{monographs.sahpra.length - inserts.length} more
+          </button>
+        )}
+        {ext(monographs.sahpraSearch, monographs.sahpra.length ? "Search SAHPRA" : "Search SAHPRA for this drug")}
+      </p>
+    </div>
   );
 }
 
