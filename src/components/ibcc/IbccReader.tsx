@@ -21,6 +21,20 @@ export function IbccReader() {
   const [last, setLast] = useState<IbccChapter | null>(null);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(!params.get("ch"));
+  // Full screen: only the chapter, over everything else, until Esc or the Close button.
+  const [full, setFull] = useState(false);
+
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [full]);
 
   useEffect(() => {
     // Read after mount: localStorage isn't there in the server render.
@@ -116,25 +130,59 @@ export function IbccReader() {
         </button>
         <span className="font-medium">{current ? current.title : "Pick a chapter"}</span>
         {current && (
+          <button
+            type="button"
+            onClick={() => {
+              setFull(true);
+              setListOpen(false);
+            }}
+            className="ml-auto rounded-md border border-zinc-300 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            ⤢ Full screen
+          </button>
+        )}
+        {current && (
           <a
             href={ibccUrl(current.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto text-teal-700 hover:underline dark:text-teal-300"
+            className="text-teal-700 hover:underline dark:text-teal-300"
           >
             Open on emcrit.org ↗
           </a>
         )}
       </div>
-      <div className="flex gap-3 lg:h-[calc(100vh-14rem)]">
+      <div className="flex gap-3 lg:h-[calc(100dvh-12rem)]">
         <div className={`${listOpen ? "flex" : "hidden"} max-h-[70vh] w-full shrink-0 flex-col lg:flex lg:max-h-none lg:w-72`}>{list}</div>
-        <div className={`${listOpen ? "hidden" : "flex"} min-w-0 flex-1 flex-col lg:flex`}>
+        <div
+          className={
+            full
+              ? "fixed inset-0 z-50 flex flex-col bg-white dark:bg-zinc-950"
+              : `${listOpen ? "hidden" : "flex"} min-w-0 flex-1 flex-col lg:flex`
+          }
+        >
+          {full && current && (
+            <div className="flex items-center gap-2 border-b border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700">
+              <span className="min-w-0 flex-1 truncate font-medium">{current.title}</span>
+              <button
+                type="button"
+                onClick={() => setFull(false)}
+                className="rounded-md border border-teal-600 px-3 py-1 font-medium text-teal-700 dark:text-teal-300"
+              >
+                ✕ Close
+              </button>
+            </div>
+          )}
           {current ? (
             <iframe
               key={current.slug}
               src={ibccUrl(current.slug)}
               title={`IBCC: ${current.title}`}
-              className="h-[75vh] w-full flex-1 rounded-md border border-zinc-300 bg-white lg:h-full dark:border-zinc-700"
+              className={
+                full
+                  ? "min-h-0 w-full flex-1 bg-white"
+                  : "h-[calc(100dvh-7rem)] w-full rounded-md border border-zinc-300 bg-white lg:h-full dark:border-zinc-700"
+              }
               referrerPolicy="no-referrer-when-downgrade"
             />
           ) : (
