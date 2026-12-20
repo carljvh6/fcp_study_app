@@ -38,4 +38,6 @@ export type TopicResources = {
   podcasts: PodcastRef[];
   /** IBCC chapters on this topic (src/data/ibcc-topic-links.json). Missing in copies saved before it existed. */
   ibcc?: { slug: string; title: string }[];
+  /** AHA resuscitation algorithms for this topic (src/data/aha-algorithms.json). Missing in copies saved before it existed. */
+  aha?: { id: string; title: string }[];
 };

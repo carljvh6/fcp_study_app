@@ -3,6 +3,7 @@ import { podcastIndex } from "@/lib/podcasts";
 import { listTextbooks } from "@/lib/textbooks";
 import ibccLinks from "@/data/ibcc-topic-links.json";
 import { findIbccChapter } from "@/lib/ibcc/chapters";
+import { ahaAlgorithmsForTopic } from "@/lib/aha/algorithms";
 import type { GroupKind } from "@/lib/syllabus/types";
 import { buildTopicIndex } from "./match";
 import { podcastRefsFor, textbookRefsFor, topics, type ReferenceTopic } from "./reference";
@@ -74,5 +75,6 @@ async function resourcesFor(topic: ReferenceTopic): Promise<TopicResources> {
       const chapter = findIbccChapter(slug);
       return chapter ? [{ slug: chapter.slug, title: chapter.title }] : [];
     }),
+    aha: ahaAlgorithmsForTopic(topic.id).map(({ id, title }) => ({ id, title })),
   };
 }

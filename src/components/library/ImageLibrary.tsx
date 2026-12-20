@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth, useIsOwner } from "@/components/auth/AuthGate";
 import { removeFromCommunity, useCommunity, type CommunityItem } from "@/lib/community/client";
 import { updateResource, useUploads } from "@/lib/uploads/client";
+import { AHA_ALGORITHMS } from "@/lib/aha/algorithms";
 import {
   canShare,
   cleanUrl,
@@ -163,6 +164,18 @@ export function ImageLibrary({ topics }: { topics: UploadTopic[] }) {
           )}
         </div>
       </div>
+
+      {(filter === "all" || filter === "algorithm") && (
+        <Link
+          href="/algorithms"
+          className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm hover:border-teal-500 dark:border-teal-900 dark:bg-teal-950"
+        >
+          <span className="font-medium">🧭 AHA resuscitation algorithms (2025)</span>
+          <span className="text-zinc-600 dark:text-zinc-400">
+            All {AHA_ALGORITHMS.length} adult, special-circumstance, pediatric and neonatal charts, opened from cpr.heart.org →
+          </span>
+        </Link>
+      )}
 
       {problem && <p className="text-sm text-rose-600">{problem}</p>}
       {live.error ? (

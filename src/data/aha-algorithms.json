@@ -1,0 +1,316 @@
+{
+ "source": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/algorithms",
+ "guidelines": "2025 American Heart Association Guidelines for CPR and Emergency Cardiovascular Care",
+ "checkedOn": "2026-12-20",
+ "note": "Links only: every chart stays on cpr.heart.org (AHA copyright). Nothing is copied into the repo or the bucket.",
+ "algorithms": [
+  {
+   "id": "adult-bls-hcp",
+   "title": "Adult Basic Life Support Algorithm for Health Care Professionals",
+   "group": "Adult",
+   "part": "Part 7: Adult Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-1-Adult-BLS-Algorithm-for-Health-Care-Professionals.jpg?h=1539&w=1200&sc_lang=en&hash=B271CBFF4A6B57F4DE5CF15D260CBC06",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Healthcare-250701.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Adult-LngDscrp-250618-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160,
+    171,
+    191
+   ]
+  },
+  {
+   "id": "adult-bls-lay",
+   "title": "Adult Basic Life Support Algorithm for Lay Rescuers",
+   "group": "Adult",
+   "part": "Part 7: Adult Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-2-Adult-BLS-Algorithm-for-Lay-Rescuers.jpg?h=1789&w=1200&sc_lang=en&hash=D3971447C64EFFEAB8A87346C711BB57",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-Lay-Rescuer-250514.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Lay-Rescuer-Action-Steps-LngDscrp-250711-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    191
+   ]
+  },
+  {
+   "id": "adult-fbao",
+   "title": "Adult Foreign-Body Airway Obstruction Algorithm",
+   "group": "Adult",
+   "part": "Part 7: Adult Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-3-Adult-FBAO-Algorithm.jpg?h=1156&w=1200&sc_lang=en&hash=BCBA74EF84E18F30B551F548C571E34A",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Adult-FBAO-LngDscrp-250618-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    171
+   ]
+  },
+  {
+   "id": "adult-ca-circular",
+   "title": "Adult Cardiac Arrest Circular Algorithm",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-1-Adult-Cardiac-Arrest-Circular-Algorithm.jpg?h=995&w=1200&sc_lang=en&hash=8818C60333FB975FAC0633C593592911",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-CA-Circular-250620.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-Circular-LngDscrp-250725-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160,
+    189,
+    191
+   ]
+  },
+  {
+   "id": "adult-ca",
+   "title": "Adult Cardiac Arrest Algorithm (VF/pVT/asystole/PEA)",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-2-Adult-Cardiac-Arrest-Algorithm.jpg?h=1548&w=1200&sc_lang=en&hash=E6BB937E504D9D488523C53845789D35",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-CA-250527.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160,
+    189,
+    191
+   ]
+  },
+  {
+   "id": "bls-tor",
+   "title": "BLS Universal Termination of Resuscitation Rules",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-3-BLS-Universal-Termination-of-Resuscitation-Rules.jpg?h=736&w=1200&sc_lang=en&hash=29DA357A9163AD30CD88E51656B485B0",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Termination-of-Resusc-250514.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Termination-of-Resusc-LngDscrp-250924-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160
+   ]
+  },
+  {
+   "id": "als-tor",
+   "title": "ALS Termination of Resuscitation Rule",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-4-ALS-Termination-of-Resuscitation-Rule.jpg?h=789&w=1200&sc_lang=en&hash=84D46D9BCDFFA06A473790ED862B296E",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ALS-Termination-of-Resusc-250514.pdf?sc_lang=en",
+   "textVersion": null,
+   "topicIds": [
+    160
+   ]
+  },
+  {
+   "id": "als-airway",
+   "title": "Advanced Airways During CPR (schematic of ALS recommendations)",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Part-9/Figure-5-Schematic-representation-of-ALS-recommendations.jpg?h=1299&w=1200&sc_lang=en",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/ALS-Schematic-representation-of-ALS-recommendations.pdf?sc_lang=en",
+   "textVersion": null,
+   "topicIds": [
+    160,
+    191
+   ]
+  },
+  {
+   "id": "adult-tachy",
+   "title": "Adult Tachyarrhythmia With a Pulse Algorithm",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-6-Adult-Tachyarrhythmia-With-a-Pulse-Algorithm.jpg?h=1047&w=1200&sc_lang=en&hash=87D59762A9085A4DE3B52B11BAB4DCDC",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-Tachyarrhythmia-LngDscrp-250726-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    58,
+    73,
+    104,
+    182,
+    188
+   ]
+  },
+  {
+   "id": "cardioversion",
+   "title": "Electrical Cardioversion Algorithm",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-7-Electrical-Cardioversion-Algorithm.jpg?h=2063&w=1200&sc_lang=en&hash=5F941B63C7719B622254603D9EBD8707",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Electrical-Cardioversion-250514.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-Electrical-Cardioversion-LngDscrp-250725-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    84,
+    182,
+    188
+   ]
+  },
+  {
+   "id": "adult-brady",
+   "title": "Adult Bradycardia With a Pulse Algorithm",
+   "group": "Adult",
+   "part": "Part 9: Adult Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-8-Adult-Bradycardia-with-a-Pulse-Algorithm.jpg?h=1339&w=1200&sc_lang=en&hash=76500DBD57E002CBCC45C1668F1884E3",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Bradycardia-250514.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-Bradycardia-LngDscrp-250725-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    9,
+    104,
+    177
+   ]
+  },
+  {
+   "id": "adult-pcac",
+   "title": "Adult Post-Cardiac Arrest Care Algorithm",
+   "group": "Adult",
+   "part": "Part 11: Post-Cardiac Arrest Care",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/post-cardiac-arrest-care",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/pcac-Figure-1-Adult-PCAC-Algorithm.jpg?h=1570&w=1200&sc_lang=en&hash=6664F798D49031CF8A73184ADE6E2890",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/PCAC-Algorithm-ACLS-PCAC-250527.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-PCAC-LngDscrp-250726-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160
+   ]
+  },
+  {
+   "id": "pregnancy-ca",
+   "title": "Cardiac Arrest in Pregnancy Algorithm",
+   "group": "Special circumstances",
+   "part": "Part 10: Adult and Pediatric Special Circumstances of Resuscitation",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-5-Cardiac-Arrest-in-Pregnancy.jpg?h=1134&w=1200&sc_lang=en&hash=7F3BDC9BFC1FFEAAB5BB5272E2D72DD9",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-SC-ACLS-CA-in-Pregnancy-250620.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-in-Pregnancy-LngDscrp-250725-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160,
+    554
+   ]
+  },
+  {
+   "id": "lvad",
+   "title": "Adult and Pediatric Durable LVAD Algorithm",
+   "group": "Special circumstances",
+   "part": "Part 10: Adult and Pediatric Special Circumstances of Resuscitation",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-4-Adult-and-Pediatric-Durable-LVAD-Algorithm.jpg?h=1047&w=1200&sc_lang=en&hash=420CB0AE9BB7A41FEC4E21791089E15F",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-SC-ACLS-LVAD-250515.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-LVAD-LngDscrp-250903-Ed.pdf?sc_lang=en",
+   "topicIds": [
+    160
+   ]
+  },
+  {
+   "id": "peds-bls-single",
+   "title": "Pediatric BLS Algorithm: Single Rescuer",
+   "group": "Pediatric",
+   "part": "Part 6: Pediatric Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-9-Pediatric-BLS-Algorithm-Single-Rescuer.jpg?h=1654&w=1200&sc_lang=en&hash=C61C45F9CD01B82ACE53A5E7D006A36C",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Figure-9-Pediatric-BLS-Algorithm-Single-Rescuer.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Ped-Single-Rescuer-LngDscrp-250618-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "peds-bls-2",
+   "title": "Pediatric BLS Algorithm: 2 or More Rescuers",
+   "group": "Pediatric",
+   "part": "Part 6: Pediatric Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-10-Pediatric-BLS-Algorithm-2-or-more-Rescuers.jpg?h=1548&w=1200&sc_lang=en&hash=0AFEE54EB3982179328496FEE3E2D8FF",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Figure-10-Pediatric-BLS-Algorithm-2-or-more-Rescuers.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Ped-2-Rescuers-LngDscrp-250618-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "peds-bls-lay",
+   "title": "Pediatric BLS for Lay Rescuers",
+   "group": "Pediatric",
+   "part": "Part 6: Pediatric Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/pbls-Figure-8-Pediatric-BLS-for-Lay-Rescuers.jpg?h=1801&w=1200&sc_lang=en&hash=6F05592BEB92DB36902ED7B85B6EAB05",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Diagram-Ped-BLS-Lay-Rescuers-250121.pdf?sc_lang=en",
+   "textVersion": null,
+   "topicIds": []
+  },
+  {
+   "id": "infant-fbao",
+   "title": "Infant Foreign-Body Airway Obstruction Algorithm",
+   "group": "Pediatric",
+   "part": "Part 6: Pediatric Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Algorithm-BLS-Infant-FBAO.jpg?h=1377&w=1200&sc_lang=en&hash=2CA4D0F3011171F4C514857081B37D64",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Infant-FBAO.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Infant-FBAO-LngDscrp-250618-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "child-fbao",
+   "title": "Child Foreign-Body Airway Obstruction Algorithm",
+   "group": "Pediatric",
+   "part": "Part 6: Pediatric Basic Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Algorithm-BLS-Child-FBAO.jpg?h=1312&w=1200&sc_lang=en&hash=05D358498D86B7D2C0DC54D83E550119",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Child-FBAO.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-BLS-Child-FBAO-LngDscrp-250618-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "peds-ca",
+   "title": "Pediatric Cardiac Arrest Algorithm",
+   "group": "Pediatric",
+   "part": "Part 8: Pediatric Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-2-Pediatric-Cardiac-Arrest-Algorithm-2.jpg?h=1549&w=1200&sc_lang=en&hash=52C685F1D60635A4AC4D152F8BA1D465",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-PALS-CA-250123.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-PALS-CA-LngDscrp-250729-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "peds-brady",
+   "title": "Pediatric Bradycardia With a Pulse Algorithm",
+   "group": "Pediatric",
+   "part": "Part 8: Pediatric Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-6-Pediatric-Bradycardia-With-a-Pulse-Algorithm.jpg?h=1709&w=1200&sc_lang=en&hash=EEB66530031C8B603CE72C4186069DEE",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-PALS-Bradycardia-250121.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-PALS-Bradycardia-LngDscrp-250729-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "peds-tachy",
+   "title": "Pediatric Tachyarrhythmia With a Pulse Algorithm",
+   "group": "Pediatric",
+   "part": "Part 8: Pediatric Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-7-Pediatric-Tachyarrhythmia-With-a-Pulse-Algorithm.jpg?h=1349&w=1200&sc_lang=en&hash=2B64063FF6E52843504F34CDE6C3FDEC",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-PALS-Tachyarrhythmia-250117.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-PALS-Tachyarrhythmia-LngDscrp-250729-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  },
+  {
+   "id": "peds-pcac",
+   "title": "Pediatric Post-Cardiac Arrest Care Checklist",
+   "group": "Pediatric",
+   "part": "Part 8: Pediatric Advanced Life Support",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Part-8/Figure-3-Post-Cardiac-Arrest-Care-Checklist.jpg?h=1609&w=1200&sc_lang=en",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Checklist-PALS-PCAC-250213.pdf?sc_lang=en",
+   "textVersion": null,
+   "topicIds": []
+  },
+  {
+   "id": "neonatal",
+   "title": "Neonatal Resuscitation Algorithm",
+   "group": "Neonatal",
+   "part": "Part 5: Neonatal Resuscitation",
+   "partUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation",
+   "image": "https://cpr.heart.org/-/media/CPR-Images/CPR-Guidelines-2025/Algorithms/Figure-2-Neonatal-Resuscitation.jpg?h=1689&w=1200&sc_lang=en&hash=07C0663FDEE09D7315288931262D7A23",
+   "pdf": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/1-2-Algorithm-Neonatal-Resuscitation-250129.pdf?sc_lang=en",
+   "textVersion": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-Neonatal-Resuscitation-LngDscrp-250729-Ed.pdf?sc_lang=en",
+   "topicIds": []
+  }
+ ]
+}

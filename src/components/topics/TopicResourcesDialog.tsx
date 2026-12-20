@@ -11,6 +11,7 @@ import { useTaggedEpisodes } from "@/lib/podcasts/topic-tags";
 import { TopicReviews } from "./TopicReviews";
 import { logHistoryEvent } from "@/lib/history/client";
 import { offlineTopicResources } from "@/lib/offline/topic-resources";
+import { ahaHref } from "@/lib/aha/algorithms";
 import type { ListPosition } from "@/lib/priorities/types";
 import type { GroupKind } from "@/lib/syllabus/types";
 import type { PodcastRef, TextbookRef, TopicResources } from "@/lib/resources/types";
@@ -243,6 +244,7 @@ export function TopicResourcesPanel({
           <>
             <TextbookSection refs={current.data.textbooks} />
             <IbccSection chapters={current.data.ibcc ?? []} />
+            <AhaSection algorithms={current.data.aha ?? []} />
             <PodcastSection resources={current.data} />
           </>
         )}
@@ -349,6 +351,25 @@ function IbccSection({ chapters }: { chapters: { slug: string; title: string }[]
               href={`/textbooks/ibcc?ch=${encodeURIComponent(c.slug)}`}
               className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
             >
+              Open in app →
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function AhaSection({ algorithms }: { algorithms: { id: string; title: string }[] }) {
+  if (!algorithms.length) return null;
+  return (
+    <section>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">AHA resuscitation algorithms (2025)</h3>
+      <ul className="space-y-1.5 text-sm">
+        {algorithms.map((a) => (
+          <li key={a.id} className="flex flex-wrap items-baseline gap-x-2">
+            <span className="min-w-0">{a.title}</span>
+            <Link href={ahaHref(a.id)} className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
               Open in app →
             </Link>
           </li>
