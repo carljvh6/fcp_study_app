@@ -1,0 +1,240 @@
+{
+"103": [
+"myocarditis"
+],
+"11": [
+"chest-pain"
+],
+"14": [
+"constipation"
+],
+"152": [
+"mi"
+],
+"155": [
+"ards"
+],
+"156": [
+"asthma"
+],
+"158": [
+"anaphylaxis"
+],
+"160": [
+"post-arrest"
+],
+"164": [
+"hyperthermia"
+],
+"166": [
+"hypothermia"
+],
+"168": [
+"hemoptysis"
+],
+"172": [
+"shock"
+],
+"173": [
+"status-epilepticus",
+"ncse"
+],
+"175": [
+"tox"
+],
+"178": [
+"mh",
+"hyperthermia"
+],
+"179": [
+"myasthenia"
+],
+"181": [
+"nephron",
+"hyponatremia",
+"hypernatremia",
+"hyperkalemia",
+"hypokalemia"
+],
+"184": [
+"thyroid-storm"
+],
+"192": [
+"tube"
+],
+"225": [
+"hypoglycemia"
+],
+"24": [
+"fever"
+],
+"242": [
+"alf",
+"aclf",
+"HE"
+],
+"244": [
+"cirrhosis"
+],
+"253": [
+"tuberculosis"
+],
+"272": [
+"pancreatitis"
+],
+"298": [
+"constipation"
+],
+"299": [
+"coma"
+],
+"302": [
+"nephron"
+],
+"303": [
+"syncope"
+],
+"32": [
+"hemoptysis"
+],
+"33": [
+"headache"
+],
+"334": [
+"tma"
+],
+"365": [
+"fever"
+],
+"375": [
+"sepsis"
+],
+"379": [
+"tuberculosis"
+],
+"393": [
+"headache"
+],
+"394": [
+"coma"
+],
+"397": [
+"meningitis"
+],
+"398": [
+"meningitis"
+],
+"403": [
+"cord"
+],
+"41": [
+"lymphadenopathy"
+],
+"410": [
+"move"
+],
+"418": [
+"eeg"
+],
+"428": [
+"acute-kidney-injury"
+],
+"435": [
+"nephron"
+],
+"46": [
+"move"
+],
+"461": [
+"nephron"
+],
+"468": [
+"asthma"
+],
+"469": [
+"atelectasis"
+],
+"471": [
+"bronchiectasis"
+],
+"473": [
+"copd",
+"AECOPD"
+],
+"476": [
+"lung-abscess"
+],
+"478": [
+"pleural"
+],
+"48": [
+"nm"
+],
+"481": [
+"lung-cancer"
+],
+"482": [
+"pah"
+],
+"483": [
+"pulm-id"
+],
+"485": [
+"tuberculosis"
+],
+"486": [
+"ards"
+],
+"487": [
+"gi-bleeding"
+],
+"492": [
+"sarcoidosis"
+],
+"494": [
+"drug-induced-lung-disease"
+],
+"496": [
+"lung-cancer"
+],
+"528": [
+"candida"
+],
+"568": [
+"brain-death"
+],
+"586": [
+"brain-death"
+],
+"66": [
+"gi-bleeding"
+],
+"68": [
+"shock"
+],
+"72": [
+"syncope"
+],
+"84": [
+"af"
+],
+"87": [
+"chf",
+"rv"
+],
+"89": [
+"endo"
+],
+"9": [
+"bradycardia"
+],
+"94": [
+"shock"
+],
+"95": [
+"syncope"
+],
+"98": [
+"aortic-dissection"
+]
+}

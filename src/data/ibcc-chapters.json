@@ -1,0 +1,2460 @@
+{
+ "source": "https://emcrit.org/ibcc/toc/",
+ "fetchedOn": "2026-12-20",
+ "systems": [
+  {
+   "name": "Intro",
+   "headings": [
+    {
+     "name": "",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Overview: Guide to supportive care in critical illness",
+         "slug": "guide"
+        },
+        {
+         "title": "Medication reconciliation in the ICU",
+         "slug": "medrec"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cardiology",
+   "headings": [
+    {
+     "name": "General",
+     "groups": [
+      {
+       "name": "Approaches to problems",
+       "chapters": [
+        {
+         "title": "Cardiac arrest",
+         "slug": "post-arrest"
+        },
+        {
+         "title": "Cardio-obstetrics",
+         "slug": "preg"
+        },
+        {
+         "title": "Chest pain",
+         "slug": "chest-pain"
+        },
+        {
+         "title": "ECG",
+         "slug": "ecg"
+        },
+        {
+         "title": "Hypertensive emergency",
+         "slug": "hypertensive-emergency"
+        },
+        {
+         "title": "Pre-op risk stratification",
+         "slug": "preoperative"
+        },
+        {
+         "title": "Post-op cardiac surgical pts",
+         "slug": "cts"
+        },
+        {
+         "title": "Syncope",
+         "slug": "syncope"
+        }
+       ]
+      },
+      {
+       "name": "Pharmacology",
+       "chapters": [
+        {
+         "title": "Antiarrhythmics",
+         "slug": "antiarrhythmic"
+        },
+        {
+         "title": "Antihypertensives",
+         "slug": "htn"
+        },
+        {
+         "title": "Diuretics",
+         "slug": "diurese"
+        },
+        {
+         "title": "Vasopressors",
+         "slug": "pressors"
+        }
+       ]
+      },
+      {
+       "name": "Devices",
+       "chapters": [
+        {
+         "title": "ECMO",
+         "slug": "ecmo"
+        },
+        {
+         "title": "IABP (intra-aortic balloon pump)",
+         "slug": "iabp"
+        },
+        {
+         "title": "Impella",
+         "slug": "impella"
+        },
+        {
+         "title": "RHC (right heart catheterization)",
+         "slug": "rhc"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Arrhythmia",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Bradycardia",
+         "slug": "bradycardia"
+        },
+        {
+         "title": "BRASH syndrome",
+         "slug": "brash"
+        },
+        {
+         "title": "Atrial fibrillation & flutter",
+         "slug": "af"
+        },
+        {
+         "title": "Supraventricular tachycardias",
+         "slug": "svt"
+        },
+        {
+         "title": "Ventricular arrhythmias",
+         "slug": "storm"
+        },
+        {
+         "title": "Monomorphic VT storm",
+         "slug": "storm"
+        },
+        {
+         "title": "Torsade de pointes",
+         "slug": "storm"
+        },
+        {
+         "title": "Ventricular arrhythmias s/p MI",
+         "slug": "post-mi-complications"
+        },
+        {
+         "title": "Antiarrhythmic medications",
+         "slug": "antiarrhythmic"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Coronary disease",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Diagnosis of myocardial ischemia vs. injury",
+         "slug": "troponin"
+        },
+        {
+         "title": "MI (type I)",
+         "slug": "mi"
+        },
+        {
+         "title": "Post-MI complications",
+         "slug": "post-mi-complications"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Myocardial & pericardial disease",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Myocarditis",
+         "slug": "myocarditis"
+        },
+        {
+         "title": "Pericardial tamponade",
+         "slug": "tamponade"
+        },
+        {
+         "title": "Pericarditis",
+         "slug": "pericarditis"
+        },
+        {
+         "title": "Septic cardiomyopathy",
+         "slug": "sepsis"
+        },
+        {
+         "title": "Takotsubo syndrome",
+         "slug": "takotsubo"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Shock & heart failure",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Shock",
+         "slug": "shock"
+        },
+        {
+         "title": "LV failure",
+         "slug": "chf"
+        },
+        {
+         "title": "RV failure",
+         "slug": "rv"
+        },
+        {
+         "title": "SCAPE (Sympathetic Crashing Acute Pulmonary Edema)",
+         "slug": "scape"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Valvular & aortic disease",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Valvular heart emergencies",
+         "slug": "valves"
+        },
+        {
+         "title": "Aortic dissection",
+         "slug": "aortic-dissection"
+        },
+        {
+         "title": "Endocarditis",
+         "slug": "endo"
+        },
+        {
+         "title": "LV outflow tract obstruction (LVOTO)",
+         "slug": "lvoto"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Endocrinology",
+   "headings": [
+    {
+     "name": "Adrenal crisis",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Adrenal crisis",
+         "slug": "adrenal-crisis"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Glucose & insulin",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Diabetic ketoacidosis (DKA)",
+         "slug": "dka"
+        },
+        {
+         "title": "Hyperglycemic Hyperosmolar State (HHS)",
+         "slug": "hhs"
+        },
+        {
+         "title": "Glycemic control in the ICU",
+         "slug": "glucose"
+        },
+        {
+         "title": "Hypoglycemia",
+         "slug": "hypoglycemia"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Thyroid",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Thyroid Storm",
+         "slug": "thyroid-storm"
+        },
+        {
+         "title": "Decompensated Hypothyroidism",
+         "slug": "myxedema"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Gastroenterology",
+   "headings": [
+    {
+     "name": "Abdominal compartment syndrome",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Abdominal compartment syndrome",
+         "slug": "abdominal-compartment-syndrome"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Biliary sepsis (cholecystitis & cholangitis)",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Biliary sepsis (cholecystitis & cholangitis)",
+         "slug": "biliary"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "GI hemorrhage",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "GI hemorrhage",
+         "slug": "gi-bleeding"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Intestine",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Nausea & antiemetics",
+         "slug": "antiemetic"
+        },
+        {
+         "title": "C. difficile",
+         "slug": "cdiff"
+        },
+        {
+         "title": "Constipation",
+         "slug": "constipation"
+        },
+        {
+         "title": "Gastroparesis",
+         "slug": "gastroparesis"
+        },
+        {
+         "title": "Ileus",
+         "slug": "ileus"
+        },
+        {
+         "title": "Colonic pseudoobstruction (Oglivie’s syndrome)",
+         "slug": "oglivie"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Liver",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Acute Liver Failure (ALF)",
+         "slug": "alf"
+        },
+        {
+         "title": "Acute on Chronic Liver Failure (ACLF)",
+         "slug": "aclf"
+        },
+        {
+         "title": "Alcoholic hepatitis",
+         "slug": "alcoholic-hepatitis"
+        },
+        {
+         "title": "Coagulopathy in liver failure",
+         "slug": "cirrhosis"
+        },
+        {
+         "title": "In chronic liver failure",
+         "slug": "HE"
+        },
+        {
+         "title": "In acute liver failure",
+         "slug": "alf"
+        },
+        {
+         "title": "Hepatorenal syndrome (HRS-AKI)",
+         "slug": "hrs"
+        },
+        {
+         "title": "Liver function test abnormalities",
+         "slug": "gi"
+        },
+        {
+         "title": "Spontaneous bacterial peritonitis (SBP)",
+         "slug": "sbp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nutrition",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Critical care nutrition",
+         "slug": "food"
+        },
+        {
+         "title": "Gastroparesis",
+         "slug": "gastroparesis"
+        },
+        {
+         "title": "Refeeding syndrome",
+         "slug": "refeeding"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Pancreatitis",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Pancreatitis",
+         "slug": "pancreatitis"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Heme/onc",
+   "headings": [
+    {
+     "name": "Anemia & transfusion",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Approach to the CBC",
+         "slug": "cbc"
+        },
+        {
+         "title": "Anemia & hemoglobin transfusion targets",
+         "slug": "transfusion"
+        },
+        {
+         "title": "Massive Transfusion Protocol (MTP)",
+         "slug": "mtp"
+        },
+        {
+         "title": "Sickle cell anemia – acute chest syndrome",
+         "slug": "sickle-chest"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Anticoagulation",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Anticoagulant reversal",
+         "slug": "anticoagulant-reversal"
+        },
+        {
+         "title": "DVT prophylaxis",
+         "slug": "dvt"
+        },
+        {
+         "title": "Parenteral anticoagulants (heparin, fondaparinux, argatroban, bivalirudin)",
+         "slug": "heparin"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Coagulopathy",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Coagulation studies (conventional & TEG)",
+         "slug": "coag"
+        },
+        {
+         "title": "Coagulopathy in liver failure",
+         "slug": "cirrhosis"
+        },
+        {
+         "title": "Disseminated intravascular coagulation (DIC)",
+         "slug": "dic"
+        },
+        {
+         "title": "Purpura fulminans",
+         "slug": "pf"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Malignancy",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Acute promyelocytic leukemia (APL)",
+         "slug": "apl"
+        },
+        {
+         "title": "CAR-T cell recipient (CRS & ICANS)",
+         "slug": "cart"
+        },
+        {
+         "title": "Immune-related adverse events from checkpoint inhibitors",
+         "slug": "checkpoint"
+        },
+        {
+         "title": "Neuro-oncology emergencies",
+         "slug": "onc"
+        },
+        {
+         "title": "Tumor lysis syndrome",
+         "slug": "tumor-lysis-syndrome"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Thrombocytopenia",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Thrombocytopenia",
+         "slug": "thrombocytopenia"
+        },
+        {
+         "title": "Catastrophic Antiphospholipid Syndrome (CAPS)",
+         "slug": "caps"
+        },
+        {
+         "title": "Hemophagocytic lymphohistiocytosis (HLH)",
+         "slug": "hlh"
+        },
+        {
+         "title": "Thrombotic microangiopathies (including TTP and HUS)",
+         "slug": "tma"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Infectious diseases",
+   "headings": [
+    {
+     "name": "General approach",
+     "groups": [
+      {
+       "name": "Antibiotics",
+       "chapters": [
+        {
+         "title": "Antibiotics",
+         "slug": "antibiotics"
+        }
+       ]
+      },
+      {
+       "name": "Antifungals & antivirals",
+       "chapters": [
+        {
+         "title": "Antifungals & antivirals",
+         "slug": "antifungal"
+        }
+       ]
+      },
+      {
+       "name": "Bacteria",
+       "chapters": [
+        {
+         "title": "Bacteria",
+         "slug": "other-bacteria"
+        }
+       ]
+      },
+      {
+       "name": "Stewardship",
+       "chapters": [
+        {
+         "title": "Stewardship",
+         "slug": "ams"
+        }
+       ]
+      },
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Allergy to beta-lactam antibiotics",
+         "slug": "penicillin"
+        },
+        {
+         "title": "Approach to fever in the ICU",
+         "slug": "fever"
+        },
+        {
+         "title": "Septic shock",
+         "slug": "sepsis"
+        },
+        {
+         "title": "Thermography",
+         "slug": "pocit"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Specific infections",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Biliary sepsis (ascending cholangitis & calculus cholecystitis)",
+         "slug": "biliary"
+        },
+        {
+         "title": "Candidiasis",
+         "slug": "candida"
+        },
+        {
+         "title": "C. difficile",
+         "slug": "cdiff"
+        },
+        {
+         "title": "Endocarditis",
+         "slug": "endo"
+        },
+        {
+         "title": "Epiglottitis",
+         "slug": "epiglottitis"
+        },
+        {
+         "title": "Influenza",
+         "slug": "influenza"
+        },
+        {
+         "title": "Line infection",
+         "slug": "line"
+        },
+        {
+         "title": "Measles",
+         "slug": "measles"
+        },
+        {
+         "title": "Meningitis & encephalitis",
+         "slug": "meningitis"
+        },
+        {
+         "title": "Necrotizing fasciitis",
+         "slug": "necfas"
+        },
+        {
+         "title": "Aspergillosis, invasive",
+         "slug": "aspergillosis"
+        },
+        {
+         "title": "Candidia pneumonia",
+         "slug": "candida"
+        },
+        {
+         "title": "Community-Acquired Pneumonia (CAP)",
+         "slug": "pneumonia"
+        },
+        {
+         "title": "Influenza",
+         "slug": "influenza"
+        },
+        {
+         "title": "Pneumocystis jiroveci pneumonia (PJP)",
+         "slug": "pjp"
+        },
+        {
+         "title": "Ventilator-associated pneumonia (VAP)",
+         "slug": "vap"
+        },
+        {
+         "title": "Spontaneous bacterial peritonitis",
+         "slug": "sbp"
+        },
+        {
+         "title": "Tickborne illnesses",
+         "slug": "tick"
+        },
+        {
+         "title": "Toxic Shock Syndrome",
+         "slug": "tss"
+        },
+        {
+         "title": "Community-acquired urosepsis",
+         "slug": "urosepsis"
+        },
+        {
+         "title": "Catheter-associated UTI (CAUTI)",
+         "slug": "cauti"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Nephrology",
+   "headings": [
+    {
+     "name": "Acid-base disorders",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Diagnosis: approach to pH analysis",
+         "slug": "ph"
+        },
+        {
+         "title": "AGMA (Anion-Gap Metabolic Acidosis)",
+         "slug": "agma"
+        },
+        {
+         "title": "NAGMA (Non-Anion-Gap Metabolic Acidosis)",
+         "slug": "nagma"
+        },
+        {
+         "title": "Metabolic alkalosis",
+         "slug": "metabolic-alkalosis"
+        },
+        {
+         "title": "Respiratory acidosis (hypercapnia)",
+         "slug": "hypercapnia"
+        },
+        {
+         "title": "Respiratory alkalosis (hypocapnia)",
+         "slug": "hypocapnia"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Acute kidney injury",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "AKI & oliguria",
+         "slug": "acute-kidney-injury"
+        },
+        {
+         "title": "GFR estimation",
+         "slug": "gfr"
+        },
+        {
+         "title": "Hepatorenal syndrome",
+         "slug": "hrs"
+        },
+        {
+         "title": "Rhabdomyolysis",
+         "slug": "rhabdo"
+        },
+        {
+         "title": "Tumor lysis syndrome",
+         "slug": "tumor-lysis-syndrome"
+        },
+        {
+         "title": "Contrast nephropathy myth",
+         "slug": "contrast"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Electrolytes.",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Electrolytes.",
+         "slug": "nephron"
+        },
+        {
+         "title": "Hypernatremia",
+         "slug": "hypernatremia"
+        },
+        {
+         "title": "Hyponatremia",
+         "slug": "hyponatremia"
+        },
+        {
+         "title": "Hypokalemia",
+         "slug": "hypokalemia"
+        },
+        {
+         "title": "Hyperkalemia",
+         "slug": "hyperkalemia"
+        },
+        {
+         "title": "BRASH syndrome",
+         "slug": "brash"
+        },
+        {
+         "title": "Hypocalcemia",
+         "slug": "hypocalcemia"
+        },
+        {
+         "title": "Hypercalcemia",
+         "slug": "hypercalcemia"
+        },
+        {
+         "title": "Hypomagnesemia",
+         "slug": "hypomagnesemia"
+        },
+        {
+         "title": "Hypermagnesemia",
+         "slug": "hypermagnesemia"
+        },
+        {
+         "title": "Hypophosphatemia",
+         "slug": "hypophos"
+        },
+        {
+         "title": "Hyperphosphatemia",
+         "slug": "hyperphos"
+        },
+        {
+         "title": "Renal physiology",
+         "slug": "nephron"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Fluids & diuretics",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Fluid selection & pH-guided resuscitation",
+         "slug": "fluid"
+        },
+        {
+         "title": "Deresuscitation: Dominating the diuresis",
+         "slug": "diurese"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Neurology",
+   "headings": [
+    {
+     "name": "NEURO SUBSECTIONS",
+     "groups": [
+      {
+       "name": "Approaches to problems",
+       "chapters": [
+        {
+         "title": "Altered mental status (including delirium & coma)",
+         "slug": "coma"
+        },
+        {
+         "title": "Brain death",
+         "slug": "brain-death"
+        },
+        {
+         "title": "Focal neurologic deficit",
+         "slug": "focal-deficit"
+        },
+        {
+         "title": "Headache",
+         "slug": "headache"
+        },
+        {
+         "title": "ICP elevation",
+         "slug": "icp"
+        },
+        {
+         "title": "Neuroprognostication s/p cardiac arrest",
+         "slug": "np"
+        },
+        {
+         "title": "Oncology-related neuro emergencies",
+         "slug": "onc"
+        },
+        {
+         "title": "Pregnancy-related neuro emergencies",
+         "slug": "ob"
+        },
+        {
+         "title": "Weakness",
+         "slug": "nm"
+        }
+       ]
+      },
+      {
+       "name": "Diagnostics",
+       "chapters": [
+        {
+         "title": "EEG",
+         "slug": "eeg"
+        },
+        {
+         "title": "Neuro exam",
+         "slug": "exam"
+        },
+        {
+         "title": "Neuroimaging",
+         "slug": "rads"
+        },
+        {
+         "title": "Neurosonology",
+         "slug": "sono"
+        },
+        {
+         "title": "Pupillometry",
+         "slug": "pupil"
+        }
+       ]
+      },
+      {
+       "name": "Therapeutics",
+       "chapters": [
+        {
+         "title": "Analgesia & sedation",
+         "slug": "pain"
+        },
+        {
+         "title": "Antiemetics",
+         "slug": "antiemetic"
+        }
+       ]
+      },
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Approach to CNS infection",
+         "slug": "id"
+        }
+       ]
+      },
+      {
+       "name": "Sites of primary CNS infection",
+       "chapters": [
+        {
+         "title": "Meningitis/encephalitis",
+         "slug": "meningitis"
+        },
+        {
+         "title": "Brain abscess",
+         "slug": "ba"
+        },
+        {
+         "title": "Spinal Epidural Abscess (SEA)",
+         "slug": "sea"
+        }
+       ]
+      },
+      {
+       "name": "Sequelae of non-CNS infection",
+       "chapters": [
+        {
+         "title": "Endocarditis: CNS complications",
+         "slug": "endo"
+        },
+        {
+         "title": "Septic encephalopathy",
+         "slug": "sepsis"
+        }
+       ]
+      },
+      {
+       "name": "Specific pathogens",
+       "chapters": [
+        {
+         "title": "Atypicals: legionella, mycoplasma",
+         "slug": "bacterial-pneumonia"
+        },
+        {
+         "title": "Listeria, lyme, neurosyphilis",
+         "slug": "bacteria"
+        },
+        {
+         "title": "Nocardia",
+         "slug": "nocardia"
+        },
+        {
+         "title": "Tuberculosis",
+         "slug": "tuberculosis"
+        },
+        {
+         "title": "Cryptococcus",
+         "slug": "cryptococcus"
+        },
+        {
+         "title": "Candida",
+         "slug": "candida"
+        },
+        {
+         "title": "Histo",
+         "slug": "histoplasmosis"
+        },
+        {
+         "title": "Blasto",
+         "slug": "blastomycosis"
+        },
+        {
+         "title": "Cocci",
+         "slug": "cocci"
+        },
+        {
+         "title": "Aspergillus",
+         "slug": "aspergillosis"
+        },
+        {
+         "title": "Mucor",
+         "slug": "aspergillosis"
+        },
+        {
+         "title": "Parasites & CJD",
+         "slug": "parasite"
+        },
+        {
+         "title": "Viruses",
+         "slug": "virus"
+        }
+       ]
+      },
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Autoimmune encephalitis",
+         "slug": "ae"
+        },
+        {
+         "title": "Acute demyelinating disorders",
+         "slug": "myelin"
+        },
+        {
+         "title": "Movement disorders",
+         "slug": "move"
+        },
+        {
+         "title": "Baclofen withdrawal & toxicity",
+         "slug": "baclofen"
+        },
+        {
+         "title": "Catatonia & DCOS",
+         "slug": "catatonia"
+        },
+        {
+         "title": "Serotonin Syndrome",
+         "slug": "serotonin"
+        },
+        {
+         "title": "Malignant hyperthermia",
+         "slug": "mh"
+        },
+        {
+         "title": "Neuroleptic Malignant Syndrome",
+         "slug": "nms"
+        },
+        {
+         "title": "Neuromuscular dz & generalized weakness",
+         "slug": "nm"
+        },
+        {
+         "title": "Guillain-Barre Syndrome (GBS)",
+         "slug": "gbs"
+        },
+        {
+         "title": "Myasthenic crisis",
+         "slug": "myasthenia"
+        },
+        {
+         "title": "Rhabdomyolysis",
+         "slug": "rhabdo"
+        },
+        {
+         "title": "External Ventricular Drain (EVD)",
+         "slug": "evd"
+        },
+        {
+         "title": "Post-craniectomy management & complications",
+         "slug": "crani"
+        },
+        {
+         "title": "EEG & Ictal-Interictal Continuum (IIC)",
+         "slug": "eeg"
+        },
+        {
+         "title": "Convulsive status epilepticus",
+         "slug": "status-epilepticus"
+        },
+        {
+         "title": "Nonconvulsive status epilepticus (NCSE)",
+         "slug": "ncse"
+        },
+        {
+         "title": "Spinal cord disorders",
+         "slug": "cord"
+        },
+        {
+         "title": "Spinal Epidural Abscess (SEA)",
+         "slug": "sea"
+        },
+        {
+         "title": "Traumatic Spinal Cord Injury (SCI)",
+         "slug": "sci"
+        },
+        {
+         "title": "Alcohol withdrawal",
+         "slug": "etoh"
+        },
+        {
+         "title": "Hyperammonemia",
+         "slug": "nh3"
+        },
+        {
+         "title": "Wernicke encephalopathy",
+         "slug": "wernicke"
+        },
+        {
+         "title": "Traumatic Brain Injury (TBI)",
+         "slug": "tbi"
+        },
+        {
+         "title": "Paroxysmal sympathetic hyperactivity (PSH)",
+         "slug": "psh"
+        },
+        {
+         "title": "Spinal Cord Injury (SCI)",
+         "slug": "sci"
+        },
+        {
+         "title": "Neurogenic pulmonary edema",
+         "slug": "npe"
+        },
+        {
+         "title": "AIS (Acute Ischemic Stroke)",
+         "slug": "ais"
+        },
+        {
+         "title": "CTV (Cerebral Venous Thrombosis)",
+         "slug": "cvt"
+        },
+        {
+         "title": "Cervical artery dissection (carotid & vertebral)",
+         "slug": "dissection"
+        },
+        {
+         "title": "ICH (Intracerebral hemorrhage)",
+         "slug": "ICH"
+        },
+        {
+         "title": "SAH (Subarachnoid hemorrhage)",
+         "slug": "sah"
+        },
+        {
+         "title": "PRES (Posterior Reversible Encephalopathy Syndrome)",
+         "slug": "pres"
+        },
+        {
+         "title": "RCVS (Reversible Cerebral Vasoconstriction Syndrome)",
+         "slug": "rcvs"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Obstetrics",
+   "headings": [
+    {
+     "name": "",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Cardiopulmonary disease in pregnancy",
+         "slug": "preg"
+        },
+        {
+         "title": "Neurological emergencies in pregnancy",
+         "slug": "ob"
+        },
+        {
+         "title": "Preeclampsia & HELLP syndrome",
+         "slug": "preeclampsia"
+        },
+        {
+         "title": "Thrombotic microangiopathy in pregnancy",
+         "slug": "tma"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pharmacology",
+   "headings": [
+    {
+     "name": "General",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "CRITICAL CARE DRUG HANDBOOK",
+         "slug": "drugs"
+        },
+        {
+         "title": "Pharmacokinetics",
+         "slug": "pharmacokinetics"
+        },
+        {
+         "title": "GFR estimation",
+         "slug": "gfr"
+        },
+        {
+         "title": "Medication reconciliation upon ICU admission",
+         "slug": "medrec"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Cardiology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Antiarrhythmics",
+         "slug": "antiarrhythmic"
+        },
+        {
+         "title": "Antihypertensives",
+         "slug": "htn"
+        },
+        {
+         "title": "Digoxin",
+         "slug": "dig"
+        },
+        {
+         "title": "Vasopresors & inotropes",
+         "slug": "pressors"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Endocrinology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Insulin",
+         "slug": "glucose"
+        },
+        {
+         "title": "Steroid dosing & selection",
+         "slug": "adrenal-crisis"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Gastroenterology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Antiemetics",
+         "slug": "antiemetic"
+        },
+        {
+         "title": "Laxatives",
+         "slug": "constipation"
+        },
+        {
+         "title": "SUP (stress ulcer prophylaxis)",
+         "slug": "gib"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Hematology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Anticoagulation reversal & procoagulants",
+         "slug": "reverse"
+        },
+        {
+         "title": "DVT prophylaxis",
+         "slug": "dvt"
+        },
+        {
+         "title": "Parenteral anticoagulants (heparin, fondaparinux, argatroban, bivalirudin)",
+         "slug": "heparin"
+        },
+        {
+         "title": "IV iron",
+         "slug": "transfusion"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Infectious diseases",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Antibiotics",
+         "slug": "antibiotics"
+        },
+        {
+         "title": "Antifungal agents",
+         "slug": "antifungal"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nephrology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Diuretics",
+         "slug": "diurese"
+        },
+        {
+         "title": "IV fluids",
+         "slug": "fluid"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Neurology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Agitation management",
+         "slug": "delirium"
+        },
+        {
+         "title": "Analgesia & sedation",
+         "slug": "pain"
+        },
+        {
+         "title": "Antipsychotics",
+         "slug": "delirium"
+        },
+        {
+         "title": "Antiseizure medications",
+         "slug": "sz"
+        },
+        {
+         "title": "Opioid use disorder",
+         "slug": "buprenorphine"
+        },
+        {
+         "title": "Paralytics",
+         "slug": "paralysis"
+        },
+        {
+         "title": "Sleep aid",
+         "slug": "coma"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Pulmonology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Immunosuppression",
+         "slug": "immunosuppression"
+        },
+        {
+         "title": "Smoking cessation & nicotine withdrawal",
+         "slug": "smoking-cessation"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pulmonology",
+   "headings": [
+    {
+     "name": "General 🫁",
+     "groups": [
+      {
+       "name": "Approaches to common problems",
+       "chapters": [
+        {
+         "title": "Approach to pulmonary infection",
+         "slug": "pulm-id"
+        },
+        {
+         "title": "ARDS",
+         "slug": "ards"
+        },
+        {
+         "title": "Hypercapnia",
+         "slug": "hypercapnia"
+        },
+        {
+         "title": "Hypocapnia",
+         "slug": "hypocapnia"
+        },
+        {
+         "title": "Eosinophilic lung disease",
+         "slug": "eosinophil"
+        },
+        {
+         "title": "Hemoptysis",
+         "slug": "hemoptysis"
+        },
+        {
+         "title": "DAH (diffuse alveolar hemorrhage)",
+         "slug": "dah"
+        },
+        {
+         "title": "SCAPE (Sympathetic Crashing Acute Pulmonary Edema)",
+         "slug": "scape"
+        }
+       ]
+      },
+      {
+       "name": "Diagnostics",
+       "chapters": [
+        {
+         "title": "ABG, VBG, and pulse oximetry",
+         "slug": "vbg"
+        },
+        {
+         "title": "Capnography and end-tidal CO2",
+         "slug": "co2"
+        },
+        {
+         "title": "Diagnosis of acid-base disorders",
+         "slug": "ph"
+        },
+        {
+         "title": "Pulmonary function tests (PFTs)",
+         "slug": "pfts"
+        },
+        {
+         "title": "Other diagnostics & exam signs",
+         "slug": "bedside"
+        }
+       ]
+      },
+      {
+       "name": "Radiology",
+       "chapters": [
+        {
+         "title": "Approach to thoracic imaging",
+         "slug": "cxr"
+        },
+        {
+         "title": "Atelectasis",
+         "slug": "atelectasis"
+        },
+        {
+         "title": "Cavitary lesions",
+         "slug": "cavitation"
+        },
+        {
+         "title": "Consolidation",
+         "slug": "consolidation"
+        },
+        {
+         "title": "Cystic lung disease",
+         "slug": "cystic"
+        },
+        {
+         "title": "Distribution of abnormalities",
+         "slug": "distribution"
+        },
+        {
+         "title": "GGO (ground glass opacification)",
+         "slug": "ggo"
+        },
+        {
+         "title": "Lymphadenopathy",
+         "slug": "lymphadenopathy"
+        },
+        {
+         "title": "Nodular patterns",
+         "slug": "nodule"
+        },
+        {
+         "title": "Reticular patterns",
+         "slug": "reticular"
+        }
+       ]
+      },
+      {
+       "name": "Respiratory care",
+       "chapters": [
+        {
+         "title": "Airway clearance techniques",
+         "slug": "airway-clearance"
+        },
+        {
+         "title": "APRV",
+         "slug": "aprv"
+        },
+        {
+         "title": "Extubation",
+         "slug": "extubation"
+        },
+        {
+         "title": "Intubation",
+         "slug": "tube"
+        },
+        {
+         "title": "Noninvasive respiratory support (CPAP, BiPAP, HFNC)",
+         "slug": "support"
+        },
+        {
+         "title": "Paralytics",
+         "slug": "paralysis"
+        }
+       ]
+      },
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "ECMO",
+         "slug": "ecmo"
+        },
+        {
+         "title": "Immunosuppression",
+         "slug": "immunosuppression"
+        },
+        {
+         "title": "Inhaled pulmonary vasodilators",
+         "slug": "pulmvaso"
+        },
+        {
+         "title": "Lung transplantation",
+         "slug": "lt"
+        },
+        {
+         "title": "Smoking cessation",
+         "slug": "smoking-cessation"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Airway disorders 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Asthma: Ambulatory & ward",
+         "slug": "asthma-2"
+        },
+        {
+         "title": "Asthma in ICU",
+         "slug": "asthma"
+        },
+        {
+         "title": "Bronchiectasis",
+         "slug": "bronchiectasis"
+        },
+        {
+         "title": "Bronchiolitis",
+         "slug": "bronchiolitis"
+        },
+        {
+         "title": "COPD: Ambulatory & ward",
+         "slug": "copd"
+        },
+        {
+         "title": "COPD in ICU",
+         "slug": "AECOPD"
+        },
+        {
+         "title": "Cystic Fibrosis exacerbation",
+         "slug": "cystic-fibrosis"
+        },
+        {
+         "title": "Upper airway disease",
+         "slug": "airway"
+        },
+        {
+         "title": "Vocal cord dysfunction",
+         "slug": "vcd"
+        },
+        {
+         "title": "Aspiration",
+         "slug": "aspiration"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Exposures 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Aspiration",
+         "slug": "aspiration"
+        },
+        {
+         "title": "Drug-induced lung disease",
+         "slug": "drug-induced-lung-disease"
+        },
+        {
+         "title": "EVALI (E-cigarette or vaping associated lung injury)",
+         "slug": "evali"
+        },
+        {
+         "title": "Fat emboli syndrome",
+         "slug": "tbi"
+        },
+        {
+         "title": "Pneumoconiosis",
+         "slug": "pneumoconiosis"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Infectious 🫁",
+     "groups": [
+      {
+       "name": "Clinical infectious syndromes",
+       "chapters": [
+        {
+         "title": "Approach to pulmonary infection",
+         "slug": "pulm-id"
+        },
+        {
+         "title": "CAP (community acquired pneumonia)",
+         "slug": "pneumonia"
+        },
+        {
+         "title": "HAP (hospital acquired pneumonia)",
+         "slug": "hap"
+        },
+        {
+         "title": "VAP (ventilator associated pneumonia)",
+         "slug": "vap"
+        },
+        {
+         "title": "Lung abscess",
+         "slug": "lung-abscess"
+        }
+       ]
+      },
+      {
+       "name": "Bacteria",
+       "chapters": [
+        {
+         "title": "Typical pneumonias",
+         "slug": "other-bacteria"
+        },
+        {
+         "title": "Atypical pneumonias",
+         "slug": "bacterial-pneumonia"
+        },
+        {
+         "title": "Nocardia",
+         "slug": "nocardia"
+        },
+        {
+         "title": "Actinomycosis",
+         "slug": "actinomycosis"
+        }
+       ]
+      },
+      {
+       "name": "Mycobacteria",
+       "chapters": [
+        {
+         "title": "Tuberculosis",
+         "slug": "tuberculosis"
+        },
+        {
+         "title": "Non-tuberculous mycobacteria",
+         "slug": "ntm"
+        }
+       ]
+      },
+      {
+       "name": "Fungi",
+       "chapters": [
+        {
+         "title": "Pneumocystis",
+         "slug": "pjp"
+        },
+        {
+         "title": "Cryptococcus",
+         "slug": "cryptococcus"
+        },
+        {
+         "title": "Blastomycosis",
+         "slug": "blastomycosis"
+        },
+        {
+         "title": "Histoplasmosis",
+         "slug": "histoplasmosis"
+        },
+        {
+         "title": "Coccidioidomycosis",
+         "slug": "cocci"
+        },
+        {
+         "title": "Aspergillosis",
+         "slug": "aspergillosis"
+        },
+        {
+         "title": "Mucormycosis",
+         "slug": "aspergillosis"
+        },
+        {
+         "title": "Candida",
+         "slug": "candida"
+        }
+       ]
+      },
+      {
+       "name": "Viral",
+       "chapters": [
+        {
+         "title": "Influenza",
+         "slug": "influenza"
+        },
+        {
+         "title": "Measles",
+         "slug": "measles"
+        },
+        {
+         "title": "Other viruses",
+         "slug": "viral-pneumonia"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Interstitial lung diseases 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Acute exacerbation of ILD",
+         "slug": "aeild"
+        },
+        {
+         "title": "Amyloidosis",
+         "slug": "amyloid"
+        },
+        {
+         "title": "CT-ILD (connective tissue-related ILD)",
+         "slug": "ctd-ild"
+        },
+        {
+         "title": "DAD (diffuse alveolar damage)",
+         "slug": "dad"
+        },
+        {
+         "title": "DIP (desquamative interstitial pneumonitis)",
+         "slug": "dip"
+        },
+        {
+         "title": "Eosinophilic lung disease",
+         "slug": "eosinophil"
+        },
+        {
+         "title": "GLILD (granulomatous & lymphocytic ILD)",
+         "slug": "pulm-id"
+        },
+        {
+         "title": "HP (hypersensitivity pneumonitis)",
+         "slug": "hp"
+        },
+        {
+         "title": "IgG4-related lung disease",
+         "slug": "lymphoproliferative"
+        },
+        {
+         "title": "IPF (idiopathic pulmonary fibrosis)",
+         "slug": "ipf"
+        },
+        {
+         "title": "LIP (lymphocytic interstitial pneumonia)",
+         "slug": "fb-lip"
+        },
+        {
+         "title": "Lipoid pneumonia",
+         "slug": "aspiration"
+        },
+        {
+         "title": "NSIP (nonspecific interstitial pneumonia)",
+         "slug": "nsip"
+        },
+        {
+         "title": "OP (organizing pneumonia)",
+         "slug": "cop"
+        },
+        {
+         "title": "PAP (pulmonary alveolar proteinosis)",
+         "slug": "pap"
+        },
+        {
+         "title": "PAM (pulmonary alveolar microlithiasis)",
+         "slug": "calcium"
+        },
+        {
+         "title": "PLCH (pulmonary Langerhans cell histiocytosis)",
+         "slug": "cystic"
+        },
+        {
+         "title": "PPFE (pleuroparenchymal fibroelastosis)",
+         "slug": "ppfe"
+        },
+        {
+         "title": "RBILD (respiratory bronchiolitis ILD)",
+         "slug": "dip"
+        },
+        {
+         "title": "Sarcoidosis",
+         "slug": "sarcoidosis"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Malignant 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Lung cancer",
+         "slug": "lung-cancer"
+        },
+        {
+         "title": "Lymphoproliferative disorders",
+         "slug": "lymphoproliferative"
+        },
+        {
+         "title": "Pulmonary complications from malignancy",
+         "slug": "pulm-cancer"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Neuromuscular weakness 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Neuromuscular disorders",
+         "slug": "nm"
+        },
+        {
+         "title": "Guillain-Barre Syndrome (GBS)",
+         "slug": "gbs"
+        },
+        {
+         "title": "Myasthenic crisis",
+         "slug": "myasthenia"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Pleural 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Pleural effusion",
+         "slug": "pleural"
+        },
+        {
+         "title": "Pneumothorax & bronchopleural fistula",
+         "slug": "pneumothorax"
+        },
+        {
+         "title": "Pneumomediastinum",
+         "slug": "pneumomediastinum"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Vascular 🫁",
+     "groups": [
+      {
+       "name": "Pulmonary embolism",
+       "chapters": [
+        {
+         "title": "Diagnosis of PE & tx of low-risk PE",
+         "slug": "pulmonary-embolism"
+        },
+        {
+         "title": "Intermediate and high-risk PE",
+         "slug": "pe"
+        }
+       ]
+      },
+      {
+       "name": "Pulmonary hypertension",
+       "chapters": [
+        {
+         "title": "Pulmonary hypertension",
+         "slug": "pah"
+        },
+        {
+         "title": "RV failure",
+         "slug": "rv"
+        }
+       ]
+      },
+      {
+       "name": "Hemoptysis",
+       "chapters": [
+        {
+         "title": "Hemoptysis",
+         "slug": "hemoptysis"
+        },
+        {
+         "title": "Pulmonary vasculitis & Diffuse alveolar hemorrhage",
+         "slug": "dah"
+        }
+       ]
+      },
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Pulmonary AVMs & other vascular abnormalities",
+         "slug": "pavm"
+        },
+        {
+         "title": "Sickle cell acute chest syndrome",
+         "slug": "sickle-chest"
+        },
+        {
+         "title": "Superior vena cava syndrome (SVCs)",
+         "slug": "svcs"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Other 🫁",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Pulmonary manifestations of systemic diseases",
+         "slug": "systemic"
+        },
+        {
+         "title": "Cardiopulmonary disease in pregnancy",
+         "slug": "preg"
+        },
+        {
+         "title": "Sleep-disordered breathing",
+         "slug": "sleep"
+        },
+        {
+         "title": "Calcification & metastatic bone formation",
+         "slug": "calcium"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Radiology",
+   "headings": [
+    {
+     "name": "Contrast dye",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Contrast allergy",
+         "slug": "contrast-allergy"
+        },
+        {
+         "title": "Contrast-induced encephalopathy",
+         "slug": "rads"
+        },
+        {
+         "title": "Contrast nephropathy myth",
+         "slug": "contrast"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Organ system radiology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Approach to thoracic imaging",
+         "slug": "cxr"
+        },
+        {
+         "title": "Atelectasis",
+         "slug": "atelectasis"
+        },
+        {
+         "title": "Cavitary lesions",
+         "slug": "cavitation"
+        },
+        {
+         "title": "Consolidation",
+         "slug": "consolidation"
+        },
+        {
+         "title": "Cystic lung disease",
+         "slug": "cystic"
+        },
+        {
+         "title": "Distribution of abnormalities",
+         "slug": "distribution"
+        },
+        {
+         "title": "GGO (ground glass opacification)",
+         "slug": "ggo"
+        },
+        {
+         "title": "Lymphadenopathy",
+         "slug": "lymphadenopathy"
+        },
+        {
+         "title": "Nodular patterns",
+         "slug": "nodule"
+        },
+        {
+         "title": "Reticular patterns",
+         "slug": "reticular"
+        },
+        {
+         "title": "Neuroradiology",
+         "slug": "rads"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rheumatology",
+   "headings": [
+    {
+     "name": "Allergy",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Allergy to beta-lactam antibiotics",
+         "slug": "penicillin"
+        },
+        {
+         "title": "Anaphylaxis",
+         "slug": "anaphylaxis"
+        },
+        {
+         "title": "Angioedema",
+         "slug": "angioedema"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Inflammatory",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Catastrophic Antiphospholipid Syndrome (CAPS)",
+         "slug": "caps"
+        },
+        {
+         "title": "Hemophagocytic lymphohistiocytosis (HLH)",
+         "slug": "hlh"
+        },
+        {
+         "title": "Pulmonary vasculitis",
+         "slug": "dah"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Toxicology & addiction medicine",
+   "headings": [
+    {
+     "name": "Approach to toxicology",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Approach to the poisoned patient",
+         "slug": "tox"
+        },
+        {
+         "title": "Hyperthermia",
+         "slug": "hyperthermia"
+        },
+        {
+         "title": "Hypothermia",
+         "slug": "hypothermia"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Common intoxications & withdrawals",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Acetaminophen",
+         "slug": "acetaminophen"
+        },
+        {
+         "title": "Alcohols, toxic (ethylene glycol & methanol)",
+         "slug": "alcohols"
+        },
+        {
+         "title": "Alcohol withdrawal",
+         "slug": "etoh"
+        },
+        {
+         "title": "Wernicke encephalopathy",
+         "slug": "wernicke"
+        },
+        {
+         "title": "Alpha-2 agonist intoxication & withdrawal",
+         "slug": "oa2a"
+        },
+        {
+         "title": "Anticholinergics",
+         "slug": "anticholinergic"
+        },
+        {
+         "title": "Baclofen withdrawal & toxicity",
+         "slug": "baclofen"
+        },
+        {
+         "title": "Beta-blockers",
+         "slug": "ccb"
+        },
+        {
+         "title": "Bupropion",
+         "slug": "bupropion"
+        },
+        {
+         "title": "Caffeine intoxication",
+         "slug": "caffeine"
+        },
+        {
+         "title": "Calcium channel blockers",
+         "slug": "ccb"
+        },
+        {
+         "title": "Cannabis intoxication & withdrawal",
+         "slug": "cannabis"
+        },
+        {
+         "title": "Carbon monoxide",
+         "slug": "co"
+        },
+        {
+         "title": "Digoxin",
+         "slug": "dig"
+        },
+        {
+         "title": "Diphenhydramine",
+         "slug": "anticholinergic"
+        },
+        {
+         "title": "Lithium",
+         "slug": "lithium"
+        },
+        {
+         "title": "Local Anesthetic Systemic Toxicity (LAST)",
+         "slug": "last"
+        },
+        {
+         "title": "Malignant hyperthermia",
+         "slug": "mh"
+        },
+        {
+         "title": "Medetomidine",
+         "slug": "oa2a"
+        },
+        {
+         "title": "Metformin-associated lactic acidosis (MALA)",
+         "slug": "metformin"
+        },
+        {
+         "title": "Methemoglobinemia",
+         "slug": "methemoglobinemia"
+        },
+        {
+         "title": "Methylxanthine intoxication",
+         "slug": "caffeine"
+        },
+        {
+         "title": "Neuroleptic Malignant Syndrome (NMS)",
+         "slug": "nms"
+        },
+        {
+         "title": "Opioid intoxication",
+         "slug": "opioid"
+        },
+        {
+         "title": "Opioid withdrawal & buprenorphine",
+         "slug": "buprenorphine"
+        },
+        {
+         "title": "Opioid plus alpha-2 agonist (OA2A)",
+         "slug": "oa2a"
+        },
+        {
+         "title": "Salicylate",
+         "slug": "salicylates"
+        },
+        {
+         "title": "Serotonin Syndrome",
+         "slug": "serotonin"
+        },
+        {
+         "title": "Sodium channel blockers",
+         "slug": "nacb"
+        },
+        {
+         "title": "Sympathomimetics",
+         "slug": "symp"
+        },
+        {
+         "title": "Theophylline intoxication",
+         "slug": "caffeine"
+        },
+        {
+         "title": "Tricyclic antidepressants",
+         "slug": "nacb"
+        },
+        {
+         "title": "Valproic Acid",
+         "slug": "vpa"
+        },
+        {
+         "title": "Xylazine",
+         "slug": "oa2a"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Addiction medicine",
+     "groups": [
+      {
+       "name": "",
+       "chapters": [
+        {
+         "title": "Alcohol",
+         "slug": "etoh"
+        },
+        {
+         "title": "Cannabis",
+         "slug": "cannabis"
+        },
+        {
+         "title": "Opioids",
+         "slug": "buprenorphine"
+        },
+        {
+         "title": "Sympathomimetics",
+         "slug": "symp"
+        },
+        {
+         "title": "Tobacco",
+         "slug": "smoking-cessation"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
