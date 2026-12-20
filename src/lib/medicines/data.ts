@@ -1,9 +1,10 @@
 import "server-only";
 import atcNames from "@/data/atc-names.json";
 import doseData from "@/data/medicine-doses.json";
+import monographData from "@/data/monograph-links.json";
 import registry from "@/data/medicine-prices.json";
 import { COMMON_CLASSES } from "./classes";
-import type { DrugClass, GenericSummary, MedicineDose, MedicineProduct } from "./types";
+import type { DrugClass, GenericSummary, MedicineDose, MedicineProduct, Monographs } from "./types";
 
 /**
  * The SA Database of Medicine Prices (Single Exit Price registry), built into
@@ -142,4 +143,21 @@ export function productsFor(name: string): MedicineProduct[] | null {
     nappi,
     company,
   }));
+}
+
+/**
+ * Free monographs for a generic, in place of the (paid) SA Medicines Formulary: MSF Essential drugs
+ * pages and SAHPRA MedsInfo products (each with its package insert). Built by
+ * scripts/fetch_monograph_links.py; only names and links are stored, the pages open on MSF's and SAHPRA's sites.
+ */
+const msfByName = new Map(Object.entries(monographData.msf).map(([k, v]) => [k.toLowerCase(), v as [string, string, string][]]));
+const sahpraByName = new Map(Object.entries(monographData.sahpra).map(([k, v]) => [k.toLowerCase(), v as [string, string][]]));
+
+export function monographsFor(name: string): Monographs {
+  const key = name.toLowerCase();
+  return {
+    msf: (msfByName.get(key) ?? []).map(([route, title, url]) => ({ route, title, url })),
+    sahpra: (sahpraByName.get(key) ?? []).map(([title, id]) => ({ title, url: `https://medsinfo.sahpra.org.za/medicine/${encodeURIComponent(id)}` })),
+    sahpraSearch: `https://medsinfo.sahpra.org.za/search/${encodeURIComponent(name.split(/[\s+,(]/)[0])}?type=rx`,
+  };
 }

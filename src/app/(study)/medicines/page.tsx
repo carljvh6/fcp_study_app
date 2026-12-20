@@ -26,7 +26,8 @@ export default function MedicinesPage() {
           Medicines List (adult hospital, paediatric hospital and primary care STGs, with the paediatric weight-band
           tables) and the main ESC, SA HIV/TB, GINA and other guidelines. Search a drug class
           (macrolides, bisphosphonates, beta-lactams, statins…) to see the drugs in it; classes follow the WHO ATC
-          classification.
+          classification. Each generic links to its free MSF Essential drugs monograph and to the official SAHPRA
+          package inserts (PI and patient leaflet), which open on their own sites.
         </p>
       </div>
       <MedicineBrowser generics={genericList} classes={drugClasses} />
