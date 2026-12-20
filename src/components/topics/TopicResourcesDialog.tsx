@@ -258,6 +258,13 @@ function pages(r: TextbookRef) {
     : `p. ${r.bookPageStart}`;
 }
 
+/** How many printed pages a reference spans, counting both ends (pp. 109–113 is 5 pages). */
+function pageCount(r: TextbookRef) {
+  if (r.bookPageStart == null) return null;
+  const end = r.bookPageEnd != null && r.bookPageEnd >= r.bookPageStart ? r.bookPageEnd : r.bookPageStart;
+  return end - r.bookPageStart + 1;
+}
+
 const BOOK_HEADINGS = [
   { book: "Harrison 22e", label: "Harrison’s 22e", always: true },
   { book: "Kumar & Clark 9e", label: "Kumar & Clark 9e", always: true },
@@ -301,6 +308,14 @@ function TextbookSection({ refs }: { refs: TextbookRef[] }) {
                       {r.chapterTitle}
                       {pages(r) && <span className="text-zinc-500"> · {pages(r)}</span>}
                     </span>
+                    {pageCount(r) != null && (
+                      <span
+                        className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-sky-800 dark:bg-sky-950 dark:text-sky-300"
+                        title="Length of this reading in pages"
+                      >
+                        {pageCount(r)} {pageCount(r) === 1 ? "page" : "pages"}
+                      </span>
+                    )}
                     {r.textbookSlug && r.pdfPageStart != null && (
                       <Link
                         href={`/textbooks?book=${r.textbookSlug}&page=${r.pdfPageStart}&from=topic%20box`}
