@@ -18,6 +18,11 @@ export type Textbook = {
   match: RegExp;
   /** Exact object path in the bucket, if you'd rather not rely on the name match. */
   storagePath?: string;
+  /**
+   * Freely available, so visitors (no Google account) may read it online. Keep in step with the
+   * books/ rule in storage.rules. Never set this for a paid, copyrighted textbook.
+   */
+  openToVisitors?: boolean;
 };
 
 export const TEXTBOOKS: readonly Textbook[] = [
@@ -41,6 +46,7 @@ export const TEXTBOOKS: readonly Textbook[] = [
     shortTitle: "SAASP antibiotics",
     refBook: "SAASP 2026",
     match: /saasp|antibiotic.?prescribing/i,
+    openToVisitors: true,
   },
   {
     slug: "talley-oconnor-9e",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { NoVisitors } from "@/components/auth/NoVisitors";
 import { BookPicker } from "@/components/textbooks/BookPicker";
 import { BooksGate } from "@/components/textbooks/BooksGate";
 import { ChaptersPanel } from "@/components/textbooks/ChaptersPanel";
@@ -28,7 +29,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   const showChapters = view === "chapters";
   const bookButtons = (
     <BookPicker
-      books={TEXTBOOKS.map((b) => ({ slug: b.slug, title: b.title }))}
+      books={TEXTBOOKS.map((b) => ({ slug: b.slug, title: b.title, openToVisitors: !!b.openToVisitors }))}
       current={current.slug}
       chaptersView={showChapters}
     />
@@ -43,8 +44,12 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
   );
   return (
     <div className="flex flex-col gap-3">
-      <TextbookSearch books={TEXTBOOKS.map((b) => ({ slug: b.slug, title: b.title }))} />
-      <LastRead books={TEXTBOOKS.map((b) => ({ slug: b.slug, title: b.title, short: b.shortTitle }))} />
+      {/* Visitors: no textbook search (it downloads the index) and no last-read across the owner's books. */}
+      <NoVisitors>
+        <TextbookSearch books={TEXTBOOKS.map((b) => ({ slug: b.slug, title: b.title }))} />
+        <LastRead books={TEXTBOOKS.map((b) => ({ slug: b.slug, title: b.title, short: b.shortTitle }))} />
+      </NoVisitors>
+      <BooksGate openToVisitors={!!current.openToVisitors}>
       {showChapters ? (
         <>
           <div className="flex flex-wrap items-center gap-2">
@@ -69,12 +74,16 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
         >
           {bookButtons}
           {viewToggle}
-          <span className="ml-auto flex flex-wrap items-center gap-3">
-            <OfflineBook slug={current.slug} />
-            <SearchIndexDownload />
-          </span>
+          {/* Visitors read online only: no download to the device. */}
+          <NoVisitors>
+            <span className="ml-auto flex flex-wrap items-center gap-3">
+              <OfflineBook slug={current.slug} />
+              <SearchIndexDownload />
+            </span>
+          </NoVisitors>
         </PdfFrame>
       )}
+      </BooksGate>
     </div>
   );
 }
@@ -94,11 +103,9 @@ export default function TextbooksPage(props: PageProps<"/textbooks">) {
           opens its chapters live from emcrit.org inside the app (online only).
         </p>
       </div>
-      <BooksGate>
-        <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
-          <Reader searchParams={props.searchParams} />
-        </Suspense>
-      </BooksGate>
+      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
+        <Reader searchParams={props.searchParams} />
+      </Suspense>
     </div>
   );
 }

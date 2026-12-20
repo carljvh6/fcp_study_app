@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NoVisitors } from "@/components/auth/NoVisitors";
 import { OfflinePanel } from "@/components/offline/OfflinePanel";
 
 export const metadata: Metadata = {
@@ -15,7 +16,9 @@ export default function OfflinePage() {
           this device only.
         </p>
       </div>
-      <OfflinePanel />
+      <NoVisitors what="Keeping everything on this device">
+        <OfflinePanel />
+      </NoVisitors>
     </div>
   );
 }
