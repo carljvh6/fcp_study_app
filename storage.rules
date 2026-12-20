@@ -45,9 +45,18 @@ service firebase.storage {
         && firestore.get(/databases/(default)/documents/community/$(uploadId)).data.ownerUid == uid;
     }
 
+    // Visitor mode: signed in anonymously ("Look around as a visitor"), no Google account.
+    function isVisitor() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
     // The textbook PDFs and their search index: the owner, and approved users the owner lets read them.
     match /books/{allPaths=**} {
       allow read: if isOwner() || canReadBooks();
+      // Visitors may list the file names (to find a book) and read only the freely available SAASP
+      // guide (openToVisitors in src/lib/textbooks.ts). Never open the paid textbooks here.
+      allow list: if isVisitor();
+      allow get: if isVisitor() && allPaths.lower().matches('(.*/)?[^/]*(saasp|antibiotic.?prescribing)[^/]*[.]pdf');
     }
     match /index/{allPaths=**} {
       allow read: if isOwner() || canReadBooks();

@@ -94,6 +94,7 @@ export const settingsPages: NavTab[] = [
   {
     href: "/offline",
     label: "Offline",
+    noVisitors: true,
     description: "Keep all your resources on this device, and download podcast episodes",
   },
   {
