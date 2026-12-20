@@ -38,7 +38,16 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/textbooks">[
     >
       {b.title}
     </Link>
-  ));
+  )).concat(
+    <Link
+      key="ibcc"
+      href="/textbooks/ibcc"
+      title="Internet Book of Critical Care: live chapters from emcrit.org, shown in the app"
+      className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+    >
+      Internet Book of Critical Care (IBCC)
+    </Link>,
+  );
   const viewToggle = (
     <Link
       href={showChapters ? `/textbooks?book=${current.slug}&from=chapters` : `/textbooks?book=${current.slug}&view=chapters`}
@@ -93,7 +102,11 @@ export default function TextbooksPage(props: PageProps<"/textbooks">) {
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           Read Harrison&apos;s and Kumar &amp; Clark from your Firebase Storage. Search both books below, or jump to a
           page in the reader. Open Chapters to mark how important each chapter is and how far you are. A book
-          opens where you left off. Download a book to read it offline on this device.
+          opens where you left off. Download a book to read it offline on this device.{" "}
+          <Link href="/textbooks/ibcc" className="text-teal-700 underline dark:text-teal-300">
+            The Internet Book of Critical Care
+          </Link>{" "}
+          opens its chapters live from emcrit.org inside the app (online only).
         </p>
       </div>
       <BooksGate>

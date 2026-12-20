@@ -242,6 +242,7 @@ export function TopicResourcesPanel({
         {current && "data" in current && (
           <>
             <TextbookSection refs={current.data.textbooks} />
+            <IbccSection chapters={current.data.ibcc ?? []} />
             <PodcastSection resources={current.data} />
           </>
         )}
@@ -316,6 +317,28 @@ function TextbookSection({ refs }: { refs: TextbookRef[] }) {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+function IbccSection({ chapters }: { chapters: { slug: string; title: string }[] }) {
+  if (!chapters.length) return null;
+  return (
+    <section>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Internet Book of Critical Care</h3>
+      <ul className="space-y-1.5 text-sm">
+        {chapters.map((c) => (
+          <li key={c.slug} className="flex flex-wrap items-baseline gap-x-2">
+            <span className="min-w-0">{c.title}</span>
+            <Link
+              href={`/textbooks/ibcc?ch=${encodeURIComponent(c.slug)}`}
+              className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+            >
+              Open in app →
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

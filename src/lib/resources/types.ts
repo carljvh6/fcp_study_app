@@ -36,4 +36,6 @@ export type TopicResources = {
   syllabusSection: string;
   textbooks: TextbookRef[];
   podcasts: PodcastRef[];
+  /** IBCC chapters on this topic (src/data/ibcc-topic-links.json). Missing in copies saved before it existed. */
+  ibcc?: { slug: string; title: string }[];
 };
