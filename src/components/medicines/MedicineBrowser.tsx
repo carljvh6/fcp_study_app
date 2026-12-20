@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { IBCC_DRUG_HANDBOOK, ibccChaptersForAtc } from "@/lib/ibcc/drugs";
 import { authFetch } from "@/lib/firebase/auth-fetch";
+import { fetchMedicinePopularity, recordMedicinePick, useRecentMedicines } from "@/lib/medicines/popularity";
 import { formLabel, type DrugClass, type GenericSummary, type MedicineDose, type MedicineProduct, type Monographs } from "@/lib/medicines/types";
 
 const rand = (n: number | null) =>
@@ -20,6 +21,15 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
   const [selected, setSelected] = useState<string | null>(null);
   /** The trade name the selected generic was found by, so its products are shown first. */
   const [selectedTrade, setSelectedTrade] = useState<string | null>(null);
+
+  const recent = useRecentMedicines();
+  /** Times each generic was picked by everyone; most-picked go first in the list. */
+  const [popularity, setPopularity] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    fetchMedicinePopularity()
+      .then(setPopularity)
+      .catch((err) => console.warn("Firestore: couldn't read which medicines are searched most:", err));
+  }, []);
 
   const q = query.trim().toLowerCase();
   const memberCount = useMemo(() => {
@@ -61,11 +71,19 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
   const matches = useMemo(() => {
     let pool = dosedOnly ? generics.filter((g) => g.doses + g.childDoses > 0) : generics;
     if (classFilter !== null) pool = pool.filter((g) => g.classes.includes(classFilter));
+    // Most searched (by everyone) first; ties keep their order. Array.sort is stable.
+    const popular = (list: GenericSummary[]) => [...list].sort((a, b) => (popularity.get(b.name) ?? 0) - (popularity.get(a.name) ?? 0));
+    // While typing, your own last picks that match come first, newest first.
+    const recentFirst = (list: GenericSummary[]) => {
+      if (!q) return list;
+      const mine = recent.map((n) => list.find((g) => g.name === n)).filter((g): g is GenericSummary => !!g);
+      return [...mine, ...list.filter((g) => !recent.includes(g.name))];
+    };
     if (!q || classFilter !== null)
-      return pool.filter((g) => !q || classFilter === null || g.name.toLowerCase().includes(q) || tradeMatch.has(g.name));
+      return recentFirst(popular(pool.filter((g) => !q || classFilter === null || g.name.toLowerCase().includes(q) || tradeMatch.has(g.name))));
     const byName = (g: GenericSummary) => g.name.toLowerCase();
-    const starts = pool.filter((g) => byName(g).startsWith(q));
-    const contains = pool.filter((g) => !byName(g).startsWith(q) && byName(g).includes(q));
+    const starts = popular(pool.filter((g) => byName(g).startsWith(q)));
+    const contains = popular(pool.filter((g) => !byName(g).startsWith(q) && byName(g).includes(q)));
     // Then generics with a matching trade name, brands that start with the search first.
     const viaTrade = pool.filter((g) => tradeMatch.has(g.name)).sort((a, b) => {
         const [ta, tb] = [tradeMatch.get(a.name)!, tradeMatch.get(b.name)!];
@@ -74,8 +92,8 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
     // Then members of the classes that match, so "macrolides" lists azithromycin, clarithromycin...
     const classIdsMatched = new Set(matchingClasses.map((c) => c.id));
     const viaClass = pool.filter((g) => !byName(g).includes(q) && !tradeMatch.has(g.name) && g.classes.some((c) => classIdsMatched.has(c)));
-    return [...starts, ...contains, ...viaTrade, ...viaClass];
-  }, [generics, q, dosedOnly, classFilter, matchingClasses, tradeMatch]);
+    return recentFirst([...starts, ...contains, ...viaTrade, ...popular(viaClass)]);
+  }, [generics, q, dosedOnly, classFilter, matchingClasses, tradeMatch, popularity, recent]);
 
   const classLabel = (g: GenericSummary) => {
     if (!q || classFilter !== null || g.name.toLowerCase().includes(q) || tradeMatch.has(g.name)) return null;
@@ -147,6 +165,7 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
               <button
                 type="button"
                 onClick={() => {
+                  recordMedicinePick(g.name);
                   setSelected(g.name);
                   setSelectedTrade(tradeMatch.get(g.name) ? q : null);
                 }}
@@ -155,6 +174,11 @@ export function MedicineBrowser({ generics, classes }: { generics: GenericSummar
                 }`}
               >
                 <span className="min-w-0 break-words">
+                  {q && recent.includes(g.name) && (
+                    <span className="mr-1 text-zinc-400" title="You looked this up recently">
+                      🕘
+                    </span>
+                  )}
                   {g.name}
                   {tradeMatch.get(g.name) && (
                     <span className="text-zinc-500" title="Trade name">

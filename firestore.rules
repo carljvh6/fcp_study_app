@@ -55,6 +55,24 @@ service cloud.firestore {
       allow delete: if request.auth != null && (resource.data.ownerUid == request.auth.uid || isOwner());
     }
 
+    // How often each medicine is looked up on the Medicines page, by everyone together
+    // (src/lib/medicines/popularity.ts), so the most searched come first. Anyone with access reads
+    // the counts; a pick can only add 1, and nothing else about the person is stored.
+    match /medicineSearches/{id} {
+      function mayCount() {
+        return request.auth != null && (isOwner() || isApproved(request.auth.uid) || isVisitor());
+      }
+
+      allow read: if mayCount();
+      allow create: if mayCount()
+        && request.resource.data.keys().hasOnly(['name', 'count'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 300
+        && request.resource.data.count == 1;
+      allow update: if mayCount()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
     // Access requests: one per person, keyed by their uid.
     match /access/{uid} {
       // The requester may read their own (to see pending / approved / denied); the owner reads all.
