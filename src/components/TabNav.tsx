@@ -4,71 +4,113 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useIsOwner } from "@/components/auth/AuthGate";
 import { useAccessRequests } from "@/lib/access/client";
-import { navTabs } from "@/lib/nav";
+import { isOnPath, navTabs, settingsPages, type NavSection, type NavTab } from "@/lib/nav";
 import { useUploads } from "@/lib/uploads/client";
+
+const tabClass = (active: boolean) =>
+  `whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+    active
+      ? "border-teal-600 text-teal-700 dark:border-teal-400 dark:text-teal-300"
+      : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100"
+  }`;
+
+const subTabClass = (active: boolean) =>
+  `whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+    active
+      ? "bg-teal-600 text-white dark:bg-teal-500"
+      : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+  }`;
+
+const sectionIsActive = (pathname: string, tab: NavSection) =>
+  [tab.href, ...(tab.pages ?? []).map((p) => p.href), ...(tab.alsoActiveOn ?? [])].some((href) => isOnPath(pathname, href));
 
 export function TabNav() {
   const pathname = usePathname();
-  return (
-    <TabList isActive={(href) => pathname === href || pathname.startsWith(`${href}/`)} />
-  );
+  return <TabList pathname={pathname} />;
 }
 
 /** Rendered while the current path is not yet known, e.g. under a dynamic route. */
 export function TabNavFallback() {
-  return <TabList isActive={() => false} />;
+  return <TabList pathname={null} />;
 }
 
 /** How many resources wait in the Inbox (null while loading). */
-function useInboxCount() {
+export function useInboxCount() {
   const { data } = useUploads();
   return data ? data.filter((u) => u.status === "inbox").length : null;
 }
 
-/** The number of access requests waiting, on the owner's Access tab. */
-function PendingRequestsBadge() {
+/** How many access requests wait, for the owner (0 for everyone else). */
+export function usePendingRequestCount() {
+  const isOwner = useIsOwner();
   const { data } = useAccessRequests();
-  const count = data?.filter((r) => r.status === "pending").length ?? 0;
+  return isOwner ? (data?.filter((r) => r.status === "pending").length ?? 0) : 0;
+}
+
+export function CountBadge({ count, label, tone = "teal" }: { count: number | null; label: string; tone?: "teal" | "amber" }) {
   if (!count) return null;
   return (
     <span
-      className="ml-1.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white"
-      aria-label={`${count} waiting`}
+      className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white ${
+        tone === "amber" ? "bg-amber-500" : "bg-teal-600"
+      }`}
+      aria-label={`${count} ${label}`}
     >
       {count}
     </span>
   );
 }
 
-function TabList({ isActive }: { isActive: (href: string) => boolean }) {
-  const inboxCount = useInboxCount();
+function TabList({ pathname }: { pathname: string | null }) {
   const isOwner = useIsOwner();
+  const visible = (p: NavTab) => !p.ownerOnly || isOwner;
+  const current = pathname ? navTabs.find((t) => sectionIsActive(pathname, t)) : undefined;
+  const inSettings = !!pathname && settingsPages.some((p) => isOnPath(pathname, p.href));
+  const subPages = inSettings ? settingsPages : current?.pages;
   return (
-    <nav aria-label="Study tools" className="-mb-px flex gap-1 overflow-x-auto">
-      {navTabs.filter((tab) => !tab.ownerOnly || isOwner).map((tab) => {
-        const active = isActive(tab.href);
+    <>
+      <nav aria-label="Study tools" className="-mb-px flex gap-1 overflow-x-auto">
+        {navTabs.map((tab) => {
+          const active = tab === current;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              title={tab.description}
+              aria-current={active ? "page" : undefined}
+              className={tabClass(active)}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </nav>
+      {subPages && pathname && (
+        <SubNav label={inSettings ? "Settings" : current!.label} pages={subPages.filter(visible)} pathname={pathname} />
+      )}
+    </>
+  );
+}
+
+function SubNav({ label, pages, pathname }: { label: string; pages: NavTab[]; pathname: string }) {
+  const inboxCount = useInboxCount();
+  const pending = usePendingRequestCount();
+  return (
+    <nav aria-label={label} className="flex items-center gap-1 overflow-x-auto border-t border-zinc-100 py-2 dark:border-zinc-800">
+      <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">{label}</span>
+      {pages.map((page) => {
+        const active = isOnPath(pathname, page.href);
         return (
           <Link
-            key={tab.href}
-            href={tab.href}
-            title={tab.description}
+            key={page.href}
+            href={page.href}
+            title={page.description}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-              active
-                ? "border-teal-600 text-teal-700 dark:border-teal-400 dark:text-teal-300"
-                : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100"
-            }`}
+            className={subTabClass(active)}
           >
-            {tab.label}
-            {tab.href === "/inbox" && !!inboxCount && (
-              <span
-                className="ml-1.5 rounded-full bg-teal-600 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white"
-                aria-label={`${inboxCount} to sort`}
-              >
-                {inboxCount}
-              </span>
-            )}
-            {tab.href === "/access" && <PendingRequestsBadge />}
+            {page.label}
+            {page.href === "/inbox" && <CountBadge count={inboxCount} label="to sort" />}
+            {page.href === "/access" && <CountBadge count={pending} label="waiting" tone="amber" />}
           </Link>
         );
       })}
