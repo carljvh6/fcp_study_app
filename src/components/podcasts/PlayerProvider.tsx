@@ -363,7 +363,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
                   Show notes ↗
                 </a>
                 {" · "}
-                <Link href="/playlist" className="hover:underline">
+                <Link href="/podcasts#playlist" className="hover:underline">
                   Playlist ({playlist.length})
                 </Link>
                 {audioFile?.offline && <span title="Playing the copy downloaded to this device"> · ✓ Downloaded</span>}

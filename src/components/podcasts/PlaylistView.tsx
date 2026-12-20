@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { setOfflineSettings, useOfflineSettings } from "@/lib/offline/settings";
 import { EpisodeDownloadButton } from "./EpisodeDownloadButton";
 import { formatTime, usePlayer } from "./PlayerProvider";
 
-/** The Playlist tab: the queue, with what's playing now, reordering and removing. */
+/** The podcast playlist (top of the Podcasts tab): the queue, with what's playing now, reordering and removing. */
 export function PlaylistView() {
   const {
     current,
@@ -64,7 +63,7 @@ export function PlaylistView() {
           </div>
         ) : (
           <p className="mt-1 text-sm text-zinc-500">
-            Play something from the playlist below or the <Link href="/podcasts" className="text-teal-700 hover:underline dark:text-teal-300">Podcasts tab</Link>.
+            Play something from the playlist below or from the episodes further down.
           </p>
         )}
       </section>
@@ -104,8 +103,7 @@ export function PlaylistView() {
         {playlist.length === 0 ? (
           <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
             Your playlist is empty. Use <strong className="font-medium">⤒ start</strong> or{" "}
-            <strong className="font-medium">⤓ end</strong> next to an episode on the{" "}
-            <Link href="/podcasts" className="text-teal-700 hover:underline dark:text-teal-300">Podcasts tab</Link> or in a
+            <strong className="font-medium">⤓ end</strong> next to an episode below or in a
             topic&apos;s box to add it.
           </div>
         ) : (

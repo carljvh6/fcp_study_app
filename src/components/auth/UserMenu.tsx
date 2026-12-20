@@ -1,9 +1,22 @@
 "use client";
 
-import { useAuth } from "./AuthGate";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CountBadge, useInboxCount, usePendingRequestCount } from "@/components/TabNav";
+import { isOnPath, settingsPages } from "@/lib/nav";
+import { useAuth, useIsOwner } from "./AuthGate";
 
-/** The signed-in user's photo and name, with a Sign out button, for the header. */
+/** The signed-in user's photo and name, with Settings and Sign out buttons, for the header. */
 export function UserMenu() {
+  return <Menu pathname={usePathname()} />;
+}
+
+/** Rendered while the current path is not yet known, e.g. under a dynamic route. */
+export function UserMenuFallback() {
+  return <Menu pathname={null} />;
+}
+
+function Menu({ pathname }: { pathname: string | null }) {
   const { user, signOut } = useAuth();
   if (!user) return null;
   const name = user.displayName ?? user.email ?? "Signed in";
@@ -15,6 +28,7 @@ export function UserMenu() {
         <img src={user.photoURL} alt="" width={24} height={24} referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" />
       )}
       <span className="hidden max-w-40 truncate text-zinc-600 sm:inline dark:text-zinc-300">{name}</span>
+      <SettingsButton pathname={pathname} />
       <button
         type="button"
         onClick={() => void signOut()}
@@ -23,5 +37,30 @@ export function UserMenu() {
         Sign out
       </button>
     </div>
+  );
+}
+
+/** Opens Settings (Access for the owner, Offline, Inbox), with what's waiting there. */
+function SettingsButton({ pathname }: { pathname: string | null }) {
+  const isOwner = useIsOwner();
+  const inboxCount = useInboxCount();
+  const pending = usePendingRequestCount();
+  const first = settingsPages.find((p) => !p.ownerOnly || isOwner) ?? settingsPages[0];
+  const active = !!pathname && settingsPages.some((p) => isOnPath(pathname, p.href));
+  return (
+    <Link
+      href={first.href}
+      title="Access, offline downloads and your Inbox"
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center rounded px-2 py-1 ${
+        active
+          ? "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
+          : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+      }`}
+    >
+      <span aria-hidden className="mr-1">⚙</span>Settings
+      <CountBadge count={pending} label="access requests waiting" tone="amber" />
+      <CountBadge count={inboxCount} label="in your Inbox" />
+    </Link>
   );
 }

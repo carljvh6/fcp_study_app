@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop everything cached by an older worker.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const STATIC_LIMIT = 400;
@@ -22,14 +22,11 @@ const STATIC_LIMIT = 400;
 // Every tab of the app (src/lib/nav.ts). Saved at install, with the build files they load.
 const PAGES = [
   "/topics",
-  "/priorities",
-  "/reviews",
+  "/study",
   "/podcasts",
-  "/playlist",
   "/textbooks",
   "/guidelines",
   "/library",
-  "/history",
   "/add-resource",
   "/inbox",
   "/offline",
