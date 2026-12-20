@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { IBCC_DRUG_HANDBOOK, ibccChaptersForAtc } from "@/lib/ibcc/drugs";
 import { authFetch } from "@/lib/firebase/auth-fetch";
 import { formLabel, type DrugClass, type GenericSummary, type MedicineDose, type MedicineProduct } from "@/lib/medicines/types";
 
@@ -292,6 +294,7 @@ function Formulations({
             ))}
         </div>
       )}
+      <IbccLinks codes={classes.map((c) => c.code)} />
       {!current && <p className="text-sm text-zinc-500">Loading…</p>}
       {current?.error && <p className="text-sm text-red-600">Couldn&apos;t load the prices: {current.error}</p>}
       {current?.doses && current.childDoses && current.doses.length + current.childDoses.length > 0 && (
@@ -368,6 +371,27 @@ const SOURCE_STYLE: Record<string, string> = {
 };
 
 /** Adult and children's doses, each given once with every source and page that gives it. */
+/** Links to IBCC's drug chapters for this medicine's classes, opened in the in-app reader. */
+function IbccLinks({ codes }: { codes: (string | undefined)[] }) {
+  const chapters = ibccChaptersForAtc(codes);
+  const link = (slug: string, label: string) => (
+    <Link
+      key={slug}
+      href={`/textbooks/ibcc?ch=${encodeURIComponent(slug)}`}
+      className="rounded-md border border-teal-600 px-2 py-0.5 text-xs font-medium text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950"
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <p className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+      <span className="font-medium">IBCC dosing:</span>
+      {chapters.map((c) => link(c.slug, c.title))}
+      {link(IBCC_DRUG_HANDBOOK, chapters.length ? "Drug handbook" : "Critical care drug handbook")}
+    </p>
+  );
+}
+
 function Doses({ adult, child }: { adult: MedicineDose[]; child: MedicineDose[] }) {
   const [who, setWho] = useState<"adult" | "child">(adult.length ? "adult" : "child");
   const [all, setAll] = useState(false);
