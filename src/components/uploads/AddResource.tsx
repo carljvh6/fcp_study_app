@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { UploadTask } from "firebase/storage";
+import { useIsVisitor } from "@/components/auth/AuthGate";
 import { addFeatureRequest } from "@/lib/feature-requests/client";
 import { saveNote, startUpload, useUploads, type UploadInput } from "@/lib/uploads/client";
 import { cleanUrl, LIBRARIES, LINK_CATEGORIES, libraryLabel, MAX_UPLOAD_BYTES, type LibraryKind, type LinkCategory, type UploadedResource, type UploadTopic } from "@/lib/uploads/types";
@@ -40,7 +41,11 @@ const KINDS: { kind: Kind; label: string }[] = [
  * without them it goes to your Inbox to sort later), and the resources you've filed.
  */
 export function AddResource({ topics }: { topics: UploadTopic[] }) {
-  const [kind, setKind] = useState<Kind>("file");
+  // Visitors (no Google account) can't upload files or use the image library: links, podcasts and feature requests only.
+  const visitor = useIsVisitor();
+  const kinds = visitor ? KINDS.filter((k) => k.kind !== "file" && k.kind !== "voice") : KINDS;
+  const [chosenKind, setKind] = useState<Kind>("file");
+  const kind = kinds.some((k) => k.kind === chosenKind) ? chosenKind : kinds[0].kind;
   const [picked, setPicked] = useState<Picked | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
@@ -137,7 +142,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
 
   const linkUrl = url.trim() ? cleanUrl(url) : null;
   // Files and links can go in the ECG or Imaging library.
-  const canLibrary = kind === "file" || kind === "link";
+  const canLibrary = !visitor && (kind === "file" || kind === "link");
   const inLibraryKind = canLibrary ? library : null;
   // Files and links can be shared with the community (not with PII).
   const share = canLibrary && shared && !pii;
@@ -255,7 +260,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
     <div className="space-y-10">
       <form onSubmit={submit} className="max-w-3xl space-y-5 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
         <div role="tablist" aria-label="What to add" className="flex flex-wrap gap-1 rounded-md bg-zinc-100 p-1 dark:bg-zinc-950">
-          {KINDS.map((k) => (
+          {kinds.map((k) => (
             <button
               key={k.kind}
               type="button"
@@ -379,7 +384,7 @@ export function AddResource({ topics }: { topics: UploadTopic[] }) {
           </div>
         )}
 
-        {kind === "link" && (
+        {kind === "link" && !visitor && (
           <div>
             <span className={label}>PDF {optional}</span>
             <input

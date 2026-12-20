@@ -17,9 +17,10 @@ export function UserMenuFallback() {
 }
 
 function Menu({ pathname }: { pathname: string | null }) {
-  const { user, signOut } = useAuth();
+  const { user, access, signOut } = useAuth();
   if (!user) return null;
-  const name = user.displayName ?? user.email ?? "Signed in";
+  const visitor = access.kind === "visitor";
+  const name = visitor ? "Visitor" : (user.displayName ?? user.email ?? "Signed in");
   return (
     <div className="flex items-center gap-2 text-sm">
       {user.photoURL && (
@@ -34,7 +35,7 @@ function Menu({ pathname }: { pathname: string | null }) {
         onClick={() => void signOut()}
         className="rounded px-2 py-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
       >
-        Sign out
+        {visitor ? "Sign in" : "Sign out"}
       </button>
     </div>
   );

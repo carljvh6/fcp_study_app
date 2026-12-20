@@ -22,10 +22,15 @@ export type AccessRequest = {
   canReadBooks: boolean;
 };
 
-/** What the signed-in user may do. "none": signed in but hasn't asked yet. */
+/**
+ * What the signed-in user may do. "none": signed in but hasn't asked yet. "visitor": looking around
+ * without a Google account (Firebase anonymous sign-in): every tab except the textbooks and the
+ * image library, with their own saved data on this device only.
+ */
 export type Access =
   | { kind: "loading" }
   | { kind: "owner"; canReadBooks: true }
+  | { kind: "visitor"; canReadBooks: false }
   | { kind: "none" }
   | { kind: "pending" | "denied" | "revoked"; request: AccessRequest }
   | { kind: "approved"; canReadBooks: boolean; request: AccessRequest };
