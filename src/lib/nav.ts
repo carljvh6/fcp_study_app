@@ -1,6 +1,7 @@
 /**
- * The app's top-level tabs. Add a new study tool by creating its route under src/app
- * and adding an entry here.
+ * The app's navigation. Add a new study tool by creating its route under src/app and adding an
+ * entry here: a top-level tab, a page inside a section (Resources, Settings), or a section of a
+ * combined page (FCP Part II, Podcasts).
  */
 export type NavTab = {
   href: string;
@@ -10,31 +11,30 @@ export type NavTab = {
   ownerOnly?: boolean;
 };
 
-export const navTabs: NavTab[] = [
+/** A top-level tab. With `pages`, it opens its first page and shows the rest as sub-tabs. */
+export type NavSection = NavTab & {
+  pages?: NavTab[];
+  /** Other paths that count as this tab, e.g. pages that now redirect into it. */
+  alsoActiveOn?: string[];
+};
+
+export const navTabs: NavSection[] = [
   {
     href: "/topics",
     label: "Part II topics",
     description: "The FCP(SA) Part II core syllabus, by system",
   },
   {
-    href: "/priorities",
-    label: "Priority topics",
-    description: "Your review list of topics to prioritise, with notes",
-  },
-  {
-    href: "/reviews",
-    label: "Reviews",
-    description: "What you've reviewed, how deeply, and what's due next",
+    href: "/study",
+    label: "FCP Part II",
+    description: "Your priority topics, your reviews and what's due, and your history",
+    alsoActiveOn: ["/priorities", "/reviews", "/history"],
   },
   {
     href: "/podcasts",
     label: "Podcasts",
-    description: "Internal medicine, critical care and emergency medicine podcast episodes, by topic, with a player",
-  },
-  {
-    href: "/playlist",
-    label: "Playlist",
-    description: "Your podcast up-next queue, and where you stopped",
+    description: "Your playlist, then internal medicine, critical care and emergency medicine podcast episodes, by topic",
+    alsoActiveOn: ["/playlist"],
   },
   {
     href: "/textbooks",
@@ -43,33 +43,40 @@ export const navTabs: NavTab[] = [
   },
   {
     href: "/guidelines",
-    label: "Treatment guidelines",
-    description: "The leading treatment guidelines for each high-yield topic, by system, including the South African ones",
+    label: "Resources",
+    description: "Treatment guidelines, medicines, your image library, and adding resources",
+    pages: [
+      {
+        href: "/guidelines",
+        label: "Treatment guidelines",
+        description: "The leading treatment guidelines for each high-yield topic, by system, including the South African ones",
+      },
+      {
+        href: "/medicines",
+        label: "Medicines",
+        description: "Every medicine registered in South Africa by generic name, with its trade names, forms, prices and sourced adult doses",
+      },
+      {
+        href: "/library",
+        label: "Image library",
+        description: "All your uploaded images, your ECGs and imaging, and what the community has shared",
+      },
+      {
+        href: "/add-resource",
+        label: "Add resource",
+        description: "Add a file, photo, link, podcast or feature request",
+      },
+    ],
   },
+];
+
+/** Opened from the Settings button in the header, not the tab bar. */
+export const settingsPages: NavTab[] = [
   {
-    href: "/medicines",
-    label: "Medicine prices",
-    description: "Every medicine registered in South Africa by generic name, with its trade names, forms, prices and sourced adult doses",
-  },
-  {
-    href: "/library",
-    label: "Image library",
-    description: "All your uploaded images, your ECGs and imaging, and what the community has shared",
-  },
-  {
-    href: "/history",
-    label: "History",
-    description: "Every topic, textbook page and podcast you've opened",
-  },
-  {
-    href: "/add-resource",
-    label: "Add resource",
-    description: "Add a file, photo, link, podcast or feature request",
-  },
-  {
-    href: "/inbox",
-    label: "Inbox",
-    description: "Resources to sort under topics, and your feature requests",
+    href: "/access",
+    label: "Access",
+    description: "Who has asked to use the app: approve, deny or revoke, and who may read the textbooks",
+    ownerOnly: true,
   },
   {
     href: "/offline",
@@ -77,9 +84,10 @@ export const navTabs: NavTab[] = [
     description: "Keep all your resources on this device, and download podcast episodes",
   },
   {
-    href: "/access",
-    label: "Access",
-    description: "Who has asked to use the app: approve, deny or revoke, and who may read the textbooks",
-    ownerOnly: true,
+    href: "/inbox",
+    label: "Inbox",
+    description: "Resources to sort under topics, and your feature requests",
   },
 ];
+
+export const isOnPath = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

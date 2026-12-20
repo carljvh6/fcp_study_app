@@ -3,7 +3,7 @@ import { MedicineBrowser } from "@/components/medicines/MedicineBrowser";
 import { drugClasses, genericList, medicineSource } from "@/lib/medicines/data";
 
 export const metadata: Metadata = {
-  title: "Medicine prices",
+  title: "Medicines",
 };
 
 export default function MedicinesPage() {
@@ -13,7 +13,7 @@ export default function MedicinesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Medicine prices</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Medicines</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
           Every medicine registered in South Africa, by generic name (search a trade name such as Augmentin to find its generic). Pick one to see its trade names, forms, pack sizes
           and Single Exit Prices (private-sector price incl. VAT, before the dispensing fee). From the Health

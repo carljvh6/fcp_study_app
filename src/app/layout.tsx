@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
-import { UserMenu } from "@/components/auth/UserMenu";
+import { UserMenu, UserMenuFallback } from "@/components/auth/UserMenu";
 import { PlayerProvider } from "@/components/podcasts/PlayerProvider";
 import { OfflineSync } from "@/components/offline/OfflineSync";
 import { ServiceWorker } from "@/components/ServiceWorker";
@@ -55,7 +55,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <Link href="/" className="text-lg font-semibold tracking-tight">
                     FCP Study Buddy
                   </Link>
-                  <UserMenu />
+                  <Suspense fallback={<UserMenuFallback />}>
+                    <UserMenu />
+                  </Suspense>
                 </div>
                 <div className="mt-2">
                   <Suspense fallback={<TabNavFallback />}>

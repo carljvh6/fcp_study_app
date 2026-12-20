@@ -10,7 +10,7 @@ const rand = (n: number | null) =>
   n === null ? "–" : `R${n.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /**
- * The Medicine prices tab: a searchable list of generic names on the left, and every
+ * The Medicines page: a searchable list of generic names on the left, and every
  * formulation of the chosen generic (trade name, strength, form, pack, prices) on the right.
  */
 export function MedicineBrowser({ generics, classes }: { generics: GenericSummary[]; classes: DrugClass[] }) {

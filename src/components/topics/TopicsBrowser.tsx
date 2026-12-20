@@ -166,7 +166,7 @@ export function TopicsBrowser({ topics }: { topics: Topic[] }) {
         >
           {status.ok ? status.message : status.error}{" "}
           {status.ok && (
-            <a href="/priorities" className="ml-2 font-medium text-teal-300 hover:underline">
+            <a href="/study" className="ml-2 font-medium text-teal-300 hover:underline">
               View list
             </a>
           )}
