@@ -2,8 +2,15 @@
 "103": [
 "myocarditis"
 ],
+"104": [
+"svt",
+"storm"
+],
 "11": [
 "chest-pain"
+],
+"111": [
+"aortic-dissection"
 ],
 "14": [
 "constipation"
@@ -17,20 +24,45 @@
 "156": [
 "asthma"
 ],
+"157": [
+"etoh",
+"alcohols"
+],
 "158": [
 "anaphylaxis"
+],
+"159": [
+"angioedema"
 ],
 "160": [
 "post-arrest"
 ],
+"161": [
+"tamponade"
+],
+"163": [
+"dka",
+"hhs",
+"hypoglycemia"
+],
 "164": [
 "hyperthermia"
+],
+"165": [
+"hypertensive-emergency"
 ],
 "166": [
 "hypothermia"
 ],
 "168": [
 "hemoptysis"
+],
+"170": [
+"chf"
+],
+"171": [
+"hypercapnia",
+"support"
 ],
 "172": [
 "shock"
@@ -41,6 +73,9 @@
 ],
 "175": [
 "tox"
+],
+"176": [
+"adrenal-crisis"
 ],
 "178": [
 "mh",
@@ -59,8 +94,17 @@
 "184": [
 "thyroid-storm"
 ],
+"191": [
+"post-arrest"
+],
 "192": [
 "tube"
+],
+"199": [
+"thyroid-storm"
+],
+"200": [
+"myxedema"
 ],
 "225": [
 "hypoglycemia"
@@ -73,14 +117,35 @@
 "aclf",
 "HE"
 ],
+"243": [
+"alcoholic-hepatitis",
+"cirrhosis",
+"HE"
+],
 "244": [
-"cirrhosis"
+"cirrhosis",
+"sbp"
+],
+"246": [
+"cirrhosis",
+"HE",
+"aclf"
+],
+"249": [
+"alf"
 ],
 "253": [
 "tuberculosis"
 ],
+"258": [
+"cirrhosis",
+"gi-bleeding"
+],
 "272": [
 "pancreatitis"
+],
+"297": [
+"transfusion"
 ],
 "298": [
 "constipation"
@@ -89,7 +154,10 @@
 "coma"
 ],
 "302": [
-"nephron"
+"nephron",
+"hyponatremia",
+"hyperkalemia",
+"hypercalcemia"
 ],
 "303": [
 "syncope"
@@ -97,20 +165,43 @@
 "32": [
 "hemoptysis"
 ],
+"328": [
+"transfusion"
+],
 "33": [
 "headache"
 ],
 "334": [
 "tma"
 ],
+"349": [
+"coag",
+"dic"
+],
 "365": [
 "fever"
+],
+"366": [
+"pulm-id",
+"id"
+],
+"370": [
+"line",
+"vap",
+"cauti"
+],
+"371": [
+"pulm-id",
+"id"
 ],
 "375": [
 "sepsis"
 ],
 "379": [
 "tuberculosis"
+],
+"390": [
+"etoh"
 ],
 "393": [
 "headache"
@@ -136,17 +227,31 @@
 "418": [
 "eeg"
 ],
+"427": [
+"ph"
+],
 "428": [
 "acute-kidney-injury"
 ],
 "435": [
-"nephron"
+"nephron",
+"hyponatremia",
+"hyperkalemia",
+"fluid"
+],
+"441": [
+"urosepsis",
+"cauti"
 ],
 "46": [
 "move"
 ],
 "461": [
 "nephron"
+],
+"467": [
+"hypercapnia",
+"support"
 ],
 "468": [
 "asthma"
@@ -157,9 +262,15 @@
 "471": [
 "bronchiectasis"
 ],
+"472": [
+"cavitation"
+],
 "473": [
 "copd",
 "AECOPD"
+],
+"474": [
+"hypercapnia"
 ],
 "476": [
 "lung-abscess"
@@ -167,8 +278,16 @@
 "478": [
 "pleural"
 ],
+"479": [
+"pneumonia",
+"pjp",
+"vap"
+],
 "48": [
 "nm"
+],
+"480": [
+"pneumothorax"
 ],
 "481": [
 "lung-cancer"
@@ -179,6 +298,9 @@
 "483": [
 "pulm-id"
 ],
+"484": [
+"pulmonary-embolism"
+],
 "485": [
 "tuberculosis"
 ],
@@ -187,6 +309,12 @@
 ],
 "487": [
 "gi-bleeding"
+],
+"490": [
+"cystic-fibrosis"
+],
+"491": [
+"sleep"
 ],
 "492": [
 "sarcoidosis"
@@ -197,8 +325,34 @@
 "496": [
 "lung-cancer"
 ],
+"50": [
+"antiemetic"
+],
+"506": [
+"sleep"
+],
+"513": [
+"pleural"
+],
+"516": [
+"vbg"
+],
+"517": [
+"pleural"
+],
+"524": [
+"vbg"
+],
 "528": [
 "candida"
+],
+"554": [
+"ob",
+"preg"
+],
+"555": [
+"ob",
+"preg"
 ],
 "568": [
 "brain-death"
@@ -215,8 +369,15 @@
 "72": [
 "syncope"
 ],
+"73": [
+"svt",
+"storm"
+],
 "84": [
 "af"
+],
+"86": [
+"chf"
 ],
 "87": [
 "chf",
@@ -228,11 +389,17 @@
 "9": [
 "bradycardia"
 ],
+"91": [
+"tamponade"
+],
 "94": [
 "shock"
 ],
 "95": [
 "syncope"
+],
+"96": [
+"valves"
 ],
 "98": [
 "aortic-dissection"
