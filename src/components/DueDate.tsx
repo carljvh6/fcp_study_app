@@ -40,6 +40,8 @@ export function DueDate({ plan, what, done, onChange }: { plan: Plan; what: stri
           if (!e.currentTarget.contains(e.relatedTarget)) setEditing(false);
         }}
         onKeyDown={(e) => {
+          // Not the dialog it's in as well.
+          if (e.key === "Escape") e.preventDefault();
           if (e.key === "Enter" || e.key === "Escape") setEditing(false);
         }}
       >
