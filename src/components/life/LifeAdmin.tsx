@@ -128,7 +128,9 @@ export function LifeAdmin() {
               ‹ {parent.text}
             </button>
           )}
-          <Item card item={opened} depth={path.length} all={items} groups={groups} onOpen={setOpenId} />
+          <DragArea items={items}>
+            <Item card item={opened} depth={path.length} all={items} groups={groups} onOpen={setOpenId} />
+          </DragArea>
           {/* A list is shared as a whole. */}
           {!parent && <WhoSees item={opened} groups={groups} all={items} />}
           {!parent && opened.shared && !opened.shared.name && <People list={opened.shared} what={opened.text} />}
@@ -199,7 +201,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
             {drag && !card && (
               <span
                 onPointerDown={drag.onHandle}
-                title="Drag to another list"
+                title="Drag up or down, or to another list"
                 className="-ml-2 flex h-7 w-7 shrink-0 cursor-grab touch-none items-center justify-center text-base text-zinc-400 select-none hover:text-teal-700 dark:text-zinc-500 dark:hover:text-teal-300"
               >
                 ⠿

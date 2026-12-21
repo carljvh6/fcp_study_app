@@ -126,7 +126,7 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], pare
   const stillUsed = new Set(stay.map((i) => i.pictureId));
   const batch = writeBatch(getDb());
   for (const i of moved) {
-    batch.set(itemDoc(to, i.id), i === item ? { ...storedItem(i), parentId, added: addedNow(to) } : storedItem(i));
+    batch.set(itemDoc(to, i.id), i === item ? { ...storedItem(i), parentId, order: null, added: addedNow(to) } : storedItem(i));
     batch.delete(itemDoc(from, i.id));
   }
   for (const id of pictures) if (!stillUsed.has(id)) batch.delete(pictureDoc(from, id));

@@ -18,6 +18,8 @@ export type StoredLifeItem = {
   due: string | null;
   /** Only for items at the top. How often it comes back: ticking it off adds the next one, with its list. */
   repeat?: Repeat | null;
+  /** Its place in the list it's in, once someone has dragged something there. Those without one come after, soonest first. */
+  order?: number | null;
   /** At the top only: a list that's always there, e.g. for shopping. It can't be ticked off, only what's in it. */
   permanent?: boolean;
   /** Once ticked off: the id of the next one it added. */
@@ -40,8 +42,8 @@ export const pictureDoc = (list: ListId, id: string) => doc(picturesOf(list), id
 export const picturePath = (list: ListId, id: string) => pictureDoc(list, id).path;
 
 /** The item as it's stored: without its id, its list and where it was. */
-export function storedItem({ text, parentId, due, repeat, permanent, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
-  return { text, parentId, due, repeat: repeat ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
+export function storedItem({ text, parentId, due, repeat, order, permanent, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
+  return { text, parentId, due, repeat: repeat ?? null, order: order ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
 }
 
 /** Every item in a tree of lists. */

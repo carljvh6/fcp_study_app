@@ -2,64 +2,97 @@
 
 import { createContext, useContext, useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { flatten, type LifeItem } from "@/lib/life/items";
-import { listsFor, moveToList, pathTo } from "@/lib/life/client";
+import { isPlaced, listsFor, moveToList, pathTo, type Place } from "@/lib/life/client";
 import { ErrorText, useRun } from "./SharedWith";
 
 /**
- * Moving what's in a list to another list by dragging it: by its ⠿ (a finger scrolls the page
+ * Moving what's in a list up and down, or to another list, by dragging it: by its ⠿ (a finger scrolls the page
  * anywhere else), or with a mouse also by its text. Pointer events, because the browser's own drag
  * and drop doesn't work with a finger on every phone. An <li> with data-item can be dropped on.
  */
-type Drag = { id: string; startX: number; startY: number; x: number; y: number; moved: boolean; over: string | null };
+type Drag = { id: string; startX: number; startY: number; x: number; y: number; moved: boolean; over: Over | null };
+/** `mark`: the line that shows where it goes; none when it's held over the name of a list, and goes where it does by itself. */
+type Over = Place & { mark: { id: string; edge: "top" | "bottom" } | null };
 
-type DragState = { dragged: string | null; over: string | null; start: (e: ReactPointerEvent, item: LifeItem) => void };
-/** Null on an item's card: there are no other lists to drop on there. */
+type DragState = { dragged: LifeItem | null; over: Over | null; start: (e: ReactPointerEvent, item: LifeItem) => void };
 const DragContext = createContext<DragState | null>(null);
 
 /** How far to move before it's a drag, not a click. */
 const THRESHOLD = 6;
+/** How long Undo shows. */
+const UNDO_MS = 10_000;
 /** This near the top or bottom of the window, the page scrolls along. */
 const EDGE = 70;
 const SCROLL_STEP = 10;
+/** This near the top or bottom of an item with a list, it goes beside that item, not in its list. */
+const BESIDE = 8;
 
-/** The list under the pointer that the item can go in, or null, also over the list it's already in. */
-function listAt(x: number, y: number, item: LifeItem, allowed: Set<string>): string | null {
-  let el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-item]");
-  while (el) {
-    const id = el.dataset.item!;
-    if (id === item.parentId) return null;
-    if (allowed.has(id)) return id;
-    el = el.parentElement?.closest<HTMLElement>("[data-item]");
+/** The place under the pointer that the item can go to, or null, also where it already is. */
+function placeAt(x: number, y: number, item: LifeItem, allowed: Set<string>, items: LifeItem[]): Over | null {
+  const canHold = (list: LifeItem | undefined): list is LifeItem => !!list && (list.id === item.parentId || allowed.has(list.id));
+  for (let el = closestItem(document.elementFromPoint(x, y)); el; el = closestItem(el.parentElement)) {
+    const [parent, at] = pathTo(el.dataset.item!, items).slice(-2);
+    const [list, over] = at ? [parent, at] : [undefined, parent];
+    if (!over || over.id === item.id) return null;
+    const { top, bottom } = el.getBoundingClientRect();
+    const isList = allowed.has(over.id);
+    const beside = canHold(list) && (!isList || y < top + BESIDE || y > bottom - BESIDE);
+    if (beside) {
+      const open = list.items.filter((i) => !i.doneAt && i.id !== item.id);
+      const index = open.indexOf(over);
+      // Among what's done: at the end of what isn't.
+      const next = index < 0 ? undefined : open[y < (top + bottom) / 2 ? index : index + 1];
+      const before = next?.id ?? null;
+      if (isPlaced(item, list, before)) return null;
+      const last = open.at(-1);
+      return { list: list.id, before, mark: next ? { id: next.id, edge: "top" } : last ? { id: last.id, edge: "bottom" } : null };
+    }
+    if (!canHold(over)) continue;
+    // Below its last line, also in the space under it: at the end.
+    const last = over.items.filter((i) => !i.doneAt && i.id !== item.id).at(-1);
+    const line = last && el.querySelector(`[data-item="${CSS.escape(last.id)}"]`);
+    if (last && line && y >= line.getBoundingClientRect().bottom) return isPlaced(item, over, null) ? null : { list: over.id, before: null, mark: { id: last.id, edge: "bottom" } };
+    return isList ? { list: over.id, before: undefined, mark: null } : null;
   }
   return null;
 }
+const closestItem = (el: Element | null) => el?.closest<HTMLElement>("[data-item]") ?? null;
 
 export function DragArea({ items, children }: { items: LifeItem[]; children: ReactNode }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The last move, to undo. */
-  const [last, setLast] = useState<{ id: string; from: string; to: string } | null>(null);
+  const [last, setLast] = useState<{ id: string; from: string; before: Place["before"]; to: string } | null>(null);
   const { busy, error, run } = useRun();
   const all = flatten(items);
   const find = (id: string | undefined | null) => all.find((i) => i.id === id);
 
-  const move = (item: LifeItem, to: LifeItem, undoing = false) => {
+  const move = (item: LifeItem, to: LifeItem, before: Place["before"], undoing = false) => {
     const from = find(item.parentId);
     const { shared } = item;
     const leaves = shared && shared.id !== to.shared?.id && shared.emails.length > 1;
     if (leaves && !confirm(`Move ${item.text} to ${to.text}? The others in ${shared.name ?? "this list"} will no longer see it${to.shared ? ", unless they're in the other group" : ""}.`)) return;
     setLast(null);
+    // To put it back where it was, unless that list is by date.
+    const hadOrder = typeof item.order === "number";
+    const nextId = from?.items[from.items.indexOf(item) + 1]?.id ?? null;
     void run(async () => {
-      await moveToList(item, to, items);
-      if (from && !undoing) setLast({ id: item.id, from: from.id, to: to.id });
+      await moveToList(item, to, before, items);
+      if (from && from.id !== to.id && !undoing) setLast({ id: item.id, from: from.id, before: hadOrder ? nextId : undefined, to: to.id });
     });
   };
+
+  useEffect(() => {
+    if (!last) return;
+    const timer = setTimeout(() => setLast(null), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [last]);
 
   const activeId = drag?.id;
   useEffect(() => {
     if (!activeId) return;
     const item = pathTo(activeId, items).at(-1);
     const allowed = new Set(item ? listsFor(item, items).map((i) => i.id) : []);
-    const over = (x: number, y: number) => (item ? listAt(x, y, item, allowed) : null);
+    const over = (x: number, y: number) => (item ? placeAt(x, y, item, allowed, items) : null);
     const onMove = (e: PointerEvent) =>
       setDrag((d) => {
         if (!d) return d;
@@ -77,7 +110,12 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
         }),
       16,
     );
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrag(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Not the card it's on as well.
+      e.preventDefault();
+      setDrag(null);
+    };
     const cancel = () => setDrag(null);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointercancel", cancel);
@@ -104,9 +142,10 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
       window.addEventListener("click", noClick, { capture: true, once: true });
       setTimeout(() => window.removeEventListener("click", noClick, { capture: true }));
       const item = find(drag.id);
-      const to = find(drag.over);
+      const { over } = drag;
+      const to = find(over?.list);
       // After the drag itself: move() can ask something first.
-      if (item && to) setTimeout(() => move(item, to));
+      if (item && over && to) setTimeout(() => move(item, to, over.before));
     };
     window.addEventListener("pointerup", drop);
     return () => window.removeEventListener("pointerup", drop);
@@ -118,10 +157,11 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
   };
 
   const moving = drag?.moved ? drag : null;
-  const target = find(moving?.over);
+  const dragged = find(moving?.id) ?? null;
+  const target = moving?.over && moving.over.list !== dragged?.parentId ? find(moving.over.list) : undefined;
   const [lastItem, lastFrom, lastTo] = [find(last?.id), find(last?.from), find(last?.to)];
   return (
-    <DragContext value={{ dragged: moving?.id ?? null, over: moving?.over ?? null, start }}>
+    <DragContext value={{ dragged, over: moving?.over ?? null, start }}>
       <div className={`space-y-4 ${drag ? "select-none" : ""}`}>{children}</div>
       {moving && (
         <div
@@ -129,11 +169,11 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
           style={{ left: Math.max(8, Math.min(moving.x + 12, window.innerWidth - 232)), top: moving.y - 44 }}
           className="pointer-events-none fixed z-50 w-max max-w-56 truncate rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white shadow-lg"
         >
-          {target ? `Move to ${target.text}` : (find(moving.id)?.text ?? "")}
+          {target ? `Move to ${target.text}` : (dragged?.text ?? "")}
         </div>
       )}
       {/* At the bottom of the window: the list it went to can be far from where you are. */}
-      {(busy || error || (lastItem && lastTo)) && (
+      {!moving && (busy || error || (lastItem && lastTo)) && (
         <div role="status" className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-3 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
           {busy ? (
             "Moving…"
@@ -145,7 +185,7 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
                 Moved {lastItem!.text} to {lastTo!.text}
               </span>
               {lastFrom && (
-                <button type="button" onClick={() => move(lastItem!, lastFrom, true)} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
+                <button type="button" onClick={() => move(lastItem!, lastFrom, last?.before, true)} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
                   Undo
                 </button>
               )}
@@ -173,6 +213,10 @@ export function useDrag(item: LifeItem) {
 /** How the <li> of an item looks while something is dragged. */
 export function useDropClass(id: string) {
   const drag = useContext(DragContext);
-  if (drag?.dragged === id) return "opacity-40";
-  return drag?.over === id ? "rounded-lg ring-2 ring-teal-500" : "";
+  if (!drag?.dragged) return "";
+  const { dragged, over } = drag;
+  // A shadow, not a border: nothing shifts.
+  const mark = over?.mark?.id === id ? (over.mark.edge === "top" ? "shadow-[0_-2px_0_0_var(--color-teal-500)]" : "shadow-[0_2px_0_0_var(--color-teal-500)]") : "";
+  if (dragged.id === id) return `opacity-40 ${mark}`;
+  return over?.list === id && id !== dragged.parentId ? "rounded-lg ring-2 ring-teal-500" : mark;
 }
