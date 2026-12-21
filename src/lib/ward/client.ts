@@ -1,9 +1,9 @@
 "use client";
 
 import { collection, deleteField, doc, FieldPath, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
-import { currentUid, getDb, userCollection } from "@/lib/firebase/firestore";
+import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
-import { myName } from "./firms";
+import { addedNow, myName } from "./firms";
 import { loadPicture, putPicture } from "@/lib/picture";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
@@ -123,7 +123,7 @@ export async function moveToList(from: ListId, to: ListId, patient: Patient) {
   }
   const stored: StoredPatient = {
     ...details,
-    work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item.doneAt ? item : { ...item, added: added(to) }])),
+    work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item.doneAt ? item : { ...item, added: addedNow(to) }])),
     pictures: Object.fromEntries(pictures.map(({ id: pictureId, ...picture }) => [pictureId, picture])),
   };
   const batch = writeBatch(getDb());
@@ -159,16 +159,13 @@ export function deletePatient(list: ListId, { id, pictures }: Patient) {
   batch.commit().catch(logFailure("delete the patient"));
 }
 
-/** In a firm, for the others' notifications. */
-const added = (list: ListId) => (list ? { by: myName(), uid: currentUid(), at: now() } : null);
-
 const newItem = (list: ListId, { kind, text, timing }: NewWork, plan: Plan): Omit<WorkItem, "id"> => ({
   kind,
   text: text.trim().slice(0, 500),
   ...plan,
   timing,
   createdAt: now(),
-  added: added(list),
+  added: addedNow(list),
   doneAt: null,
 });
 

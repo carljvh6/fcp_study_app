@@ -1,3 +1,4 @@
+import type { Added } from "./firms";
 import { byDue, dayOf, isFor, today, type Repeat } from "@/lib/due";
 
 /** Ward Management: patients on a board by ward, each with the ward work still to do. */
@@ -35,7 +36,7 @@ export type WorkItem = {
   /** ISO time it was ticked off, or null while it's still to do. */
   doneAt: string | null;
   /** Who added it to a firm's list (or moved the patient there), and when. Not for the next turn of work that repeats. */
-  added?: { by: string; uid: string; at: string } | null;
+  added?: Added | null;
   /** Who ticked it off, for lists shared by a firm. */
   doneBy?: string | null;
 };

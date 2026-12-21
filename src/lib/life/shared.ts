@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
+import { addedNow } from "@/lib/ward/firms";
 import { loadPicture, putPicture } from "@/lib/picture";
 import { flatten, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type ListId, type LifeItem, type StoredLifeItem } from "./items";
 
@@ -125,7 +126,7 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[]) {
   const stillUsed = new Set(stay.map((i) => i.pictureId));
   const batch = writeBatch(getDb());
   for (const i of moved) {
-    batch.set(itemDoc(to, i.id), storedItem(i));
+    batch.set(itemDoc(to, i.id), i === item ? { ...storedItem(i), added: addedNow(to) } : storedItem(i));
     batch.delete(itemDoc(from, i.id));
   }
   for (const id of pictures) if (!stillUsed.has(id)) batch.delete(pictureDoc(from, id));

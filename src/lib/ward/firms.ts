@@ -60,6 +60,11 @@ const me = () => {
 /** Your name, to show who ticked something off in a shared list. */
 export const myName = () => me().name;
 
+/** Who added something to a list others share, and when: for their notifications. */
+export type Added = { by: string; uid: string; at: string };
+/** For what you're adding now. Null in your own list (null), where nobody else is. */
+export const addedNow = (list: string | null): Added | null => (list ? { by: myName(), uid: currentUid(), at: new Date().toISOString() } : null);
+
 /** Every firm by name, with your own membership of each. */
 export const useFirms = () => useLive<Firm[]>(watchFirms, []);
 
@@ -79,8 +84,12 @@ export function watchFirms(next: (firms: Firm[]) => void, fail: (error: Error) =
   };
   const stopFirms = onSnapshot(
     firmsCollection(),
+    { includeMetadataChanges: true },
     (snap) => {
-      names = new Map(snap.docs.map((d) => [d.id, { name: d.data().name as string, mine: d.data().createdBy === uid }]));
+      // Not one you're just making, until it's saved: asked in that moment, the server can say you're not
+      // in it, and Firestore can then go on saying so.
+      const saved = snap.docs.filter((d) => !d.metadata.hasPendingWrites || listeners.has(d.id));
+      names = new Map(saved.map((d) => [d.id, { name: d.data().name as string, mine: d.data().createdBy === uid }]));
       for (const [id, stop] of listeners) {
         if (names.has(id)) continue;
         stop();
