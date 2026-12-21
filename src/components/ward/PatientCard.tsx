@@ -186,8 +186,39 @@ function TimingPill({ item, onChange }: { item: WorkItem; onChange: (timing: Tim
   );
 }
 
+export function KindPicker({ kind, onChange }: { kind: WorkKind; onChange: (kind: WorkKind) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Type of work" className="flex flex-wrap gap-1">
+      {WORK_KINDS.map((k) => (
+        <button
+          key={k.kind}
+          type="button"
+          role="radio"
+          aria-checked={kind === k.kind}
+          onClick={() => onChange(k.kind)}
+          className={`rounded-full border px-2 py-0.5 text-xs ${
+            kind === k.kind
+              ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
+              : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          }`}
+        >
+          {k.icon} {k.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function TimingSelect({ timing, onChange }: { timing: Timing; onChange: (timing: Timing) => void }) {
+  return (
+    <select value={timing} onChange={(e) => onChange(e.target.value as Timing)} aria-label="When" className={`w-full ${DATE_INPUT_CLASS}`}>
+      <TimingOptions />
+    </select>
+  );
+}
+
 /** Stays open after each item, to type in several. */
-function AddWork({ list, patientId, initialKind, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialDue: string; onClose: () => void }) {
+export function AddWork({ list, patientId, initialKind, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialDue: string; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
   const [text, setText] = useState("");
   const [due, setDue] = useState(initialDue);
@@ -204,24 +235,7 @@ function AddWork({ list, patientId, initialKind, initialDue, onClose }: { list: 
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="mt-3 space-y-2 rounded-md bg-zinc-50 p-2 dark:bg-zinc-950">
-      <div role="radiogroup" aria-label="Type of work" className="flex flex-wrap gap-1">
-        {WORK_KINDS.map((k) => (
-          <button
-            key={k.kind}
-            type="button"
-            role="radio"
-            aria-checked={kind === k.kind}
-            onClick={() => setKind(k.kind)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${
-              kind === k.kind
-                ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
-                : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-            }`}
-          >
-            {k.icon} {k.label}
-          </button>
-        ))}
-      </div>
+      <KindPicker kind={kind} onChange={setKind} />
       <input
         autoFocus
         value={text}
@@ -233,9 +247,7 @@ function AddWork({ list, patientId, initialKind, initialDue, onClose }: { list: 
         className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
       />
       {kind === "procedure" && (
-        <select value={timing} onChange={(e) => setTiming(e.target.value as Timing)} aria-label="When" className={`w-full ${DATE_INPUT_CLASS}`}>
-          <TimingOptions />
-        </select>
+        <TimingSelect timing={timing} onChange={setTiming} />
       )}
       <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
       <div className="flex gap-2">

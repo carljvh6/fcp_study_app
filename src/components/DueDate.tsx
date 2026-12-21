@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cleanPlan, describeDue, REPEATS, validDay, type Plan, type Repeat } from "@/lib/due";
 
-const TONE = {
+export const DUE_TONE = {
   late: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
   today: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
   later: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
@@ -90,7 +90,7 @@ export function DueDate({ plan, what, done, onChange }: { plan: Plan; what: stri
     );
   }
   const { label, when } = describeDue(due);
-  const chip = `mt-0.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${TONE[done ? "later" : when]}`;
+  const chip = `mt-0.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${DUE_TONE[done ? "later" : when]}`;
   // What's done keeps its day; its next turn is an item of its own.
   if (done) return <span className={`shrink-0 ${chip}`}>{label}</span>;
   const repeats = REPEATS.find((r) => r.repeat === repeat)?.label.toLowerCase();
