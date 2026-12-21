@@ -2,17 +2,17 @@
 
 import { createContext, useContext, useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { flatten, type LifeItem } from "@/lib/life/items";
-import { isPlaced, listsFor, moveToList, pathTo, type Place } from "@/lib/life/client";
+import { isPlaced, listsFor, moveToList, pathTo, placeAtTop, type Place } from "@/lib/life/client";
 import { ErrorText, useRun } from "./SharedWith";
 
 /**
- * Moving what's in a list up and down, or to another list, by dragging it: by its ⠿ (a finger scrolls the page
+ * Moving items up and down, and what's in a list also to another list, by dragging them: by the ⠿ (a finger scrolls the page
  * anywhere else), or with a mouse also by its text. Pointer events, because the browser's own drag
  * and drop doesn't work with a finger on every phone. An <li> with data-item can be dropped on.
  */
 type Drag = { id: string; startX: number; startY: number; x: number; y: number; moved: boolean; over: Over | null };
 /** `mark`: the line that shows where it goes; none when it's held over the name of a list, and goes where it does by itself. */
-type Over = Place & { mark: { id: string; edge: "top" | "bottom" } | null };
+type Over = Omit<Place, "list"> & { /** Null: at the top. */ list: string | null; mark: { id: string; edge: "top" | "bottom" } | null };
 
 type DragState = { dragged: LifeItem | null; over: Over | null; start: (e: ReactPointerEvent, item: LifeItem) => void };
 const DragContext = createContext<DragState | null>(null);
@@ -56,9 +56,23 @@ function placeAt(x: number, y: number, item: LifeItem, allowed: Set<string>, ite
   }
   return null;
 }
+
+/** The same for an item at the top: only between the others there. */
+function placeBetween(y: number, item: LifeItem, shown: LifeItem[]): Over | null {
+  const others = shown.filter((i) => i.id !== item.id);
+  const next = others.find((i) => {
+    const line = document.querySelector(`[data-item="${CSS.escape(i.id)}"]`)?.getBoundingClientRect();
+    return line && y < (line.top + line.bottom) / 2;
+  });
+  const last = others.at(-1);
+  const at = shown.indexOf(item);
+  if (!last || shown[at + 1] === next) return null;
+  return { list: null, before: next?.id ?? null, mark: next ? { id: next.id, edge: "top" } : { id: last.id, edge: "bottom" } };
+}
 const closestItem = (el: Element | null) => el?.closest<HTMLElement>("[data-item]") ?? null;
 
-export function DragArea({ items, children }: { items: LifeItem[]; children: ReactNode }) {
+/** `shown`: the ones at the top that you can put in another order here. */
+export function DragArea({ items, shown, children }: { items: LifeItem[]; shown?: LifeItem[]; children: ReactNode }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The last move, to undo. */
   const [last, setLast] = useState<{ id: string; from: string; before: Place["before"]; to: string } | null>(null);
@@ -91,8 +105,9 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
   useEffect(() => {
     if (!activeId) return;
     const item = pathTo(activeId, items).at(-1);
+    const isTop = items.some((i) => i.id === activeId);
     const allowed = new Set(item ? listsFor(item, items).map((i) => i.id) : []);
-    const over = (x: number, y: number) => (item ? placeAt(x, y, item, allowed, items) : null);
+    const over = (x: number, y: number) => (!item ? null : isTop ? placeBetween(y, item, shown ?? []) : placeAt(x, y, item, allowed, items));
     const onMove = (e: PointerEvent) =>
       setDrag((d) => {
         if (!d) return d;
@@ -126,7 +141,7 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [activeId, items]);
+  }, [activeId, items, shown]);
 
   // Apart from the rest: it needs where the drag is now.
   useEffect(() => {
@@ -143,6 +158,7 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
       setTimeout(() => window.removeEventListener("click", noClick, { capture: true }));
       const item = find(drag.id);
       const { over } = drag;
+      if (item && over?.list === null) return placeAtTop(item, over.before ?? null, shown ?? [], items);
       const to = find(over?.list);
       // After the drag itself: move() can ask something first.
       if (item && over && to) setTimeout(() => move(item, to, over.before));
@@ -200,23 +216,25 @@ export function DragArea({ items, children }: { items: LifeItem[]; children: Rea
   );
 }
 
-/** What an item in a list needs to be dragged, or null if it can't be. */
+/** What an item needs to be dragged, or null if it can't be. */
 export function useDrag(item: LifeItem) {
   const drag = useContext(DragContext);
-  if (!drag || !item.parentId || item.doneAt) return null;
+  if (!drag || item.doneAt) return null;
   return {
     onHandle: (e: ReactPointerEvent) => drag.start(e, item),
     onText: (e: ReactPointerEvent) => e.pointerType === "mouse" && drag.start(e, item),
   };
 }
 
-/** How the <li> of an item looks while something is dragged. */
-export function useDropClass(id: string) {
+/** How the <li> of an item looks while something is dragged. `top`: one at the top, with space between them. */
+export function useDropClass(id: string, top: boolean) {
   const drag = useContext(DragContext);
   if (!drag?.dragged) return "";
   const { dragged, over } = drag;
-  // A shadow, not a border: nothing shifts.
-  const mark = over?.mark?.id === id ? (over.mark.edge === "top" ? "shadow-[0_-2px_0_0_var(--color-teal-500)]" : "shadow-[0_2px_0_0_var(--color-teal-500)]") : "";
+  // Over it, so that nothing shifts.
+  const edge = over?.mark?.id === id ? over.mark.edge : null;
+  const place = edge && { top: top ? "before:-top-1.5" : "before:-top-px", bottom: top ? "before:-bottom-1.5" : "before:-bottom-px" }[edge];
+  const mark = place ? `relative before:absolute before:inset-x-0 before:h-0.5 before:bg-teal-500 ${place}` : "";
   if (dragged.id === id) return `opacity-40 ${mark}`;
   return over?.list === id && id !== dragged.parentId ? "rounded-lg ring-2 ring-teal-500" : mark;
 }
