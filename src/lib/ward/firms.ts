@@ -14,6 +14,7 @@ import {
   writeBatch,
   type Unsubscribe,
 } from "firebase/firestore";
+import type { AccessRequest } from "@/lib/access/types";
 import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
@@ -24,6 +25,7 @@ import { useLive } from "@/lib/firebase/useLive";
  *   firms/{firmId}/members/{uid}: who's in it, or has asked to be (status "pending")
  *   firms/{firmId}/patients, stickers: the shared list (client.ts), for accepted members only
  * Whoever creates a firm is its admin; admins accept, remove and promote people (firestore.rules).
+ * Only the app's owner can add people who haven't asked: nobody else sees who uses the app.
  */
 
 export type FirmRole = "admin" | "member";
@@ -38,7 +40,9 @@ export type Firm = {
   id: string;
   name: string;
   /** Yours: null if you're not in it and haven't asked. */
-  membership: Pick<FirmMember, "role" | "status"> | null;
+  membership: (Pick<FirmMember, "role" | "status"> & { /** ISO time you asked to join, or made it. */ since: string }) | null;
+  /** Whether you made it. */
+  mine: boolean;
 };
 
 export const MAX_FIRM_NAME = 80;
@@ -57,58 +61,58 @@ const me = () => {
 export const myName = () => me().name;
 
 /** Every firm by name, with your own membership of each. */
-export function useFirms() {
-  return useLive<Firm[]>((next, fail) => {
-    const uid = currentUid();
-    let names = new Map<string, string>();
-    const memberships = new Map<string, Firm["membership"]>();
-    const listeners = new Map<string, Unsubscribe>();
-    const publish = () => {
-      // Wait until your membership of each firm is known.
-      if ([...names.keys()].some((id) => !memberships.has(id))) return;
-      next(
-        [...names]
-          .map(([id, name]) => ({ id, name, membership: memberships.get(id) ?? null }))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
-      );
-    };
-    const stopFirms = onSnapshot(
-      firmsCollection(),
-      (snap) => {
-        names = new Map(snap.docs.map((d) => [d.id, d.data().name as string]));
-        for (const [id, stop] of listeners) {
-          if (names.has(id)) continue;
-          stop();
-          listeners.delete(id);
-          memberships.delete(id);
-        }
-        for (const id of names.keys()) {
-          if (listeners.has(id)) continue;
-          listeners.set(
-            id,
-            onSnapshot(
-              memberDoc(id, uid),
-              { includeMetadataChanges: true },
-              (m) => {
-                const data = m.data() as FirmMember | undefined;
-                // Until the server has accepted a new membership, its patients can't be read yet.
-                const known = data && !(m.metadata.hasPendingWrites && data.status === "active" && !memberships.get(id));
-                memberships.set(id, known ? { role: data.role, status: data.status } : null);
-                publish();
-              },
-              fail,
-            ),
-          );
-        }
-        publish();
-      },
-      fail,
+export const useFirms = () => useLive<Firm[]>(watchFirms, []);
+
+export function watchFirms(next: (firms: Firm[]) => void, fail: (error: Error) => void): Unsubscribe {
+  const uid = currentUid();
+  let names = new Map<string, Pick<Firm, "name" | "mine">>();
+  const memberships = new Map<string, Firm["membership"]>();
+  const listeners = new Map<string, Unsubscribe>();
+  const publish = () => {
+    // Wait until your membership of each firm is known.
+    if ([...names.keys()].some((id) => !memberships.has(id))) return;
+    next(
+      [...names]
+        .map(([id, firm]) => ({ id, ...firm, membership: memberships.get(id) ?? null }))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
     );
-    return () => {
-      stopFirms();
-      listeners.forEach((stop) => stop());
-    };
-  }, []);
+  };
+  const stopFirms = onSnapshot(
+    firmsCollection(),
+    (snap) => {
+      names = new Map(snap.docs.map((d) => [d.id, { name: d.data().name as string, mine: d.data().createdBy === uid }]));
+      for (const [id, stop] of listeners) {
+        if (names.has(id)) continue;
+        stop();
+        listeners.delete(id);
+        memberships.delete(id);
+      }
+      for (const id of names.keys()) {
+        if (listeners.has(id)) continue;
+        listeners.set(
+          id,
+          onSnapshot(
+            memberDoc(id, uid),
+            { includeMetadataChanges: true },
+            (m) => {
+              const data = m.data() as (FirmMember & { createdAt: string }) | undefined;
+              // Until the server has accepted a new membership, its patients can't be read yet.
+              const known = data && !(m.metadata.hasPendingWrites && data.status === "active" && !memberships.get(id));
+              memberships.set(id, known ? { role: data.role, status: data.status, since: data.createdAt } : null);
+              publish();
+            },
+            fail,
+          ),
+        );
+      }
+      publish();
+    },
+    fail,
+  );
+  return () => {
+    stopFirms();
+    listeners.forEach((stop) => stop());
+  };
 }
 
 /** A firm's members and the people waiting to join, for its accepted members. */
@@ -166,6 +170,15 @@ export const askToJoin = (firmId: string) =>
 /** Leave a firm, or take back your request to join it. */
 export const leaveFirm = (firmId: string) => deleteDoc(memberDoc(firmId, currentUid()));
 
+/** The app's owner: put someone who has Ward Management in a firm you're an admin of, without them asking. */
+export const addMember = (firmId: string, { uid, displayName, email }: Pick<AccessRequest, "uid" | "displayName" | "email">) =>
+  setDoc(memberDoc(firmId, uid), {
+    name: (displayName || email || "No name").slice(0, 200),
+    email,
+    role: "member",
+    status: "active",
+    createdAt: new Date().toISOString(),
+  });
 export const acceptMember = (firmId: string, uid: string) => updateDoc(memberDoc(firmId, uid), { status: "active" });
 export const setMemberRole = (firmId: string, uid: string, role: FirmRole) => updateDoc(memberDoc(firmId, uid), { role });
 /** Remove a member, or decline a request. */

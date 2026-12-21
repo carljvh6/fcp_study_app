@@ -47,6 +47,7 @@ service cloud.firestore {
         && (isOwner()
             || (collection in ['wardPatients', 'wardStickers', 'wardNames'] ? hasWard(uid)
               : collection in ['lifeAdmin', 'lifePictures'] ? hasLife(uid)
+              : collection == 'notifications' ? isApproved(uid)
               : (hasStudy(uid) || isVisitor())));
     }
 
@@ -84,11 +85,11 @@ service cloud.firestore {
 
       match /members/{uid} {
         // Name and email are what the admins decide on, so the email must be the real one.
-        function aboutMe() {
+        function about(email) {
           let d = request.resource.data;
           return d.keys().hasOnly(['name', 'email', 'role', 'status', 'createdAt'])
             && d.name is string && d.name.size() <= 200
-            && d.get('email', null) == request.auth.token.get('email', null);
+            && d.get('email', null) == email;
         }
         // This firm is being created in the same write, by this person.
         function startingFirm() {
@@ -98,10 +99,14 @@ service cloud.firestore {
 
         allow get: if mayWard() && (uid == request.auth.uid || isMember());
         allow list: if isMember();
-        allow create: if mayWard() && uid == request.auth.uid && aboutMe()
+        allow create: if mayWard() && uid == request.auth.uid && about(request.auth.token.get('email', null))
           && ((request.resource.data.role == 'member' && request.resource.data.status == 'pending'
                 && exists(/databases/$(database)/documents/firms/$(firmId)))
               || (request.resource.data.role == 'admin' && request.resource.data.status == 'active' && startingFirm()));
+        // The app's owner knows who has joined the app, so can add them to a firm they're an admin of.
+        allow create: if isOwner() && isAdmin() && hasWard(uid)
+          && about(get(/databases/$(database)/documents/access/$(uid)).data.get('email', null))
+          && request.resource.data.role == 'member' && request.resource.data.status == 'active';
         allow update: if isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])
           && request.resource.data.role in ['admin', 'member']

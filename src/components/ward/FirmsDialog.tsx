@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useAuth } from "@/components/auth/AuthGate";
+import { useAuth, useIsOwner } from "@/components/auth/AuthGate";
 import { inputClass } from "@/components/uploads/shared";
 import {
   acceptMember,
+  addMember,
   askToJoin,
   createFirm,
   deleteFirm,
@@ -16,6 +17,7 @@ import {
   type Firm,
   type FirmMember,
 } from "@/lib/ward/firms";
+import { useAccessRequests } from "@/lib/access/client";
 import { Modal } from "@/components/Modal";
 
 const button =
@@ -133,6 +135,7 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
   const { user } = useAuth();
   const { data, error } = useFirmMembers(firm.id);
   const isAdmin = firm.membership?.role === "admin";
+  const isOwner = useIsOwner();
   const active = data?.filter((m) => m.status === "active") ?? [];
   const waiting = data?.filter((m) => m.status === "pending") ?? [];
   const alone = !!data && active.length === 1;
@@ -208,6 +211,8 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
         ))}
       </ul>
 
+      {isAdmin && isOwner && data && <AddMember firm={firm} members={data} busy={busy} run={run} />}
+
       {data && (
         <div className="mt-2">
           {alone && isAdmin ? (
@@ -238,5 +243,45 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
         </div>
       )}
     </section>
+  );
+}
+
+/** For the app's owner: put people who already use Ward Management in the firm. They don't have to ask or accept. */
+function AddMember({ firm, members, busy, run }: { firm: Firm; members: FirmMember[]; busy: boolean; run: Run }) {
+  const { data } = useAccessRequests();
+  const [chosen, setChosen] = useState("");
+  if (!data) return null;
+  const people = data.filter((p) => p.status === "approved" && p.modules.ward && !members.some((m) => m.uid === p.uid));
+  const person = people.find((p) => p.uid === chosen);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (person) void run(() => addMember(firm.id, person));
+      }}
+      className="mt-2"
+    >
+      <label className="text-xs font-semibold text-zinc-500" htmlFor={`add-to-${firm.id}`}>
+        Add someone
+      </label>
+      {people.length > 0 && (
+        <div className="mt-1 flex gap-2">
+          <select id={`add-to-${firm.id}`} value={person ? chosen : ""} onChange={(e) => setChosen(e.target.value)} className={`min-w-0 flex-1 ${inputClass}`}>
+            <option value="">Choose a person</option>
+            {people.map((p) => (
+              <option key={p.uid} value={p.uid}>
+                {[p.displayName, p.email].filter(Boolean).join(", ") || p.uid}
+              </option>
+            ))}
+          </select>
+          <button type="submit" disabled={busy || !person} className={`shrink-0 ${button}`}>
+            Add
+          </button>
+        </div>
+      )}
+      <p className="mt-1 text-xs text-zinc-500">
+        {people.length === 0 && "Everyone with Ward Management is in this firm or has asked to join. "}Not listed? Switch on Ward Management for them under Settings → Access.
+      </p>
+    </form>
   );
 }

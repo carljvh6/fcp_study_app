@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ModuleSwitch } from "@/components/ModuleSwitch";
+import { NotificationsButton } from "@/components/notifications/NotificationsButton";
 import { CountBadge, InboxBadge, usePendingRequestCount } from "@/components/TabNav";
 import { isOnPath, settingsPages } from "@/lib/nav";
 import { useAuth, useIsOwner } from "./AuthGate";
@@ -28,13 +29,14 @@ function Menu({ pathname }: { pathname: string | null }) {
       <div className="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
         <ModuleSwitch pathname={pathname} />
       </div>
-      <div className="flex items-center gap-2 text-sm">
+      <div className="ml-auto flex items-center gap-2 text-sm sm:ml-0">
         {user.photoURL && (
           // A small Google avatar: next/image would need the host allow-listed for no real gain.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.photoURL} alt="" width={24} height={24} referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" />
         )}
         <span className="hidden max-w-40 truncate text-zinc-600 sm:inline dark:text-zinc-300">{name}</span>
+        <NotificationsButton />
         <SettingsButton pathname={pathname} />
         <button
           type="button"
