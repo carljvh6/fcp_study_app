@@ -16,11 +16,16 @@ const smallButton = "rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100
 
 /** Life Admin: your own to-do list. Only you see it. AuthGate only opens it to people who have the module. */
 export function LifeAdmin() {
+  /** The item whose card is open. */
+  const [openId, setOpenId] = useState<string | null>(null);
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
   const todo = data.filter((i) => !i.doneAt);
   const done = data.filter((i) => i.doneAt);
+  const path = openId ? pathTo(openId, data) : [];
+  const opened = path.at(-1);
+  const parent = path.at(-2);
   return (
     <div className="max-w-2xl space-y-4">
       {/* The header already shows this title. */}
@@ -34,7 +39,7 @@ export function LifeAdmin() {
         <ul className="space-y-2">
           {todo.map((i) => (
             <li key={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <Item item={i} depth={1} all={data} />
+              <Item item={i} depth={1} all={data} onOpen={setOpenId} />
             </li>
           ))}
         </ul>
@@ -45,18 +50,40 @@ export function LifeAdmin() {
           <ul className="mt-2 space-y-1 px-3">
             {done.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={1} all={data} />
+                <Item item={i} depth={1} all={data} onOpen={setOpenId} />
               </li>
             ))}
           </ul>
         </details>
       )}
+      {opened && (
+        <Modal key={opened.id} title={opened.text} onClose={() => setOpenId(null)}>
+          {parent && (
+            <button type="button" onClick={() => setOpenId(parent.id)} className="mb-2 text-sm text-teal-700 hover:underline dark:text-teal-300">
+              ‹ {parent.text}
+            </button>
+          )}
+          <Item card item={opened} depth={path.length} all={data} onOpen={setOpenId} />
+        </Modal>
+      )}
     </div>
   );
 }
 
-function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeItem[] }) {
-  const [open, setOpen] = useState(true);
+/** The items from the top down to this one; empty if it's gone. */
+function pathTo(id: string, items: LifeItem[]): LifeItem[] {
+  for (const item of items) {
+    if (item.id === id) return [item];
+    const rest = pathTo(id, item.items);
+    if (rest.length > 0) return [item, ...rest];
+  }
+  return [];
+}
+
+/** An item with its list. `card`: as the inside of its own card, which has its text as the title. */
+function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; depth: number; all: LifeItem[]; card?: boolean; onOpen: (id: string | null) => void }) {
+  const [expanded, setOpen] = useState(true);
+  const open = card || expanded;
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [viewing, setViewing] = useState(false);
@@ -64,6 +91,7 @@ function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeIt
   const picker = useRef<HTMLInputElement>(null);
   const left = item.items.filter((i) => !i.doneAt).length;
   const hasList = item.items.length > 0;
+  const canAdd = depth < MAX_DEPTH && !item.doneAt;
 
   const pickPicture = (file: File) => {
     setPictureError(null);
@@ -79,17 +107,31 @@ function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeIt
         {editing ? (
           <EditText item={item} onClose={() => setEditing(false)} />
         ) : (
-          <label className="flex min-w-32 flex-1 cursor-pointer items-start gap-2 py-1 text-sm">
-            <input
-              type="checkbox"
-              checked={!!item.doneAt}
-              onChange={(e) => setLifeDone(item, e.target.checked, all)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
-            />
-            <span className={`min-w-0 break-words ${item.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : depth === 1 ? "font-medium" : ""}`}>
-              {item.text}
-            </span>
-          </label>
+          <div className="flex min-w-32 flex-1 items-start text-sm">
+            {/* Padding around the box: easier to hit on a phone, and not the text beside it. */}
+            <label className="-ml-2 flex shrink-0 cursor-pointer items-start gap-2 py-1 pr-2 pl-2">
+              <input
+                type="checkbox"
+                checked={!!item.doneAt}
+                onChange={(e) => setLifeDone(item, e.target.checked, all)}
+                aria-label={card ? undefined : item.text}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+              />
+              {card && "Done"}
+            </label>
+            {!card && (
+              <button
+                type="button"
+                onClick={() => onOpen(item.id)}
+                aria-label={`Open ${item.text}`}
+                className={`min-w-0 flex-1 cursor-pointer py-1 text-left break-words hover:underline ${
+                  item.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : depth === 1 ? "font-medium" : ""
+                }`}
+              >
+                {item.text}
+              </button>
+            )}
+          </div>
         )}
         <span className="ml-auto flex shrink-0 items-start">
           {/* Only items at the top have a date, not what's in their lists. */}
@@ -101,12 +143,12 @@ function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeIt
               onChange={(plan) => updateLifeItem(item.id, { plan })}
             />
           )}
-          {hasList && (
+          {hasList && !card && (
             <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`List of ${item.text}`} className={`${smallButton} tabular-nums`}>
               {left} left {open ? "▾" : "▸"}
             </button>
           )}
-          {depth < MAX_DEPTH && !item.doneAt && (
+          {canAdd && !card && (
             <button
               type="button"
               onClick={() => {
@@ -141,7 +183,9 @@ function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeIt
           <button
             type="button"
             onClick={() => {
-              if (!hasList || confirm(`Delete ${item.text} and everything in its list?`)) deleteLifeItem(item, all);
+              if (hasList && !confirm(`Delete ${item.text} and everything in its list?`)) return;
+              if (card) onOpen(item.parentId);
+              deleteLifeItem(item, all);
             }}
             aria-label={`Delete ${item.text}`}
             className={`${smallButton} hover:text-rose-600`}
@@ -181,15 +225,17 @@ function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeIt
           </div>
         </Modal>
       )}
-      {open && (hasList || adding) && (
-        <div className="mb-1 ml-2 border-l border-zinc-200 pl-3 dark:border-zinc-800">
+      {open && (hasList || adding || (card && canAdd)) && (
+        <div className={card ? "mt-2" : "mb-1 ml-2 border-l border-zinc-200 pl-3 dark:border-zinc-800"}>
+          {card && <h3 className="text-sm font-semibold">Subitems</h3>}
           <ul>
             {item.items.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={depth + 1} all={all} />
+                <Item item={i} depth={depth + 1} all={all} onOpen={onOpen} />
               </li>
             ))}
           </ul>
+          {card && canAdd && <AddItem parentId={item.id} placeholder="Add a subitem" />}
           {adding && <AddItem parentId={item.id} placeholder={`Add to ${item.text}`} onClose={() => setAdding(false)} />}
         </div>
       )}
@@ -228,7 +274,11 @@ function EditText({ item, onClose }: { item: LifeItem; onClose: () => void }) {
       onBlur={save}
       onKeyDown={(e) => {
         if (e.key === "Enter") save();
-        if (e.key === "Escape") onClose();
+        if (e.key === "Escape") {
+          // Not the card it's in as well.
+          e.preventDefault();
+          onClose();
+        }
       }}
       maxLength={500}
       aria-label="Item"
