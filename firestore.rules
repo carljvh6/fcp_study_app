@@ -118,7 +118,7 @@ service cloud.firestore {
       }
     }
 
-    // Shared Life Admin lists (src/lib/life/shared.ts). `emails` is who's in it, its owner included;
+    // Life Admin groups (src/lib/life/shared.ts). `emails` is who's in it, its owner included;
     // all of them see and change everything in it. Only the owner adds and removes people; the
     // others can take themselves out. It only counts for an address that's proven to be yours.
     match /lifeLists/{listId} {
@@ -135,10 +135,15 @@ service cloud.firestore {
         let emails = request.resource.data.emails;
         return emails is list && emails.size() <= 20 && myEmail() in emails;
       }
+      function validName() {
+        let name = request.resource.data.get('name', null);
+        return name == null || (name is string && name.size() > 0 && name.size() <= 60);
+      }
 
       allow read: if isIn(resource.data);
       allow create: if isIn(request.resource.data)
-        && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'emails', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'ownerName', 'emails', 'createdAt'])
+        && validName()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 200
         && validPeople();

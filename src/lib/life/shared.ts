@@ -4,6 +4,7 @@ import {
   arrayRemove,
   arrayUnion,
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   query,
@@ -16,18 +17,19 @@ import {
 import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { loadPicture, putPicture } from "@/lib/picture";
-import { flatten, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type LifeItem, type StoredLifeItem } from "./items";
+import { flatten, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type ListId, type LifeItem, type StoredLifeItem } from "./items";
 
 /**
- * Shared Life Admin lists. An item at the top that you share moves, with its list, from your own
- * lifeAdmin to a shared list of its own, and its next turns stay in there:
- *   lifeLists/{listId}: owner, ownerName, emails (everyone who's in it, the owner too), createdAt
+ * Life Admin groups: people who share every item in the group.
+ *   lifeLists/{listId}: name, owner, ownerName, emails (everyone who's in it, the owner too), createdAt
  *   lifeLists/{listId}/items, pictures: as in users/{uid}/lifeAdmin and lifePictures
  * Everyone in it sees and changes all of it. Its owner adds and removes people; the others can only
  * leave (firestore.rules). People are added by the email address of the Google account they use here.
+ * One without a name holds a single item, shared by itself: how sharing worked at first.
  */
-export type SharedList = { id: string; owner: string; ownerName: string; emails: string[]; createdAt: string };
+export type SharedList = { id: string; name?: string; owner: string; ownerName: string; emails: string[]; createdAt: string };
 
+export const MAX_GROUP_NAME = 60;
 export const MAX_PEOPLE = 20;
 
 const listsCollection = () => collection(getDb(), "lifeLists");
@@ -90,44 +92,65 @@ export function watchSharedLists(next: (lists: SharedRows[]) => void): Unsubscri
 
 // These wait for the server: other people depend on them, so they need a connection.
 
-/** Add someone to an item at the top and its list. `all` is the whole list, as useLifeItems gives it. */
-export async function addPerson(item: LifeItem, email: string, all: LifeItem[]) {
-  if (item.shared) return updateDoc(listDoc(item.shared.id), { emails: arrayUnion(email) });
+/** Start a group with only yourself in it. Returns its id. */
+export async function createGroup(name: string): Promise<string> {
   const user = getAuth().currentUser;
   const mine = myEmail();
-  if (!user || !mine) throw new Error("You need to be signed in with a Google account to share.");
-
-  const moved = flatten([item]);
-  const pictures = new Map<string, Blob>();
-  for (const { pictureId } of moved) {
-    if (pictureId && !pictures.has(pictureId)) pictures.set(pictureId, await loadPicture(picturePath(null, pictureId)));
-  }
-
+  if (!user || !mine) throw new Error("You need to be signed in with a Google account to make a group.");
   const list = doc(listsCollection());
-  const listId = list.id;
   await setDoc(list, {
+    name: name.trim().slice(0, MAX_GROUP_NAME),
     owner: user.uid,
     ownerName: (user.displayName || mine).slice(0, 200),
-    emails: [mine, email],
+    emails: [mine],
     createdAt: new Date().toISOString(),
   } satisfies Omit<SharedList, "id">);
+  return list.id;
+}
+
+/** Move an item at the top, with its list, to a group or to your own (null). `all`: every item, as useLifeItems gives them. */
+export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[]) {
+  const from = item.shared?.id ?? null;
+  const moved = flatten([item]);
+  const pictures = new Set(moved.flatMap((i) => (i.pictureId ? [i.pictureId] : [])));
   // The pictures first, one write each: together they could be more than one write can hold.
-  for (const [id, picture] of pictures) {
+  for (const id of pictures) {
     const batch = writeBatch(getDb());
-    await putPicture(batch, pictureDoc(listId, id), picture);
+    await putPicture(batch, pictureDoc(to, id), await loadPicture(picturePath(from, id)));
     await batch.commit();
   }
   const movedIds = new Set(moved.map((i) => i.id));
-  // An earlier turn that's done can have the same picture, and stays yours.
-  const stillUsed = new Set(flatten(all).filter((i) => !i.shared && !movedIds.has(i.id)).map((i) => i.pictureId));
+  const stay = flatten(all).filter((i) => (i.shared?.id ?? null) === from && !movedIds.has(i.id));
+  // An earlier turn that's done can have the same picture, and stays where it is.
+  const stillUsed = new Set(stay.map((i) => i.pictureId));
   const batch = writeBatch(getDb());
   for (const i of moved) {
-    batch.set(itemDoc(listId, i.id), storedItem(i));
-    batch.delete(itemDoc(null, i.id));
+    batch.set(itemDoc(to, i.id), storedItem(i));
+    batch.delete(itemDoc(from, i.id));
   }
-  for (const id of pictures.keys()) if (!stillUsed.has(id)) batch.delete(pictureDoc(null, id));
+  for (const id of pictures) if (!stillUsed.has(id)) batch.delete(pictureDoc(from, id));
   await batch.commit();
+  // On its own, after the move: in the same write, the others' open pages miss the item in its new group.
+  if (item.shared && !item.shared.name && isMine(item.shared) && stay.length === 0) await deleteDoc(listDoc(item.shared.id));
 }
+
+/** Delete a group of yours with everything in it. `items`: the ones at the top of the group. */
+export async function deleteGroup(list: SharedList, items: LifeItem[]) {
+  const all = flatten(items);
+  const refs = [
+    ...all.map((i) => itemDoc(list.id, i.id)),
+    ...[...new Set(all.flatMap((i) => (i.pictureId ? [i.pictureId] : [])))].map((id) => pictureDoc(list.id, id)),
+  ];
+  // One write holds at most 500 changes. The group itself goes last: without it, its items are out of reach.
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(getDb());
+    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+  await deleteDoc(listDoc(list.id));
+}
+
+export const addPerson = (list: SharedList, email: string) => updateDoc(listDoc(list.id), { emails: arrayUnion(email) });
 
 /** Take someone out of a list, or leave it (your own email). */
 export const removePerson = (list: SharedList, email: string) => updateDoc(listDoc(list.id), { emails: arrayRemove(email) });

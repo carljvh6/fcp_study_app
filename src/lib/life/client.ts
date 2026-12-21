@@ -5,7 +5,7 @@ import { getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { putPicture } from "@/lib/picture";
 import { byDue, nextDue, nextId, type Plan } from "@/lib/due";
-import { flatten, itemDoc, itemsOf, pictureDoc, picturesOf, type LifeItem, type StoredLifeItem } from "./items";
+import { flatten, itemDoc, itemsOf, pictureDoc, picturesOf, type LifeItem, type ListId, type StoredLifeItem } from "./items";
 import { isMine, sharedListDoc, watchSharedLists, type SharedList, type SharedRows } from "./shared";
 
 /**
@@ -45,8 +45,9 @@ function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null 
   return sortItems(top);
 }
 
+/** Every item, yours and the groups' (as a tree, those at the top first), and the groups you're in. */
 export function useLifeItems() {
-  return useLive<LifeItem[]>(
+  return useLive<{ items: LifeItem[]; groups: SharedList[] }>(
     (next, fail) => {
       let own: (StoredLifeItem & { id: string })[] | null = null;
       let shared: SharedRows[] = [];
@@ -55,7 +56,10 @@ export function useLifeItems() {
         // While an item is being shared, it can be in both places for a moment.
         const sharedRows = shared.flatMap(({ list, rows }) => rows.map((r) => ({ ...r, shared: list })));
         const ids = new Set(sharedRows.map((r) => r.id));
-        next(toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows]));
+        next({
+          items: toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows]),
+          groups: shared.flatMap(({ list }) => (list.name ? [list] : [])).sort((a, b) => a.name!.localeCompare(b.name!)),
+        });
       };
       const stopOwn = onSnapshot(
         itemsOf(null),
@@ -78,9 +82,9 @@ export function useLifeItems() {
   );
 }
 
-/** parent: the item whose list it goes in, or null for the top of your own. */
-export async function addLifeItem(text: string, plan: Plan, parent: LifeItem | null, picture: Blob | null) {
-  const list = parent?.shared?.id ?? null;
+/** parent: the item whose list it goes in, or null for the top: of a group's, or of your own (null). */
+export async function addLifeItem(text: string, plan: Plan, parent: LifeItem | null, picture: Blob | null, group: ListId) {
+  const list = parent ? listOf(parent) : group;
   const batch = writeBatch(getDb());
   const pictureId = picture ? doc(picturesOf(list)).id : null;
   if (picture && pictureId) await putPicture(batch, pictureDoc(list, pictureId), picture);
@@ -148,8 +152,8 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
 export function deleteLifeItem(item: LifeItem, all: LifeItem[]) {
   const batch = writeBatch(getDb());
   deleteTree(batch, item, all);
-  // The last thing in a shared list of yours: the list itself too.
+  // An item you shared by itself, and nothing else left in there: the shared list too.
   const { shared } = item;
-  if (shared && isMine(shared) && !item.parentId && !all.some((i) => i.id !== item.id && listOf(i) === shared.id)) batch.delete(sharedListDoc(shared.id));
+  if (shared && !shared.name && isMine(shared) && !item.parentId && !all.some((i) => i.id !== item.id && listOf(i) === shared.id)) batch.delete(sharedListDoc(shared.id));
   batch.commit().catch(logFailure("delete the item"));
 }
