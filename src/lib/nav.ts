@@ -83,10 +83,29 @@ export const navTabs: NavSection[] = [
 ];
 
 /** The app's modules, switched between in the header. The tabs above are all FCP Study. */
-export const WARD_PATH = "/ward";
-export const modules: (NavTab & { module: ModuleName })[] = [
-  { module: "study", href: navTabs[0].href, label: "FCP Study", description: "Topics, podcasts, textbooks and resources" },
-  { module: "ward", href: WARD_PATH, label: "Ward Management", description: "Your patients by ward, and the work to do for them" },
+export type AppModule = NavTab & { module: ModuleName; /** Shown at the top left. */ title: string };
+export const modules: AppModule[] = [
+  {
+    module: "study",
+    href: navTabs[0].href,
+    label: "FCP Study",
+    title: "FCP Study Buddy",
+    description: "Topics, podcasts, textbooks and resources",
+  },
+  {
+    module: "ward",
+    href: "/ward",
+    label: "Ward Management",
+    title: "Ward Management",
+    description: "Your patients by ward, and the work to do for them",
+  },
+  {
+    module: "life",
+    href: "/life",
+    label: "Life Admin",
+    title: "Life Admin",
+    description: "Your own to-do list, with lists inside lists",
+  },
 ];
 
 /** Opened from the Settings button in the header, not the tab bar. */
@@ -118,7 +137,8 @@ export const settingsPages: NavTab[] = [
 
 /** The module a path belongs to, or null for the pages that belong to neither. */
 export function moduleOfPath(pathname: string): ModuleName | null {
-  if (isOnPath(pathname, WARD_PATH)) return "ward";
+  const own = modules.find((m) => m.module !== "study" && isOnPath(pathname, m.href));
+  if (own) return own.module;
   return settingsPages.some((p) => p.anyModule && isOnPath(pathname, p.href)) ? null : "study";
 }
 

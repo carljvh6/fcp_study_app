@@ -1,4 +1,4 @@
-import { byDue } from "./due";
+import { byDue } from "@/lib/due";
 
 /** Ward Management: patients on a board by ward, each with the ward work still to do. */
 

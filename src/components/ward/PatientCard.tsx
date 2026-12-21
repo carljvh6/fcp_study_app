@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { addWork, deleteWork, setDischarged, setWorkDone, setWorkDue } from "@/lib/ward/client";
-import { validDay } from "@/lib/ward/due";
+import { DueDate, DueInput } from "@/components/DueDate";
+import { validDay } from "@/lib/due";
 import { patientName, WORK_KINDS, type ListId, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
-import { DueDate, DueInput } from "./DueDate";
 
 const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 

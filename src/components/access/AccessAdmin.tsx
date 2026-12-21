@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useIsOwner } from "@/components/auth/AuthGate";
 import { decideAccess, deleteAccessRequest, setCanReadBooks, setModule, useAccessRequests } from "@/lib/access/client";
-import type { AccessRequest, AccessStatus, ModuleName } from "@/lib/access/types";
+import type { AccessRequest, AccessStatus } from "@/lib/access/types";
+import { modules } from "@/lib/nav";
 
 const STATUS_LABEL: Record<AccessStatus, string> = {
   pending: "Waiting",
@@ -18,11 +19,6 @@ const STATUS_CLASS: Record<AccessStatus, string> = {
   denied: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
   revoked: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
 };
-
-const MODULES: { name: ModuleName; label: string }[] = [
-  { name: "study", label: "FCP Study" },
-  { name: "ward", label: "Ward Management" },
-];
 
 const button =
   "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800";
@@ -80,7 +76,7 @@ function RequestRow({ request: r }: { request: AccessRequest }) {
     }
   };
 
-  const noModule = !r.modules.study && !r.modules.ward;
+  const noModule = !modules.some((m) => r.modules[m.module]);
   const name = r.displayName ?? r.email ?? r.uid;
   return (
     <li className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -108,13 +104,13 @@ function RequestRow({ request: r }: { request: AccessRequest }) {
       </div>
       <fieldset className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <legend className="sr-only">What {name} can use</legend>
-        {MODULES.map((m) => (
-          <label key={m.name} className="flex items-center gap-2">
+        {modules.map((m) => (
+          <label key={m.module} className="flex items-center gap-2">
             <input
               type="checkbox"
-              checked={r.modules[m.name]}
+              checked={r.modules[m.module]}
               disabled={busy}
-              onChange={(e) => void run(() => setModule(r.uid, m.name, e.target.checked))()}
+              onChange={(e) => void run(() => setModule(r.uid, m.module, e.target.checked))()}
               className="h-4 w-4 accent-teal-600"
             />
             {m.label}

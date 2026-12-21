@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-// Addresses such as ward.example.com or ward-something.example.com open on Ward Management.
-const WARD_HOST = "ward(?:-[^.]+)?\\..+";
+// Addresses such as ward.example.com or ward-something.example.com open on Ward Management, and
+// life.example.com or life-something.example.com on Life Admin.
+const moduleHost = (name: string) => `${name}(?:-[^.]+)?\\..+`;
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -21,10 +22,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // App Hosting may pass the address the browser used in X-Forwarded-Host instead of Host.
-    return [
-      { source: "/", has: [{ type: "host", value: WARD_HOST }], destination: "/ward", permanent: false },
-      { source: "/", has: [{ type: "header", key: "x-forwarded-host", value: WARD_HOST }], destination: "/ward", permanent: false },
-    ];
+    return ["ward", "life"].flatMap((name) => [
+      { source: "/", has: [{ type: "host" as const, value: moduleHost(name) }], destination: `/${name}`, permanent: false },
+      { source: "/", has: [{ type: "header" as const, key: "x-forwarded-host", value: moduleHost(name) }], destination: `/${name}`, permanent: false },
+    ]);
   },
   async headers() {
     return [

@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { requestAccess, subscribeOwnRequest } from "@/lib/access/client";
 import { MAX_ACCESS_MESSAGE, modulesOf, ownerUid, type Access, type AccessRequest } from "@/lib/access/types";
 import { getAuth } from "@/lib/firebase/client";
-import { moduleOfPath, navTabs, WARD_PATH } from "@/lib/nav";
+import { moduleOfPath, modules } from "@/lib/nav";
 
 type AuthState = {
   /** The signed-in user, or null when signed out (or still loading). */
@@ -148,33 +148,34 @@ export function AuthGate({ children }: { children: ReactNode }) {
 function ModuleGate({ user, access, signOut, children }: { user: User; access: Access; signOut: () => void; children: ReactNode }) {
   const page = moduleOfPath(usePathname());
   const router = useRouter();
-  const { study, ward } = modulesOf(access);
-  // The app opens on FCP Study, so people with only Ward Management are sent on to it.
-  const toWard = page === "study" && !study && ward;
+  const allowed = modulesOf(access);
+  const first = modules.find((m) => allowed[m.module]);
+  // The app opens on FCP Study, so people without it are sent on to the first module they have.
+  const sendTo = page === "study" && !allowed.study ? first?.href : undefined;
   useEffect(() => {
-    if (toWard) router.replace(WARD_PATH);
-  }, [toWard, router]);
+    if (sendTo) router.replace(sendTo);
+  }, [sendTo, router]);
 
-  if (toWard) {
+  if (sendTo) {
     return (
       <CenteredScreen>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading…</p>
       </CenteredScreen>
     );
   }
-  if (!study && !ward) {
+  if (!first) {
     return (
       <NoAccessScreen user={user} signOut={signOut} title="Nothing is switched on for you yet">
-        Ask the app&apos;s owner to give you FCP Study or Ward Management.
+        Ask the app&apos;s owner to give you {modules.map((m) => m.label).join(" or ")}.
       </NoAccessScreen>
     );
   }
-  if (page === "ward" && !ward) {
+  if (page && !allowed[page]) {
     return (
-      <NoAccessScreen user={user} signOut={signOut} title="You don't have Ward Management">
+      <NoAccessScreen user={user} signOut={signOut} title={`You don't have ${modules.find((m) => m.module === page)?.label}`}>
         {access.kind === "visitor" ? "It isn't available to visitors. Sign in with Google and ask for access." : "Ask the app's owner to switch it on for you."}{" "}
-        <Link href={navTabs[0].href} className="text-teal-700 underline dark:text-teal-400">
-          Go to FCP Study
+        <Link href={first.href} className="text-teal-700 underline dark:text-teal-400">
+          Go to {first.label}
         </Link>
       </NoAccessScreen>
     );
@@ -182,9 +183,10 @@ function ModuleGate({ user, access, signOut, children }: { user: User; access: A
   return children;
 }
 
-/** The name on the sign-in screens: Ward Management when it was opened at its own address. */
-function useAppName() {
-  return moduleOfPath(usePathname()) === "ward" ? "Ward Management" : "FCP Study Buddy";
+/** The module the app was opened at, for the name on the sign-in screens. */
+function useOpenedModule() {
+  const page = moduleOfPath(usePathname()) ?? "study";
+  return modules.find((m) => m.module === page) ?? modules[0];
 }
 
 function NoAccessScreen({
@@ -213,7 +215,7 @@ function NoAccessScreen({
 }
 
 function RequestAccessScreen({ user, signOut, loadError }: { user: User; signOut: () => void; loadError: string | null }) {
-  const appName = useAppName();
+  const { title: appName } = useOpenedModule();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -288,8 +290,7 @@ function CenteredScreen({ children }: { children: ReactNode }) {
 }
 
 function SignInScreen() {
-  const appName = useAppName();
-  const inWard = appName === "Ward Management";
+  const { title: appName, module } = useOpenedModule();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -318,7 +319,7 @@ function SignInScreen() {
       <button type="button" onClick={() => void signIn(false)} disabled={busy} className={buttonClass}>
         {busy ? "Signing in…" : "Sign in with Google"}
       </button>
-      {!inWard && (
+      {module === "study" && (
         <>
           <button
             type="button"

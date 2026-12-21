@@ -3,11 +3,12 @@
 import { deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
-import { byDue } from "./due";
+import { byDue } from "@/lib/due";
 
 /**
- * Life admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
- * bread). users/{uid}/lifeAdmin/{id}, one document per item, tied together by parentId.
+ * Life Admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
+ * bread). users/{uid}/lifeAdmin/{id}, one document per item, tied together by parentId, for
+ * people with the Life Admin module (canUseLife in access/{uid}, see firestore.rules).
  * Writes aren't awaited for the server, so it also works without signal.
  */
 

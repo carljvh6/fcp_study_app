@@ -37,7 +37,7 @@ export function toAccessRequest(uid: string, data: DocumentData): AccessRequest 
     requestedAt: iso(data.requestedAt),
     decidedAt: iso(data.decidedAt),
     canReadBooks: data.canReadBooks === true,
-    modules: { study: data.canUseStudy !== false, ward: data.canUseWard === true },
+    modules: { study: data.canUseStudy !== false, ward: data.canUseWard === true, life: data.canUseLife === true },
   };
 }
 
@@ -98,9 +98,11 @@ export function setCanReadBooks(uid: string, canReadBooks: boolean) {
   return updateDoc(accessDoc(uid), { canReadBooks });
 }
 
+const MODULE_FIELD: Record<ModuleName, string> = { study: "canUseStudy", ward: "canUseWard", life: "canUseLife" };
+
 /** Owner: give this person a module, or take it away. Their data in it stays. */
 export function setModule(uid: string, module: ModuleName, allowed: boolean) {
-  return updateDoc(accessDoc(uid), { [module === "ward" ? "canUseWard" : "canUseStudy"]: allowed });
+  return updateDoc(accessDoc(uid), { [MODULE_FIELD[module]]: allowed });
 }
 
 /** Owner: remove the request altogether (they can then ask again). Their data under users/{uid} stays. */

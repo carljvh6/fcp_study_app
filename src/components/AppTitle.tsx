@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useModules } from "@/components/auth/AuthGate";
-import { moduleOfPath, WARD_PATH } from "@/lib/nav";
+import { moduleOfPath, modules } from "@/lib/nav";
 
 /** The name at the top left: the module you're in. */
 export function AppTitle() {
@@ -16,11 +16,12 @@ export function AppTitleFallback() {
 }
 
 function Title({ pathname }: { pathname: string | null }) {
-  const { study } = useModules();
-  const ward = !study || (!!pathname && moduleOfPath(pathname) === "ward");
+  const allowed = useModules();
+  const page = pathname && moduleOfPath(pathname);
+  const current = modules.find((m) => (page ? m.module === page : allowed[m.module])) ?? modules[0];
   return (
-    <Link href={ward ? WARD_PATH : "/"} className="text-lg font-semibold tracking-tight">
-      {ward ? "Ward Management" : "FCP Study Buddy"}
+    <Link href={current.href} className="text-lg font-semibold tracking-tight">
+      {current.title}
     </Link>
   );
 }

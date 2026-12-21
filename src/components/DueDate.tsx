@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { describeDue, validDay } from "@/lib/ward/due";
+import { describeDue, validDay } from "@/lib/due";
 
 const TONE = {
   late: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",

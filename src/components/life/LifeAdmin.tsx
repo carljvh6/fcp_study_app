@@ -1,16 +1,16 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { validDay } from "@/lib/ward/due";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, updateLifeItem, useLifeItems, type LifeItem } from "@/lib/ward/life";
-import { DueDate, DueInput } from "./DueDate";
+import { DueDate, DueInput } from "@/components/DueDate";
+import { validDay } from "@/lib/due";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, updateLifeItem, useLifeItems, type LifeItem } from "@/lib/life/client";
 
 // text-base on phones: iOS zooms the page into any smaller input.
 const textInput =
   "w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900";
 const smallButton = "rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-teal-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-teal-300";
 
-/** Your own to-do list for everything outside the ward. Only you see it. */
+/** Life Admin: your own to-do list. Only you see it. AuthGate only opens it to people who have the module. */
 export function LifeAdmin() {
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
@@ -19,6 +19,8 @@ export function LifeAdmin() {
   const done = data.filter((i) => i.doneAt);
   return (
     <div className="max-w-2xl space-y-4">
+      {/* The header already shows this title. */}
+      <h1 className="sr-only">Life Admin</h1>
       <AddItem parentId={null} placeholder="e.g. Shopping at Woolies" />
       {todo.length === 0 ? (
         <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
