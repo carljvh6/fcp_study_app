@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useModules } from "@/components/auth/AuthGate";
 import { Modal } from "@/components/Modal";
 import { CountBadge } from "@/components/TabNav";
-import { markSeen, toLines, useNotices } from "@/lib/notifications/client";
+import { markSeen, useNotices } from "@/lib/notifications/client";
+import { toLines } from "@/lib/notifications/describe";
 import { modules } from "@/lib/nav";
 import { showList } from "@/lib/shownList";
 
@@ -79,6 +81,9 @@ function Button({ ward, life }: { ward: boolean; life: boolean }) {
               ))}
             </ul>
           )}
+          <Link href="/notifications" onClick={close} className="mt-4 inline-block text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+            Get these on your phone or computer: turn on push notifications
+          </Link>
         </Modal>
       )}
     </>

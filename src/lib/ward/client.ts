@@ -5,6 +5,7 @@ import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { addedNow, myName } from "./firms";
 import { loadPicture, putPicture } from "@/lib/picture";
+import { tellWork } from "@/lib/push/tell";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
 import { sortWork, type Left, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
@@ -93,11 +94,14 @@ export function movePatient(list: ListId, id: string, ward: string) {
 export function setLeft(list: ListId, patient: Patient, left: Left | null, work: NewWork[] = []) {
   const before = patient.left?.followUp?.on;
   const on = left?.followUp?.on ?? null;
-  const changes: unknown[] = work.flatMap((w) => [new FieldPath("work", doc(patientsOf(list)).id), newItem(list, w, { due: on, repeat: null })]);
+  const added = work.map((w) => ({ id: doc(patientsOf(list)).id, w }));
+  const changes: unknown[] = added.flatMap(({ id, w }) => [new FieldPath("work", id), newItem(list, w, { due: on, repeat: null })]);
   if (before && on && before !== on) {
     for (const w of patient.work) if (!w.doneAt && w.due === before) changes.push(new FieldPath("work", w.id, "due"), on);
   }
-  updateDoc(patientDoc(list, patient.id), "left", left, "dischargedAt", null, ...changes).catch(logFailure("update the patient"));
+  updateDoc(patientDoc(list, patient.id), "left", left, "dischargedAt", null, ...changes)
+    .then(() => tellWork(list, patient.id, added.map((a) => a.id)))
+    .catch(logFailure("update the patient"));
 }
 
 export function setFollowUpDone(list: ListId, id: string, done: boolean) {
@@ -132,6 +136,7 @@ export async function moveToList(from: ListId, to: ListId, patient: Patient) {
   removeSticker(batch, from, id);
   pictures.forEach((p) => batch.delete(patientPictureDoc(from, id, p.id)));
   await batch.commit();
+  tellWork(to, id, work.flatMap((w) => (w.doneAt ? [] : [w.id])));
 }
 
 /** Add a picture to a patient (as well as their sticker). */
@@ -171,7 +176,9 @@ const newItem = (list: ListId, { kind, text, timing }: NewWork, plan: Plan): Omi
 
 export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, plan: Plan, timing: Timing | null) {
   const id = doc(patientsOf(list)).id;
-  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem(list, { kind, text, timing }, plan)).catch(logFailure("add the ward work"));
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem(list, { kind, text, timing }, plan))
+    .then(() => tellWork(list, patientId, [id]))
+    .catch(logFailure("add the ward work"));
 }
 
 /** Tick work off, or untick it. Ticking off work that repeats adds its next turn; unticking takes that away again. */

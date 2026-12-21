@@ -5,6 +5,7 @@ import { getDb } from "@/lib/firebase/firestore";
 import { addedNow } from "@/lib/ward/firms";
 import { useLive } from "@/lib/firebase/useLive";
 import { putPicture } from "@/lib/picture";
+import { tellItem } from "@/lib/push/tell";
 import { byDue, nextDue, nextId, type Plan } from "@/lib/due";
 import { flatten, itemDoc, itemsOf, pictureDoc, picturesOf, type Changed, type LifeItem, type ListId, type StoredLifeItem } from "./items";
 import { isMine, moveItem, sharedListDoc, watchSharedLists, type SharedList, type SharedRows } from "./shared";
@@ -90,8 +91,12 @@ export async function addLifeItem(text: string, plan: Plan, parent: LifeItem | n
   const pictureId = picture ? doc(picturesOf(list)).id : null;
   if (picture && pictureId) await putPicture(batch, pictureDoc(list, pictureId), picture);
   const item: StoredLifeItem = { text: text.trim().slice(0, 500) || "Picture", parentId: parent?.id ?? null, ...plan, pictureId, createdAt: now(), added: addedNow(list), doneAt: null };
-  batch.set(doc(itemsOf(list)), item);
-  batch.commit().catch(logFailure("add the item"));
+  const ref = doc(itemsOf(list));
+  batch.set(ref, item);
+  batch
+    .commit()
+    .then(() => tellItem(list, ref.id, "added"))
+    .catch(logFailure("add the item"));
 }
 
 /** What to save along with a change to an item, for the others' notifications. */
@@ -100,18 +105,23 @@ function changedNow(item: LifeItem, what: Changed["what"], from?: string): { cha
   return { changed: by && { ...by, what, ...(from === undefined ? {} : { from }) } };
 }
 
+/** Once it's saved: a push to the others. */
+const changedBy = (item: LifeItem) => () => tellItem(listOf(item), item.id, "changed");
+const update = (item: LifeItem, patch: Partial<StoredLifeItem>, what: string) =>
+  void updateDoc(itemDoc(listOf(item), item.id), patch).then(changedBy(item)).catch(logFailure(what));
+
 export function updateLifeItem(item: LifeItem, changes: { text?: string; plan?: Plan }) {
   const patch: Partial<StoredLifeItem> = changedNow(item, changes.text === undefined ? "date" : "text", changes.text === undefined ? undefined : item.text);
   if (changes.text !== undefined) patch.text = changes.text.trim().slice(0, 500);
   if (changes.plan) Object.assign(patch, changes.plan);
-  updateDoc(itemDoc(listOf(item), item.id), patch).catch(logFailure("update the item"));
+  update(item, patch, "update the item");
 }
 
 /** Keep an item at the top for good, or stop that. It loses its date and repeat: with nothing to tick off, it would stay late. */
 export function setPermanent(item: LifeItem, permanent: boolean) {
   const patch: Partial<StoredLifeItem> = permanent ? { permanent, due: null, repeat: null } : { permanent };
   Object.assign(patch, changedNow(item, permanent ? "permanent" : "temporary"));
-  updateDoc(itemDoc(listOf(item), item.id), patch).catch(logFailure("update the item"));
+  update(item, patch, "update the item");
 }
 
 /** The items from the top down to this one; empty if it's gone. */
@@ -164,7 +174,7 @@ export async function moveToList(item: LifeItem, into: LifeItem, before: Place["
   if (across) await moveItem(item, list, all, into.id);
   const move = across || item.parentId === into.id ? {} : { parentId: into.id, ...changedNow(item, "moved", from?.text) };
   if (before === undefined) {
-    if (!across) updateDoc(itemDoc(list, item.id), { order: null, ...move }).catch(logFailure("move the item"));
+    if (!across) update(item, { order: null, ...move }, "move the item");
     return;
   }
   const batch = writeBatch(getDb());
@@ -172,7 +182,10 @@ export async function moveToList(item: LifeItem, into: LifeItem, before: Place["
     if (i.id === item.id) batch.update(itemDoc(list, i.id), { order, ...move });
     else if (i.order !== order) batch.update(itemDoc(list, i.id), { order });
   });
-  batch.commit().catch(logFailure("move the item"));
+  batch
+    .commit()
+    .then(() => "parentId" in move && changedBy(item)())
+    .catch(logFailure("move the item"));
 }
 
 /** Delete an item, its list, and the pictures nothing else uses. */
@@ -192,7 +205,7 @@ export async function setLifePicture(item: LifeItem, picture: Blob | null, all: 
   const old = item.pictureId;
   if (old && !flatten(all).some((i) => i.id !== item.id && i.pictureId === old)) batch.delete(pictureDoc(listOf(item), old));
   batch.update(itemDoc(listOf(item), item.id), { pictureId, ...changedNow(item, "picture") });
-  batch.commit().catch(logFailure("save the picture"));
+  batch.commit().then(changedBy(item)).catch(logFailure("save the picture"));
 }
 
 /**
@@ -220,7 +233,7 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
     if (next) deleteTree(batch, next, all);
   }
   batch.update(itemDoc(listOf(item), item.id), patch);
-  batch.commit().catch(logFailure("update the item"));
+  batch.commit().then(changedBy(item)).catch(logFailure("update the item"));
 }
 
 /** Deletes the item and everything in its list. */
