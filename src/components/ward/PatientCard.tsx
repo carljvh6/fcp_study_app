@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addWork, deleteWork, setDischarged, setWorkDone } from "@/lib/ward/client";
+import { addWork, deleteWork, setDischarged, setWorkDone, setWorkDue } from "@/lib/ward/client";
+import { validDay } from "@/lib/ward/due";
 import { patientName, WORK_KINDS, type ListId, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { DueDate, DueInput } from "./DueDate";
 
 const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 
@@ -107,6 +109,7 @@ function WorkList({ list, patientId, items }: { list: ListId; patientId: string;
               <span className={`min-w-0 break-words ${w.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}`}>{w.text}</span>
               {w.doneAt && w.doneBy && <span className="shrink-0 text-xs leading-5 text-zinc-500">{w.doneBy}</span>}
             </label>
+            <DueDate due={w.due ?? null} what={w.text} done={!!w.doneAt} onChange={(due) => setWorkDue(list, patientId, w.id, due)} />
             <button
               type="button"
               onClick={() => deleteWork(list, patientId, w.id)}
@@ -126,11 +129,13 @@ function WorkList({ list, patientId, items }: { list: ListId; patientId: string;
 function AddWork({ list, patientId, initialKind, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
   const [text, setText] = useState("");
+  const [due, setDue] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    addWork(list, patientId, kind, text);
+    addWork(list, patientId, kind, text, validDay(due) ? due : null);
     setText("");
+    setDue("");
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="mt-3 space-y-2 rounded-md bg-zinc-50 p-2 dark:bg-zinc-950">
@@ -162,6 +167,7 @@ function AddWork({ list, patientId, initialKind, onClose }: { list: ListId; pati
         // text-base on phones: iOS zooms the page into any smaller input.
         className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
       />
+      <DueInput value={due} onChange={setDue} />
       <div className="flex gap-2">
         <button type="submit" disabled={!text.trim()} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
           Add

@@ -111,9 +111,9 @@ export function deletePatient(list: ListId, id: string) {
   batch.commit().catch(logFailure("delete the patient"));
 }
 
-export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string) {
+export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, due: string | null) {
   const id = doc(patientsOf(list)).id;
-  const item = { kind, text: text.trim().slice(0, 500), createdAt: now(), doneAt: null };
+  const item = { kind, text: text.trim().slice(0, 500), due, createdAt: now(), doneAt: null };
   updateDoc(patientDoc(list, patientId), new FieldPath("work", id), item).catch(logFailure("add the ward work"));
 }
 
@@ -125,6 +125,10 @@ export function setWorkDone(list: ListId, patientId: string, workId: string, don
     new FieldPath("work", workId, "doneBy"),
     done && list ? myName() : null,
   ).catch(logFailure("update the ward work"));
+}
+
+export function setWorkDue(list: ListId, patientId: string, workId: string, due: string | null) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "due"), due).catch(logFailure("update the ward work"));
 }
 
 export function deleteWork(list: ListId, patientId: string, workId: string) {
