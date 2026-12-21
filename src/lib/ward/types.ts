@@ -34,6 +34,8 @@ export type WorkItem = {
   nextId?: string | null;
   /** ISO time it was ticked off, or null while it's still to do. */
   doneAt: string | null;
+  /** Who added it to a firm's list (or moved the patient there), and when. Not for the next turn of work that repeats. */
+  added?: { by: string; uid: string; at: string } | null;
   /** Who ticked it off, for lists shared by a firm. */
   doneBy?: string | null;
 };

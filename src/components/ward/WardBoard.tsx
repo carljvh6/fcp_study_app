@@ -5,6 +5,7 @@ import { CountBadge } from "@/components/TabNav";
 import { movePatient, usePatients } from "@/lib/ward/client";
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
 import { followUpInFilter, inFilter, LEFT_KINDS, openFollowUp, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { useShownList } from "@/lib/shownList";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { FirmsDialog } from "./FirmsDialog";
 import { LeaveDialog } from "./LeaveDialog";
@@ -34,17 +35,6 @@ const DAYS: { day: WorkFilter["day"]; label: string }[] = [
   { day: "tomorrow", label: "Tomorrow" },
 ];
 
-const LIST_KEY = "ward-list";
-
-/** The list open last time on this device. */
-function savedList(): ListId {
-  try {
-    return localStorage.getItem(LIST_KEY) || null;
-  } catch {
-    return null;
-  }
-}
-
 const listTab = (active: boolean) =>
   `max-w-56 truncate rounded-md px-3 py-1.5 text-sm font-medium ${
     active
@@ -58,21 +48,12 @@ const listTab = (active: boolean) =>
  */
 export function WardBoard() {
   const { data: firms, error } = useFirms();
-  const [chosen, setChosen] = useState<ListId>(savedList);
+  const [chosen, choose] = useShownList("ward-list");
   const [showFirms, setShowFirms] = useState(false);
   const mine = firms?.filter((f) => f.membership?.status === "active") ?? [];
   const { data: waiting } = useWaitingCount(mine.filter((f) => f.membership?.role === "admin").map((f) => f.id));
   // A firm you've left, or that was deleted, falls back to your own list.
   const list = mine.some((f) => f.id === chosen) ? chosen : null;
-
-  const choose = (next: ListId) => {
-    setChosen(next);
-    try {
-      localStorage.setItem(LIST_KEY, next ?? "");
-    } catch {
-      // Private browsing: it just isn't remembered.
-    }
-  };
 
   // Don't show (or add to) your own list while a firm's is still loading.
   const loading = !!chosen && !firms && !error;
@@ -83,7 +64,7 @@ export function WardBoard() {
       <h1 className="sr-only">Ward Management</h1>
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Patient list" className="flex flex-wrap rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
-          <button type="button" aria-pressed={!list} onClick={() => choose(null)} className={listTab(!list)}>
+          <button type="button" aria-pressed={!list} onClick={() => choose("")} className={listTab(!list)}>
             My patients
           </button>
           {mine.map((f) => (

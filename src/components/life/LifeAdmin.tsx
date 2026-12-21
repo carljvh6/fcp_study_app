@@ -9,6 +9,7 @@ import { shrinkPicture } from "@/lib/picture";
 import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, setLifePicture, updateLifeItem, useLifeItems } from "@/lib/life/client";
 import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
 import { isMine, type SharedList } from "@/lib/life/shared";
+import { useShownList } from "@/lib/shownList";
 import { GroupsDialog } from "./GroupsDialog";
 import { People, WhoSees } from "./SharedWith";
 
@@ -39,38 +40,20 @@ function saveMinimised(id: string, minimised: boolean) {
   }
 }
 
-/** What the list shows: everything, only your own ("me"), or a group's (its id). */
-type Shown = "all" | "me" | (string & {});
-const SHOWN_KEY = "life-shown";
-function savedShown(): Shown {
-  try {
-    return localStorage.getItem(SHOWN_KEY) ?? "all";
-  } catch {
-    return "all";
-  }
-}
-
 /** Life Admin: your own to-do list, which only you see, and those of your groups. AuthGate only opens it to people who have the module. */
 export function LifeAdmin() {
   /** The item whose card is open. */
   const [openId, setOpenId] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<Shown>(savedShown);
+  /** What it shows: everything ("all"), only your own ("me"), or a group's (its id). */
+  const [chosen, choose] = useShownList("life-shown");
   const [showGroups, setShowGroups] = useState(false);
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
   const { items, groups } = data;
   // A group you're no longer in: show everything.
-  const shown = chosen === "me" || groups.some((g) => g.id === chosen) ? chosen : "all";
-  const choose = (next: Shown) => {
-    setChosen(next);
-    try {
-      localStorage.setItem(SHOWN_KEY, next);
-    } catch {
-      // Private browsing: it just isn't remembered.
-    }
-  };
-  const isShown = (i: LifeItem, what: Shown) => what === "all" || (what === "me" ? !i.shared : i.shared?.id === what);
+  const shown = chosen === "me" || groups.some((g) => g.id === chosen) ? chosen! : "all";
+  const isShown = (i: LifeItem, what: string) => what === "all" || (what === "me" ? !i.shared : i.shared?.id === what);
   const visible = items.filter((i) => isShown(i, shown));
   const todo = visible.filter((i) => !i.doneAt);
   const done = visible.filter((i) => i.doneAt);

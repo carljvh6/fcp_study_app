@@ -43,7 +43,8 @@ export function currentUid(): string {
  *   state/priorities, state/player, state/reader, uploads/{uploadId},
  *   chapterProgress/{bookSlug}__{chapterId}, podcastTopics/{episodeKey},
  *   wardPatients/{id}, wardStickers/{patientId}, wardNames/{key} (only with Ward Management),
- *   lifeAdmin/{id}, lifePictures/{id} (only with Life Admin)
+ *   lifeAdmin/{id}, lifePictures/{id} (only with Life Admin),
+ *   notifications/seen (src/lib/notifications/client.ts)
  * What's shared is outside it: firms (src/lib/ward/firms.ts) and lifeLists (src/lib/life/shared.ts).
  */
 export const userCollection = (name: string) => collection(getDb(), "users", currentUid(), name);
