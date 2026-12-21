@@ -37,30 +37,59 @@ export const ErrorText = ({ error }: { error: string | null }) =>
     </p>
   );
 
-/** On the card of an item at the top: whether it's only yours or a group's, to change. */
-export function WhoSees({ item, groups, all }: { item: LifeItem; groups: SharedList[]; all: LifeItem[] }) {
+/** Whether an item at the top is only yours or a group's, to change: on its line (`compact`) and on its card. */
+export function WhoSees({ item, groups, all, compact = false }: { item: LifeItem; groups: SharedList[]; all: LifeItem[]; compact?: boolean }) {
   const { busy, error, run } = useRun();
   const { shared } = item;
   // Shared by itself, by someone else: it isn't yours to move.
-  if (shared && !shared.name && !isMine(shared)) return null;
-  const move = (to: string) => {
-    if (to === shared?.id) return;
-    if (shared && shared.emails.length > 1 && !confirm(`Move ${item.text}? The others in ${shared.name ?? "this list"} will no longer see it${to ? ", unless they're in the other group" : ""}.`)) return;
-    void run(() => moveItem(item, to || null, all));
+  const fixed = shared && !shared.name && !isMine(shared);
+  // With no groups there's nowhere to move it. The card says how to make one.
+  if (compact && (fixed || (groups.length === 0 && !shared))) return shared ? <span className="px-1.5 py-1 text-xs">👥</span> : null;
+  if (fixed) return null;
+
+  const current = shared?.id ?? "me";
+  const move = (value: string) => {
+    if (value === current) return;
+    const to = value === "me" ? null : value;
+    const leaves = shared && shared.id !== to && shared.emails.length > 1;
+    if (leaves && !confirm(`Move ${item.text}? The others in ${shared.name ?? "this list"} will no longer see it${to ? ", unless they're in the other group" : ""}.`)) return;
+    void run(() => moveItem(item, to, all));
   };
+  const select = (
+    <select
+      value={current}
+      disabled={busy}
+      onChange={(e) => move(e.target.value)}
+      aria-label={compact ? `Who sees ${item.text}` : undefined}
+      title={compact ? "Who sees this: choose to move it" : undefined}
+      className={
+        compact
+          ? "max-w-32 cursor-pointer rounded border border-zinc-300 bg-transparent px-1 py-0.5 text-xs text-zinc-600 hover:border-teal-500 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+          : `max-w-full font-normal ${DATE_INPUT_CLASS}`
+      }
+    >
+      <option value="me">{compact ? "👤 " : ""}Just me</option>
+      {shared && !shared.name && <option value={shared.id}>{compact ? "👥 Shared" : "The people below"}</option>}
+      {groups.map((g) => (
+        <option key={g.id} value={g.id}>
+          {compact ? "👥 " : ""}
+          {g.name}
+        </option>
+      ))}
+    </select>
+  );
+  if (compact)
+    return (
+      <span className="mx-1 pt-0.5">
+        {select}
+        <ErrorText error={error} />
+      </span>
+    );
   return (
     <div className="mt-5 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-800">
       <label className="flex flex-wrap items-center gap-2 font-semibold">
         Who sees this
-        <select value={shared?.id ?? ""} disabled={busy} onChange={(e) => move(e.target.value)} className={`max-w-full font-normal ${DATE_INPUT_CLASS}`}>
-          <option value="">Just me</option>
-          {shared && !shared.name && <option value={shared.id}>The people below</option>}
-          {groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
+        {select}
       </label>
       {groups.length === 0 && !shared && <p className="mt-1 text-zinc-500">To share it, make a group first with 👥 Groups at the top of the page.</p>}
       <ErrorText error={error} />
