@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { DueDate, DueInput } from "@/components/DueDate";
-import { validDay } from "@/lib/due";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, updateLifeItem, useLifeItems, type LifeItem } from "@/lib/life/client";
+import { cleanPlan, validDay, type Repeat } from "@/lib/due";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, updateLifeItem, useLifeItems, type LifeItem } from "@/lib/life/client";
 
 // text-base on phones: iOS zooms the page into any smaller input.
 const textInput =
@@ -30,7 +30,7 @@ export function LifeAdmin() {
         <ul className="space-y-2">
           {todo.map((i) => (
             <li key={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <Item item={i} depth={1} />
+              <Item item={i} depth={1} all={data} />
             </li>
           ))}
         </ul>
@@ -41,7 +41,7 @@ export function LifeAdmin() {
           <ul className="mt-2 space-y-1 px-3">
             {done.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={1} />
+                <Item item={i} depth={1} all={data} />
               </li>
             ))}
           </ul>
@@ -51,7 +51,7 @@ export function LifeAdmin() {
   );
 }
 
-function Item({ item, depth }: { item: LifeItem; depth: number }) {
+function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeItem[] }) {
   const [open, setOpen] = useState(true);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -68,7 +68,7 @@ function Item({ item, depth }: { item: LifeItem; depth: number }) {
             <input
               type="checkbox"
               checked={!!item.doneAt}
-              onChange={(e) => updateLifeItem(item.id, { done: e.target.checked })}
+              onChange={(e) => setLifeDone(item, e.target.checked, all)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
             />
             <span className={`min-w-0 break-words ${item.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : depth === 1 ? "font-medium" : ""}`}>
@@ -77,7 +77,12 @@ function Item({ item, depth }: { item: LifeItem; depth: number }) {
           </label>
         )}
         <span className="ml-auto flex shrink-0 items-start">
-          <DueDate due={item.due} what={item.text} done={!!item.doneAt} onChange={(due) => updateLifeItem(item.id, { due })} />
+          <DueDate
+            plan={{ due: item.due, repeat: item.repeat ?? null }}
+            what={item.text}
+            done={!!item.doneAt}
+            onChange={(plan) => updateLifeItem(item.id, { plan })}
+          />
           {hasList && (
             <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`List of ${item.text}`} className={`${smallButton} tabular-nums`}>
               {left} left {open ? "▾" : "▸"}
@@ -116,7 +121,7 @@ function Item({ item, depth }: { item: LifeItem; depth: number }) {
           <ul>
             {item.items.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={depth + 1} />
+                <Item item={i} depth={depth + 1} all={all} />
               </li>
             ))}
           </ul>
@@ -154,15 +159,17 @@ function EditText({ item, onClose }: { item: LifeItem; onClose: () => void }) {
 function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; placeholder: string; onClose?: () => void }) {
   const [text, setText] = useState("");
   const [due, setDue] = useState("");
+  const [repeat, setRepeat] = useState<Repeat | null>(null);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    addLifeItem(text, validDay(due) ? due : null, parentId);
+    addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parentId);
     setText("");
     setDue("");
+    setRepeat(null);
   };
   return (
-    <form onSubmit={submit} autoComplete="off" className="flex flex-wrap items-center gap-2 py-1">
+    <form onSubmit={submit} autoComplete="off" className="flex flex-wrap items-start gap-2 py-1">
       <div className="min-w-40 flex-1">
         <input
           autoFocus={!!onClose}
@@ -174,7 +181,7 @@ function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; 
           className={textInput}
         />
       </div>
-      <DueInput value={due} onChange={setDue} />
+      <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
       <button type="submit" disabled={!text.trim()} className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
         Add
       </button>

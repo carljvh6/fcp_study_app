@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { CountBadge } from "@/components/TabNav";
 import { movePatient, usePatients } from "@/lib/ward/client";
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
-import { LEFT_KINDS, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkKind } from "@/lib/ward/types";
+import { inFilter, LEFT_KINDS, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { FirmsDialog } from "./FirmsDialog";
 import { LeaveDialog } from "./LeaveDialog";
 import { LeftCard } from "./LeftCard";
@@ -14,8 +15,15 @@ import { PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
 import { StickerImage } from "./StickerImage";
 
-const todoCount = (patients: Patient[], kind: WorkKind | null) =>
-  patients.reduce((n, p) => n + p.work.filter((w) => !w.doneAt && (!kind || w.kind === kind)).length, 0);
+const todoCount = (patients: Patient[], filter: WorkFilter) =>
+  patients.reduce((n, p) => n + p.work.filter((w) => !w.doneAt && inFilter(w, filter)).length, 0);
+
+const NO_FILTER: WorkFilter = { kind: null, day: null };
+const DAYS: { day: WorkFilter["day"]; label: string }[] = [
+  { day: null, label: "All" },
+  { day: "today", label: "Today" },
+  { day: "tomorrow", label: "Tomorrow" },
+];
 
 const LIST_KEY = "ward-list";
 
@@ -104,7 +112,8 @@ export function WardBoard() {
 
 function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const { data, error } = usePatients(list);
-  const [filter, setFilter] = useState<WorkKind | null>(null);
+  const { data: wardNames } = useWardNames();
+  const [filter, setFilter] = useState<WorkFilter>(NO_FILTER);
   const [form, setForm] = useState<{ patient?: Patient } | null>(null);
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
   const [moving, setMoving] = useState<Patient | null>(null);
@@ -115,8 +124,8 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
 
   const current = data.filter((p) => !p.left);
-  const wards = wardsOf(current);
-  const shown = filter ? current.filter((p) => todoCount([p], filter) > 0) : current;
+  const filtering = !!filter.kind || !!filter.day;
+  const shown = filtering ? current.filter((p) => todoCount([p], filter) > 0) : current;
   const shownWards = wardsOf(shown);
   const filters = [{ kind: null, label: "All work", icon: "" }, ...WORK_KINDS];
 
@@ -127,22 +136,29 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
       </button>
 
       {current.length > 0 && (
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5">
-          {filters.map((f) => (
-            <button
-              key={f.label}
-              type="button"
-              aria-pressed={filter === f.kind}
-              onClick={() => setFilter(f.kind)}
-              className={`rounded-full border px-3 py-1 text-sm ${
-                filter === f.kind
-                  ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
-                  : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-              }`}
-            >
-              {f.icon} {f.label} <span className="tabular-nums opacity-70">{todoCount(current, f.kind)}</span>
-            </button>
-          ))}
+        <div className="space-y-2">
+          <div role="group" aria-label="Kind of work" className="flex flex-wrap gap-1.5">
+            {filters.map((f) => (
+              <FilterChip
+                key={f.label}
+                label={`${f.icon} ${f.label}`}
+                count={todoCount(current, { ...filter, kind: f.kind })}
+                active={filter.kind === f.kind}
+                onClick={() => setFilter({ ...filter, kind: f.kind })}
+              />
+            ))}
+          </div>
+          <div role="group" aria-label="Day" className="flex flex-wrap gap-1.5">
+            {DAYS.map((d) => (
+              <FilterChip
+                key={d.label}
+                label={d.label}
+                count={todoCount(current, { ...filter, day: d.day })}
+                active={filter.day === d.day}
+                onClick={() => setFilter({ ...filter, day: d.day })}
+              />
+            ))}
+          </div>
         </div>
       )}
 
@@ -186,7 +202,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
             </Column>
           );
         })}
-        {!filter &&
+        {!filtering &&
           data.length > 0 &&
           LEFT_KINDS.map(({ how, label }) => {
             const patients = data
@@ -221,11 +237,11 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         <PatientForm
           list={list}
           patient={form.patient}
-          wards={wards}
+          wards={rankWards(wardNames ?? [], data)}
           onClose={() => setForm(null)}
           onAdded={(id) => {
             setJustAdded(id);
-            setFilter(null);
+            setFilter(NO_FILTER);
           }}
         />
       )}
@@ -266,5 +282,22 @@ function Column({ label, note, onDropPatient, children }: { label: string; note:
       </h2>
       <div className="space-y-2">{children}</div>
     </section>
+  );
+}
+
+function FilterChip({ label, count, active, onClick }: { label: string; count: number; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-full border px-3 py-1 text-sm ${
+        active
+          ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
+          : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+      }`}
+    >
+      {label} <span className="tabular-nums opacity-70">{count}</span>
+    </button>
   );
 }

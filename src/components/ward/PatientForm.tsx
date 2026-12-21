@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { inputClass } from "@/components/uploads/shared";
 import { addPatient, updatePatient } from "@/lib/ward/client";
 import { shrinkSticker } from "@/lib/ward/sticker";
+import { rememberWard } from "@/lib/ward/wards";
 import { matchWard, type ListId, type Patient } from "@/lib/ward/types";
 import { Modal } from "./Modal";
 import { StickerImage } from "./StickerImage";
+import { WardPicker } from "./WardPicker";
 
 const secondaryButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
@@ -22,6 +24,7 @@ export function PatientForm({
   /** The list the patient is on, or is added to. */
   list: ListId;
   patient?: Patient;
+  /** Wards used before, most common first. */
   wards: string[];
   onClose: () => void;
   onAdded?: (id: string) => void;
@@ -34,7 +37,6 @@ export function PatientForm({
   const [sticker, setSticker] = useState<{ blob: Blob; url: string } | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const wardList = useId();
   const camera = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -70,6 +72,7 @@ export function PatientForm({
     try {
       if (patient) await updatePatient(list, patient.id, details, sticker === undefined ? undefined : (sticker?.blob ?? null));
       else onAdded?.(await addPatient(list, details, sticker?.blob ?? null));
+      if (details.ward !== patient?.ward) rememberWard(details.ward);
       onClose();
     } catch (err) {
       setError(`Couldn't save: ${err instanceof Error ? err.message : String(err)}`);
@@ -93,22 +96,7 @@ export function PatientForm({
             Folder number
             <input value={folderNumber} onChange={(e) => setFolderNumber(e.target.value)} maxLength={50} className={`mt-1 ${inputClass}`} />
           </label>
-          <label className="text-sm font-medium">
-            Ward
-            <input
-              value={ward}
-              onChange={(e) => setWard(e.target.value)}
-              maxLength={100}
-              list={wardList}
-              placeholder="e.g. D4"
-              className={`mt-1 ${inputClass}`}
-            />
-            <datalist id={wardList}>
-              {wards.map((w) => (
-                <option key={w} value={w} />
-              ))}
-            </datalist>
-          </label>
+          <WardPicker value={ward} wards={wards} onChange={setWard} />
         </div>
 
         <div>

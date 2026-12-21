@@ -42,7 +42,7 @@ export function currentUid(): string {
  *   reviewEvents/{id}, reviewSchedule/{topicId}, history/{id}, episodes/{episodeKey},
  *   state/priorities, state/player, state/reader, uploads/{uploadId},
  *   chapterProgress/{bookSlug}__{chapterId}, podcastTopics/{episodeKey},
- *   wardPatients/{id}, wardStickers/{patientId} (only with Ward Management),
+ *   wardPatients/{id}, wardStickers/{patientId}, wardNames/{key} (only with Ward Management),
  *   lifeAdmin/{id} (only with Life Admin)
  */
 export const userCollection = (name: string) => collection(getDb(), "users", currentUid(), name);

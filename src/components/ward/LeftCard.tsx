@@ -40,7 +40,7 @@ export function LeftCard({
         </div>
         {p.stickerAt && <StickerButton onClick={onSticker} />}
       </div>
-      {p.work.length > 0 && <WorkList list={list} patientId={p.id} items={p.work} />}
+      {p.work.length > 0 && <WorkList list={list} patient={p} items={p.work} />}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <button type="button" onClick={() => setLeft(list, p.id, null)} className={linkButton} title={`Back to ${p.ward}`}>
           Put back

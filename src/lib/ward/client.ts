@@ -5,8 +5,8 @@ import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { myName } from "./firms";
 import { loadSticker, putSticker, removeSticker } from "./sticker";
-import { dayOf } from "@/lib/due";
-import { sortWork, type Left, type ListId, type Patient, type PatientDetails, type StoredPatient, type WorkKind } from "./types";
+import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
+import { sortWork, type Left, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -115,24 +115,37 @@ export function deletePatient(list: ListId, id: string) {
   batch.commit().catch(logFailure("delete the patient"));
 }
 
-export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, due: string | null) {
+export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, plan: Plan, timing: Timing | null) {
   const id = doc(patientsOf(list)).id;
-  const item = { kind, text: text.trim().slice(0, 500), due, createdAt: now(), doneAt: null };
+  const item = { kind, text: text.trim().slice(0, 500), ...plan, timing, createdAt: now(), doneAt: null };
   updateDoc(patientDoc(list, patientId), new FieldPath("work", id), item).catch(logFailure("add the ward work"));
 }
 
-export function setWorkDone(list: ListId, patientId: string, workId: string, done: boolean) {
-  updateDoc(
-    patientDoc(list, patientId),
-    new FieldPath("work", workId, "doneAt"),
-    done ? now() : null,
-    new FieldPath("work", workId, "doneBy"),
-    done && list ? myName() : null,
-  ).catch(logFailure("update the ward work"));
+/** Tick work off, or untick it. Ticking off work that repeats adds its next turn; unticking takes that away again. */
+export function setWorkDone(list: ListId, patient: Patient, item: WorkItem, done: boolean) {
+  const field = (name: string) => new FieldPath("work", item.id, name);
+  const more: unknown[] = [field("doneBy"), done && list ? myName() : null];
+  if (done && item.repeat) {
+    const due = nextDue(item.due, item.repeat);
+    const id = nextId(item.id, due);
+    const next: Omit<WorkItem, "id"> = { kind: item.kind, text: item.text, due, repeat: item.repeat, timing: item.timing ?? null, createdAt: now(), doneAt: null };
+    more.push(field("nextId"), id, new FieldPath("work", id), next);
+  } else if (!done && item.nextId) {
+    more.push(field("nextId"), null);
+    // Unless the next one has been done too.
+    if (patient.work.some((w) => w.id === item.nextId && !w.doneAt)) more.push(new FieldPath("work", item.nextId), deleteField());
+  }
+  updateDoc(patientDoc(list, patient.id), field("doneAt"), done ? now() : null, ...more).catch(logFailure("update the ward work"));
 }
 
-export function setWorkDue(list: ListId, patientId: string, workId: string, due: string | null) {
-  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "due"), due).catch(logFailure("update the ward work"));
+export function setWorkPlan(list: ListId, patientId: string, workId: string, plan: Plan) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "due"), plan.due, new FieldPath("work", workId, "repeat"), plan.repeat).catch(
+    logFailure("update the ward work"),
+  );
+}
+
+export function setWorkTiming(list: ListId, patientId: string, workId: string, timing: Timing) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "timing"), timing).catch(logFailure("update the ward work"));
 }
 
 export function deleteWork(list: ListId, patientId: string, workId: string) {

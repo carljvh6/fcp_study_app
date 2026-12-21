@@ -3,7 +3,7 @@
 import { deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
-import { byDue } from "@/lib/due";
+import { byDue, daysBetween, nextDue, nextId, shiftDay, today, type Plan, type Repeat } from "@/lib/due";
 
 /**
  * Life Admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
@@ -18,6 +18,10 @@ export type StoredLifeItem = {
   parentId: string | null;
   /** YYYY-MM-DD */
   due: string | null;
+  /** How often it comes back: ticking it off adds the next one, with its list. */
+  repeat?: Repeat | null;
+  /** Once ticked off: the id of the next one it added. */
+  nextId?: string | null;
   createdAt: string;
   doneAt: string | null;
 };
@@ -31,8 +35,9 @@ const itemDoc = (id: string) => doc(userCollection(LIFE), id);
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
 
-/** To do first, soonest first, then what's done. */
-const sortItems = (items: LifeItem[]) => items.sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt) || byDue(a, b));
+/** To do first, soonest first, then what's done, latest first. */
+const sortItems = (items: LifeItem[]) => 
+  items.sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || byDue(a, b)));
 
 function toTree(rows: (StoredLifeItem & { id: string })[]): LifeItem[] {
   const all = new Map(rows.map((r) => [r.id, { ...r, items: [] as LifeItem[] }]));
@@ -53,17 +58,50 @@ export function useLifeItems() {
   );
 }
 
-export function addLifeItem(text: string, due: string | null, parentId: string | null) {
-  const item: StoredLifeItem = { text: text.trim().slice(0, 500), parentId, due, createdAt: now(), doneAt: null };
+export function addLifeItem(text: string, plan: Plan, parentId: string | null) {
+  const item: StoredLifeItem = { text: text.trim().slice(0, 500), parentId, ...plan, createdAt: now(), doneAt: null };
   setDoc(doc(userCollection(LIFE)), item).catch(logFailure("add the item"));
 }
 
-export function updateLifeItem(id: string, changes: { text?: string; due?: string | null; done?: boolean }) {
+export function updateLifeItem(id: string, changes: { text?: string; plan?: Plan }) {
   const patch: Partial<StoredLifeItem> = {};
   if (changes.text !== undefined) patch.text = changes.text.trim().slice(0, 500);
-  if (changes.due !== undefined) patch.due = changes.due;
-  if (changes.done !== undefined) patch.doneAt = changes.done ? now() : null;
+  if (changes.plan) Object.assign(patch, changes.plan);
   updateDoc(itemDoc(id), patch).catch(logFailure("update the item"));
+}
+
+/** Every item in a tree of lists. */
+const flatten = (items: LifeItem[]): LifeItem[] => items.flatMap((i) => [i, ...flatten(i.items)]);
+
+/**
+ * Tick an item off, or untick it. Ticking off one that repeats adds its next turn, with a fresh copy
+ * of its list; unticking takes that away again. `all` is the whole list, as useLifeItems gives it.
+ */
+export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
+  const batch = writeBatch(getDb());
+  const patch: Partial<StoredLifeItem> = { doneAt: done ? now() : null };
+  if (done && item.repeat) {
+    const due = nextDue(item.due, item.repeat);
+    const days = daysBetween(item.due ?? today(), due);
+    const copy = (from: LifeItem, parentId: string | null) => {
+      // Marked apart from the turns an item in the list makes by repeating itself.
+      const id = nextId(from.id, from === item ? due : `list-${due}`);
+      const itemDue = from === item ? due : from.due && shiftDay(from.due, days);
+      const stored: StoredLifeItem = { text: from.text, parentId, due: itemDue, repeat: from.repeat ?? null, createdAt: from.createdAt, doneAt: null };
+      batch.set(itemDoc(id), stored);
+      // Something in the list that repeats by itself is in there once per turn: copy only the latest.
+      from.items.filter((i) => !i.nextId).forEach((i) => copy(i, id));
+      return id;
+    };
+    patch.nextId = copy(item, item.parentId);
+  } else if (!done && item.nextId) {
+    patch.nextId = null;
+    // Unless the next one has been done too.
+    const next = flatten(all).find((i) => i.id === item.nextId && !i.doneAt);
+    if (next) flatten([next]).forEach((i) => batch.delete(itemDoc(i.id)));
+  }
+  batch.update(itemDoc(item.id), patch);
+  batch.commit().catch(logFailure("update the item"));
 }
 
 /** Deletes the item and everything in its list. */
@@ -73,10 +111,6 @@ export function deleteLifeItem(item: LifeItem) {
     return;
   }
   const batch = writeBatch(getDb());
-  const remove = (i: LifeItem) => {
-    batch.delete(itemDoc(i.id));
-    i.items.forEach(remove);
-  };
-  remove(item);
+  flatten([item]).forEach((i) => batch.delete(itemDoc(i.id)));
   batch.commit().catch(logFailure("delete the list"));
 }
