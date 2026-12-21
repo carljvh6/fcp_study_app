@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isOnPath, settingsPages } from "@/lib/nav";
 import type { ActionResult } from "@/lib/priorities/types";
 import type { GroupKind } from "@/lib/syllabus/types";
 import { TopicResourcesDialog, TopicResourcesPanel, type SelectedEntry } from "./TopicResourcesDialog";
@@ -26,10 +28,15 @@ type Hovered = { entry: SelectedEntry; anchorTop: number; left: number };
 /**
  * The Part II topics as a left bar on every tab but the Part II topics tab. Systems start
  * collapsed and open on click; clicking a condition opens its resources box. The bar can be
- * hidden, and remembers that between visits.
+ * hidden, and remembers that between visits. On the Settings pages it starts hidden every time.
  */
 export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
-  const [hidden, setHidden] = useState(false);
+  const pathname = usePathname();
+  const onSettings = settingsPages.some((p) => isOnPath(pathname, p.href));
+  const [hiddenByYou, setHiddenByYou] = useState(false);
+  /** The Settings page it was opened on. */
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const hidden = onSettings ? openedOn !== pathname : hiddenByYou;
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<(SelectedEntry & { id: number }) | null>(null);
@@ -76,11 +83,12 @@ export function TopicSidebar({ topics }: { topics: SidebarTopic[] }) {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off restore from localStorage
-    if (localStorage.getItem(HIDDEN_KEY) === "1") setHidden(true);
+    if (localStorage.getItem(HIDDEN_KEY) === "1") setHiddenByYou(true);
   }, []);
 
   const toggleHidden = (value: boolean) => {
-    setHidden(value);
+    if (onSettings) return setOpenedOn(value ? null : pathname);
+    setHiddenByYou(value);
     localStorage.setItem(HIDDEN_KEY, value ? "1" : "0");
   };
 

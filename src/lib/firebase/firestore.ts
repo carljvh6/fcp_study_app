@@ -44,6 +44,7 @@ export function currentUid(): string {
  *   chapterProgress/{bookSlug}__{chapterId}, podcastTopics/{episodeKey},
  *   wardPatients/{id}, wardStickers/{patientId}, wardNames/{key} (only with Ward Management),
  *   lifeAdmin/{id}, lifePictures/{id} (only with Life Admin)
+ * What's shared is outside it: firms (src/lib/ward/firms.ts) and lifeLists (src/lib/life/shared.ts).
  */
 export const userCollection = (name: string) => collection(getDb(), "users", currentUid(), name);
 export const userDoc = (...path: [string, ...string[]]) => doc(getDb(), "users", currentUid(), ...path);

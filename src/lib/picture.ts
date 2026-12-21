@@ -1,6 +1,6 @@
 "use client";
 
-import { Bytes, doc, getDoc, type DocumentReference, type WriteBatch } from "firebase/firestore";
+import { Bytes, doc, getDoc, waitForPendingWrites, type DocumentReference, type WriteBatch } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/firestore";
 
 /**
@@ -43,7 +43,14 @@ export async function putPicture(batch: WriteBatch, ref: DocumentReference, pict
 
 /** The picture in the document at this path. */
 export async function loadPicture(path: string): Promise<Blob> {
-  const image = (await getDoc(doc(getDb(), path))).data()?.image as Bytes | undefined;
+  const ref = doc(getDb(), path);
+  let snap = await getDoc(ref);
+  if (!snap.exists()) {
+    // Read in the moment it was being saved, the server can still say it isn't there.
+    await waitForPendingWrites(getDb());
+    snap = await getDoc(ref);
+  }
+  const image = snap.data()?.image as Bytes | undefined;
   if (!image) throw new Error("The picture isn't there.");
   return new Blob([new Uint8Array(image.toUint8Array())], { type: "image/jpeg" });
 }

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { addWork, deleteWork, setWorkDone, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
-import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
+import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { inFilter, patientName, TIMINGS, WORK_KINDS, type LeftHow, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
@@ -53,7 +53,7 @@ export function PatientCard({
 
       {/* Sorted: still to do, then done. */}
       {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue={filter.day === "tomorrow" ? tomorrow() : ""} onClose={() => setAdding(false)} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {!adding && (

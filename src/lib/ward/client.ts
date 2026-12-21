@@ -88,10 +88,18 @@ export function movePatient(list: ListId, id: string, ward: string) {
   updateDoc(patientDoc(list, id), { ward, left: null, dischargedAt: null }).catch(logFailure("move the patient"));
 }
 
-/** Mark a patient discharged or demised, or put them back on their ward (null). `work`: to add, for their follow-up. */
-export function setLeft(list: ListId, id: string, left: Left | null, work: NewWork[] = []) {
-  const added = work.flatMap((w) => [new FieldPath("work", doc(patientsOf(list)).id), newItem(w, { due: null, repeat: null })]);
-  updateDoc(patientDoc(list, id), "left", left, "dischargedAt", null, ...added).catch(logFailure("update the patient"));
+/**
+ * Mark a patient discharged or demised, or put them back on their ward (null). `work`: to add, for the
+ * day of their follow-up. If that day changes, the work that was for it moves along.
+ */
+export function setLeft(list: ListId, patient: Patient, left: Left | null, work: NewWork[] = []) {
+  const before = patient.left?.followUp?.on;
+  const on = left?.followUp?.on ?? null;
+  const changes: unknown[] = work.flatMap((w) => [new FieldPath("work", doc(patientsOf(list)).id), newItem(w, { due: on, repeat: null })]);
+  if (before && on && before !== on) {
+    for (const w of patient.work) if (!w.doneAt && w.due === before) changes.push(new FieldPath("work", w.id, "due"), on);
+  }
+  updateDoc(patientDoc(list, patient.id), "left", left, "dischargedAt", null, ...changes).catch(logFailure("update the patient"));
 }
 
 export function setFollowUpDone(list: ListId, id: string, done: boolean) {

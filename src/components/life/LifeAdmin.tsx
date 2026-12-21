@@ -4,9 +4,12 @@ import { useEffect, useRef, useState, type FormEvent, type RefObject } from "rea
 import { DueDate, DueInput } from "@/components/DueDate";
 import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
-import { cleanPlan, validDay, type Repeat } from "@/lib/due";
+import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, picturePath, setLifeDone, setLifePicture, updateLifeItem, useLifeItems, type LifeItem } from "@/lib/life/client";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, setLifePicture, updateLifeItem, useLifeItems } from "@/lib/life/client";
+import { picturePath, type LifeItem } from "@/lib/life/items";
+import { isMine } from "@/lib/life/shared";
+import { SharedWith } from "./SharedWith";
 
 // text-base on phones: iOS zooms the page into any smaller input.
 const textInput =
@@ -14,7 +17,28 @@ const textInput =
 const modalButton = "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
 const smallButton = "rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-teal-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-teal-300";
 
-/** Life Admin: your own to-do list. Only you see it. AuthGate only opens it to people who have the module. */
+const MINIMISED_KEY = "life-minimised";
+
+/** The items whose lists are minimised on this device. */
+function savedMinimised(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(MINIMISED_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+function saveMinimised(id: string, minimised: boolean) {
+  const others = savedMinimised().filter((i) => i !== id);
+  try {
+    // The latest ones: items that are gone would pile up.
+    localStorage.setItem(MINIMISED_KEY, JSON.stringify(minimised ? [...others, id].slice(-200) : others));
+  } catch {
+    // Private browsing: it just isn't remembered.
+  }
+}
+
+/** Life Admin: your own to-do list. Only you see it, apart from the items you share. AuthGate only opens it to people who have the module. */
 export function LifeAdmin() {
   /** The item whose card is open. */
   const [openId, setOpenId] = useState<string | null>(null);
@@ -30,7 +54,7 @@ export function LifeAdmin() {
     <div className="max-w-2xl space-y-4">
       {/* The header already shows this title. */}
       <h1 className="sr-only">Life Admin</h1>
-      <AddItem parentId={null} placeholder="e.g. Shopping at Woolies" />
+      <AddItem parent={null} placeholder="e.g. Shopping at Woolies" />
       {todo.length === 0 ? (
         <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
           Nothing to do. Add something, and give it its own list with ＋ List.
@@ -64,6 +88,8 @@ export function LifeAdmin() {
             </button>
           )}
           <Item card item={opened} depth={path.length} all={data} onOpen={setOpenId} />
+          {/* A list is shared as a whole. */}
+          {!parent && <SharedWith item={opened} all={data} />}
         </Modal>
       )}
     </div>
@@ -82,7 +108,11 @@ function pathTo(id: string, items: LifeItem[]): LifeItem[] {
 
 /** An item with its list. `card`: as the inside of its own card, which has its text as the title. */
 function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; depth: number; all: LifeItem[]; card?: boolean; onOpen: (id: string | null) => void }) {
-  const [expanded, setOpen] = useState(true);
+  const [expanded, setExpanded] = useState(() => !savedMinimised().includes(item.id));
+  const setOpen = (value: boolean) => {
+    setExpanded(value);
+    saveMinimised(item.id, !value);
+  };
   const open = card || expanded;
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -140,11 +170,18 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               plan={{ due: item.due, repeat: item.repeat ?? null }}
               what={item.text}
               done={!!item.doneAt}
-              onChange={(plan) => updateLifeItem(item.id, { plan })}
+              onChange={(plan) => updateLifeItem(item, { plan })}
             />
           )}
           {hasList && !card && (
-            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`List of ${item.text}`} className={`${smallButton} tabular-nums`}>
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-label={`List of ${item.text}`}
+              title={open ? "Minimise this list" : "Show this list"}
+              className="mr-1 rounded-full border border-zinc-300 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-600 tabular-nums hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
               {left} left {open ? "▾" : "▸"}
             </button>
           )}
@@ -177,21 +214,30 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               Picture
             </button>
           )}
+          {depth === 1 && item.shared && item.shared.emails.length > 1 && (
+            <span role="img" aria-label="Shared" title={isMine(item.shared) ? "Shared by you" : `Shared by ${item.shared.ownerName}`} className="px-1.5 py-1 text-xs">
+              👥
+            </span>
+          )}
           <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${item.text}`} className={smallButton}>
             Edit
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (hasList && !confirm(`Delete ${item.text} and everything in its list?`)) return;
-              if (card) onOpen(item.parentId);
-              deleteLifeItem(item, all);
-            }}
-            aria-label={`Delete ${item.text}`}
-            className={`${smallButton} hover:text-rose-600`}
-          >
-            ✕
-          </button>
+          {/* Someone else's shared item: you leave it, on its card. */}
+          {(item.parentId || !item.shared || isMine(item.shared)) && (
+            <button
+              type="button"
+              onClick={() => {
+                const others = !item.parentId && item.shared && item.shared.emails.length > 1 ? " It goes for everyone it's shared with." : "";
+                if ((hasList || others) && !confirm(`Delete ${item.text}${hasList ? " and everything in its list" : ""}?${others}`)) return;
+                if (card) onOpen(item.parentId);
+                deleteLifeItem(item, all);
+              }}
+              aria-label={`Delete ${item.text}`}
+              className={`${smallButton} hover:text-rose-600`}
+            >
+              ✕
+            </button>
+          )}
         </span>
       </div>
       {pictureError && (
@@ -201,12 +247,12 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
       )}
       {item.pictureId && !item.doneAt && (
         <button type="button" onClick={() => setViewing(true)} title="Show the picture" className="mb-1 ml-6 block">
-          <StoredPicture path={picturePath(item.pictureId)} alt={`Picture of ${item.text}`} className="max-h-32 rounded-md" />
+          <StoredPicture path={picturePath(item.shared?.id ?? null, item.pictureId)} alt={`Picture of ${item.text}`} className="max-h-32 rounded-md" />
         </button>
       )}
       {viewing && item.pictureId && (
         <Modal title={item.text} onClose={() => setViewing(false)}>
-          <StoredPicture path={picturePath(item.pictureId)} alt={item.text} className="w-full rounded-md" />
+          <StoredPicture path={picturePath(item.shared?.id ?? null, item.pictureId)} alt={item.text} className="w-full rounded-md" />
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={() => picker.current?.click()} className={modalButton}>
               Replace picture
@@ -235,8 +281,8 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               </li>
             ))}
           </ul>
-          {card && canAdd && <AddItem parentId={item.id} placeholder="Add a subitem" />}
-          {adding && <AddItem parentId={item.id} placeholder={`Add to ${item.text}`} onClose={() => setAdding(false)} />}
+          {card && canAdd && <AddItem parent={item} placeholder="Add a subitem" />}
+          {adding && <AddItem parent={item} placeholder={`Add to ${item.text}`} onClose={() => setAdding(false)} />}
         </div>
       )}
     </>
@@ -263,7 +309,7 @@ function PictureInput({ input, onPick }: { input: RefObject<HTMLInputElement | n
 function EditText({ item, onClose }: { item: LifeItem; onClose: () => void }) {
   const [text, setText] = useState(item.text);
   const save = () => {
-    if (text.trim() && text.trim() !== item.text) updateLifeItem(item.id, { text });
+    if (text.trim() && text.trim() !== item.text) updateLifeItem(item, { text });
     onClose();
   };
   return (
@@ -288,9 +334,10 @@ function EditText({ item, onClose }: { item: LifeItem; onClose: () => void }) {
 }
 
 /** Stays open after each item, to type in several. With onClose, it's the form inside an item's list. */
-function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; placeholder: string; onClose?: () => void }) {
+function AddItem({ parent, placeholder, onClose }: { parent: LifeItem | null; placeholder: string; onClose?: () => void }) {
   const [text, setText] = useState("");
-  const [due, setDue] = useState("");
+  // Only items at the top have a date: tomorrow, unless you change or clear it.
+  const [due, setDue] = useState(() => (parent ? "" : tomorrow()));
   const [repeat, setRepeat] = useState<Repeat | null>(null);
   const [picture, setPicture] = useState<{ blob: Blob; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -308,10 +355,10 @@ function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim() && !picture) return;
-    void addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parentId, picture?.blob ?? null);
+    void addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parent, picture?.blob ?? null);
     setPicture(null);
     setText("");
-    setDue("");
+    setDue(parent ? "" : tomorrow());
     setRepeat(null);
   };
   return (
@@ -322,12 +369,12 @@ function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; 
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={500}
-          aria-label={parentId ? "Add to this list" : "Add to life admin"}
+          aria-label={parent ? "Add to this list" : "Add to life admin"}
           placeholder={placeholder}
           className={textInput}
         />
       </div>
-      {!parentId && <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />}
+      {!parent && <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />}
       <PictureInput input={picker} onPick={pickPicture} />
       <button type="button" onClick={() => picker.current?.click()} title="Add a picture, e.g. of a written list" className={modalButton}>
         📷 Picture
