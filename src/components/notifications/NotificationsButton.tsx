@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useModules } from "@/components/auth/AuthGate";
 import { Modal } from "@/components/Modal";
 import { CountBadge } from "@/components/TabNav";
 import { markSeen, useNotices } from "@/lib/notifications/client";
 import { toLines } from "@/lib/notifications/describe";
 import { modules } from "@/lib/nav";
+import { keepTelling } from "@/lib/push/tell";
 import { showList } from "@/lib/shownList";
 
 const time = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -21,6 +22,7 @@ export function NotificationsButton() {
 
 function Button({ ward, life }: { ward: boolean; life: boolean }) {
   const { data } = useNotices({ ward, life });
+  useEffect(keepTelling, []);
   const router = useRouter();
   /** While it's open: the ones you had seen before, so the new ones stay marked. */
   const [before, setBefore] = useState<string[] | null>(null);

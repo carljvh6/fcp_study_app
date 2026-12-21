@@ -4,7 +4,11 @@ import type { NextConfig } from "next";
 // life.example.com or life-something.example.com on Life Admin.
 const moduleHost = (name: string) => `${name}(?:-[^.]+)?\\..+`;
 
+// Different for every build. In the environment, so that the build's other processes, which read this file again, get the same.
+process.env.NEXT_PUBLIC_APP_VERSION ??= Date.now().toString(36);
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION },
   /* config options here */
   cacheComponents: true,
   // Files named *.dev.tsx are pages only under `next dev`: the one-time import at /dev/import

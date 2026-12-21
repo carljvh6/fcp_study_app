@@ -189,11 +189,11 @@ export async function addMember(firmId: string, { uid, displayName, email }: Pic
     status: "active",
     createdAt: new Date().toISOString(),
   });
-  tellPerson({ firm: firmId, person: uid });
+  tellPerson({ firm: firmId, person: uid })();
 }
 export async function acceptMember(firmId: string, uid: string) {
   await updateDoc(memberDoc(firmId, uid), { status: "active" });
-  tellPerson({ firm: firmId, person: uid });
+  tellPerson({ firm: firmId, person: uid })();
 }
 export const setMemberRole = (firmId: string, uid: string, role: FirmRole) => updateDoc(memberDoc(firmId, uid), { role });
 /** Remove a member, or decline a request. */

@@ -128,9 +128,10 @@ export async function addLifeItem(text: string, plan: Plan, parent: LifeItem | n
   const item: StoredLifeItem = { text: text.trim().slice(0, 500) || "Picture", parentId: parent?.id ?? null, ...plan, pictureId, createdAt: now(), added: addedNow(list), doneAt: null };
   const ref = doc(itemsOf(list));
   batch.set(ref, item);
+  const saved = tellItem(list, ref.id, "added");
   batch
     .commit()
-    .then(() => tellItem(list, ref.id, "added"))
+    .then(saved)
     .catch(logFailure("add the item"));
 }
 
@@ -140,8 +141,8 @@ function changedNow(item: LifeItem, what: Changed["what"], from?: string): { cha
   return { changed: by && { ...by, what, ...(from === undefined ? {} : { from }) } };
 }
 
-/** Once it's saved: a push to the others. */
-const changedBy = (item: LifeItem) => () => tellItem(listOf(item), item.id, "changed");
+/** For a push to the others: call what it returns once it's saved. */
+const changedBy = (item: LifeItem) => tellItem(listOf(item), item.id, "changed");
 const update = (item: LifeItem, patch: Partial<StoredLifeItem>, what: string) =>
   void updateDoc(itemDoc(listOf(item), item.id), patch).then(changedBy(item)).catch(logFailure(what));
 
@@ -229,9 +230,10 @@ export async function moveToList(item: LifeItem, into: LifeItem, before: Place["
     if (i.id === item.id) batch.update(itemDoc(list, i.id), { order, ...move });
     else if (i.order !== order) batch.update(itemDoc(list, i.id), { order });
   });
+  const saved = "parentId" in move ? changedBy(item) : undefined;
   batch
     .commit()
-    .then(() => "parentId" in move && changedBy(item)())
+    .then(saved)
     .catch(logFailure("move the item"));
 }
 

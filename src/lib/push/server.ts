@@ -145,14 +145,17 @@ async function deliver(
 ) {
   const people = docs.filter((d) => Object.keys((d.data() as PushDoc | undefined)?.devices ?? {}).length > 0);
   const allowed = await having(module, people.map((d) => d.id));
+  let sent = 0;
   await Promise.all(
     people.map(async (d) => {
       if (!allowed.has(d.id)) return;
       const { choices, devices } = d.data() as PushDoc;
       const message = push(d.id, (choice) => choices?.[choice] !== false);
-      if (message) await sendTo(d.id, Object.values(devices ?? {}), message);
+      if (message) sent += await sendTo(d.id, Object.values(devices ?? {}), message);
     }),
   );
+  // For the logs, with nothing personal: where it stops when someone misses a push.
+  console.info(`Push: ${docs.length} of the others use pushes, ${people.length} on a device, ${allowed.size} may see it, sent to ${sent} devices.`);
 }
 
 export async function handle(user: DecodedIdToken, event: PushEvent) {

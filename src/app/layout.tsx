@@ -6,6 +6,7 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { UserMenu, UserMenuFallback } from "@/components/auth/UserMenu";
 import { AppTitle, AppTitleFallback } from "@/components/AppTitle";
 import { StudyServices } from "@/components/StudyServices";
+import { FreshVersion } from "@/components/FreshVersion";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { TabNav, TabNavFallback } from "@/components/TabNav";
 import { APPEARANCE_SCRIPT } from "@/lib/appearance-script";
@@ -55,6 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppearanceSync />
         <AuthGate>
           <StudyServices>
+            <Suspense>
+              <FreshVersion />
+            </Suspense>
             <header data-site-header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
               <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

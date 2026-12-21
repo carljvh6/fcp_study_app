@@ -99,8 +99,9 @@ export function setLeft(list: ListId, patient: Patient, left: Left | null, work:
   if (before && on && before !== on) {
     for (const w of patient.work) if (!w.doneAt && w.due === before) changes.push(new FieldPath("work", w.id, "due"), on);
   }
+  const saved = tellWork(list, patient.id, added.map((a) => a.id));
   updateDoc(patientDoc(list, patient.id), "left", left, "dischargedAt", null, ...changes)
-    .then(() => tellWork(list, patient.id, added.map((a) => a.id)))
+    .then(saved)
     .catch(logFailure("update the patient"));
 }
 
@@ -135,8 +136,9 @@ export async function moveToList(from: ListId, to: ListId, patient: Patient) {
   batch.delete(patientDoc(from, id));
   removeSticker(batch, from, id);
   pictures.forEach((p) => batch.delete(patientPictureDoc(from, id, p.id)));
+  const saved = tellWork(to, id, work.flatMap((w) => (w.doneAt ? [] : [w.id])));
   await batch.commit();
-  tellWork(to, id, work.flatMap((w) => (w.doneAt ? [] : [w.id])));
+  saved();
 }
 
 /** Add a picture to a patient (as well as their sticker). */
@@ -176,8 +178,9 @@ const newItem = (list: ListId, { kind, text, timing }: NewWork, plan: Plan): Omi
 
 export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, plan: Plan, timing: Timing | null) {
   const id = doc(patientsOf(list)).id;
+  const saved = tellWork(list, patientId, [id]);
   updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem(list, { kind, text, timing }, plan))
-    .then(() => tellWork(list, patientId, [id]))
+    .then(saved)
     .catch(logFailure("add the ward work"));
 }
 

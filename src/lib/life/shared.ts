@@ -131,8 +131,9 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], pare
     batch.delete(itemDoc(from, i.id));
   }
   for (const id of pictures) if (!stillUsed.has(id)) batch.delete(pictureDoc(from, id));
+  const saved = tellItem(to, item.id, "added");
   await batch.commit();
-  tellItem(to, item.id, "added");
+  saved();
   // On its own, after the move: in the same write, the others' open pages miss the item in its new group.
   if (item.shared && !item.shared.name && isMine(item.shared) && stay.length === 0) await deleteDoc(listDoc(item.shared.id));
 }
@@ -155,7 +156,7 @@ export async function deleteGroup(list: SharedList, items: LifeItem[]) {
 
 export async function addPerson(list: SharedList, email: string) {
   await updateDoc(listDoc(list.id), { emails: arrayUnion(email) });
-  tellPerson({ list: list.id, person: email });
+  tellPerson({ list: list.id, person: email })();
 }
 
 /** Take someone out of a list, or leave it (your own email). */
