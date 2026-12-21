@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { CountBadge } from "@/components/TabNav";
 import { deletePatient, movePatient, setDischarged, usePatients } from "@/lib/ward/client";
-import { patientName, wardsOf, WORK_KINDS, type Patient, type WorkKind } from "@/lib/ward/types";
+import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
+import { patientName, wardsOf, WORK_KINDS, type ListId, type Patient, type WorkKind } from "@/lib/ward/types";
+import { FirmsDialog } from "./FirmsDialog";
 import { Modal } from "./Modal";
+import { MoveDialog } from "./MoveDialog";
 import { PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
 import { StickerImage } from "./StickerImage";
@@ -11,12 +15,97 @@ import { StickerImage } from "./StickerImage";
 const todoCount = (patients: Patient[], kind: WorkKind | null) =>
   patients.reduce((n, p) => n + p.work.filter((w) => !w.doneAt && (!kind || w.kind === kind)).length, 0);
 
-/** Ward Management: your own patients, a column per ward. AuthGate only opens it to people who have the module. */
+const LIST_KEY = "ward-list";
+
+/** The list open last time on this device. */
+function savedList(): ListId {
+  try {
+    return localStorage.getItem(LIST_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+const listTab = (active: boolean) =>
+  `max-w-56 truncate rounded-md px-3 py-1.5 text-sm font-medium ${
+    active
+      ? "bg-white text-teal-700 shadow-sm dark:bg-zinc-950 dark:text-teal-300"
+      : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+  }`;
+
+/**
+ * Ward Management: your own patients, and those of each firm you're in, with a column per ward.
+ * AuthGate only opens it to people who have the module.
+ */
 export function WardBoard() {
-  const { data, error } = usePatients();
+  const { data: firms, error } = useFirms();
+  const [chosen, setChosen] = useState<ListId>(savedList);
+  const [showFirms, setShowFirms] = useState(false);
+  const mine = firms?.filter((f) => f.membership?.status === "active") ?? [];
+  const { data: waiting } = useWaitingCount(mine.filter((f) => f.membership?.role === "admin").map((f) => f.id));
+  // A firm you've left, or that was deleted, falls back to your own list.
+  const list = mine.some((f) => f.id === chosen) ? chosen : null;
+
+  const choose = (next: ListId) => {
+    setChosen(next);
+    try {
+      localStorage.setItem(LIST_KEY, next ?? "");
+    } catch {
+      // Private browsing: it just isn't remembered.
+    }
+  };
+
+  // Don't show (or add to) your own list while a firm's is still loading.
+  const loading = !!chosen && !firms && !error;
+
+  return (
+    <div className="space-y-5">
+      {/* The header already shows this title. */}
+      <h1 className="sr-only">Ward Management</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Patient list" className="flex flex-wrap rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
+          <button type="button" aria-pressed={!list} onClick={() => choose(null)} className={listTab(!list)}>
+            My patients
+          </button>
+          {mine.map((f) => (
+            <button key={f.id} type="button" aria-pressed={list === f.id} onClick={() => choose(f.id)} className={listTab(list === f.id)}>
+              {f.name}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowFirms(true)}
+          className="flex items-center rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        >
+          👥 Firms
+          <CountBadge count={waiting} label="waiting to join" tone="amber" />
+        </button>
+      </div>
+
+      {loading ? <p className="text-sm text-zinc-500">Loading…</p> : <Board key={list ?? "own"} list={list} firms={mine} />}
+
+      {showFirms && (
+        <FirmsDialog
+          firms={firms}
+          loadError={error}
+          onOpen={(id) => {
+            choose(id);
+            setShowFirms(false);
+          }}
+          onClose={() => setShowFirms(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
+  const { data, error } = usePatients(list);
   const [filter, setFilter] = useState<WorkKind | null>(null);
   const [form, setForm] = useState<{ patient?: Patient } | null>(null);
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
+  const [moving, setMoving] = useState<Patient | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [dropWard, setDropWard] = useState<string | null>(null);
 
@@ -32,13 +121,9 @@ export function WardBoard() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* The header already shows this title. */}
-        <h1 className="sr-only">Ward Management</h1>
-        <button type="button" onClick={() => setForm({})} className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700">
-          ＋ Add patient
-        </button>
-      </div>
+      <button type="button" onClick={() => setForm({})} className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700">
+        ＋ Add patient
+      </button>
 
       {current.length > 0 && (
         <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5">
@@ -85,7 +170,7 @@ export function WardBoard() {
                 e.preventDefault();
                 setDropWard(null);
                 const moved = current.find((p) => p.id === e.dataTransfer.getData("text/plain"));
-                if (moved && moved.ward !== ward) movePatient(moved.id, ward);
+                if (moved && moved.ward !== ward) movePatient(list, moved.id, ward);
               }}
               className={`rounded-xl bg-zinc-100 p-3 sm:w-80 sm:shrink-0 dark:bg-zinc-900/60 ${dropWard === ward ? "ring-2 ring-teal-500" : ""}`}
             >
@@ -99,11 +184,13 @@ export function WardBoard() {
                 {patients.map((p) => (
                   <PatientCard
                     key={p.id}
+                    list={list}
                     patient={p}
                     filter={filter}
                     startAdding={p.id === justAdded}
                     onEdit={() => setForm({ patient: p })}
                     onSticker={() => setStickerOf(p)}
+                    onMove={firms.length > 0 ? () => setMoving(p) : undefined}
                   />
                 ))}
               </div>
@@ -121,13 +208,13 @@ export function WardBoard() {
                 <span className="min-w-0 flex-1 break-words">
                   {patientName(p)} <span className="text-zinc-500">{[p.folderNumber, p.ward].filter(Boolean).join(" · ")}</span>
                 </span>
-                <button type="button" onClick={() => setDischarged(p.id, false)} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
+                <button type="button" onClick={() => setDischarged(list, p.id, false)} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
                   Put back
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    if (confirm(`Delete ${patientName(p)}, their ward work and their sticker for good?`)) deletePatient(p.id);
+                    if (confirm(`Delete ${patientName(p)}, their ward work and their sticker for good?`)) deletePatient(list, p.id);
                   }}
                   className="text-zinc-500 hover:text-rose-600 hover:underline"
                 >
@@ -141,6 +228,7 @@ export function WardBoard() {
 
       {form && (
         <PatientForm
+          list={list}
           patient={form.patient}
           wards={wards}
           onClose={() => setForm(null)}
@@ -150,9 +238,10 @@ export function WardBoard() {
           }}
         />
       )}
+      {moving && <MoveDialog patient={moving} list={list} firms={firms} onClose={() => setMoving(null)} />}
       {stickerOf && (
         <Modal title={patientName(stickerOf)} onClose={() => setStickerOf(null)}>
-          <StickerImage patientId={stickerOf.id} className="w-full rounded-md" />
+          <StickerImage list={list} patientId={stickerOf.id} className="w-full rounded-md" />
         </Modal>
       )}
     </div>

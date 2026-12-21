@@ -16,15 +16,20 @@ export type WorkItem = {
   createdAt: string;
   /** ISO time it was ticked off, or null while it's still to do. */
   doneAt: string | null;
+  /** Who ticked it off, for lists shared by a firm. */
+  doneBy?: string | null;
 };
 
-/** users/{uid}/wardPatients/{id} in Firestore. */
+/** Whose list a patient is on: a firm's id, or null for your own. */
+export type ListId = string | null;
+
+/** users/{uid}/wardPatients/{id} (your own) or firms/{firmId}/patients/{id} in Firestore. */
 export type StoredPatient = {
   firstName: string;
   surname: string;
   folderNumber: string;
   ward: string;
-  /** The picture itself is in wardStickers/{id} (see sticker.ts). Changes whenever it's replaced. */
+  /** The picture itself is in its own document (see sticker.ts). Changes whenever it's replaced. */
   stickerAt: string | null;
   /** Keyed by id, so ticking items off on two devices at once can't overwrite each other. */
   work: Record<string, Omit<WorkItem, "id">>;

@@ -1,0 +1,183 @@
+"use client";
+
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  limit,
+  onSnapshot,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+  type Unsubscribe,
+} from "firebase/firestore";
+import { getAuth } from "@/lib/firebase/client";
+import { currentUid, getDb } from "@/lib/firebase/firestore";
+import { useLive } from "@/lib/firebase/useLive";
+
+/**
+ * Firms: groups of people who share a patient list.
+ *   firms/{firmId}: name, createdBy, createdAt. Everyone with Ward Management sees the names.
+ *   firms/{firmId}/members/{uid}: who's in it, or has asked to be (status "pending")
+ *   firms/{firmId}/patients, stickers: the shared list (client.ts), for accepted members only
+ * Whoever creates a firm is its admin; admins accept, remove and promote people (firestore.rules).
+ */
+
+export type FirmRole = "admin" | "member";
+export type FirmMember = {
+  uid: string;
+  name: string;
+  email: string | null;
+  role: FirmRole;
+  status: "pending" | "active";
+};
+export type Firm = {
+  id: string;
+  name: string;
+  /** Yours: null if you're not in it and haven't asked. */
+  membership: Pick<FirmMember, "role" | "status"> | null;
+};
+
+export const MAX_FIRM_NAME = 80;
+
+const firmsCollection = () => collection(getDb(), "firms");
+const firmDoc = (firmId: string) => doc(getDb(), "firms", firmId);
+const membersCollection = (firmId: string) => collection(getDb(), "firms", firmId, "members");
+const memberDoc = (firmId: string, uid: string) => doc(getDb(), "firms", firmId, "members", uid);
+
+const me = () => {
+  const user = getAuth().currentUser;
+  return { name: (user?.displayName || user?.email || "No name").slice(0, 200), email: user?.email ?? null };
+};
+
+/** Your name, to show who ticked something off in a shared list. */
+export const myName = () => me().name;
+
+/** Every firm by name, with your own membership of each. */
+export function useFirms() {
+  return useLive<Firm[]>((next, fail) => {
+    const uid = currentUid();
+    let names = new Map<string, string>();
+    const memberships = new Map<string, Firm["membership"]>();
+    const listeners = new Map<string, Unsubscribe>();
+    const publish = () => {
+      // Wait until your membership of each firm is known.
+      if ([...names.keys()].some((id) => !memberships.has(id))) return;
+      next(
+        [...names]
+          .map(([id, name]) => ({ id, name, membership: memberships.get(id) ?? null }))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+      );
+    };
+    const stopFirms = onSnapshot(
+      firmsCollection(),
+      (snap) => {
+        names = new Map(snap.docs.map((d) => [d.id, d.data().name as string]));
+        for (const [id, stop] of listeners) {
+          if (names.has(id)) continue;
+          stop();
+          listeners.delete(id);
+          memberships.delete(id);
+        }
+        for (const id of names.keys()) {
+          if (listeners.has(id)) continue;
+          listeners.set(
+            id,
+            onSnapshot(
+              memberDoc(id, uid),
+              { includeMetadataChanges: true },
+              (m) => {
+                const data = m.data() as FirmMember | undefined;
+                // Until the server has accepted a new membership, its patients can't be read yet.
+                const known = data && !(m.metadata.hasPendingWrites && data.status === "active" && !memberships.get(id));
+                memberships.set(id, known ? { role: data.role, status: data.status } : null);
+                publish();
+              },
+              fail,
+            ),
+          );
+        }
+        publish();
+      },
+      fail,
+    );
+    return () => {
+      stopFirms();
+      listeners.forEach((stop) => stop());
+    };
+  }, []);
+}
+
+/** A firm's members and the people waiting to join, for its accepted members. */
+export function useFirmMembers(firmId: string) {
+  return useLive<FirmMember[]>(
+    (next, fail) =>
+      onSnapshot(
+        membersCollection(firmId),
+        (snap) =>
+          next(snap.docs.map((d) => ({ ...(d.data() as FirmMember), uid: d.id })).sort((a, b) => a.name.localeCompare(b.name))),
+        fail,
+      ),
+    [firmId],
+  );
+}
+
+/** How many people are waiting to join the firms you're an admin of. */
+export function useWaitingCount(adminOf: string[]) {
+  return useLive<number>(
+    (next, fail) => {
+      const counts = new Map<string, number>();
+      const stops = adminOf.map((id) =>
+        onSnapshot(
+          query(membersCollection(id), where("status", "==", "pending")),
+          (snap) => {
+            counts.set(id, snap.size);
+            next([...counts.values()].reduce((a, b) => a + b, 0));
+          },
+          fail,
+        ),
+      );
+      return () => stops.forEach((stop) => stop());
+    },
+    [adminOf],
+  );
+}
+
+// These wait for the server: other people depend on them, so they need a connection.
+
+/** Create a firm with yourself as its admin. Returns its id. */
+export async function createFirm(name: string): Promise<string> {
+  const firm = doc(firmsCollection());
+  const uid = currentUid();
+  const now = new Date().toISOString();
+  const batch = writeBatch(getDb());
+  batch.set(firm, { name: name.trim().slice(0, MAX_FIRM_NAME), createdBy: uid, createdAt: now });
+  batch.set(memberDoc(firm.id, uid), { ...me(), role: "admin", status: "active", createdAt: now });
+  await batch.commit();
+  return firm.id;
+}
+
+export const askToJoin = (firmId: string) =>
+  setDoc(memberDoc(firmId, currentUid()), { ...me(), role: "member", status: "pending", createdAt: new Date().toISOString() });
+
+/** Leave a firm, or take back your request to join it. */
+export const leaveFirm = (firmId: string) => deleteDoc(memberDoc(firmId, currentUid()));
+
+export const acceptMember = (firmId: string, uid: string) => updateDoc(memberDoc(firmId, uid), { status: "active" });
+export const setMemberRole = (firmId: string, uid: string, role: FirmRole) => updateDoc(memberDoc(firmId, uid), { role });
+/** Remove a member, or decline a request. */
+export const removeMember = (firmId: string, uid: string) => deleteDoc(memberDoc(firmId, uid));
+
+/** Delete a firm that has no patients left (its own list would otherwise be out of anyone's reach). */
+export async function deleteFirm(firmId: string) {
+  const left = await getDocs(query(collection(getDb(), "firms", firmId, "patients"), limit(1)));
+  if (!left.empty) throw new Error("It still has patients. Move or delete them first, discharged ones too.");
+  const members = await getDocs(membersCollection(firmId));
+  const batch = writeBatch(getDb());
+  members.forEach((m) => batch.delete(m.ref));
+  batch.delete(firmDoc(firmId));
+  await batch.commit();
+}

@@ -1,15 +1,17 @@
 "use client";
 
-import { Bytes, getDoc, type WriteBatch } from "firebase/firestore";
-import { userDoc } from "@/lib/firebase/firestore";
+import { Bytes, doc, getDoc, type WriteBatch } from "firebase/firestore";
+import { getDb, userDoc } from "@/lib/firebase/firestore";
+import type { ListId } from "./types";
 
 /**
  * Where the pictures of patient stickers are kept. They're saved in Firestore (which is in
- * Johannesburg), as users/{uid}/wardStickers/{patientId}, and not in the Storage bucket, which is
+ * Johannesburg), as users/{uid}/wardStickers/{patientId} or firms/{firmId}/stickers/{patientId}, and not in the Storage bucket, which is
  * in the US. That also makes them work offline. To move them, change only this file.
  */
 
-const stickerDoc = (patientId: string) => userDoc("wardStickers", patientId);
+const stickerDoc = (list: ListId, patientId: string) =>
+  list ? doc(getDb(), "firms", list, "stickers", patientId) : userDoc("wardStickers", patientId);
 
 /** A Firestore document holds at most 1 MiB. */
 const MAX_BYTES = 700 * 1024;
@@ -40,14 +42,14 @@ export async function shrinkSticker(file: Blob): Promise<Blob> {
   throw new Error("Couldn't make that picture small enough to save.");
 }
 
-export async function putSticker(batch: WriteBatch, patientId: string, picture: Blob) {
-  batch.set(stickerDoc(patientId), { image: Bytes.fromUint8Array(new Uint8Array(await picture.arrayBuffer())) });
+export async function putSticker(batch: WriteBatch, list: ListId, patientId: string, picture: Blob) {
+  batch.set(stickerDoc(list, patientId), { image: Bytes.fromUint8Array(new Uint8Array(await picture.arrayBuffer())) });
 }
 
-export const removeSticker = (batch: WriteBatch, patientId: string) => batch.delete(stickerDoc(patientId));
+export const removeSticker = (batch: WriteBatch, list: ListId, patientId: string) => batch.delete(stickerDoc(list, patientId));
 
-export async function loadSticker(patientId: string): Promise<Blob> {
-  const image = (await getDoc(stickerDoc(patientId))).data()?.image as Bytes | undefined;
+export async function loadSticker(list: ListId, patientId: string): Promise<Blob> {
+  const image = (await getDoc(stickerDoc(list, patientId))).data()?.image as Bytes | undefined;
   if (!image) throw new Error("The sticker picture isn't there.");
   return new Blob([new Uint8Array(image.toUint8Array())], { type: "image/jpeg" });
 }

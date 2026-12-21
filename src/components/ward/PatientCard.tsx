@@ -2,23 +2,28 @@
 
 import { useState, type FormEvent } from "react";
 import { addWork, deleteWork, setDischarged, setWorkDone } from "@/lib/ward/client";
-import { patientName, WORK_KINDS, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { patientName, WORK_KINDS, type ListId, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
 
 const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 
 export function PatientCard({
+  list,
   patient: p,
   filter,
   startAdding,
   onEdit,
   onSticker,
+  onMove,
 }: {
+  list: ListId;
   patient: Patient;
   /** Show only this kind of work. */
   filter: WorkKind | null;
   startAdding: boolean;
   onEdit: () => void;
   onSticker: () => void;
+  /** Move to another list; not given when there is no other. */
+  onMove?: () => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
   const work = filter ? p.work.filter((w) => w.kind === filter) : p.work;
@@ -50,26 +55,31 @@ export function PatientCard({
         )}
       </div>
 
-      {todo.length > 0 && <WorkList patientId={p.id} items={todo} />}
+      {todo.length > 0 && <WorkList list={list} patientId={p.id} items={todo} />}
       {done.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-xs font-medium text-zinc-500 dark:text-zinc-400">Done ({done.length})</summary>
-          <WorkList patientId={p.id} items={done} />
+          <WorkList list={list} patientId={p.id} items={done} />
         </details>
       )}
-      {adding && <AddWork patientId={p.id} initialKind={filter ?? "bloods"} onClose={() => setAdding(false)} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter ?? "bloods"} onClose={() => setAdding(false)} />}
 
       <div className="mt-3 flex items-center gap-3">
         {!adding && (
-          <button type="button" onClick={() => setAdding(true)} className="text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
-            ＋ Add ward work
+          <button type="button" onClick={() => setAdding(true)} className="whitespace-nowrap text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+            ＋ Add work
           </button>
         )}
         <span className="flex-1" />
         <button type="button" onClick={onEdit} className={linkButton}>
           Edit
         </button>
-        <button type="button" onClick={() => setDischarged(p.id, true)} className={linkButton} title="Take off the board. You can put them back from Discharged.">
+        {onMove && (
+          <button type="button" onClick={onMove} className={linkButton} title="Move to another list, e.g. a firm's">
+            Move
+          </button>
+        )}
+        <button type="button" onClick={() => setDischarged(list, p.id, true)} className={linkButton} title="Take off the board. You can put them back from Discharged.">
           Discharge
         </button>
       </div>
@@ -77,7 +87,7 @@ export function PatientCard({
   );
 }
 
-function WorkList({ patientId, items }: { patientId: string; items: WorkItem[] }) {
+function WorkList({ list, patientId, items }: { list: ListId; patientId: string; items: WorkItem[] }) {
   return (
     <ul className="mt-2 space-y-0.5">
       {items.map((w) => {
@@ -88,17 +98,18 @@ function WorkList({ patientId, items }: { patientId: string; items: WorkItem[] }
               <input
                 type="checkbox"
                 checked={!!w.doneAt}
-                onChange={(e) => setWorkDone(patientId, w.id, e.target.checked)}
+                onChange={(e) => setWorkDone(list, patientId, w.id, e.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
               />
               <span role="img" aria-label={kind?.label} title={kind?.label}>
                 {kind?.icon}
               </span>
               <span className={`min-w-0 break-words ${w.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}`}>{w.text}</span>
+              {w.doneAt && w.doneBy && <span className="shrink-0 text-xs leading-5 text-zinc-500">{w.doneBy}</span>}
             </label>
             <button
               type="button"
-              onClick={() => deleteWork(patientId, w.id)}
+              onClick={() => deleteWork(list, patientId, w.id)}
               aria-label={`Delete ${w.text}`}
               className="rounded px-1.5 py-1 text-xs text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
             >
@@ -112,13 +123,13 @@ function WorkList({ patientId, items }: { patientId: string; items: WorkItem[] }
 }
 
 /** Stays open after each item, to type in several. */
-function AddWork({ patientId, initialKind, onClose }: { patientId: string; initialKind: WorkKind; onClose: () => void }) {
+function AddWork({ list, patientId, initialKind, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
   const [text, setText] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    addWork(patientId, kind, text);
+    addWork(list, patientId, kind, text);
     setText("");
   };
   return (

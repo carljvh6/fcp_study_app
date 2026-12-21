@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { inputClass } from "@/components/uploads/shared";
 import { addPatient, updatePatient } from "@/lib/ward/client";
 import { shrinkSticker } from "@/lib/ward/sticker";
-import { matchWard, type Patient } from "@/lib/ward/types";
+import { matchWard, type ListId, type Patient } from "@/lib/ward/types";
 import { Modal } from "./Modal";
 import { StickerImage } from "./StickerImage";
 
@@ -13,11 +13,14 @@ const secondaryButton =
 
 /** Add a patient, or edit one (then `patient` is set). */
 export function PatientForm({
+  list,
   patient,
   wards,
   onClose,
   onAdded,
 }: {
+  /** The list the patient is on, or is added to. */
+  list: ListId;
   patient?: Patient;
   wards: string[];
   onClose: () => void;
@@ -65,8 +68,8 @@ export function PatientForm({
     setError(null);
     const details = { firstName, surname, folderNumber, ward: matchWard(ward, wards) };
     try {
-      if (patient) await updatePatient(patient.id, details, sticker === undefined ? undefined : (sticker?.blob ?? null));
-      else onAdded?.(await addPatient(details, sticker?.blob ?? null));
+      if (patient) await updatePatient(list, patient.id, details, sticker === undefined ? undefined : (sticker?.blob ?? null));
+      else onAdded?.(await addPatient(list, details, sticker?.blob ?? null));
       onClose();
     } catch (err) {
       setError(`Couldn't save: ${err instanceof Error ? err.message : String(err)}`);
@@ -114,7 +117,7 @@ export function PatientForm({
             // eslint-disable-next-line @next/next/no-img-element -- a local blob
             <img src={sticker.url} alt="The new sticker picture" className="mt-2 max-h-48 rounded-md" />
           ) : (
-            hasOldSticker && <StickerImage patientId={patient!.id} className="mt-2 max-h-48 rounded-md" />
+            hasOldSticker && <StickerImage list={list} patientId={patient!.id} className="mt-2 max-h-48 rounded-md" />
           )}
           <div className="mt-2 flex flex-wrap gap-2">
             <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void pick(e.target)} />
