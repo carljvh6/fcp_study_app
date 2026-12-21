@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop everything cached by an older worker.
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const STATIC_LIMIT = 400;
@@ -30,6 +30,7 @@ const PAGES = [
   "/add-resource",
   "/inbox",
   "/offline",
+  "/ward",
 ];
 const ASSETS = [
   "/manifest.webmanifest",

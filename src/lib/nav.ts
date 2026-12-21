@@ -1,3 +1,5 @@
+import type { ModuleName } from "@/lib/access/types";
+
 /**
  * The app's navigation. Add a new study tool by creating its route under src/app and adding an
  * entry here: a top-level tab, a page inside a section (Resources, Settings), or a section of a
@@ -11,6 +13,8 @@ export type NavTab = {
   ownerOnly?: boolean;
   /** Hidden in visitor mode (no Google account). */
   noVisitors?: boolean;
+  /** Not part of FCP Study: also for people who only have Ward Management. */
+  anyModule?: boolean;
 };
 
 /** A top-level tab. With `pages`, it opens its first page and shows the rest as sub-tabs. */
@@ -78,6 +82,13 @@ export const navTabs: NavSection[] = [
   },
 ];
 
+/** The app's modules, switched between in the header. The tabs above are all FCP Study. */
+export const WARD_PATH = "/ward";
+export const modules: (NavTab & { module: ModuleName })[] = [
+  { module: "study", href: navTabs[0].href, label: "FCP Study", description: "Topics, podcasts, textbooks and resources" },
+  { module: "ward", href: WARD_PATH, label: "Ward Management", description: "Your patients by ward, and the work to do for them" },
+];
+
 /** Opened from the Settings button in the header, not the tab bar. */
 export const settingsPages: NavTab[] = [
   {
@@ -89,6 +100,7 @@ export const settingsPages: NavTab[] = [
   {
     href: "/appearance",
     label: "Appearance",
+    anyModule: true,
     description: "Light or dark mode, and text size, on this device",
   },
   {
@@ -103,5 +115,11 @@ export const settingsPages: NavTab[] = [
     description: "Resources to sort under topics, and your feature requests",
   },
 ];
+
+/** The module a path belongs to, or null for the pages that belong to neither. */
+export function moduleOfPath(pathname: string): ModuleName | null {
+  if (isOnPath(pathname, WARD_PATH)) return "ward";
+  return settingsPages.some((p) => p.anyModule && isOnPath(pathname, p.href)) ? null : "study";
+}
 
 export const isOnPath = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

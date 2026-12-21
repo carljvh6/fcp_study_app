@@ -1,0 +1,54 @@
+/** Ward Management: patients on a board by ward, each with the ward work still to do. */
+
+export type WorkKind = "bloods" | "radiology" | "procedure" | "other";
+
+export const WORK_KINDS: { kind: WorkKind; label: string; icon: string; placeholder: string }[] = [
+  { kind: "bloods", label: "Bloods", icon: "🩸", placeholder: "e.g. FBC, U&E, CRP" },
+  { kind: "radiology", label: "Radiology", icon: "🩻", placeholder: "e.g. Book CT chest" },
+  { kind: "procedure", label: "Procedures", icon: "💉", placeholder: "e.g. Lumbar puncture" },
+  { kind: "other", label: "Other", icon: "📝", placeholder: "e.g. Refer to physio" },
+];
+
+export type WorkItem = {
+  id: string;
+  kind: WorkKind;
+  text: string;
+  createdAt: string;
+  /** ISO time it was ticked off, or null while it's still to do. */
+  doneAt: string | null;
+};
+
+/** users/{uid}/wardPatients/{id} in Firestore. */
+export type StoredPatient = {
+  firstName: string;
+  surname: string;
+  folderNumber: string;
+  ward: string;
+  /** The picture itself is in wardStickers/{id} (see sticker.ts). Changes whenever it's replaced. */
+  stickerAt: string | null;
+  /** Keyed by id, so ticking items off on two devices at once can't overwrite each other. */
+  work: Record<string, Omit<WorkItem, "id">>;
+  createdAt: string;
+  dischargedAt: string | null;
+};
+
+export type Patient = Omit<StoredPatient, "work"> & { id: string; work: WorkItem[] };
+
+export type PatientDetails = Pick<StoredPatient, "firstName" | "surname" | "folderNumber" | "ward">;
+
+export const patientName = (p: Pick<PatientDetails, "firstName" | "surname">) =>
+  [p.surname, p.firstName].filter(Boolean).join(", ") || "No name (see sticker)";
+
+/** To do first, oldest first; then what's done. */
+export function sortWork(work: WorkItem[]) {
+  return [...work].sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt) || a.createdAt.localeCompare(b.createdAt));
+}
+
+/** The name as typed, or the existing ward it matches ("ward d4" goes in "Ward D4"). */
+export function matchWard(typed: string, wards: string[]) {
+  const clean = typed.trim().replace(/\s+/g, " ").slice(0, 100);
+  return wards.find((w) => w.toLowerCase() === clean.toLowerCase()) ?? clean;
+}
+
+export const wardsOf = (patients: Patient[]) =>
+  [...new Set(patients.map((p) => p.ward))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));

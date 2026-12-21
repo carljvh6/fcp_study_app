@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
 import { Suspense } from "react";
 import { AppearanceSync } from "@/components/appearance/AppearanceSync";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { UserMenu, UserMenuFallback } from "@/components/auth/UserMenu";
-import { PlayerProvider } from "@/components/podcasts/PlayerProvider";
-import { OfflineSync } from "@/components/offline/OfflineSync";
+import { AppTitle, AppTitleFallback } from "@/components/AppTitle";
+import { StudyServices } from "@/components/StudyServices";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { TabNav, TabNavFallback } from "@/components/TabNav";
 import { APPEARANCE_SCRIPT } from "@/lib/appearance-script";
@@ -55,14 +54,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ServiceWorker />
         <AppearanceSync />
         <AuthGate>
-          <PlayerProvider>
-            <OfflineSync />
+          <StudyServices>
             <header data-site-header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
               <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
-                <div className="flex items-center justify-between gap-4">
-                  <Link href="/" className="text-lg font-semibold tracking-tight">
-                    FCP Study Buddy
-                  </Link>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <Suspense fallback={<AppTitleFallback />}>
+                    <AppTitle />
+                  </Suspense>
                   <Suspense fallback={<UserMenuFallback />}>
                     <UserMenu />
                   </Suspense>
@@ -76,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </header>
             {/* Each section's layout adds the <main> (and, outside Part II topics, the topics bar). */}
             <div className="flex w-full flex-1">{children}</div>
-          </PlayerProvider>
+          </StudyServices>
         </AuthGate>
       </body>
     </html>

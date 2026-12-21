@@ -1,10 +1,13 @@
 "use client";
 
 import { GoogleAuthProvider, onAuthStateChanged, signInAnonymously, signInWithPopup, signOut, type User } from "firebase/auth";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { requestAccess, subscribeOwnRequest } from "@/lib/access/client";
-import { MAX_ACCESS_MESSAGE, ownerUid, type Access, type AccessRequest } from "@/lib/access/types";
+import { MAX_ACCESS_MESSAGE, modulesOf, ownerUid, type Access, type AccessRequest } from "@/lib/access/types";
 import { getAuth } from "@/lib/firebase/client";
+import { moduleOfPath, navTabs, WARD_PATH } from "@/lib/nav";
 
 type AuthState = {
   /** The signed-in user, or null when signed out (or still loading). */
@@ -27,6 +30,9 @@ export function useAuth(): AuthState {
 
 /** True for the owner (the Access tab and other owner-only things). */
 export const useIsOwner = () => useAuth().access.kind === "owner";
+
+/** Which modules the signed-in user may open (the owner chooses per person on the Access tab). */
+export const useModules = () => modulesOf(useAuth().access);
 
 /** True in visitor mode (no Google account): no textbooks, image library or file uploads. */
 export const useIsVisitor = () => useAuth().access.kind === "visitor";
@@ -109,7 +115,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       </NoAccessScreen>
     );
   } else if (access.kind === "owner" || access.kind === "approved" || access.kind === "visitor") {
-    content = children;
+    content = (
+      <ModuleGate user={user} access={access} signOut={doSignOut}>
+        {children}
+      </ModuleGate>
+    );
   } else if (access.kind === "pending") {
     content = (
       <NoAccessScreen user={user} signOut={doSignOut} title="Your request is waiting">
@@ -134,6 +144,49 @@ export function AuthGate({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{content}</AuthContext.Provider>;
 }
 
+/** Shows a page only to people who have its module. */
+function ModuleGate({ user, access, signOut, children }: { user: User; access: Access; signOut: () => void; children: ReactNode }) {
+  const page = moduleOfPath(usePathname());
+  const router = useRouter();
+  const { study, ward } = modulesOf(access);
+  // The app opens on FCP Study, so people with only Ward Management are sent on to it.
+  const toWard = page === "study" && !study && ward;
+  useEffect(() => {
+    if (toWard) router.replace(WARD_PATH);
+  }, [toWard, router]);
+
+  if (toWard) {
+    return (
+      <CenteredScreen>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading…</p>
+      </CenteredScreen>
+    );
+  }
+  if (!study && !ward) {
+    return (
+      <NoAccessScreen user={user} signOut={signOut} title="Nothing is switched on for you yet">
+        Ask the app&apos;s owner to give you FCP Study or Ward Management.
+      </NoAccessScreen>
+    );
+  }
+  if (page === "ward" && !ward) {
+    return (
+      <NoAccessScreen user={user} signOut={signOut} title="You don't have Ward Management">
+        {access.kind === "visitor" ? "It isn't available to visitors. Sign in with Google and ask for access." : "Ask the app's owner to switch it on for you."}{" "}
+        <Link href={navTabs[0].href} className="text-teal-700 underline dark:text-teal-400">
+          Go to FCP Study
+        </Link>
+      </NoAccessScreen>
+    );
+  }
+  return children;
+}
+
+/** The name on the sign-in screens: Ward Management when it was opened at its own address. */
+function useAppName() {
+  return moduleOfPath(usePathname()) === "ward" ? "Ward Management" : "FCP Study Buddy";
+}
+
 function NoAccessScreen({
   user,
   signOut,
@@ -149,7 +202,9 @@ function NoAccessScreen({
     <CenteredScreen>
       <h1 className="text-lg font-semibold">{title}</h1>
       <p className="max-w-md text-sm text-zinc-600 dark:text-zinc-300">{children}</p>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">Signed in as {user.email ?? user.displayName ?? user.uid}.</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        {user.isAnonymous ? "You're a visitor." : `Signed in as ${user.email ?? user.displayName ?? user.uid}.`}
+      </p>
       <button type="button" onClick={signOut} className={buttonClass}>
         Sign out
       </button>
@@ -158,6 +213,7 @@ function NoAccessScreen({
 }
 
 function RequestAccessScreen({ user, signOut, loadError }: { user: User; signOut: () => void; loadError: string | null }) {
+  const appName = useAppName();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -177,10 +233,10 @@ function RequestAccessScreen({ user, signOut, loadError }: { user: User; signOut
 
   return (
     <CenteredScreen>
-      <h1 className="text-2xl font-semibold tracking-tight">FCP Study Buddy</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{appName}</h1>
       <p className="max-w-md text-sm text-zinc-600 dark:text-zinc-300">
-        This is a private study app. Ask for access and the owner will let you in. You&apos;ll get your own private
-        space: your reviews, lists, history and uploads are only yours.
+        This is a private app. Ask for access and the owner will let you in. You&apos;ll get your own private space:
+        what you save is only yours.
       </p>
       <form onSubmit={submit} className="flex w-full max-w-md flex-col gap-3 text-left">
         <div className="flex items-center gap-3 rounded-md border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -232,6 +288,8 @@ function CenteredScreen({ children }: { children: ReactNode }) {
 }
 
 function SignInScreen() {
+  const appName = useAppName();
+  const inWard = appName === "Ward Management";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -255,22 +313,26 @@ function SignInScreen() {
 
   return (
     <CenteredScreen>
-      <h1 className="text-2xl font-semibold tracking-tight">FCP Study Buddy</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{appName}</h1>
       <p className="text-sm text-zinc-500 dark:text-zinc-400">Sign in to continue.</p>
       <button type="button" onClick={() => void signIn(false)} disabled={busy} className={buttonClass}>
         {busy ? "Signing in…" : "Sign in with Google"}
       </button>
-      <button
-        type="button"
-        onClick={() => void signIn(true)}
-        disabled={busy}
-        className="text-sm text-teal-700 underline-offset-2 hover:underline disabled:opacity-50 dark:text-teal-400"
-      >
-        Look around as a visitor
-      </button>
-      <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
-        Visitors can try every tab except the textbooks and the image library, without an account.
-      </p>
+      {!inWard && (
+        <>
+          <button
+            type="button"
+            onClick={() => void signIn(true)}
+            disabled={busy}
+            className="text-sm text-teal-700 underline-offset-2 hover:underline disabled:opacity-50 dark:text-teal-400"
+          >
+            Look around as a visitor
+          </button>
+          <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
+            Visitors can try every tab except the textbooks and the image library, without an account.
+          </p>
+        </>
+      )}
       {error && <p className="max-w-sm text-sm text-red-600 dark:text-red-400">{error}</p>}
     </CenteredScreen>
   );

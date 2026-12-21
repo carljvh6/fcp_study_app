@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Addresses such as ward.example.com or ward-something.example.com open on Ward Management.
+const WARD_HOST = "ward(?:-[^.]+)?\\..+";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -15,6 +18,13 @@ const nextConfig: NextConfig = {
       // segments that export `instant` explicitly. Revisit once auth is checked on the server.
       validationLevel: "manual-warning",
     },
+  },
+  async redirects() {
+    // App Hosting may pass the address the browser used in X-Forwarded-Host instead of Host.
+    return [
+      { source: "/", has: [{ type: "host", value: WARD_HOST }], destination: "/ward", permanent: false },
+      { source: "/", has: [{ type: "header", key: "x-forwarded-host", value: WARD_HOST }], destination: "/ward", permanent: false },
+    ];
   },
   async headers() {
     return [

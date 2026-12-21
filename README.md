@@ -28,6 +28,7 @@ Node 20.9 or newer is needed.
 | Inbox | `/inbox` | Firestore (resources with status `inbox`) |
 | Access (owner only) | `/access` | Firestore: `access/{uid}` |
 
+- **Ward Management** (`/ward`) is a separate module, switched to with the **FCP Study | Ward Management** button next to your name: a to-do board of your patients, with a column per ward. Add a patient (name, surname, folder number, ward, picture of their sticker), then the work to do: bloods, radiology, procedures or other. Tick work off, show one kind of work across all wards, drag a patient to another ward (or change it under Edit), and **Discharge** takes them off the board until you put them back or delete them for good. It works offline. See [Modules](#modules).
 - **Part II topics** lists each system from the syllabus with its "must know" and "must recognise"
   conditions, procedures and test interpretation. Search across everything. Click any condition
   to open a box with its Harrison's and Kumar & Clark chapters and mentions (and, where they cover the topic, Talley & O'Connor's *Examination Medicine* and the SAASP antibiotic prescribing guide) (each opens the PDF
@@ -126,10 +127,19 @@ Anyone with the app's link can sign in with Google and ask for access; you decid
 | `status` | `pending`, `approved`, `denied` or `revoked` |
 | `requestedAt`, `decidedAt` | server timestamps |
 | `canReadBooks` | `true` if they may read the textbooks |
+| `canUseStudy`, `canUseWard` | which modules they may use (missing: FCP Study only) |
 
 The requester may only create their own document, once, as `pending` with the fields above; only the owner can change or delete it. The code is in `src/lib/access/` and `src/components/auth/AuthGate.tsx` (the screens) and `src/components/access/AccessAdmin.tsx` (the tab).
 
 **Deploying the rules:** this needs `firebase deploy --only firestore:rules,storage --project fcp-study-app` once after merging. `storage.rules` reads `access/{uid}` from Firestore (cross-service rules), so the first deploy asks to give the Storage service agent permission to read Firestore: accept it (or in the console, Storage → Rules shows the same prompt). Until the new rules are deployed, approved people get "permission denied" everywhere.
+
+### Modules
+
+The owner chooses on the Access tab whether each person has **FCP Study**, **Ward Management** or both (`canUseStudy`, on unless switched off, and `canUseWard`, off unless switched on, in `access/{uid}`). `firestore.rules`, `storage.rules` and the API routes check it too. Visitors never get Ward Management. Everyone has their own ward list; nobody, the owner included, can see another person's in the app.
+
+**Its own address:** Ward Management is at `/ward` on any address of the app. An address whose first part is `ward` or starts with `ward-` (e.g. `ward.example.com`) also opens on it (`redirects` in `next.config.ts`). To add one: Firebase console → App Hosting → the backend → Settings → Add custom domain, then add the same address under Authentication → Settings → Authorized domains, or Google sign-in is refused there. Opened at `/ward`, it installs as its own app (`public/ward.webmanifest`).
+
+**Patient details:** they're kept in Firestore only, sticker pictures included (`src/lib/ward/sticker.ts`), not in the Storage bucket in the US. Firestore also keeps a copy in the browser for offline use, which stays on the device after signing out, so use it on your own, locked devices.
 
 ### Installable app and offline
 
@@ -153,6 +163,8 @@ Everything you save is under `users/{uid}/` (the rules allow nothing else), writ
 | `uploads/{uploadId}` | resource you added | `kind` (file, voice, link, podcast; missing means file), `status` (inbox, sorted; missing means sorted if it has topics), `sortedAt`, `topicIds`, `topics` (id, name, chapter, category; may be empty), `title`, `notes`, `containsPii`, `createdAt`, `updatedAt`; files: `fileName`, `contentType`, `size`, `storagePath`, `bucket`, `source` (file, camera); voice notes: the same file fields plus `durationSeconds`; links and podcasts: `url`; podcasts: `podcastName`, `episodeName` |
 | `featureRequests/{id}` | idea for the app | `title`, `details`, `status` (open, done), `createdAt`, `doneAt`, `updatedAt` |
 | `chapterProgress/{bookSlug}__{chapterId}` | textbook chapter you've marked | `bookSlug`, `chapterId` (the chapter number), `importance` (high, medium, low, none; null until set), `status` (not_started, in_progress, finished), `updatedAt` |
+| `wardPatients/{id}` | patient in Ward Management | `firstName`, `surname`, `folderNumber`, `ward`, `stickerAt` (when the picture was added, or null), `work`: per item id its `kind` (bloods, radiology, procedure, other), `text`, `createdAt`, `doneAt`; `createdAt`, `dischargedAt` (null while on the board) |
+| `wardStickers/{patientId}` | sticker picture | `image` (JPEG bytes, at most 700 KB) |
 | `state/reader` | (one document) | `books`: per book slug, where you were: `page` (PDF page), `chapterId`, `at` (ISO) |
 | `episodes/{episodeKey}` | episode you've played | episode details, `positionSeconds` (where you stopped), `durationSeconds`, `finishedAt`, `updatedAt`. `episodeKey` is the episode id URI-encoded (ids contain a URL) |
 

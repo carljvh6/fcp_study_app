@@ -21,7 +21,7 @@ const recent = new Map<string, Decision>();
 const REMEMBER_MS = 60_000;
 
 /**
- * Whether access/{uid} says "approved". Read from Firestore's REST API with the user's own ID
+ * Whether access/{uid} says "approved", with the FCP Study module (these routes all belong to it). Read from Firestore's REST API with the user's own ID
  * token (firestore.rules let each user read their own access document), so the server needs no
  * service-account credentials, locally or on App Hosting. A user can't approve themselves: the
  * rules only let them create the document as "pending".
@@ -33,8 +33,8 @@ async function isApproved(uid: string, token: string): Promise<boolean> {
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
   if (res.status === 404) return false;
   if (!res.ok) throw new Error(`Firestore answered ${res.status}`);
-  const doc = (await res.json()) as { fields?: { status?: { stringValue?: string } } };
-  const ok = doc.fields?.status?.stringValue === "approved";
+  const doc = (await res.json()) as { fields?: { status?: { stringValue?: string }; canUseStudy?: { booleanValue?: boolean } } };
+  const ok = doc.fields?.status?.stringValue === "approved" && doc.fields.canUseStudy?.booleanValue !== false;
   recent.set(uid, { ok, at: Date.now() });
   return ok;
 }
