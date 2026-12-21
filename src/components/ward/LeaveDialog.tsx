@@ -36,7 +36,7 @@ export function LeaveDialog({ patient, how: initial, list, onClose }: { patient:
       followUp = { kind: chosen.kind, on: day, doneAt: same ? before.doneAt : null };
     }
     const toAdd = draft.text.trim() ? [...work, draft] : work;
-    setLeft(list, patient.id, { how, on, followUp }, followUp?.kind === "mopd" ? toAdd : []);
+    setLeft(list, patient, { how, on, followUp }, followUp?.kind === "mopd" ? toAdd : []);
     onClose();
   };
 

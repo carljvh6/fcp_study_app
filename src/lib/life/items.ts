@@ -1,0 +1,38 @@
+import { collection, doc } from "firebase/firestore";
+import type { Repeat } from "@/lib/due";
+import { getDb, userCollection } from "@/lib/firebase/firestore";
+import type { SharedList } from "./shared";
+
+/** What a Life Admin item is and where it's kept: your own list (null), or a shared one's id. */
+export type ListId = string | null;
+
+export type StoredLifeItem = {
+  text: string;
+  /** The item whose list this is in, or null at the top. */
+  parentId: string | null;
+  /** YYYY-MM-DD. Only for items at the top: what's in a list goes by the date of the item it's under. */
+  due: string | null;
+  /** How often it comes back: ticking it off adds the next one, with its list. */
+  repeat?: Repeat | null;
+  /** Once ticked off: the id of the next one it added. */
+  nextId?: string | null;
+  pictureId?: string | null;
+  createdAt: string;
+  doneAt: string | null;
+};
+/** shared: the shared list it's in, or null if it's only yours. */
+export type LifeItem = StoredLifeItem & { id: string; items: LifeItem[]; shared: SharedList | null };
+
+export const itemsOf = (list: ListId) => (list ? collection(getDb(), "lifeLists", list, "items") : userCollection("lifeAdmin"));
+export const itemDoc = (list: ListId, id: string) => doc(itemsOf(list), id);
+export const picturesOf = (list: ListId) => (list ? collection(getDb(), "lifeLists", list, "pictures") : userCollection("lifePictures"));
+export const pictureDoc = (list: ListId, id: string) => doc(picturesOf(list), id);
+export const picturePath = (list: ListId, id: string) => pictureDoc(list, id).path;
+
+/** The item as it's stored: without its id, its list and where it was. */
+export function storedItem({ text, parentId, due, repeat, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
+  return { text, parentId, due, repeat: repeat ?? null, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
+}
+
+/** Every item in a tree of lists. */
+export const flatten = (items: LifeItem[]): LifeItem[] => items.flatMap((i) => [i, ...flatten(i.items)]);

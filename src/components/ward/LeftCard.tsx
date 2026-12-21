@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DUE_TONE } from "@/components/DueDate";
-import { describeDue, formatDay } from "@/lib/due";
+import { describeDue, formatDay, tomorrow } from "@/lib/due";
 import { deletePatient, setFollowUpDone, setLeft } from "@/lib/ward/client";
 import { FOLLOW_UPS, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { AddWork, linkButton, PictureButtons, WorkList } from "./PatientCard";
@@ -51,14 +51,14 @@ export function LeftCard({
       </div>
       {p.left.followUp && <FollowUpLine followUp={p.left.followUp} onDone={(done) => setFollowUpDone(list, p.id, done)} />}
       {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue="" onClose={() => setAdding(false)} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue={p.left.followUp?.on ?? tomorrow()} onClose={() => setAdding(false)} />}
       {p.left.how === "discharged" && !adding && (
         <button type="button" onClick={() => setAdding(true)} className="mt-3 block text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
           ＋ Add work
         </button>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button type="button" onClick={() => setLeft(list, p.id, null)} className={linkButton} title={`Back to ${p.ward}`}>
+        <button type="button" onClick={() => setLeft(list, p, null)} className={linkButton} title={`Back to ${p.ward}`}>
           Put back
         </button>
         <button type="button" onClick={onChange} className={linkButton}>
