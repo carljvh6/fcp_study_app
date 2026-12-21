@@ -12,6 +12,8 @@
  * - The Offline tab can ask it to save every tab again ({ type: "precache" } message, answered on
  *   the message's port).
  *
+ * It also shows the pushes the server sends (src/lib/push/server.ts), and opens the app at what they're about.
+ *
  * Bump VERSION to drop everything cached by an older worker.
  */
 const VERSION = "v6";
@@ -153,5 +155,34 @@ self.addEventListener("message", (event) => {
       () => port?.postMessage({ ok: true }),
       (err) => port?.postMessage({ ok: false, error: String(err) }),
     ),
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let push = {};
+  try {
+    push = event.data.json();
+  } catch {
+    // Not one of ours. Browsers still expect a notification for every push.
+  }
+  event.waitUntil(
+    self.registration.showNotification(push.title || "FCP Study Buddy", {
+      body: push.body || "",
+      icon: "/icons/icon-192.png",
+      data: { url: push.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then(async (open) => {
+      const app = open.find((c) => c.focused) || open[0];
+      if (!app) return self.clients.openWindow(url);
+      await app.focus();
+      return app.navigate(url).catch(() => self.clients.openWindow(url));
+    }),
   );
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { getAuth, type DecodedIdToken } from "firebase-admin/auth";
 import { firebaseConfig } from "./config";
 
 /**
@@ -10,10 +10,9 @@ import { firebaseConfig } from "./config";
  * Verifying an ID token needs only the project id (Google's public signing keys are fetched and
  * cached), so this works locally without credentials, and on App Hosting with its default ones.
  */
-function adminAuth() {
-  const app = getApps()[0] ?? initializeApp({ projectId: firebaseConfig.projectId });
-  return getAuth(app);
-}
+const adminAuth = () => getAuth(adminApp());
+
+export const adminApp = () => getApps()[0] ?? initializeApp({ projectId: firebaseConfig.projectId });
 
 type Decision = { ok: boolean; at: number };
 /** Recent answers per user, so a burst of requests needs one Firestore read (per server instance). */
@@ -37,6 +36,17 @@ async function isApproved(uid: string, token: string): Promise<boolean> {
   const ok = doc.fields?.status?.stringValue === "approved" && doc.fields.canUseStudy?.booleanValue !== false;
   recent.set(uid, { ok, at: Date.now() });
   return ok;
+}
+
+/** Who the request is from, whatever they have access to, or the response to send (401). */
+export async function signedIn(request: Request): Promise<DecodedIdToken | Response> {
+  const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
+  if (!token) return Response.json({ error: "Sign in first." }, { status: 401 });
+  try {
+    return await adminAuth().verifyIdToken(token);
+  } catch {
+    return Response.json({ error: "Your sign-in has expired or isn't valid. Reload the page." }, { status: 401 });
+  }
 }
 
 /** null if the request is from the owner (signed in), else the response to send (401, 403 or 503). */

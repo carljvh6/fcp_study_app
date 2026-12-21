@@ -123,6 +123,13 @@ export const settingsPages: NavTab[] = [
     description: "Light or dark mode, and text size, on this device",
   },
   {
+    href: "/notifications",
+    label: "Notifications",
+    noVisitors: true,
+    anyModule: true,
+    description: "Get notifications on this phone or computer, and choose which",
+  },
+  {
     href: "/offline",
     label: "Offline",
     noVisitors: true,

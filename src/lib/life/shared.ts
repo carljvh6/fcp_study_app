@@ -18,6 +18,7 @@ import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { addedNow } from "@/lib/ward/firms";
 import { loadPicture, putPicture } from "@/lib/picture";
+import { tellItem, tellPerson } from "@/lib/push/tell";
 import { flatten, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type ListId, type LifeItem, type StoredLifeItem } from "./items";
 
 /**
@@ -131,6 +132,7 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], pare
   }
   for (const id of pictures) if (!stillUsed.has(id)) batch.delete(pictureDoc(from, id));
   await batch.commit();
+  tellItem(to, item.id, "added");
   // On its own, after the move: in the same write, the others' open pages miss the item in its new group.
   if (item.shared && !item.shared.name && isMine(item.shared) && stay.length === 0) await deleteDoc(listDoc(item.shared.id));
 }
@@ -151,7 +153,10 @@ export async function deleteGroup(list: SharedList, items: LifeItem[]) {
   await deleteDoc(listDoc(list.id));
 }
 
-export const addPerson = (list: SharedList, email: string) => updateDoc(listDoc(list.id), { emails: arrayUnion(email) });
+export async function addPerson(list: SharedList, email: string) {
+  await updateDoc(listDoc(list.id), { emails: arrayUnion(email) });
+  tellPerson({ list: list.id, person: email });
+}
 
 /** Take someone out of a list, or leave it (your own email). */
 export const removePerson = (list: SharedList, email: string) => updateDoc(listDoc(list.id), { emails: arrayRemove(email) });

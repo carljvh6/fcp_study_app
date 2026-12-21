@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { requestAccess, subscribeOwnRequest } from "@/lib/access/client";
 import { MAX_ACCESS_MESSAGE, modulesOf, ownerUid, type Access, type AccessRequest } from "@/lib/access/types";
+import { leavePush } from "@/lib/push/client";
 import { getAuth } from "@/lib/firebase/client";
 import { moduleOfPath, modules } from "@/lib/nav";
 
@@ -96,7 +97,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return { kind: r.status, request: r };
   }, [user, isOwner, isVisitor, own]);
 
-  const doSignOut = useCallback(() => signOut(getAuth()), []);
+  const doSignOut = useCallback(async () => {
+    // Whoever uses this device next shouldn't get your notifications.
+    await leavePush();
+    await signOut(getAuth());
+  }, []);
   const value = useMemo(() => ({ user, loading, access, signOut: doSignOut }), [user, loading, access, doSignOut]);
 
   let content: ReactNode;

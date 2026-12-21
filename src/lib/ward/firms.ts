@@ -18,6 +18,7 @@ import type { AccessRequest } from "@/lib/access/types";
 import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
+import { tellPerson } from "@/lib/push/tell";
 
 /**
  * Firms: groups of people who share a patient list.
@@ -180,15 +181,20 @@ export const askToJoin = (firmId: string) =>
 export const leaveFirm = (firmId: string) => deleteDoc(memberDoc(firmId, currentUid()));
 
 /** The app's owner: put someone who has Ward Management in a firm you're an admin of, without them asking. */
-export const addMember = (firmId: string, { uid, displayName, email }: Pick<AccessRequest, "uid" | "displayName" | "email">) =>
-  setDoc(memberDoc(firmId, uid), {
+export async function addMember(firmId: string, { uid, displayName, email }: Pick<AccessRequest, "uid" | "displayName" | "email">) {
+  await setDoc(memberDoc(firmId, uid), {
     name: (displayName || email || "No name").slice(0, 200),
     email,
     role: "member",
     status: "active",
     createdAt: new Date().toISOString(),
   });
-export const acceptMember = (firmId: string, uid: string) => updateDoc(memberDoc(firmId, uid), { status: "active" });
+  tellPerson({ firm: firmId, person: uid });
+}
+export async function acceptMember(firmId: string, uid: string) {
+  await updateDoc(memberDoc(firmId, uid), { status: "active" });
+  tellPerson({ firm: firmId, person: uid });
+}
 export const setMemberRole = (firmId: string, uid: string, role: FirmRole) => updateDoc(memberDoc(firmId, uid), { role });
 /** Remove a member, or decline a request. */
 export const removeMember = (firmId: string, uid: string) => deleteDoc(memberDoc(firmId, uid));
