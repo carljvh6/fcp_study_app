@@ -6,6 +6,7 @@ import { deletePatient, movePatient, setDischarged, usePatients } from "@/lib/wa
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
 import { patientName, wardsOf, WORK_KINDS, type ListId, type Patient, type WorkKind } from "@/lib/ward/types";
 import { FirmsDialog } from "./FirmsDialog";
+import { LifeAdmin } from "./LifeAdmin";
 import { Modal } from "./Modal";
 import { MoveDialog } from "./MoveDialog";
 import { PatientCard } from "./PatientCard";
@@ -16,6 +17,9 @@ const todoCount = (patients: Patient[], kind: WorkKind | null) =>
   patients.reduce((n, p) => n + p.work.filter((w) => !w.doneAt && (!kind || w.kind === kind)).length, 0);
 
 const LIST_KEY = "ward-list";
+
+/** The Life admin tab, among the patient lists (firm ids are never this). */
+const LIFE_ADMIN = "life-admin";
 
 /** The list open last time on this device. */
 function savedList(): ListId {
@@ -34,7 +38,8 @@ const listTab = (active: boolean) =>
   }`;
 
 /**
- * Ward Management: your own patients, and those of each firm you're in, with a column per ward.
+ * Ward Management: your own patients, and those of each firm you're in, with a column per ward,
+ * and your Life admin list.
  * AuthGate only opens it to people who have the module.
  */
 export function WardBoard() {
@@ -43,6 +48,7 @@ export function WardBoard() {
   const [showFirms, setShowFirms] = useState(false);
   const mine = firms?.filter((f) => f.membership?.status === "active") ?? [];
   const { data: waiting } = useWaitingCount(mine.filter((f) => f.membership?.role === "admin").map((f) => f.id));
+  const life = chosen === LIFE_ADMIN;
   // A firm you've left, or that was deleted, falls back to your own list.
   const list = mine.some((f) => f.id === chosen) ? chosen : null;
 
@@ -56,15 +62,15 @@ export function WardBoard() {
   };
 
   // Don't show (or add to) your own list while a firm's is still loading.
-  const loading = !!chosen && !firms && !error;
+  const loading = !!chosen && !life && !firms && !error;
 
   return (
     <div className="space-y-5">
       {/* The header already shows this title. */}
       <h1 className="sr-only">Ward Management</h1>
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Patient list" className="flex flex-wrap rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
-          <button type="button" aria-pressed={!list} onClick={() => choose(null)} className={listTab(!list)}>
+        <div role="group" aria-label="List" className="flex flex-wrap rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
+          <button type="button" aria-pressed={!list && !life} onClick={() => choose(null)} className={listTab(!list && !life)}>
             My patients
           </button>
           {mine.map((f) => (
@@ -72,6 +78,9 @@ export function WardBoard() {
               {f.name}
             </button>
           ))}
+          <button type="button" aria-pressed={life} onClick={() => choose(LIFE_ADMIN)} className={listTab(life)}>
+            Life admin
+          </button>
         </div>
         <button
           type="button"
@@ -83,7 +92,7 @@ export function WardBoard() {
         </button>
       </div>
 
-      {loading ? <p className="text-sm text-zinc-500">Loading…</p> : <Board key={list ?? "own"} list={list} firms={mine} />}
+      {life ? <LifeAdmin /> : loading ? <p className="text-sm text-zinc-500">Loading…</p> : <Board key={list ?? "own"} list={list} firms={mine} />}
 
       {showFirms && (
         <FirmsDialog

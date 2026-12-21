@@ -1,3 +1,5 @@
+import { byDue } from "./due";
+
 /** Ward Management: patients on a board by ward, each with the ward work still to do. */
 
 export type WorkKind = "bloods" | "radiology" | "procedure" | "other";
@@ -14,6 +16,8 @@ export type WorkItem = {
   kind: WorkKind;
   text: string;
   createdAt: string;
+  /** The day it should be done, YYYY-MM-DD (missing on items from before there were due dates). */
+  due?: string | null;
   /** ISO time it was ticked off, or null while it's still to do. */
   doneAt: string | null;
   /** Who ticked it off, for lists shared by a firm. */
@@ -44,9 +48,9 @@ export type PatientDetails = Pick<StoredPatient, "firstName" | "surname" | "fold
 export const patientName = (p: Pick<PatientDetails, "firstName" | "surname">) =>
   [p.surname, p.firstName].filter(Boolean).join(", ") || "No name (see sticker)";
 
-/** To do first, oldest first; then what's done. */
+/** To do first, soonest due first; then what's done. */
 export function sortWork(work: WorkItem[]) {
-  return [...work].sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt) || a.createdAt.localeCompare(b.createdAt));
+  return [...work].sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt) || byDue(a, b));
 }
 
 /** The name as typed, or the existing ward it matches ("ward d4" goes in "Ward D4"). */
