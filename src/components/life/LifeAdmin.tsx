@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { DueDate, DueInput } from "@/components/DueDate";
+import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
 import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
 import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, setLifePicture, updateLifeItem, useLifeItems } from "@/lib/life/client";
-import { picturePath, type LifeItem } from "@/lib/life/items";
-import { isMine } from "@/lib/life/shared";
-import { SharedWith } from "./SharedWith";
+import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
+import { isMine, type SharedList } from "@/lib/life/shared";
+import { GroupsDialog } from "./GroupsDialog";
+import { People, WhoSees } from "./SharedWith";
 
 // text-base on phones: iOS zooms the page into any smaller input.
 const textInput =
@@ -38,23 +39,72 @@ function saveMinimised(id: string, minimised: boolean) {
   }
 }
 
-/** Life Admin: your own to-do list. Only you see it, apart from the items you share. AuthGate only opens it to people who have the module. */
+/** What the list shows: everything, only your own ("me"), or a group's (its id). */
+type Shown = "all" | "me" | (string & {});
+const SHOWN_KEY = "life-shown";
+function savedShown(): Shown {
+  try {
+    return localStorage.getItem(SHOWN_KEY) ?? "all";
+  } catch {
+    return "all";
+  }
+}
+
+/** Life Admin: your own to-do list, which only you see, and those of your groups. AuthGate only opens it to people who have the module. */
 export function LifeAdmin() {
   /** The item whose card is open. */
   const [openId, setOpenId] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<Shown>(savedShown);
+  const [showGroups, setShowGroups] = useState(false);
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
-  const todo = data.filter((i) => !i.doneAt);
-  const done = data.filter((i) => i.doneAt);
-  const path = openId ? pathTo(openId, data) : [];
+  const { items, groups } = data;
+  // A group you're no longer in: show everything.
+  const shown = chosen === "me" || groups.some((g) => g.id === chosen) ? chosen : "all";
+  const choose = (next: Shown) => {
+    setChosen(next);
+    try {
+      localStorage.setItem(SHOWN_KEY, next);
+    } catch {
+      // Private browsing: it just isn't remembered.
+    }
+  };
+  const isShown = (i: LifeItem, what: Shown) => what === "all" || (what === "me" ? !i.shared : i.shared?.id === what);
+  const visible = items.filter((i) => isShown(i, shown));
+  const todo = visible.filter((i) => !i.doneAt);
+  const done = visible.filter((i) => i.doneAt);
+  const path = openId ? pathTo(openId, items) : [];
   const opened = path.at(-1);
   const parent = path.at(-2);
   return (
     <div className="max-w-2xl space-y-4">
       {/* The header already shows this title. */}
       <h1 className="sr-only">Life Admin</h1>
-      <AddItem parent={null} placeholder="e.g. Shopping at Woolies" />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label="Whose lists" className="contents">
+          {[{ id: "all", name: "All" }, { id: "me", name: "Just me" }, ...groups.map((g) => ({ id: g.id, name: g.name }))].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={shown === f.id}
+              onClick={() => choose(f.id)}
+              className={`max-w-full rounded-full border px-3 py-1 text-sm break-words ${
+                shown === f.id
+                  ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
+                  : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              }`}
+            >
+              {f.name} <span className="tabular-nums opacity-70">{items.filter((i) => !i.doneAt && isShown(i, f.id)).length}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={() => setShowGroups(true)} className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          👥 Groups
+        </button>
+      </div>
+      {/* The key: with another filter, it starts on that group. */}
+      <AddItem key={shown} parent={null} placeholder="e.g. Shopping at Woolies" groups={groups} group={shown === "all" || shown === "me" ? null : shown} choose={shown === "all"} />
       {todo.length === 0 ? (
         <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
           Nothing to do. Add something, and give it its own list with ＋ List.
@@ -63,7 +113,7 @@ export function LifeAdmin() {
         <ul className="space-y-2">
           {todo.map((i) => (
             <li key={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <Item item={i} depth={1} all={data} onOpen={setOpenId} />
+              <Item item={i} depth={1} all={items} onOpen={setOpenId} />
             </li>
           ))}
         </ul>
@@ -74,7 +124,7 @@ export function LifeAdmin() {
           <ul className="mt-2 space-y-1 px-3">
             {done.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={1} all={data} onOpen={setOpenId} />
+                <Item item={i} depth={1} all={items} onOpen={setOpenId} />
               </li>
             ))}
           </ul>
@@ -87,10 +137,22 @@ export function LifeAdmin() {
               ‹ {parent.text}
             </button>
           )}
-          <Item card item={opened} depth={path.length} all={data} onOpen={setOpenId} />
+          <Item card item={opened} depth={path.length} all={items} onOpen={setOpenId} />
           {/* A list is shared as a whole. */}
-          {!parent && <SharedWith item={opened} all={data} />}
+          {!parent && <WhoSees item={opened} groups={groups} all={items} />}
+          {!parent && opened.shared && !opened.shared.name && <People list={opened.shared} what={opened.text} />}
         </Modal>
+      )}
+      {showGroups && (
+        <GroupsDialog
+          groups={groups}
+          items={items}
+          onShow={(id) => {
+            choose(id);
+            setShowGroups(false);
+          }}
+          onClose={() => setShowGroups(false)}
+        />
       )}
     </div>
   );
@@ -173,18 +235,6 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               onChange={(plan) => updateLifeItem(item, { plan })}
             />
           )}
-          {hasList && !card && (
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              aria-expanded={open}
-              aria-label={`List of ${item.text}`}
-              title={open ? "Minimise this list" : "Show this list"}
-              className="mx-1 rounded-full border border-zinc-300 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-600 tabular-nums hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              {left} left {open ? "▾" : "▸"}
-            </button>
-          )}
           {canAdd && !card && (
             <button
               type="button"
@@ -214,16 +264,16 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               Picture
             </button>
           )}
-          {depth === 1 && item.shared && item.shared.emails.length > 1 && (
-            <span role="img" aria-label="Shared" title={isMine(item.shared) ? "Shared by you" : `Shared by ${item.shared.ownerName}`} className="px-1.5 py-1 text-xs">
-              👥
+          {depth === 1 && item.shared && !card && (
+            <span title={`Shared with ${item.shared.emails.length - 1} other people`} className="max-w-32 truncate px-1.5 py-1 text-xs text-zinc-500 dark:text-zinc-400">
+              👥 {item.shared.name}
             </span>
           )}
           <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${item.text}`} className={smallButton}>
             Edit
           </button>
-          {/* Someone else's shared item: you leave it, on its card. */}
-          {(item.parentId || !item.shared || isMine(item.shared)) && (
+          {/* An item someone else shared by itself: you leave it, on its card. */}
+          {(item.parentId || !item.shared || item.shared.name || isMine(item.shared)) && (
             <button
               type="button"
               onClick={() => {
@@ -240,6 +290,17 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
           )}
         </span>
       </div>
+      {hasList && !card && (
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label={`${open ? "Hide" : "Show"} the list of ${item.text}`}
+          className="mb-1 ml-6 rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 tabular-nums hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+        >
+          {open ? "▾ Hide list" : "▸ Show list"} ({left} left)
+        </button>
+      )}
       {pictureError && (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           {pictureError}
@@ -334,7 +395,24 @@ function EditText({ item, onClose }: { item: LifeItem; onClose: () => void }) {
 }
 
 /** Stays open after each item, to type in several. With onClose, it's the form inside an item's list. */
-function AddItem({ parent, placeholder, onClose }: { parent: LifeItem | null; placeholder: string; onClose?: () => void }) {
+function AddItem({
+  parent,
+  placeholder,
+  groups = [],
+  group = null,
+  choose = false,
+  onClose,
+}: {
+  parent: LifeItem | null;
+  placeholder: string;
+  groups?: SharedList[];
+  /** At the top: the group it goes in, or null for your own. */
+  group?: ListId;
+  /** Whether to ask which group. */
+  choose?: boolean;
+  onClose?: () => void;
+}) {
+  const [into, setInto] = useState<ListId>(group);
   const [text, setText] = useState("");
   // Only items at the top have a date: tomorrow, unless you change or clear it.
   const [due, setDue] = useState(() => (parent ? "" : tomorrow()));
@@ -355,7 +433,7 @@ function AddItem({ parent, placeholder, onClose }: { parent: LifeItem | null; pl
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim() && !picture) return;
-    void addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parent, picture?.blob ?? null);
+    void addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parent, picture?.blob ?? null, groups.some((g) => g.id === into) ? into : null);
     setPicture(null);
     setText("");
     setDue(parent ? "" : tomorrow());
@@ -375,6 +453,19 @@ function AddItem({ parent, placeholder, onClose }: { parent: LifeItem | null; pl
         />
       </div>
       {!parent && <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />}
+      {choose && groups.length > 0 && (
+        <label className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          For
+          <select aria-label="Who it's for" value={into ?? ""} onChange={(e) => setInto(e.target.value || null)} className={`max-w-40 ${DATE_INPUT_CLASS}`}>
+            <option value="">Just me</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <PictureInput input={picker} onPick={pickPicture} />
       <button type="button" onClick={() => picker.current?.click()} title="Add a picture, e.g. of a written list" className={modalButton}>
         📷 Picture
