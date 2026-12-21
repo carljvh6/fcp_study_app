@@ -41,7 +41,8 @@ export function currentUid(): string {
  * Everything you save lives under users/{uid}/ (see firestore.rules):
  *   reviewEvents/{id}, reviewSchedule/{topicId}, history/{id}, episodes/{episodeKey},
  *   state/priorities, state/player, state/reader, uploads/{uploadId},
- *   chapterProgress/{bookSlug}__{chapterId}, podcastTopics/{episodeKey}
+ *   chapterProgress/{bookSlug}__{chapterId}, podcastTopics/{episodeKey},
+ *   wardPatients/{id}, wardStickers/{patientId} (only with the Ward Management module)
  */
 export const userCollection = (name: string) => collection(getDb(), "users", currentUid(), name);
 export const userDoc = (...path: [string, ...string[]]) => doc(getDb(), "users", currentUid(), ...path);

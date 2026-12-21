@@ -20,7 +20,16 @@ export type AccessRequest = {
   decidedAt: string | null;
   /** May read the textbook PDFs and the search index in Storage (owner's choice per person; default off). */
   canReadBooks: boolean;
+  /** Which modules they may use (owner's choice per person). */
+  modules: Modules;
 };
+
+/**
+ * The app's modules. In access/{uid} they're canUseStudy (missing means yes: everyone approved
+ * before there was a choice has it) and canUseWard (missing means no).
+ */
+export type Modules = { study: boolean; ward: boolean };
+export type ModuleName = keyof Modules;
 
 /**
  * What the signed-in user may do. "none": signed in but hasn't asked yet. "visitor": looking around
@@ -36,6 +45,14 @@ export type Access =
   | { kind: "approved"; canReadBooks: boolean; request: AccessRequest };
 
 export const ownerUid = () => process.env.NEXT_PUBLIC_OWNER_UID || null;
+
+/** The modules this person may open. Visitors only get FCP Study. */
+export function modulesOf(access: Access): Modules {
+  if (access.kind === "owner") return { study: true, ward: true };
+  if (access.kind === "visitor") return { study: true, ward: false };
+  if (access.kind === "approved") return access.request.modules;
+  return { study: false, ward: false };
+}
 
 /** Longest message a requester can send (also in firestore.rules). */
 export const MAX_ACCESS_MESSAGE = 1000;

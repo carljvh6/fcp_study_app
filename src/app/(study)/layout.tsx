@@ -1,3 +1,4 @@
+import { StudyOnly } from "@/components/StudyServices";
 import { TopicSidebar, type SidebarTopic } from "@/components/topics/TopicSidebar";
 import { part2Topics } from "@/lib/syllabus/part2";
 
@@ -16,7 +17,9 @@ const sidebarTopics: SidebarTopic[] = part2Topics.map((t) => ({
 export default function StudyLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <TopicSidebar topics={sidebarTopics} />
+      <StudyOnly>
+        <TopicSidebar topics={sidebarTopics} />
+      </StudyOnly>
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
     </>
   );

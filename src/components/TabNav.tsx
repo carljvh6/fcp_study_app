@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useIsOwner, useIsVisitor } from "@/components/auth/AuthGate";
+import { useIsOwner, useIsVisitor, useModules } from "@/components/auth/AuthGate";
 import { useAccessRequests } from "@/lib/access/client";
-import { isOnPath, navTabs, settingsPages, type NavSection, type NavTab } from "@/lib/nav";
+import { isOnPath, navTabs, settingsPages, WARD_PATH, type NavSection, type NavTab } from "@/lib/nav";
 import { useUploads } from "@/lib/uploads/client";
 
 const tabClass = (active: boolean) =>
@@ -34,10 +34,14 @@ export function TabNavFallback() {
   return <TabList pathname={null} />;
 }
 
-/** How many resources wait in the Inbox (null while loading). */
-export function useInboxCount() {
+/** How many resources wait in the Inbox. Only for people with FCP Study: others can't read uploads. */
+export function InboxBadge({ label }: { label: string }) {
+  return useModules().study ? <InboxCount label={label} /> : null;
+}
+
+function InboxCount({ label }: { label: string }) {
   const { data } = useUploads();
-  return data ? data.filter((u) => u.status === "inbox").length : null;
+  return <CountBadge count={data ? data.filter((u) => u.status === "inbox").length : null} label={label} />;
 }
 
 /** How many access requests wait, for the owner (0 for everyone else). */
@@ -64,28 +68,33 @@ export function CountBadge({ count, label, tone = "teal" }: { count: number | nu
 function TabList({ pathname }: { pathname: string | null }) {
   const isOwner = useIsOwner();
   const isVisitor = useIsVisitor();
-  const visible = (p: NavTab) => (!p.ownerOnly || isOwner) && !(p.noVisitors && isVisitor);
+  const { study } = useModules();
+  const visible = (p: NavTab) => (study || p.anyModule) && (!p.ownerOnly || isOwner) && !(p.noVisitors && isVisitor);
   const current = pathname ? navTabs.find((t) => sectionIsActive(pathname, t)) : undefined;
   const inSettings = !!pathname && settingsPages.some((p) => isOnPath(pathname, p.href));
+  // Ward Management is its own module, without the study tabs.
+  if (pathname && isOnPath(pathname, WARD_PATH)) return null;
   const subPages = inSettings ? settingsPages : current?.pages;
   return (
     <>
-      <nav aria-label="Study tools" className="-mb-px flex gap-1 overflow-x-auto">
-        {navTabs.map((tab) => {
-          const active = tab === current;
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              title={tab.description}
-              aria-current={active ? "page" : undefined}
-              className={tabClass(active)}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
+      {study && (
+        <nav aria-label="Study tools" className="-mb-px flex gap-1 overflow-x-auto">
+          {navTabs.map((tab) => {
+            const active = tab === current;
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                title={tab.description}
+                aria-current={active ? "page" : undefined}
+                className={tabClass(active)}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
       {subPages && pathname && (
         <SubNav label={inSettings ? "Settings" : current!.label} pages={subPages.filter(visible)} pathname={pathname} />
       )}
@@ -94,7 +103,6 @@ function TabList({ pathname }: { pathname: string | null }) {
 }
 
 function SubNav({ label, pages, pathname }: { label: string; pages: NavTab[]; pathname: string }) {
-  const inboxCount = useInboxCount();
   const pending = usePendingRequestCount();
   return (
     <nav aria-label={label} className="flex items-center gap-1 overflow-x-auto border-t border-zinc-100 py-2 dark:border-zinc-800">
@@ -110,7 +118,7 @@ function SubNav({ label, pages, pathname }: { label: string; pages: NavTab[]; pa
             className={subTabClass(active)}
           >
             {page.label}
-            {page.href === "/inbox" && <CountBadge count={inboxCount} label="to sort" />}
+            {page.href === "/inbox" && <InboxBadge label="to sort" />}
             {page.href === "/access" && <CountBadge count={pending} label="waiting" tone="amber" />}
           </Link>
         );

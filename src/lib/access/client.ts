@@ -14,7 +14,7 @@ import {
 import type { User } from "firebase/auth";
 import { getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
-import { MAX_ACCESS_MESSAGE, type AccessRequest, type AccessStatus } from "./types";
+import { MAX_ACCESS_MESSAGE, type AccessRequest, type AccessStatus, type ModuleName } from "./types";
 
 /**
  * Access requests in Firestore: access/{uid}, one per person who asked. The requester creates
@@ -37,6 +37,7 @@ export function toAccessRequest(uid: string, data: DocumentData): AccessRequest 
     requestedAt: iso(data.requestedAt),
     decidedAt: iso(data.decidedAt),
     canReadBooks: data.canReadBooks === true,
+    modules: { study: data.canUseStudy !== false, ward: data.canUseWard === true },
   };
 }
 
@@ -95,6 +96,11 @@ export function decideAccess(uid: string, status: Exclude<AccessStatus, "pending
 /** Owner: let this person read the textbooks (books/ and index/ in Storage), or not. */
 export function setCanReadBooks(uid: string, canReadBooks: boolean) {
   return updateDoc(accessDoc(uid), { canReadBooks });
+}
+
+/** Owner: give this person a module, or take it away. Their data in it stays. */
+export function setModule(uid: string, module: ModuleName, allowed: boolean) {
+  return updateDoc(accessDoc(uid), { [module === "ward" ? "canUseWard" : "canUseStudy"]: allowed });
 }
 
 /** Owner: remove the request altogether (they can then ask again). Their data under users/{uid} stays. */

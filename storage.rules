@@ -19,10 +19,13 @@ service firebase.storage {
       return /databases/(default)/documents/access/$(request.auth.uid);
     }
 
+    // Everything in Storage belongs to FCP Study, so "approved" here means approved with that module
+    // (canUseStudy missing means yes). Ward Management keeps its pictures in Firestore.
     function isApproved() {
       return request.auth != null
         && firestore.exists(accessPath())
-        && firestore.get(accessPath()).data.status == 'approved';
+        && firestore.get(accessPath()).data.status == 'approved'
+        && firestore.get(accessPath()).data.get('canUseStudy', true) == true;
     }
 
     function canReadBooks() {

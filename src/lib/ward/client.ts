@@ -1,0 +1,132 @@
+"use client";
+
+import { collection, deleteField, doc, FieldPath, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
+import { getDb, userCollection } from "@/lib/firebase/firestore";
+import { useLive } from "@/lib/firebase/useLive";
+import { myName } from "./firms";
+import { loadSticker, putSticker, removeSticker } from "./sticker";
+import { sortWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type WorkKind } from "./types";
+
+/**
+ * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
+ * (canUseWard in access/{uid}, see firestore.rules). Nobody else sees
+ * your own list; a firm's list is shared by its members (firms.ts).
+ * Writes aren't awaited for the server, so everything also works without signal.
+ */
+
+const patientsOf = (list: ListId) => (list ? collection(getDb(), "firms", list, "patients") : userCollection("wardPatients"));
+const patientDoc = (list: ListId, id: string) => doc(patientsOf(list), id);
+const now = () => new Date().toISOString();
+const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
+
+/** Every patient on a list, discharged ones too, in the order they were added. */
+export function usePatients(list: ListId) {
+  return useLive<Patient[]>(
+    (next, fail) =>
+      onSnapshot(
+        patientsOf(list),
+        (snap) =>
+          next(
+            snap.docs
+              .map((d) => {
+                const data = d.data() as StoredPatient;
+                const work = Object.entries(data.work ?? {}).map(([id, item]) => ({ id, ...item }));
+                return { ...data, id: d.id, work: sortWork(work) };
+              })
+              .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+          ),
+        fail,
+      ),
+    [list],
+  );
+}
+
+const cleanDetails = (d: PatientDetails): PatientDetails => ({
+  firstName: d.firstName.trim().slice(0, 100),
+  surname: d.surname.trim().slice(0, 100),
+  folderNumber: d.folderNumber.trim().slice(0, 50),
+  ward: d.ward,
+});
+
+/** Returns the new patient's id. */
+export async function addPatient(list: ListId, details: PatientDetails, sticker: Blob | null): Promise<string> {
+  const ref = doc(patientsOf(list));
+  const batch = writeBatch(getDb());
+  if (sticker) await putSticker(batch, list, ref.id, sticker);
+  const patient: StoredPatient = {
+    ...cleanDetails(details),
+    stickerAt: sticker ? now() : null,
+    work: {},
+    createdAt: now(),
+    dischargedAt: null,
+  };
+  batch.set(ref, patient);
+  batch.commit().catch(logFailure("save the patient"));
+  return ref.id;
+}
+
+/** sticker: a new picture, null to remove it, or undefined to leave it as it is. */
+export async function updatePatient(list: ListId, id: string, details: PatientDetails, sticker?: Blob | null) {
+  const batch = writeBatch(getDb());
+  if (sticker) await putSticker(batch, list, id, sticker);
+  else if (sticker === null) removeSticker(batch, list, id);
+  batch.update(patientDoc(list, id), {
+    ...cleanDetails(details),
+    ...(sticker === undefined ? {} : { stickerAt: sticker ? now() : null }),
+  });
+  batch.commit().catch(logFailure("update the patient"));
+}
+
+export function movePatient(list: ListId, id: string, ward: string) {
+  updateDoc(patientDoc(list, id), { ward }).catch(logFailure("move the patient"));
+}
+
+export function setDischarged(list: ListId, id: string, discharged: boolean) {
+  updateDoc(patientDoc(list, id), { dischargedAt: discharged ? now() : null }).catch(logFailure("update the patient"));
+}
+
+/**
+ * Put a patient, with their work and sticker, on another list: a firm's, or your own. Waits for the
+ * server, so a patient can't end up on neither list.
+ */
+export async function moveToList(from: ListId, to: ListId, patient: Patient) {
+  const { id, work, ...details } = patient;
+  const sticker = patient.stickerAt ? await loadSticker(from, id) : null;
+  const batch = writeBatch(getDb());
+  const stored: StoredPatient = { ...details, work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item])) };
+  batch.set(patientDoc(to, id), stored);
+  batch.delete(patientDoc(from, id));
+  if (sticker) {
+    await putSticker(batch, to, id, sticker);
+    removeSticker(batch, from, id);
+  }
+  await batch.commit();
+}
+
+/** Deletes the patient, their work and their sticker for good. */
+export function deletePatient(list: ListId, id: string) {
+  const batch = writeBatch(getDb());
+  batch.delete(patientDoc(list, id));
+  removeSticker(batch, list, id);
+  batch.commit().catch(logFailure("delete the patient"));
+}
+
+export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string) {
+  const id = doc(patientsOf(list)).id;
+  const item = { kind, text: text.trim().slice(0, 500), createdAt: now(), doneAt: null };
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), item).catch(logFailure("add the ward work"));
+}
+
+export function setWorkDone(list: ListId, patientId: string, workId: string, done: boolean) {
+  updateDoc(
+    patientDoc(list, patientId),
+    new FieldPath("work", workId, "doneAt"),
+    done ? now() : null,
+    new FieldPath("work", workId, "doneBy"),
+    done && list ? myName() : null,
+  ).catch(logFailure("update the ward work"));
+}
+
+export function deleteWork(list: ListId, patientId: string, workId: string) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId), deleteField()).catch(logFailure("delete the ward work"));
+}

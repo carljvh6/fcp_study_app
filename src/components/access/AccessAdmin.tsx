@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useIsOwner } from "@/components/auth/AuthGate";
-import { decideAccess, deleteAccessRequest, setCanReadBooks, useAccessRequests } from "@/lib/access/client";
-import type { AccessRequest, AccessStatus } from "@/lib/access/types";
+import { decideAccess, deleteAccessRequest, setCanReadBooks, setModule, useAccessRequests } from "@/lib/access/client";
+import type { AccessRequest, AccessStatus, ModuleName } from "@/lib/access/types";
 
 const STATUS_LABEL: Record<AccessStatus, string> = {
   pending: "Waiting",
@@ -18,6 +18,11 @@ const STATUS_CLASS: Record<AccessStatus, string> = {
   denied: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
   revoked: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
 };
+
+const MODULES: { name: ModuleName; label: string }[] = [
+  { name: "study", label: "FCP Study" },
+  { name: "ward", label: "Ward Management" },
+];
 
 const button =
   "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800";
@@ -75,6 +80,7 @@ function RequestRow({ request: r }: { request: AccessRequest }) {
     }
   };
 
+  const noModule = !r.modules.study && !r.modules.ward;
   const name = r.displayName ?? r.email ?? r.uid;
   return (
     <li className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -100,9 +106,35 @@ function RequestRow({ request: r }: { request: AccessRequest }) {
           {r.message && <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-300">“{r.message}”</p>}
         </div>
       </div>
+      <fieldset className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <legend className="sr-only">What {name} can use</legend>
+        {MODULES.map((m) => (
+          <label key={m.name} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={r.modules[m.name]}
+              disabled={busy}
+              onChange={(e) => void run(() => setModule(r.uid, m.name, e.target.checked))()}
+              className="h-4 w-4 accent-teal-600"
+            />
+            {m.label}
+          </label>
+        ))}
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={r.modules.study && r.canReadBooks}
+            disabled={busy || !r.modules.study}
+            onChange={(e) => void run(() => setCanReadBooks(r.uid, e.target.checked))()}
+            className="h-4 w-4 accent-teal-600"
+          />
+          Can read textbooks
+        </label>
+        {noModule && <span className="text-amber-700 dark:text-amber-400">Tick at least one module.</span>}
+      </fieldset>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {r.status !== "approved" && (
-          <button type="button" disabled={busy} onClick={run(() => decideAccess(r.uid, "approved"))} className={primary}>
+          <button type="button" disabled={busy || noModule} onClick={run(() => decideAccess(r.uid, "approved"))} className={primary}>
             Approve
           </button>
         )}
@@ -116,16 +148,6 @@ function RequestRow({ request: r }: { request: AccessRequest }) {
             Revoke
           </button>
         )}
-        <label className="ml-1 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={r.canReadBooks}
-            disabled={busy}
-            onChange={(e) => void run(() => setCanReadBooks(r.uid, e.target.checked))()}
-            className="h-4 w-4 accent-teal-600"
-          />
-          Can read textbooks
-        </label>
         {r.status !== "approved" && r.status !== "pending" && (
           <button
             type="button"

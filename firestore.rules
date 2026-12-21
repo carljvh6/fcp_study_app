@@ -4,7 +4,8 @@ rules_version = '2';
 // console); keep it the same as in storage.rules and apphosting.yaml.
 //
 // Anyone signed in can ask for access (access/{uid}, status "pending"). Once the owner approves
-// it, that person can read and write their own users/{uid}/… and nothing else.
+// it, that person can read and write their own users/{uid}/… and nothing
+// else, apart from the community library and the firms they've been accepted in (below).
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner() {
@@ -16,6 +17,17 @@ service cloud.firestore {
       return exists(path) && get(path).data.status == 'approved';
     }
 
+    // The modules the owner gave an approved person. canUseStudy missing means yes (people approved
+    // before there was a choice), canUseWard missing means no.
+    function hasStudy(uid) {
+      return isApproved(uid)
+        && get(/databases/$(database)/documents/access/$(uid)).data.get('canUseStudy', true) == true;
+    }
+    function hasWard(uid) {
+      return isApproved(uid)
+        && get(/databases/$(database)/documents/access/$(uid)).data.get('canUseWard', false) == true;
+    }
+
     // Visitor mode: signed in anonymously from "Look around as a visitor" (no Google account).
     function isVisitor() {
       return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
@@ -23,10 +35,80 @@ service cloud.firestore {
 
     // Each person's own data. Nobody, the owner included, can read anyone else's. Visitors get
     // their own space too (their lists, reviews and playlist), but never the community library.
-    match /users/{uid}/{document=**} {
+    // Ward Management (patients' names, folder numbers and stickers) needs that module; never visitors.
+    match /users/{uid}/{collection}/{document=**} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
-        && (isOwner() || isApproved(uid) || isVisitor());
+        && (isOwner()
+            || (collection in ['wardPatients', 'wardStickers'] ? hasWard(uid) : (hasStudy(uid) || isVisitor())));
+    }
+
+    // Firms (src/lib/ward/firms.ts): groups that share a patient list. Everyone with Ward Management
+    // sees the firms' names, to ask to join; only accepted ("active") members see who's in one, its
+    // patients and their stickers. Its admins accept, remove and promote people.
+    function mayWard() {
+      return request.auth != null && (isOwner() || hasWard(request.auth.uid));
+    }
+    match /firms/{firmId} {
+      function memberPath() {
+        return /databases/$(database)/documents/firms/$(firmId)/members/$(request.auth.uid);
+      }
+      function isMember() {
+        return mayWard() && exists(memberPath()) && get(memberPath()).data.status == 'active';
+      }
+      function isAdmin() {
+        return isMember() && get(memberPath()).data.role == 'admin';
+      }
+      function validName() {
+        let name = request.resource.data.name;
+        return name is string && name.size() > 0 && name.size() <= 80;
+      }
+
+      allow read: if mayWard();
+      // Together with yourself as its first admin (the members rule below).
+      allow create: if mayWard()
+        && request.resource.data.keys().hasOnly(['name', 'createdBy', 'createdAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && validName();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && validName();
+      allow delete: if isAdmin();
+
+      match /members/{uid} {
+        // Name and email are what the admins decide on, so the email must be the real one.
+        function aboutMe() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['name', 'email', 'role', 'status', 'createdAt'])
+            && d.name is string && d.name.size() <= 200
+            && d.get('email', null) == request.auth.token.get('email', null);
+        }
+        // This firm is being created in the same write, by this person.
+        function startingFirm() {
+          let firm = /databases/$(database)/documents/firms/$(firmId);
+          return !exists(firm) && existsAfter(firm) && getAfter(firm).data.createdBy == request.auth.uid;
+        }
+
+        allow get: if mayWard() && (uid == request.auth.uid || isMember());
+        allow list: if isMember();
+        allow create: if mayWard() && uid == request.auth.uid && aboutMe()
+          && ((request.resource.data.role == 'member' && request.resource.data.status == 'pending'
+                && exists(/databases/$(database)/documents/firms/$(firmId)))
+              || (request.resource.data.role == 'admin' && request.resource.data.status == 'active' && startingFirm()));
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])
+          && request.resource.data.role in ['admin', 'member']
+          && request.resource.data.status == 'active';
+        // Leaving (or taking back your request), or removed or declined by an admin.
+        allow delete: if isAdmin() || (mayWard() && uid == request.auth.uid);
+      }
+
+      match /patients/{patientId} {
+        allow read, write: if isMember();
+      }
+      match /stickers/{patientId} {
+        allow read, write: if isMember();
+      }
     }
 
     // The community library: resources people shared (src/lib/community/client.ts), keyed by the
@@ -35,7 +117,7 @@ service cloud.firestore {
     // lets others read that file while this document exists). The owner can take any down.
     match /community/{itemId} {
       function mayUse() {
-        return request.auth != null && (isOwner() || isApproved(request.auth.uid));
+        return request.auth != null && (isOwner() || hasStudy(request.auth.uid));
       }
 
       function validShare() {
@@ -76,7 +158,7 @@ service cloud.firestore {
         && (request.resource.data.get('photoURL', null) == null
             || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2000));
 
-      // Only the owner approves, denies, revokes, sets canReadBooks or deletes.
+      // Only the owner approves, denies, revokes, sets canReadBooks and the modules, or deletes.
       allow update, delete: if isOwner();
     }
   }

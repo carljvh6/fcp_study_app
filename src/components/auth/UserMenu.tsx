@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CountBadge, useInboxCount, usePendingRequestCount } from "@/components/TabNav";
+import { ModuleSwitch } from "@/components/ModuleSwitch";
+import { CountBadge, InboxBadge, usePendingRequestCount } from "@/components/TabNav";
 import { isOnPath, settingsPages } from "@/lib/nav";
 import { useAuth, useIsOwner } from "./AuthGate";
 
@@ -22,21 +23,27 @@ function Menu({ pathname }: { pathname: string | null }) {
   const visitor = access.kind === "visitor";
   const name = visitor ? "Visitor" : (user.displayName ?? user.email ?? "Signed in");
   return (
-    <div className="flex items-center gap-2 text-sm">
-      {user.photoURL && (
-        // A small Google avatar: next/image would need the host allow-listed for no real gain.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={user.photoURL} alt="" width={24} height={24} referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" />
-      )}
-      <span className="hidden max-w-40 truncate text-zinc-600 sm:inline dark:text-zinc-300">{name}</span>
-      <SettingsButton pathname={pathname} />
-      <button
-        type="button"
-        onClick={() => void signOut()}
-        className="rounded px-2 py-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-      >
-        {visitor ? "Sign in" : "Sign out"}
-      </button>
+    // `contents`: on a phone the module switch wraps to its own row under the title and the menu.
+    <div className="contents">
+      <div className="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
+        <ModuleSwitch pathname={pathname} />
+      </div>
+      <div className="flex items-center gap-2 text-sm">
+        {user.photoURL && (
+          // A small Google avatar: next/image would need the host allow-listed for no real gain.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.photoURL} alt="" width={24} height={24} referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" />
+        )}
+        <span className="hidden max-w-40 truncate text-zinc-600 sm:inline dark:text-zinc-300">{name}</span>
+        <SettingsButton pathname={pathname} />
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="rounded px-2 py-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          {visitor ? "Sign in" : "Sign out"}
+        </button>
+      </div>
     </div>
   );
 }
@@ -44,7 +51,6 @@ function Menu({ pathname }: { pathname: string | null }) {
 /** Opens Settings (Access for the owner, Appearance, Offline, Inbox), with what's waiting there. */
 function SettingsButton({ pathname }: { pathname: string | null }) {
   const isOwner = useIsOwner();
-  const inboxCount = useInboxCount();
   const pending = usePendingRequestCount();
   const first = settingsPages.find((p) => !p.ownerOnly || isOwner) ?? settingsPages[0];
   const active = !!pathname && settingsPages.some((p) => isOnPath(pathname, p.href));
@@ -61,7 +67,7 @@ function SettingsButton({ pathname }: { pathname: string | null }) {
     >
       <span aria-hidden className="mr-1">⚙</span>Settings
       <CountBadge count={pending} label="access requests waiting" tone="amber" />
-      <CountBadge count={inboxCount} label="in your Inbox" />
+      <InboxBadge label="in your Inbox" />
     </Link>
   );
 }
