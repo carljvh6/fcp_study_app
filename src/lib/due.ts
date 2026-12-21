@@ -92,15 +92,6 @@ export function isFor(day: "today" | "tomorrow", { due, repeat }: { due?: string
   return due === tomorrow() || (!!due && due <= today() && !!repeat && nextDue(due, repeat) === tomorrow());
 }
 
-/** The whole days from one day to another. */
-export const daysBetween = (from: string, to: string) =>
-  Math.round((new Date(`${to}T12:00:00`).getTime() - new Date(`${from}T12:00:00`).getTime()) / 86_400_000);
-export const shiftDay = (day: string, days: number) => {
-  const d = new Date(`${day}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return toDay(d);
-};
-
 /**
  * The id of an item's next turn. It follows from the first one's id and the day, so two people
  * ticking the same item off at once make one next item, not two.

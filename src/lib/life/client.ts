@@ -4,7 +4,7 @@ import { doc, onSnapshot, updateDoc, writeBatch, type WriteBatch } from "firebas
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { putPicture } from "@/lib/picture";
-import { byDue, daysBetween, nextDue, nextId, shiftDay, today, type Plan, type Repeat } from "@/lib/due";
+import { byDue, nextDue, nextId, type Plan, type Repeat } from "@/lib/due";
 
 /**
  * Life Admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
@@ -19,7 +19,7 @@ export type StoredLifeItem = {
   text: string;
   /** The item whose list this is in, or null at the top. */
   parentId: string | null;
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD. Only for items at the top: what's in a list goes by the date of the item it's under. */
   due: string | null;
   /** How often it comes back: ticking it off adds the next one, with its list. */
   repeat?: Repeat | null;
@@ -51,7 +51,13 @@ function toTree(rows: (StoredLifeItem & { id: string })[]): LifeItem[] {
   const top: LifeItem[] = [];
   for (const item of all.values()) {
     // An item whose parent was deleted elsewhere shows at the top rather than vanishing.
-    (all.get(item.parentId ?? "")?.items ?? top).push(item);
+    const parent = all.get(item.parentId ?? "");
+    if (parent) {
+      // Items in lists could have a date of their own until 21 December 2026.
+      item.due = null;
+      item.repeat = null;
+    }
+    (parent?.items ?? top).push(item);
   }
   all.forEach((item) => sortItems(item.items));
   return sortItems(top);
@@ -113,14 +119,11 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
   const patch: Partial<StoredLifeItem> = { doneAt: done ? now() : null };
   if (done && item.repeat) {
     const due = nextDue(item.due, item.repeat);
-    const days = daysBetween(item.due ?? today(), due);
     const copy = (from: LifeItem, parentId: string | null) => {
-      // Marked apart from the turns an item in the list makes by repeating itself.
       const id = nextId(from.id, from === item ? due : `list-${due}`);
-      const itemDue = from === item ? due : from.due && shiftDay(from.due, days);
-      const stored: StoredLifeItem = { text: from.text, parentId, due: itemDue, repeat: from.repeat ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
+      const stored: StoredLifeItem = { text: from.text, parentId, due: from === item ? due : null, repeat: from.repeat ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
       batch.set(itemDoc(id), stored);
-      // Something in the list that repeats by itself is in there once per turn: copy only the latest.
+      // Something in the list that used to repeat by itself is in there once per turn: copy only the latest.
       from.items.filter((i) => !i.nextId).forEach((i) => copy(i, id));
       return id;
     };

@@ -92,12 +92,15 @@ function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeIt
           </label>
         )}
         <span className="ml-auto flex shrink-0 items-start">
-          <DueDate
-            plan={{ due: item.due, repeat: item.repeat ?? null }}
-            what={item.text}
-            done={!!item.doneAt}
-            onChange={(plan) => updateLifeItem(item.id, { plan })}
-          />
+          {/* Only items at the top have a date, not what's in their lists. */}
+          {depth === 1 && (
+            <DueDate
+              plan={{ due: item.due, repeat: item.repeat ?? null }}
+              what={item.text}
+              done={!!item.doneAt}
+              onChange={(plan) => updateLifeItem(item.id, { plan })}
+            />
+          )}
           {hasList && (
             <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`List of ${item.text}`} className={`${smallButton} tabular-nums`}>
               {left} left {open ? "▾" : "▸"}
@@ -274,7 +277,7 @@ function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; 
           className={textInput}
         />
       </div>
-      <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
+      {!parentId && <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />}
       <PictureInput input={picker} onPick={pickPicture} />
       <button type="button" onClick={() => picker.current?.click()} title="Add a picture, e.g. of a written list" className={modalButton}>
         📷 Picture
