@@ -1,5 +1,5 @@
 import { collection, doc } from "firebase/firestore";
-import type { Repeat } from "@/lib/due";
+import type { Repeat, Times } from "@/lib/due";
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import type { Added } from "@/lib/ward/firms";
 import type { SharedList } from "./shared";
@@ -10,7 +10,7 @@ export type ListId = string | null;
 /** from: what it was called before, or the item whose list it was in. */
 export type Changed = Added & { what: "text" | "date" | "picture" | "done" | "undone" | "permanent" | "temporary" | "moved"; from?: string };
 
-export type StoredLifeItem = {
+export type StoredLifeItem = Times & {
   text: string;
   /** The item whose list this is in, or null at the top. */
   parentId: string | null;
@@ -42,8 +42,8 @@ export const pictureDoc = (list: ListId, id: string) => doc(picturesOf(list), id
 export const picturePath = (list: ListId, id: string) => pictureDoc(list, id).path;
 
 /** The item as it's stored: without its id, its list and where it was. */
-export function storedItem({ text, parentId, due, repeat, order, permanent, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
-  return { text, parentId, due, repeat: repeat ?? null, order: order ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
+export function storedItem({ text, parentId, due, timeFrom, timeTo, repeat, order, permanent, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
+  return { text, parentId, due, timeFrom: timeFrom ?? null, timeTo: timeTo ?? null, repeat: repeat ?? null, order: order ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
 }
 
 /** Every item in a tree of lists. */

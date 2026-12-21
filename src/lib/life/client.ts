@@ -153,9 +153,9 @@ export function updateLifeItem(item: LifeItem, changes: { text?: string; plan?: 
   update(item, patch, "update the item");
 }
 
-/** Keep an item at the top for good, or stop that. It loses its date and repeat: with nothing to tick off, it would stay late. */
+/** Keep an item at the top for good, or stop that. It loses its date, time and repeat: with nothing to tick off, it would stay late. */
 export function setPermanent(item: LifeItem, permanent: boolean) {
-  const patch: Partial<StoredLifeItem> = permanent ? { permanent, due: null, repeat: null } : { permanent };
+  const patch: Partial<StoredLifeItem> = permanent ? { permanent, due: null, timeFrom: null, timeTo: null, repeat: null } : { permanent };
   Object.assign(patch, changedNow(item, permanent ? "permanent" : "temporary"));
   update(item, patch, "update the item");
 }
@@ -268,7 +268,7 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
     const due = nextDue(item.due, item.repeat);
     const copy = (from: LifeItem, parentId: string | null) => {
       const id = nextId(from.id, from === item ? due : `list-${due}`);
-      const stored: StoredLifeItem = { text: from.text, parentId, due: from === item ? due : null, repeat: from.repeat ?? null, order: from.order ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
+      const stored: StoredLifeItem = { text: from.text, parentId, due: from === item ? due : null, timeFrom: (from === item && from.timeFrom) || null, timeTo: (from === item && from.timeTo) || null, repeat: from.repeat ?? null, order: from.order ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
       batch.set(itemDoc(listOf(item), id), stored);
       // Something in the list that used to repeat by itself is in there once per turn: copy only the latest.
       from.items.filter((i) => !i.nextId).forEach((i) => copy(i, id));

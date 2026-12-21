@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { cleanPlan, describeDue, REPEATS, validDay, type Plan, type Repeat } from "@/lib/due";
+import { useRef, useState } from "react";
+import { cleanPlan, describeDue, formatTimes, REPEATS, validDay, type Plan, type Repeat, type Times } from "@/lib/due";
 
 export const DUE_TONE = {
   late: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
@@ -26,13 +26,44 @@ function RepeatSelect({ value, label, onChange }: { value: Repeat | null; label?
   );
 }
 
-/** An item's due date as a chip, with how often it repeats below it; click to change them. */
-export function DueDate({ plan, what, done, canRepeat = true, label: name, onChange }: { plan: Plan; what: string; done?: boolean; canRepeat?: boolean; /** Beside the calendar, while there's no date. */ label?: string; onChange: (plan: Plan) => void }) {
+/** From and to, both optional. `what`: whose times they are, for a screen reader. */
+function TimeInputs({ times, what, onChange }: { times: Times; what?: string; onChange: (times: Times) => void }) {
+  const input = (name: "timeFrom" | "timeTo", label: string) => (
+    <input
+      type="time"
+      value={times[name] ?? ""}
+      onChange={(e) => onChange({ [name]: e.target.value || null })}
+      aria-label={what ? `${label} time of ${what}` : `${label} time`}
+      className={`min-w-0 flex-1 ${DATE_INPUT_CLASS}`}
+    />
+  );
+  return (
+    <span className="flex max-w-full items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400">
+      {input("timeFrom", "From")}
+      to
+      {input("timeTo", "To")}
+    </span>
+  );
+}
+
+/** An item's due date as a chip, with its time and how often it repeats; click to change them. */
+export function DueDate({ plan, what, done, canRepeat = true, hasTimes = false, label: name, onChange }: { plan: Plan; what: string; done?: boolean; canRepeat?: boolean; hasTimes?: boolean; /** Beside the calendar, while there's no date. */ label?: string; onChange: (plan: Plan) => void }) {
   const [editing, setEditing] = useState(false);
-  // Goes up when choosing a repeat fills in today's date, to show it in the date input.
-  const [filled, setFilled] = useState(0);
+  // The times as typed: the saved ones come back a moment later, which would get in the way of typing.
+  const [times, setTimes] = useState<Times>({});
+  const dateInput = useRef<HTMLInputElement>(null);
   const { due, repeat } = plan;
+  const edit = () => {
+    if (hasTimes) setTimes({ timeFrom: plan.timeFrom, timeTo: plan.timeTo });
+    setEditing(true);
+  };
   if (editing) {
+    // Choosing a repeat or a time can fill in today's date: show it.
+    const change = (changes: Partial<Plan>) => {
+      const next = cleanPlan({ ...plan, ...times, ...changes });
+      if (!due && next.due && dateInput.current) dateInput.current.value = next.due;
+      onChange(next);
+    };
     return (
       <span
         className="flex shrink-0 flex-col items-end gap-1"
@@ -46,30 +77,31 @@ export function DueDate({ plan, what, done, canRepeat = true, label: name, onCha
         }}
       >
         <input
-          key={filled}
+          ref={dateInput}
           type="date"
           autoFocus
           defaultValue={due ?? ""}
-          onChange={(e) => validDay(e.target.value) && onChange({ due: e.target.value, repeat })}
+          onChange={(e) => validDay(e.target.value) && change({ due: e.target.value })}
           aria-label={`Due date of ${what}`}
           className={DATE_INPUT_CLASS}
         />
-        {canRepeat && (
-          <RepeatSelect
-            value={repeat}
-            label={`How often ${what} repeats`}
-            onChange={(next) => {
-              onChange(cleanPlan(due, next));
-              if (!due) setFilled(filled + 1);
+        {hasTimes && (
+          <TimeInputs
+            times={times}
+            what={what}
+            onChange={(changes) => {
+              setTimes({ ...times, ...changes });
+              change(changes);
             }}
           />
         )}
+        {canRepeat && <RepeatSelect value={repeat} label={`How often ${what} repeats`} onChange={(next) => change({ repeat: next })} />}
         <span className="flex gap-1">
           {due && (
             <button
               type="button"
               onClick={() => {
-                onChange({ due: null, repeat: null });
+                onChange({ due: null, repeat: null, ...(hasTimes ? { timeFrom: null, timeTo: null } : {}) });
                 setEditing(false);
               }}
               className="rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -88,16 +120,18 @@ export function DueDate({ plan, what, done, canRepeat = true, label: name, onCha
     return done ? null : (
       <button
         type="button"
-        onClick={() => setEditing(true)}
+        onClick={edit}
         aria-label={`Set a due date for ${what}`}
-        title={canRepeat ? "Set a due date, or make it repeat" : "Set a due date"}
+        title={`Set a due date${hasTimes ? " and time" : ""}${canRepeat ? ", or make it repeat" : ""}`}
         className="shrink-0 rounded px-1.5 py-1 text-xs opacity-50 hover:bg-zinc-100 hover:opacity-100 dark:hover:bg-zinc-800"
       >
         📅{name && ` ${name}`}
       </button>
     );
   }
-  const { label, when } = describeDue(due);
+  const { label: day, when } = describeDue(due);
+  const time = hasTimes ? formatTimes(plan) : "";
+  const label = time ? `${day}, ${time}` : day;
   const chip = `mt-0.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${DUE_TONE[done ? "later" : when]}`;
   // What's done keeps its day; its next turn is an item of its own.
   if (done) return <span className={`shrink-0 ${chip}`}>{label}</span>;
@@ -105,7 +139,7 @@ export function DueDate({ plan, what, done, canRepeat = true, label: name, onCha
   return (
     <button
       type="button"
-      onClick={() => setEditing(true)}
+      onClick={edit}
       aria-label={`${what} is due ${label}${when === "late" ? " (overdue)" : ""}${repeats ? `, repeats ${repeats}` : ""}. Change this`}
       title={when === "late" ? "Overdue" : "Due"}
       className="flex shrink-0 flex-col items-end"
@@ -116,24 +150,34 @@ export function DueDate({ plan, what, done, canRepeat = true, label: name, onCha
   );
 }
 
-/** The optional due date in an "add" form, with how often it repeats below it. */
+/** The optional due date in an "add" form, with its time (if there's an `onTimes`) and how often it repeats below it. */
 export function DueInput({
   due,
   repeat,
   onDue,
   onRepeat,
+  times = {},
+  onTimes,
 }: {
   due: string;
   repeat: Repeat | null;
   onDue: (due: string) => void;
   onRepeat: (repeat: Repeat | null) => void;
+  times?: Times;
+  onTimes?: (times: Times) => void;
 }) {
   return (
-    <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+    <div className="grid max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
       <label className="contents">
         Due
         <input type="date" value={due} onChange={(e) => onDue(e.target.value)} className={DATE_INPUT_CLASS} />
       </label>
+      {onTimes && (
+        <div className="contents">
+          Time
+          <TimeInputs times={times} onChange={(changes) => onTimes({ ...times, ...changes })} />
+        </div>
+      )}
       <label className="contents">
         Repeat
         <RepeatSelect value={repeat} label="Repeat" onChange={onRepeat} />

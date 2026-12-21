@@ -26,7 +26,7 @@ const CHANGES_DAYS = 14;
 /** "#" is what it's about. */
 const CHANGE_TEXT: Record<Changed["what"], string> = {
   text: "renamed #",
-  date: "changed the date of #",
+  date: "changed the date or time of #",
   picture: "changed the picture of #",
   done: "ticked off #",
   undone: "unticked #",
