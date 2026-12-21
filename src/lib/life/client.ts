@@ -25,9 +25,12 @@ const listOf = (item: LifeItem) => item.shared?.id ?? null;
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
 
-/** To do first, soonest first, then what's done, latest first. */
+/** Only in lists: at the top it's by date. */
+const byOrder = (a: LifeItem, b: LifeItem) => (a.parentId && b.parentId ? (a.order ?? 1e9) - (b.order ?? 1e9) : 0);
+
+/** To do first, as dragged, then soonest first; then what's done, latest first. */
 const sortItems = (items: LifeItem[]) =>
-  items.sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || byDue(a, b)));
+  items.sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || byOrder(a, b) || byDue(a, b)));
 
 function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null })[]): LifeItem[] {
   const all = new Map(rows.map((r) => [r.id, { ...r, items: [] as LifeItem[] }]));
@@ -136,11 +139,40 @@ export function listsFor(item: LifeItem, all: LifeItem[]): LifeItem[] {
   return find(all, 1);
 }
 
-/** Move an item, with its own list, into the list of another one. Between your own lists and a group's, it needs a connection. */
-export async function moveToList(item: LifeItem, into: LifeItem, all: LifeItem[]) {
-  if (listOf(item) !== listOf(into)) return moveItem(item, listOf(into), all, into.id);
+/** Where in a list: before the item with this id, at the end (null), or wherever it goes by itself (undefined). */
+export type Place = { list: string; before: string | null | undefined };
+
+/** What's still to do in a list once the item is in that place. */
+function placed(item: LifeItem, into: LifeItem, before: string | null): LifeItem[] {
+  const others = into.items.filter((i) => !i.doneAt && i.id !== item.id);
+  const at = others.findIndex((i) => i.id === before);
+  return at < 0 ? [...others, item] : [...others.slice(0, at), item, ...others.slice(at)];
+}
+
+/** Whether it's there already. */
+export const isPlaced = (item: LifeItem, into: LifeItem, before: string | null) =>
+  item.parentId === into.id && placed(item, into, before).every((i, at) => i === into.items[at]);
+
+/**
+ * Move an item, with its own list, to a place in its list or in another item's. Between your own
+ * lists and a group's, it needs a connection. A new place in the same list is no news for the others in a group.
+ */
+export async function moveToList(item: LifeItem, into: LifeItem, before: Place["before"], all: LifeItem[]) {
+  const list = listOf(into);
+  const across = listOf(item) !== list;
   const from = flatten(all).find((i) => i.id === item.parentId);
-  updateDoc(itemDoc(listOf(item), item.id), { parentId: into.id, ...changedNow(item, "moved", from?.text) }).catch(logFailure("move the item"));
+  if (across) await moveItem(item, list, all, into.id);
+  const move = across || item.parentId === into.id ? {} : { parentId: into.id, ...changedNow(item, "moved", from?.text) };
+  if (before === undefined) {
+    if (!across) updateDoc(itemDoc(list, item.id), { order: null, ...move }).catch(logFailure("move the item"));
+    return;
+  }
+  const batch = writeBatch(getDb());
+  placed(item, into, before).forEach((i, order) => {
+    if (i.id === item.id) batch.update(itemDoc(list, i.id), { order, ...move });
+    else if (i.order !== order) batch.update(itemDoc(list, i.id), { order });
+  });
+  batch.commit().catch(logFailure("move the item"));
 }
 
 /** Delete an item, its list, and the pictures nothing else uses. */
@@ -174,7 +206,7 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
     const due = nextDue(item.due, item.repeat);
     const copy = (from: LifeItem, parentId: string | null) => {
       const id = nextId(from.id, from === item ? due : `list-${due}`);
-      const stored: StoredLifeItem = { text: from.text, parentId, due: from === item ? due : null, repeat: from.repeat ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
+      const stored: StoredLifeItem = { text: from.text, parentId, due: from === item ? due : null, repeat: from.repeat ?? null, order: from.order ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
       batch.set(itemDoc(listOf(item), id), stored);
       // Something in the list that used to repeat by itself is in there once per turn: copy only the latest.
       from.items.filter((i) => !i.nextId).forEach((i) => copy(i, id));
