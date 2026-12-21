@@ -3,7 +3,7 @@
 import { formatDay } from "@/lib/due";
 import { deletePatient, setLeft } from "@/lib/ward/client";
 import { patientName, type ListId, type Patient } from "@/lib/ward/types";
-import { linkButton, StickerButton, WorkList } from "./PatientCard";
+import { linkButton, PictureButtons, WorkList } from "./PatientCard";
 
 /** A discharged or demised patient, in the columns at the right of the board. */
 export function LeftCard({
@@ -11,6 +11,7 @@ export function LeftCard({
   patient: p,
   onChange,
   onSticker,
+  onPictures,
   onMove,
 }: {
   list: ListId;
@@ -18,6 +19,7 @@ export function LeftCard({
   /** Change the date, or discharged to demised. */
   onChange: () => void;
   onSticker: () => void;
+  onPictures: () => void;
   onMove?: () => void;
 }) {
   if (!p.left) return null;
@@ -38,7 +40,7 @@ export function LeftCard({
             {p.left.how === "demised" ? "Demised" : "Discharged"} {formatDay(p.left.on)}
           </p>
         </div>
-        {p.stickerAt && <StickerButton onClick={onSticker} />}
+        <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
       {p.work.length > 0 && <WorkList list={list} patient={p} items={p.work} />}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -57,7 +59,7 @@ export function LeftCard({
         <button
           type="button"
           onClick={() => {
-            if (confirm(`Delete ${patientName(p)}, their ward work and their sticker for good?`)) deletePatient(list, p.id);
+            if (confirm(`Delete ${patientName(p)}, their ward work and their pictures for good?`)) deletePatient(list, p);
           }}
           className={`${linkButton} hover:text-rose-600 dark:hover:text-rose-400`}
         >

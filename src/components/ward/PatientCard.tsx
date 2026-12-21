@@ -15,6 +15,7 @@ export function PatientCard({
   startAdding,
   onEdit,
   onSticker,
+  onPictures,
   onMove,
   onLeave,
 }: {
@@ -25,6 +26,7 @@ export function PatientCard({
   startAdding: boolean;
   onEdit: () => void;
   onSticker: () => void;
+  onPictures: () => void;
   /** Move to another list; not given when there is no other. */
   onMove?: () => void;
   onLeave: (how: LeftHow) => void;
@@ -46,9 +48,7 @@ export function PatientCard({
           <h3 className="break-words font-semibold leading-snug">{patientName(p)}</h3>
           {p.folderNumber && <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{p.folderNumber}</p>}
         </div>
-        {p.stickerAt && (
-          <StickerButton onClick={onSticker} />
-        )}
+        <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
 
       {/* Sorted: still to do, then done. */}
@@ -139,15 +139,21 @@ export function WorkList({ list, patient, items }: { list: ListId; patient: Pati
   );
 }
 
-export function StickerButton({ onClick }: { onClick: () => void }) {
+/** Opens the patient's sticker, and their other pictures. */
+export function PictureButtons({ patient, onSticker, onPictures }: { patient: Patient; onSticker: () => void; onPictures: () => void }) {
+  const button = "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700";
+  const count = patient.pictures.length;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-    >
-      🏷️ Sticker
-    </button>
+    <div className="flex shrink-0 gap-1">
+      {patient.stickerAt && (
+        <button type="button" onClick={onSticker} className={button}>
+          🏷️ Sticker
+        </button>
+      )}
+      <button type="button" onClick={onPictures} aria-label={count ? `Pictures (${count})` : "Add pictures"} title="Pictures" className={button}>
+        📷{count > 0 && ` ${count}`}
+      </button>
+    </div>
   );
 }
 

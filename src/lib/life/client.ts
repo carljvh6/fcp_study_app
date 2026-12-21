@@ -1,14 +1,17 @@
 "use client";
 
-import { deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { doc, onSnapshot, updateDoc, writeBatch, type WriteBatch } from "firebase/firestore";
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
+import { putPicture } from "@/lib/picture";
 import { byDue, daysBetween, nextDue, nextId, shiftDay, today, type Plan, type Repeat } from "@/lib/due";
 
 /**
  * Life Admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
  * bread). users/{uid}/lifeAdmin/{id}, one document per item, tied together by parentId, for
  * people with the Life Admin module (canUseLife in access/{uid}, see firestore.rules).
+ * An item's picture is in users/{uid}/lifePictures/{pictureId}; an item that repeats shares it with its
+ * next turns.
  * Writes aren't awaited for the server, so it also works without signal.
  */
 
@@ -22,6 +25,7 @@ export type StoredLifeItem = {
   repeat?: Repeat | null;
   /** Once ticked off: the id of the next one it added. */
   nextId?: string | null;
+  pictureId?: string | null;
   createdAt: string;
   doneAt: string | null;
 };
@@ -32,6 +36,9 @@ export const MAX_DEPTH = 3;
 
 const LIFE = "lifeAdmin";
 const itemDoc = (id: string) => doc(userCollection(LIFE), id);
+const PICTURES = "lifePictures";
+const pictureDoc = (id: string) => doc(userCollection(PICTURES), id);
+export const picturePath = (id: string) => pictureDoc(id).path;
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
 
@@ -58,9 +65,13 @@ export function useLifeItems() {
   );
 }
 
-export function addLifeItem(text: string, plan: Plan, parentId: string | null) {
-  const item: StoredLifeItem = { text: text.trim().slice(0, 500), parentId, ...plan, createdAt: now(), doneAt: null };
-  setDoc(doc(userCollection(LIFE)), item).catch(logFailure("add the item"));
+export async function addLifeItem(text: string, plan: Plan, parentId: string | null, picture: Blob | null) {
+  const batch = writeBatch(getDb());
+  const pictureId = picture ? doc(userCollection(PICTURES)).id : null;
+  if (picture && pictureId) await putPicture(batch, pictureDoc(pictureId), picture);
+  const item: StoredLifeItem = { text: text.trim().slice(0, 500) || "Picture", parentId, ...plan, pictureId, createdAt: now(), doneAt: null };
+  batch.set(doc(userCollection(LIFE)), item);
+  batch.commit().catch(logFailure("add the item"));
 }
 
 export function updateLifeItem(id: string, changes: { text?: string; plan?: Plan }) {
@@ -72,6 +83,26 @@ export function updateLifeItem(id: string, changes: { text?: string; plan?: Plan
 
 /** Every item in a tree of lists. */
 const flatten = (items: LifeItem[]): LifeItem[] => items.flatMap((i) => [i, ...flatten(i.items)]);
+
+/** Delete an item, its list, and the pictures nothing else uses. */
+function deleteTree(batch: WriteBatch, item: LifeItem, all: LifeItem[]) {
+  const gone = flatten([item]);
+  const goneIds = new Set(gone.map((i) => i.id));
+  const inUse = new Set(flatten(all).filter((i) => !goneIds.has(i.id)).map((i) => i.pictureId));
+  gone.forEach((i) => batch.delete(itemDoc(i.id)));
+  new Set(gone.map((i) => i.pictureId)).forEach((id) => id && !inUse.has(id) && batch.delete(pictureDoc(id)));
+}
+
+/** Give an item a (new) picture, or take it away (null). */
+export async function setLifePicture(item: LifeItem, picture: Blob | null, all: LifeItem[]) {
+  const batch = writeBatch(getDb());
+  const pictureId = picture ? doc(userCollection(PICTURES)).id : null;
+  if (picture && pictureId) await putPicture(batch, pictureDoc(pictureId), picture);
+  const old = item.pictureId;
+  if (old && !flatten(all).some((i) => i.id !== item.id && i.pictureId === old)) batch.delete(pictureDoc(old));
+  batch.update(itemDoc(item.id), { pictureId });
+  batch.commit().catch(logFailure("save the picture"));
+}
 
 /**
  * Tick an item off, or untick it. Ticking off one that repeats adds its next turn, with a fresh copy
@@ -87,7 +118,7 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
       // Marked apart from the turns an item in the list makes by repeating itself.
       const id = nextId(from.id, from === item ? due : `list-${due}`);
       const itemDue = from === item ? due : from.due && shiftDay(from.due, days);
-      const stored: StoredLifeItem = { text: from.text, parentId, due: itemDue, repeat: from.repeat ?? null, createdAt: from.createdAt, doneAt: null };
+      const stored: StoredLifeItem = { text: from.text, parentId, due: itemDue, repeat: from.repeat ?? null, pictureId: from.pictureId ?? null, createdAt: from.createdAt, doneAt: null };
       batch.set(itemDoc(id), stored);
       // Something in the list that repeats by itself is in there once per turn: copy only the latest.
       from.items.filter((i) => !i.nextId).forEach((i) => copy(i, id));
@@ -98,19 +129,15 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
     patch.nextId = null;
     // Unless the next one has been done too.
     const next = flatten(all).find((i) => i.id === item.nextId && !i.doneAt);
-    if (next) flatten([next]).forEach((i) => batch.delete(itemDoc(i.id)));
+    if (next) deleteTree(batch, next, all);
   }
   batch.update(itemDoc(item.id), patch);
   batch.commit().catch(logFailure("update the item"));
 }
 
 /** Deletes the item and everything in its list. */
-export function deleteLifeItem(item: LifeItem) {
-  if (item.items.length === 0) {
-    deleteDoc(itemDoc(item.id)).catch(logFailure("delete the item"));
-    return;
-  }
+export function deleteLifeItem(item: LifeItem, all: LifeItem[]) {
   const batch = writeBatch(getDb());
-  flatten([item]).forEach((i) => batch.delete(itemDoc(i.id)));
-  batch.commit().catch(logFailure("delete the list"));
+  deleteTree(batch, item, all);
+  batch.commit().catch(logFailure("delete the item"));
 }

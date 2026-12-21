@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { inputClass } from "@/components/uploads/shared";
 import { addPatient, updatePatient } from "@/lib/ward/client";
-import { shrinkSticker } from "@/lib/ward/sticker";
+import { shrinkPicture } from "@/lib/picture";
 import { rememberWard } from "@/lib/ward/wards";
 import { matchWard, type ListId, type Patient } from "@/lib/ward/types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/Modal";
 import { StickerImage } from "./StickerImage";
 import { WardPicker } from "./WardPicker";
 
@@ -53,7 +53,7 @@ export function PatientForm({
     setBusy(true);
     setError(null);
     try {
-      const blob = await shrinkSticker(file);
+      const blob = await shrinkPicture(file);
       setSticker({ blob, url: URL.createObjectURL(blob) });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

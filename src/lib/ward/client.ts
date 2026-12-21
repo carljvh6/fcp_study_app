@@ -4,7 +4,8 @@ import { collection, deleteField, doc, FieldPath, onSnapshot, updateDoc, writeBa
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { myName } from "./firms";
-import { loadSticker, putSticker, removeSticker } from "./sticker";
+import { loadPicture, putPicture } from "@/lib/picture";
+import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
 import { sortWork, type Left, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
 
@@ -32,8 +33,11 @@ export function usePatients(list: ListId) {
               .map((d) => {
                 const { dischargedAt, ...data } = d.data() as StoredPatient;
                 const work = Object.entries(data.work ?? {}).map(([id, item]) => ({ id, ...item }));
+                const pictures = Object.entries(data.pictures ?? {})
+                  .map(([id, picture]) => ({ id, ...picture }))
+                  .sort((a, b) => b.addedAt.localeCompare(a.addedAt));
                 const left = data.left ?? (dischargedAt ? { how: "discharged" as const, on: dayOf(dischargedAt) } : null);
-                return { ...data, id: d.id, work: sortWork(work), left };
+                return { ...data, id: d.id, work: sortWork(work), pictures, left };
               })
               .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
           ),
@@ -90,28 +94,57 @@ export function setLeft(list: ListId, id: string, left: Left | null) {
 }
 
 /**
- * Put a patient, with their work and sticker, on another list: a firm's, or your own. Waits for the
+ * Put a patient, with their work and pictures, on another list: a firm's, or your own. Waits for the
  * server, so a patient can't end up on neither list.
  */
 export async function moveToList(from: ListId, to: ListId, patient: Patient) {
-  const { id, work, ...details } = patient;
-  const sticker = patient.stickerAt ? await loadSticker(from, id) : null;
+  const { id, work, pictures, ...details } = patient;
+  // Copy the pictures first, one write each: together they could be more than one write can hold.
+  if (patient.stickerAt) {
+    const batch = writeBatch(getDb());
+    await putSticker(batch, to, id, await loadPicture(stickerPath(from, id)));
+    await batch.commit();
+  }
+  for (const picture of pictures) {
+    const batch = writeBatch(getDb());
+    await putPicture(batch, patientPictureDoc(to, id, picture.id), await loadPicture(patientPicturePath(from, id, picture.id)));
+    await batch.commit();
+  }
+  const stored: StoredPatient = {
+    ...details,
+    work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item])),
+    pictures: Object.fromEntries(pictures.map(({ id: pictureId, ...picture }) => [pictureId, picture])),
+  };
   const batch = writeBatch(getDb());
-  const stored: StoredPatient = { ...details, work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item])) };
   batch.set(patientDoc(to, id), stored);
   batch.delete(patientDoc(from, id));
-  if (sticker) {
-    await putSticker(batch, to, id, sticker);
-    removeSticker(batch, from, id);
-  }
+  removeSticker(batch, from, id);
+  pictures.forEach((p) => batch.delete(patientPictureDoc(from, id, p.id)));
   await batch.commit();
 }
 
-/** Deletes the patient, their work and their sticker for good. */
-export function deletePatient(list: ListId, id: string) {
+/** Add a picture to a patient (as well as their sticker). */
+export async function addPatientPicture(list: ListId, patientId: string, picture: Blob) {
+  const id = doc(patientsOf(list)).id;
+  const batch = writeBatch(getDb());
+  await putPicture(batch, patientPictureDoc(list, patientId, id), picture);
+  batch.update(patientDoc(list, patientId), new FieldPath("pictures", id), { addedAt: now(), addedBy: list ? myName() : null });
+  batch.commit().catch(logFailure("save the picture"));
+}
+
+export function deletePatientPicture(list: ListId, patientId: string, pictureId: string) {
+  const batch = writeBatch(getDb());
+  batch.delete(patientPictureDoc(list, patientId, pictureId));
+  batch.update(patientDoc(list, patientId), new FieldPath("pictures", pictureId), deleteField());
+  batch.commit().catch(logFailure("delete the picture"));
+}
+
+/** Deletes the patient, their work, their sticker and their pictures for good. */
+export function deletePatient(list: ListId, { id, pictures }: Patient) {
   const batch = writeBatch(getDb());
   batch.delete(patientDoc(list, id));
   removeSticker(batch, list, id);
+  pictures.forEach((p) => batch.delete(patientPictureDoc(list, id, p.id)));
   batch.commit().catch(logFailure("delete the patient"));
 }
 

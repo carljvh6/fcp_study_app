@@ -9,10 +9,11 @@ import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { FirmsDialog } from "./FirmsDialog";
 import { LeaveDialog } from "./LeaveDialog";
 import { LeftCard } from "./LeftCard";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/Modal";
 import { MoveDialog } from "./MoveDialog";
 import { PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
+import { PicturesDialog } from "./PicturesDialog";
 import { StickerImage } from "./StickerImage";
 
 const todoCount = (patients: Patient[], filter: WorkFilter) =>
@@ -116,6 +117,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const [filter, setFilter] = useState<WorkFilter>(NO_FILTER);
   const [form, setForm] = useState<{ patient?: Patient } | null>(null);
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
+  const [picturesOf, setPicturesOf] = useState<string | null>(null);
   const [moving, setMoving] = useState<Patient | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow } | null>(null);
@@ -123,6 +125,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your patients: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
 
+  const pictured = data.find((p) => p.id === picturesOf);
   const current = data.filter((p) => !p.left);
   const filtering = !!filter.kind || !!filter.day;
   const shown = filtering ? current.filter((p) => todoCount([p], filter) > 0) : current;
@@ -195,6 +198,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
                   startAdding={p.id === justAdded}
                   onEdit={() => setForm({ patient: p })}
                   onSticker={() => setStickerOf(p)}
+                  onPictures={() => setPicturesOf(p.id)}
                   onMove={firms.length > 0 ? () => setMoving(p) : undefined}
                   onLeave={(how) => setLeaving({ patient: p, how })}
                 />
@@ -225,6 +229,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
                     patient={p}
                     onChange={() => setLeaving({ patient: p, how })}
                     onSticker={() => setStickerOf(p)}
+                    onPictures={() => setPicturesOf(p.id)}
                     onMove={firms.length > 0 ? () => setMoving(p) : undefined}
                   />
                 ))}
@@ -247,6 +252,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
       )}
       {moving && <MoveDialog patient={moving} list={list} firms={firms} onClose={() => setMoving(null)} />}
       {leaving && <LeaveDialog patient={leaving.patient} how={leaving.how} list={list} onClose={() => setLeaving(null)} />}
+      {pictured && <PicturesDialog list={list} patient={pictured} onClose={() => setPicturesOf(null)} />}
       {stickerOf && (
         <Modal title={patientName(stickerOf)} onClose={() => setStickerOf(null)}>
           <StickerImage list={list} patientId={stickerOf.id} className="w-full rounded-md" />

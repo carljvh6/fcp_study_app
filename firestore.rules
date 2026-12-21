@@ -45,7 +45,7 @@ service cloud.firestore {
         && request.auth.uid == uid
         && (isOwner()
             || (collection in ['wardPatients', 'wardStickers', 'wardNames'] ? hasWard(uid)
-              : collection == 'lifeAdmin' ? hasLife(uid)
+              : collection in ['lifeAdmin', 'lifePictures'] ? hasLife(uid)
               : (hasStudy(uid) || isVisitor())));
     }
 

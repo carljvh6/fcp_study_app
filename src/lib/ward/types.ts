@@ -60,6 +60,9 @@ export function inFilter(w: WorkItem, { kind, day }: WorkFilter) {
 /** Whose list a patient is on: a firm's id, or null for your own. */
 export type ListId = string | null;
 
+/** addedBy: only in a firm's list. */
+export type PatientPicture = { id: string; addedAt: string; addedBy: string | null };
+
 /** users/{uid}/wardPatients/{id} (your own) or firms/{firmId}/patients/{id} in Firestore. */
 export type StoredPatient = {
   firstName: string;
@@ -70,6 +73,8 @@ export type StoredPatient = {
   stickerAt: string | null;
   /** Keyed by id, so ticking items off on two devices at once can't overwrite each other. */
   work: Record<string, Omit<WorkItem, "id">>;
+  /** More pictures, by id; like the sticker, each is in its own document. */
+  pictures?: Record<string, Omit<PatientPicture, "id">>;
   createdAt: string;
   /** null while they're on a ward. */
   left?: Left | null;
@@ -77,7 +82,13 @@ export type StoredPatient = {
   dischargedAt?: string | null;
 };
 
-export type Patient = Omit<StoredPatient, "work" | "left" | "dischargedAt"> & { id: string; work: WorkItem[]; left: Left | null };
+export type Patient = Omit<StoredPatient, "work" | "pictures" | "left" | "dischargedAt"> & {
+  id: string;
+  work: WorkItem[];
+  /** Latest first. */
+  pictures: PatientPicture[];
+  left: Left | null;
+};
 
 export type PatientDetails = Pick<StoredPatient, "firstName" | "surname" | "folderNumber" | "ward">;
 

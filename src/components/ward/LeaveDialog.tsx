@@ -5,7 +5,7 @@ import { DATE_INPUT_CLASS } from "@/components/DueDate";
 import { formatDay, today, validDay } from "@/lib/due";
 import { setLeft } from "@/lib/ward/client";
 import { LEFT_KINDS, patientName, type LeftHow, type ListId, type Patient } from "@/lib/ward/types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/Modal";
 
 /** Mark a patient discharged or demised on a date, or change that. */
 export function LeaveDialog({ patient, how: initial, list, onClose }: { patient: Patient; how: LeftHow; list: ListId; onClose: () => void }) {
