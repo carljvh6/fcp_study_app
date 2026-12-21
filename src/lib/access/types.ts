@@ -26,9 +26,10 @@ export type AccessRequest = {
 
 /**
  * The app's modules. In access/{uid} they're canUseStudy (missing means yes: everyone approved
- * before there was a choice has it) and canUseWard (missing means no).
+ * before there was a choice has it) and canUseWard and
+ * canUseLife (missing means no).
  */
-export type Modules = { study: boolean; ward: boolean };
+export type Modules = { study: boolean; ward: boolean; life: boolean };
 export type ModuleName = keyof Modules;
 
 /**
@@ -48,10 +49,10 @@ export const ownerUid = () => process.env.NEXT_PUBLIC_OWNER_UID || null;
 
 /** The modules this person may open. Visitors only get FCP Study. */
 export function modulesOf(access: Access): Modules {
-  if (access.kind === "owner") return { study: true, ward: true };
-  if (access.kind === "visitor") return { study: true, ward: false };
+  if (access.kind === "owner") return { study: true, ward: true, life: true };
+  if (access.kind === "visitor") return { study: true, ward: false, life: false };
   if (access.kind === "approved") return access.request.modules;
-  return { study: false, ward: false };
+  return { study: false, ward: false, life: false };
 }
 
 /** Longest message a requester can send (also in firestore.rules). */

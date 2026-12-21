@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useIsOwner, useIsVisitor, useModules } from "@/components/auth/AuthGate";
 import { useAccessRequests } from "@/lib/access/client";
-import { isOnPath, navTabs, settingsPages, WARD_PATH, type NavSection, type NavTab } from "@/lib/nav";
+import { isOnPath, moduleOfPath, navTabs, settingsPages, type NavSection, type NavTab } from "@/lib/nav";
 import { useUploads } from "@/lib/uploads/client";
 
 const tabClass = (active: boolean) =>
@@ -72,8 +72,9 @@ function TabList({ pathname }: { pathname: string | null }) {
   const visible = (p: NavTab) => (study || p.anyModule) && (!p.ownerOnly || isOwner) && !(p.noVisitors && isVisitor);
   const current = pathname ? navTabs.find((t) => sectionIsActive(pathname, t)) : undefined;
   const inSettings = !!pathname && settingsPages.some((p) => isOnPath(pathname, p.href));
-  // Ward Management is its own module, without the study tabs.
-  if (pathname && isOnPath(pathname, WARD_PATH)) return null;
+  // Ward Management and Life Admin are their own modules, without the study tabs.
+  const pageModule = pathname && moduleOfPath(pathname);
+  if (pageModule && pageModule !== "study") return null;
   const subPages = inSettings ? settingsPages : current?.pages;
   return (
     <>

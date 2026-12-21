@@ -18,7 +18,7 @@ service cloud.firestore {
     }
 
     // The modules the owner gave an approved person. canUseStudy missing means yes (people approved
-    // before there was a choice), canUseWard missing means no.
+    // before there was a choice), canUseWard and canUseLife missing mean no.
     function hasStudy(uid) {
       return isApproved(uid)
         && get(/databases/$(database)/documents/access/$(uid)).data.get('canUseStudy', true) == true;
@@ -26,6 +26,10 @@ service cloud.firestore {
     function hasWard(uid) {
       return isApproved(uid)
         && get(/databases/$(database)/documents/access/$(uid)).data.get('canUseWard', false) == true;
+    }
+    function hasLife(uid) {
+      return isApproved(uid)
+        && get(/databases/$(database)/documents/access/$(uid)).data.get('canUseLife', false) == true;
     }
 
     // Visitor mode: signed in anonymously from "Look around as a visitor" (no Google account).
@@ -35,12 +39,14 @@ service cloud.firestore {
 
     // Each person's own data. Nobody, the owner included, can read anyone else's. Visitors get
     // their own space too (their lists, reviews and playlist), but never the community library.
-    // Ward Management (patients' names, folder numbers and stickers, and the Life admin list) needs that module; never visitors.
+    // Ward Management (patients' names, folder numbers and stickers) and Life Admin each need their own module; never visitors.
     match /users/{uid}/{collection}/{document=**} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
         && (isOwner()
-            || (collection in ['wardPatients', 'wardStickers', 'lifeAdmin'] ? hasWard(uid) : (hasStudy(uid) || isVisitor())));
+            || (collection in ['wardPatients', 'wardStickers', 'wardNames'] ? hasWard(uid)
+              : collection in ['lifeAdmin', 'lifePictures'] ? hasLife(uid)
+              : (hasStudy(uid) || isVisitor())));
     }
 
     // Firms (src/lib/ward/firms.ts): groups that share a patient list. Everyone with Ward Management

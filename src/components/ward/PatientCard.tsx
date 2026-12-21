@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addWork, deleteWork, setDischarged, setWorkDone, setWorkDue } from "@/lib/ward/client";
-import { validDay } from "@/lib/ward/due";
-import { patientName, WORK_KINDS, type ListId, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
-import { DueDate, DueInput } from "./DueDate";
+import { addWork, deleteWork, setWorkDone, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
+import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
+import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
+import { inFilter, patientName, TIMINGS, WORK_KINDS, type LeftHow, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 
-const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
+export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 
 export function PatientCard({
   list,
@@ -15,22 +15,24 @@ export function PatientCard({
   startAdding,
   onEdit,
   onSticker,
+  onPictures,
   onMove,
+  onLeave,
 }: {
   list: ListId;
   patient: Patient;
-  /** Show only this kind of work. */
-  filter: WorkKind | null;
+  /** Show only this work. */
+  filter: WorkFilter;
   startAdding: boolean;
   onEdit: () => void;
   onSticker: () => void;
+  onPictures: () => void;
   /** Move to another list; not given when there is no other. */
   onMove?: () => void;
+  onLeave: (how: LeftHow) => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
-  const work = filter ? p.work.filter((w) => w.kind === filter) : p.work;
-  const todo = work.filter((w) => !w.doneAt);
-  const done = work.filter((w) => w.doneAt);
+  const work = p.work.filter((w) => inFilter(w, filter));
 
   return (
     <article
@@ -46,27 +48,14 @@ export function PatientCard({
           <h3 className="break-words font-semibold leading-snug">{patientName(p)}</h3>
           {p.folderNumber && <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{p.folderNumber}</p>}
         </div>
-        {p.stickerAt && (
-          <button
-            type="button"
-            onClick={onSticker}
-            className="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-          >
-            🏷️ Sticker
-          </button>
-        )}
+        <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
 
-      {todo.length > 0 && <WorkList list={list} patientId={p.id} items={todo} />}
-      {done.length > 0 && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-xs font-medium text-zinc-500 dark:text-zinc-400">Done ({done.length})</summary>
-          <WorkList list={list} patientId={p.id} items={done} />
-        </details>
-      )}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter ?? "bloods"} onClose={() => setAdding(false)} />}
+      {/* Sorted: still to do, then done. */}
+      {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue={filter.day === "tomorrow" ? tomorrow() : ""} onClose={() => setAdding(false)} />}
 
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {!adding && (
           <button type="button" onClick={() => setAdding(true)} className="whitespace-nowrap text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
             ＋ Add work
@@ -81,61 +70,137 @@ export function PatientCard({
             Move
           </button>
         )}
-        <button type="button" onClick={() => setDischarged(list, p.id, true)} className={linkButton} title="Take off the board. You can put them back from Discharged.">
+        <button type="button" onClick={() => onLeave("discharged")} className={linkButton}>
           Discharge
+        </button>
+        <button type="button" onClick={() => onLeave("demised")} className={linkButton}>
+          Demised
         </button>
       </div>
     </article>
   );
 }
 
-function WorkList({ list, patientId, items }: { list: ListId; patientId: string; items: WorkItem[] }) {
+/** How much done work a card shows at first: work that repeats adds up. */
+const DONE_SHOWN = 5;
+
+/** Work still to do, then what's done (`items` is sorted that way). */
+export function WorkList({ list, patient, items }: { list: ListId; patient: Patient; items: WorkItem[] }) {
+  const [showAll, setShowAll] = useState(false);
+  const limit = items.filter((w) => !w.doneAt).length + DONE_SHOWN;
+  const hidden = showAll ? 0 : Math.max(0, items.length - limit);
   return (
-    <ul className="mt-2 space-y-0.5">
-      {items.map((w) => {
-        const kind = WORK_KINDS.find((k) => k.kind === w.kind);
-        return (
-          <li key={w.id} className="flex items-start gap-1">
-            <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 rounded py-1 text-sm">
-              <input
-                type="checkbox"
-                checked={!!w.doneAt}
-                onChange={(e) => setWorkDone(list, patientId, w.id, e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+    <>
+      <ul className="mt-2 space-y-0.5">
+        {items.slice(0, items.length - hidden).map((w) => {
+          const kind = WORK_KINDS.find((k) => k.kind === w.kind);
+          return (
+            <li key={w.id} className="flex items-start gap-1">
+              <div className="min-w-0 flex-1">
+                <label className="flex cursor-pointer items-start gap-2 rounded py-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={!!w.doneAt}
+                    onChange={(e) => setWorkDone(list, patient, w, e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+                  />
+                  <span role="img" aria-label={kind?.label} title={kind?.label}>
+                    {kind?.icon}
+                  </span>
+                  <span className={`min-w-0 break-words ${w.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}`}>{w.text}</span>
+                  {w.doneAt && w.doneBy && <span className="shrink-0 text-xs leading-5 text-zinc-500">{w.doneBy}</span>}
+                </label>
+                {w.kind === "procedure" && <TimingPill item={w} onChange={(timing) => setWorkTiming(list, patient.id, w.id, timing)} />}
+              </div>
+              <DueDate
+                plan={{ due: w.due ?? null, repeat: w.repeat ?? null }}
+                what={w.text}
+                done={!!w.doneAt}
+                onChange={(plan) => setWorkPlan(list, patient.id, w.id, plan)}
               />
-              <span role="img" aria-label={kind?.label} title={kind?.label}>
-                {kind?.icon}
-              </span>
-              <span className={`min-w-0 break-words ${w.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}`}>{w.text}</span>
-              {w.doneAt && w.doneBy && <span className="shrink-0 text-xs leading-5 text-zinc-500">{w.doneBy}</span>}
-            </label>
-            <DueDate due={w.due ?? null} what={w.text} done={!!w.doneAt} onChange={(due) => setWorkDue(list, patientId, w.id, due)} />
-            <button
-              type="button"
-              onClick={() => deleteWork(list, patientId, w.id)}
-              aria-label={`Delete ${w.text}`}
-              className="rounded px-1.5 py-1 text-xs text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
-            >
-              ✕
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+              <button
+                type="button"
+                onClick={() => deleteWork(list, patient.id, w.id)}
+                aria-label={`Delete ${w.text}`}
+                className="rounded px-1.5 py-1 text-xs text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
+              >
+                ✕
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {hidden > 0 && (
+        <button type="button" onClick={() => setShowAll(true)} className={linkButton}>
+          Show {hidden} more done
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Opens the patient's sticker, and their other pictures. */
+export function PictureButtons({ patient, onSticker, onPictures }: { patient: Patient; onSticker: () => void; onPictures: () => void }) {
+  const button = "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700";
+  const count = patient.pictures.length;
+  return (
+    <div className="flex shrink-0 gap-1">
+      {patient.stickerAt && (
+        <button type="button" onClick={onSticker} className={button}>
+          🏷️ Sticker
+        </button>
+      )}
+      <button type="button" onClick={onPictures} aria-label={count ? `Pictures (${count})` : "Add pictures"} title="Pictures" className={button}>
+        📷{count > 0 && ` ${count}`}
+      </button>
+    </div>
+  );
+}
+
+const TimingOptions = () =>
+  TIMINGS.map((t) => (
+    <option key={t.timing} value={t.timing}>
+      {t.label}
+    </option>
+  ));
+
+const TIMING_TONE: Record<Timing, string> = {
+  emergency: "bg-rose-600 text-white",
+  morning: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  anytime: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+};
+
+/** When a procedure has to happen, to see and change on the card. */
+function TimingPill({ item, onChange }: { item: WorkItem; onChange: (timing: Timing) => void }) {
+  const timing = item.timing ?? "anytime";
+  if (item.doneAt) return null;
+  return (
+    <select
+      value={timing}
+      onChange={(e) => onChange(e.target.value as Timing)}
+      aria-label={`When to do ${item.text}`}
+      className={`mb-1 ml-6 max-w-full cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium ${TIMING_TONE[timing]}`}
+    >
+      <TimingOptions />
+    </select>
   );
 }
 
 /** Stays open after each item, to type in several. */
-function AddWork({ list, patientId, initialKind, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; onClose: () => void }) {
+function AddWork({ list, patientId, initialKind, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialDue: string; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
   const [text, setText] = useState("");
-  const [due, setDue] = useState("");
+  const [due, setDue] = useState(initialDue);
+  const [repeat, setRepeat] = useState<Repeat | null>(null);
+  const [timing, setTiming] = useState<Timing>("anytime");
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    addWork(list, patientId, kind, text, validDay(due) ? due : null);
+    addWork(list, patientId, kind, text, cleanPlan(validDay(due) ? due : null, repeat), kind === "procedure" ? timing : null);
     setText("");
-    setDue("");
+    setDue(initialDue);
+    setRepeat(null);
+    setTiming("anytime");
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="mt-3 space-y-2 rounded-md bg-zinc-50 p-2 dark:bg-zinc-950">
@@ -167,7 +232,12 @@ function AddWork({ list, patientId, initialKind, onClose }: { list: ListId; pati
         // text-base on phones: iOS zooms the page into any smaller input.
         className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
       />
-      <DueInput value={due} onChange={setDue} />
+      {kind === "procedure" && (
+        <select value={timing} onChange={(e) => setTiming(e.target.value as Timing)} aria-label="When" className={`w-full ${DATE_INPUT_CLASS}`}>
+          <TimingOptions />
+        </select>
+      )}
+      <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
       <div className="flex gap-2">
         <button type="submit" disabled={!text.trim()} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
           Add

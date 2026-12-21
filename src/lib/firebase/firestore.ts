@@ -42,7 +42,8 @@ export function currentUid(): string {
  *   reviewEvents/{id}, reviewSchedule/{topicId}, history/{id}, episodes/{episodeKey},
  *   state/priorities, state/player, state/reader, uploads/{uploadId},
  *   chapterProgress/{bookSlug}__{chapterId}, podcastTopics/{episodeKey},
- *   wardPatients/{id}, wardStickers/{patientId}, lifeAdmin/{id} (only with the Ward Management module)
+ *   wardPatients/{id}, wardStickers/{patientId}, wardNames/{key} (only with Ward Management),
+ *   lifeAdmin/{id}, lifePictures/{id} (only with Life Admin)
  */
 export const userCollection = (name: string) => collection(getDb(), "users", currentUid(), name);
 export const userDoc = (...path: [string, ...string[]]) => doc(getDb(), "users", currentUid(), ...path);

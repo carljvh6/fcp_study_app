@@ -1,0 +1,306 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { DueDate, DueInput } from "@/components/DueDate";
+import { Modal } from "@/components/Modal";
+import { StoredPicture } from "@/components/StoredPicture";
+import { cleanPlan, validDay, type Repeat } from "@/lib/due";
+import { shrinkPicture } from "@/lib/picture";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, picturePath, setLifeDone, setLifePicture, updateLifeItem, useLifeItems, type LifeItem } from "@/lib/life/client";
+
+// text-base on phones: iOS zooms the page into any smaller input.
+const textInput =
+  "w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900";
+const modalButton = "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
+const smallButton = "rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-teal-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-teal-300";
+
+/** Life Admin: your own to-do list. Only you see it. AuthGate only opens it to people who have the module. */
+export function LifeAdmin() {
+  const { data, error } = useLifeItems();
+  if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
+  if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
+  const todo = data.filter((i) => !i.doneAt);
+  const done = data.filter((i) => i.doneAt);
+  return (
+    <div className="max-w-2xl space-y-4">
+      {/* The header already shows this title. */}
+      <h1 className="sr-only">Life Admin</h1>
+      <AddItem parentId={null} placeholder="e.g. Shopping at Woolies" />
+      {todo.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
+          Nothing to do. Add something, and give it its own list with ＋ List.
+        </p>
+      ) : (
+        <ul className="space-y-2">
+          {todo.map((i) => (
+            <li key={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <Item item={i} depth={1} all={data} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {done.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-zinc-600 dark:text-zinc-300">Done ({done.length})</summary>
+          <ul className="mt-2 space-y-1 px-3">
+            {done.map((i) => (
+              <li key={i.id}>
+                <Item item={i} depth={1} all={data} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Item({ item, depth, all }: { item: LifeItem; depth: number; all: LifeItem[] }) {
+  const [open, setOpen] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const [pictureError, setPictureError] = useState<string | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const left = item.items.filter((i) => !i.doneAt).length;
+  const hasList = item.items.length > 0;
+
+  const pickPicture = (file: File) => {
+    setPictureError(null);
+    shrinkPicture(file)
+      .then((picture) => setLifePicture(item, picture, all))
+      .catch((err: unknown) => setPictureError(err instanceof Error ? err.message : String(err)));
+  };
+
+  return (
+    <>
+      <PictureInput input={picker} onPick={pickPicture} />
+      <div className="flex flex-wrap items-start gap-x-1">
+        {editing ? (
+          <EditText item={item} onClose={() => setEditing(false)} />
+        ) : (
+          <label className="flex min-w-32 flex-1 cursor-pointer items-start gap-2 py-1 text-sm">
+            <input
+              type="checkbox"
+              checked={!!item.doneAt}
+              onChange={(e) => setLifeDone(item, e.target.checked, all)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+            />
+            <span className={`min-w-0 break-words ${item.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : depth === 1 ? "font-medium" : ""}`}>
+              {item.text}
+            </span>
+          </label>
+        )}
+        <span className="ml-auto flex shrink-0 items-start">
+          <DueDate
+            plan={{ due: item.due, repeat: item.repeat ?? null }}
+            what={item.text}
+            done={!!item.doneAt}
+            onChange={(plan) => updateLifeItem(item.id, { plan })}
+          />
+          {hasList && (
+            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`List of ${item.text}`} className={`${smallButton} tabular-nums`}>
+              {left} left {open ? "▾" : "▸"}
+            </button>
+          )}
+          {depth < MAX_DEPTH && !item.doneAt && (
+            <button
+              type="button"
+              onClick={() => {
+                setAdding(true);
+                setOpen(true);
+              }}
+              aria-label={`Add to the list of ${item.text}`}
+              className={smallButton}
+            >
+              ＋ List
+            </button>
+          )}
+          {!item.doneAt && !item.pictureId && (
+            <button
+              type="button"
+              onClick={() => picker.current?.click()}
+              aria-label={`Add a picture to ${item.text}`}
+              title="Add a picture, e.g. of a written list"
+              className={`${smallButton} opacity-60 hover:opacity-100`}
+            >
+              📷
+            </button>
+          )}
+          {item.doneAt && item.pictureId && (
+            <button type="button" onClick={() => setViewing(true)} className={smallButton}>
+              Picture
+            </button>
+          )}
+          <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${item.text}`} className={smallButton}>
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!hasList || confirm(`Delete ${item.text} and everything in its list?`)) deleteLifeItem(item, all);
+            }}
+            aria-label={`Delete ${item.text}`}
+            className={`${smallButton} hover:text-rose-600`}
+          >
+            ✕
+          </button>
+        </span>
+      </div>
+      {pictureError && (
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          {pictureError}
+        </p>
+      )}
+      {item.pictureId && !item.doneAt && (
+        <button type="button" onClick={() => setViewing(true)} title="Show the picture" className="mb-1 ml-6 block">
+          <StoredPicture path={picturePath(item.pictureId)} alt={`Picture of ${item.text}`} className="max-h-32 rounded-md" />
+        </button>
+      )}
+      {viewing && item.pictureId && (
+        <Modal title={item.text} onClose={() => setViewing(false)}>
+          <StoredPicture path={picturePath(item.pictureId)} alt={item.text} className="w-full rounded-md" />
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={() => picker.current?.click()} className={modalButton}>
+              Replace picture
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirm("Remove this picture?")) return;
+                setViewing(false);
+                void setLifePicture(item, null, all);
+              }}
+              className={modalButton}
+            >
+              Remove picture
+            </button>
+          </div>
+        </Modal>
+      )}
+      {open && (hasList || adding) && (
+        <div className="mb-1 ml-2 border-l border-zinc-200 pl-3 dark:border-zinc-800">
+          <ul>
+            {item.items.map((i) => (
+              <li key={i.id}>
+                <Item item={i} depth={depth + 1} all={all} />
+              </li>
+            ))}
+          </ul>
+          {adding && <AddItem parentId={item.id} placeholder={`Add to ${item.text}`} onClose={() => setAdding(false)} />}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Phones offer the camera or the photo library for this. */
+function PictureInput({ input, onPick }: { input: RefObject<HTMLInputElement | null>; onPick: (file: File) => void }) {
+  return (
+    <input
+      ref={input}
+      type="file"
+      accept="image/*"
+      className="hidden"
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (file) onPick(file);
+      }}
+    />
+  );
+}
+
+function EditText({ item, onClose }: { item: LifeItem; onClose: () => void }) {
+  const [text, setText] = useState(item.text);
+  const save = () => {
+    if (text.trim() && text.trim() !== item.text) updateLifeItem(item.id, { text });
+    onClose();
+  };
+  return (
+    <input
+      autoFocus
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={save}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") save();
+        if (e.key === "Escape") onClose();
+      }}
+      maxLength={500}
+      aria-label="Item"
+      className={`${textInput} flex-1`}
+    />
+  );
+}
+
+/** Stays open after each item, to type in several. With onClose, it's the form inside an item's list. */
+function AddItem({ parentId, placeholder, onClose }: { parentId: string | null; placeholder: string; onClose?: () => void }) {
+  const [text, setText] = useState("");
+  const [due, setDue] = useState("");
+  const [repeat, setRepeat] = useState<Repeat | null>(null);
+  const [picture, setPicture] = useState<{ blob: Blob; url: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const pictureUrl = picture?.url;
+  useEffect(() => () => void (pictureUrl && URL.revokeObjectURL(pictureUrl)), [pictureUrl]);
+
+  const pickPicture = (file: File) => {
+    setError(null);
+    shrinkPicture(file)
+      .then((blob) => setPicture({ blob, url: URL.createObjectURL(blob) }))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim() && !picture) return;
+    void addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parentId, picture?.blob ?? null);
+    setPicture(null);
+    setText("");
+    setDue("");
+    setRepeat(null);
+  };
+  return (
+    <form onSubmit={submit} autoComplete="off" className="flex flex-wrap items-start gap-2 py-1">
+      <div className="min-w-40 flex-1">
+        <input
+          autoFocus={!!onClose}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={500}
+          aria-label={parentId ? "Add to this list" : "Add to life admin"}
+          placeholder={placeholder}
+          className={textInput}
+        />
+      </div>
+      <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
+      <PictureInput input={picker} onPick={pickPicture} />
+      <button type="button" onClick={() => picker.current?.click()} title="Add a picture, e.g. of a written list" className={modalButton}>
+        📷 Picture
+      </button>
+      <button type="submit" disabled={!text.trim() && !picture} className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+        Add
+      </button>
+      {onClose && (
+        <button type="button" onClick={onClose} className="rounded-md px-2 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
+          Close
+        </button>
+      )}
+      {picture && (
+        <div className="flex basis-full items-start gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local blob */}
+          <img src={picture.url} alt="The new picture" className="max-h-32 rounded-md" />
+          <button type="button" onClick={() => setPicture(null)} className={smallButton}>
+            Remove
+          </button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="basis-full text-sm text-rose-600 dark:text-rose-400">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}

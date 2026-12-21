@@ -4,7 +4,7 @@ import { useState } from "react";
 import { moveToList } from "@/lib/ward/client";
 import type { Firm } from "@/lib/ward/firms";
 import { patientName, type ListId, type Patient } from "@/lib/ward/types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/Modal";
 
 /** Move a patient to another list: a firm's, or your own. */
 export function MoveDialog({ patient, list, firms, onClose }: { patient: Patient; list: ListId; firms: Firm[]; onClose: () => void }) {

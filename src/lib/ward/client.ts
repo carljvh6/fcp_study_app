@@ -4,8 +4,10 @@ import { collection, deleteField, doc, FieldPath, onSnapshot, updateDoc, writeBa
 import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { myName } from "./firms";
-import { loadSticker, putSticker, removeSticker } from "./sticker";
-import { sortWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type WorkKind } from "./types";
+import { loadPicture, putPicture } from "@/lib/picture";
+import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
+import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
+import { sortWork, type Left, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -19,7 +21,7 @@ const patientDoc = (list: ListId, id: string) => doc(patientsOf(list), id);
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
 
-/** Every patient on a list, discharged ones too, in the order they were added. */
+/** Every patient on a list, discharged and demised ones too, in the order they were added. */
 export function usePatients(list: ListId) {
   return useLive<Patient[]>(
     (next, fail) =>
@@ -29,9 +31,13 @@ export function usePatients(list: ListId) {
           next(
             snap.docs
               .map((d) => {
-                const data = d.data() as StoredPatient;
+                const { dischargedAt, ...data } = d.data() as StoredPatient;
                 const work = Object.entries(data.work ?? {}).map(([id, item]) => ({ id, ...item }));
-                return { ...data, id: d.id, work: sortWork(work) };
+                const pictures = Object.entries(data.pictures ?? {})
+                  .map(([id, picture]) => ({ id, ...picture }))
+                  .sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+                const left = data.left ?? (dischargedAt ? { how: "discharged" as const, on: dayOf(dischargedAt) } : null);
+                return { ...data, id: d.id, work: sortWork(work), pictures, left };
               })
               .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
           ),
@@ -58,7 +64,7 @@ export async function addPatient(list: ListId, details: PatientDetails, sticker:
     stickerAt: sticker ? now() : null,
     work: {},
     createdAt: now(),
-    dischargedAt: null,
+    left: null,
   };
   batch.set(ref, patient);
   batch.commit().catch(logFailure("save the patient"));
@@ -77,58 +83,102 @@ export async function updatePatient(list: ListId, id: string, details: PatientDe
   batch.commit().catch(logFailure("update the patient"));
 }
 
+/** Put a patient in this ward (back on the board, if they had left). */
 export function movePatient(list: ListId, id: string, ward: string) {
-  updateDoc(patientDoc(list, id), { ward }).catch(logFailure("move the patient"));
+  updateDoc(patientDoc(list, id), { ward, left: null, dischargedAt: null }).catch(logFailure("move the patient"));
 }
 
-export function setDischarged(list: ListId, id: string, discharged: boolean) {
-  updateDoc(patientDoc(list, id), { dischargedAt: discharged ? now() : null }).catch(logFailure("update the patient"));
+/** Mark a patient discharged or demised, or put them back on their ward (null). */
+export function setLeft(list: ListId, id: string, left: Left | null) {
+  updateDoc(patientDoc(list, id), { left, dischargedAt: null }).catch(logFailure("update the patient"));
 }
 
 /**
- * Put a patient, with their work and sticker, on another list: a firm's, or your own. Waits for the
+ * Put a patient, with their work and pictures, on another list: a firm's, or your own. Waits for the
  * server, so a patient can't end up on neither list.
  */
 export async function moveToList(from: ListId, to: ListId, patient: Patient) {
-  const { id, work, ...details } = patient;
-  const sticker = patient.stickerAt ? await loadSticker(from, id) : null;
+  const { id, work, pictures, ...details } = patient;
+  // Copy the pictures first, one write each: together they could be more than one write can hold.
+  if (patient.stickerAt) {
+    const batch = writeBatch(getDb());
+    await putSticker(batch, to, id, await loadPicture(stickerPath(from, id)));
+    await batch.commit();
+  }
+  for (const picture of pictures) {
+    const batch = writeBatch(getDb());
+    await putPicture(batch, patientPictureDoc(to, id, picture.id), await loadPicture(patientPicturePath(from, id, picture.id)));
+    await batch.commit();
+  }
+  const stored: StoredPatient = {
+    ...details,
+    work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item])),
+    pictures: Object.fromEntries(pictures.map(({ id: pictureId, ...picture }) => [pictureId, picture])),
+  };
   const batch = writeBatch(getDb());
-  const stored: StoredPatient = { ...details, work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item])) };
   batch.set(patientDoc(to, id), stored);
   batch.delete(patientDoc(from, id));
-  if (sticker) {
-    await putSticker(batch, to, id, sticker);
-    removeSticker(batch, from, id);
-  }
+  removeSticker(batch, from, id);
+  pictures.forEach((p) => batch.delete(patientPictureDoc(from, id, p.id)));
   await batch.commit();
 }
 
-/** Deletes the patient, their work and their sticker for good. */
-export function deletePatient(list: ListId, id: string) {
+/** Add a picture to a patient (as well as their sticker). */
+export async function addPatientPicture(list: ListId, patientId: string, picture: Blob) {
+  const id = doc(patientsOf(list)).id;
+  const batch = writeBatch(getDb());
+  await putPicture(batch, patientPictureDoc(list, patientId, id), picture);
+  batch.update(patientDoc(list, patientId), new FieldPath("pictures", id), { addedAt: now(), addedBy: list ? myName() : null });
+  batch.commit().catch(logFailure("save the picture"));
+}
+
+export function deletePatientPicture(list: ListId, patientId: string, pictureId: string) {
+  const batch = writeBatch(getDb());
+  batch.delete(patientPictureDoc(list, patientId, pictureId));
+  batch.update(patientDoc(list, patientId), new FieldPath("pictures", pictureId), deleteField());
+  batch.commit().catch(logFailure("delete the picture"));
+}
+
+/** Deletes the patient, their work, their sticker and their pictures for good. */
+export function deletePatient(list: ListId, { id, pictures }: Patient) {
   const batch = writeBatch(getDb());
   batch.delete(patientDoc(list, id));
   removeSticker(batch, list, id);
+  pictures.forEach((p) => batch.delete(patientPictureDoc(list, id, p.id)));
   batch.commit().catch(logFailure("delete the patient"));
 }
 
-export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, due: string | null) {
+export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, plan: Plan, timing: Timing | null) {
   const id = doc(patientsOf(list)).id;
-  const item = { kind, text: text.trim().slice(0, 500), due, createdAt: now(), doneAt: null };
+  const item = { kind, text: text.trim().slice(0, 500), ...plan, timing, createdAt: now(), doneAt: null };
   updateDoc(patientDoc(list, patientId), new FieldPath("work", id), item).catch(logFailure("add the ward work"));
 }
 
-export function setWorkDone(list: ListId, patientId: string, workId: string, done: boolean) {
-  updateDoc(
-    patientDoc(list, patientId),
-    new FieldPath("work", workId, "doneAt"),
-    done ? now() : null,
-    new FieldPath("work", workId, "doneBy"),
-    done && list ? myName() : null,
-  ).catch(logFailure("update the ward work"));
+/** Tick work off, or untick it. Ticking off work that repeats adds its next turn; unticking takes that away again. */
+export function setWorkDone(list: ListId, patient: Patient, item: WorkItem, done: boolean) {
+  const field = (name: string) => new FieldPath("work", item.id, name);
+  const more: unknown[] = [field("doneBy"), done && list ? myName() : null];
+  if (done && item.repeat) {
+    const due = nextDue(item.due, item.repeat);
+    const id = nextId(item.id, due);
+    const next: Omit<WorkItem, "id"> = { kind: item.kind, text: item.text, due, repeat: item.repeat, timing: item.timing ?? null, createdAt: now(), doneAt: null };
+    more.push(field("nextId"), id, new FieldPath("work", id), next);
+  } else if (!done && item.nextId) {
+    more.push(field("nextId"), null);
+    // Unless the next one has been done too.
+    if (patient.work.some((w) => w.id === item.nextId && !w.doneAt)) more.push(new FieldPath("work", item.nextId), deleteField());
+  }
+  updateDoc(patientDoc(list, patient.id), field("doneAt"), done ? now() : null, ...more).catch(logFailure("update the ward work"));
 }
 
-export function setWorkDue(list: ListId, patientId: string, workId: string, due: string | null) {
-  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "due"), due).catch(logFailure("update the ward work"));
+export function setWorkPlan(list: ListId, patientId: string, workId: string, plan: Plan) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "due"), plan.due, new FieldPath("work", workId, "repeat"), plan.repeat).catch(
+    logFailure("update the ward work"),
+  );
+}
+
+export function setWorkTiming(list: ListId, patientId: string, workId: string, timing: Timing) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "timing"), timing).catch(logFailure("update the ward work"));
 }
 
 export function deleteWork(list: ListId, patientId: string, workId: string) {
