@@ -6,7 +6,7 @@ import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
 import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, setLifePicture, updateLifeItem, useLifeItems } from "@/lib/life/client";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, setLifePicture, setPermanent, updateLifeItem, useLifeItems } from "@/lib/life/client";
 import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
 import { isMine, type SharedList } from "@/lib/life/shared";
 import { useShownList } from "@/lib/shownList";
@@ -18,6 +18,11 @@ const textInput =
   "w-full min-w-0 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900";
 const modalButton = "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
 const smallButton = "rounded px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-teal-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-teal-300";
+
+/** Below an item's name, about its list. */
+const listButton =
+  "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 tabular-nums hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700";
+const PERMANENT_HINT = "The list always stays, e.g. for shopping. You only tick off what's in it.";
 
 const MINIMISED_KEY = "life-minimised";
 
@@ -166,6 +171,11 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
   const picker = useRef<HTMLInputElement>(null);
   const left = item.items.filter((i) => !i.doneAt).length;
   const hasList = item.items.length > 0;
+  const permanent = depth === 1 && !!item.permanent && !item.doneAt;
+  const canBePermanent = depth === 1 && !item.doneAt;
+  // A permanent list keeps what's done apart, for the next time.
+  const listed = permanent ? item.items.filter((i) => !i.doneAt) : item.items;
+  const kept = permanent ? item.items.filter((i) => i.doneAt) : [];
   const canAdd = depth < MAX_DEPTH && !item.doneAt;
 
   const pickPicture = (file: File) => {
@@ -183,17 +193,26 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
           <EditText item={item} onClose={() => setEditing(false)} />
         ) : (
           <div className="flex min-w-32 flex-1 items-start text-sm">
-            {/* Padding around the box: easier to hit on a phone, and not the text beside it. */}
-            <label className="-ml-2 flex shrink-0 cursor-pointer items-start gap-2 py-1 pr-2 pl-2">
-              <input
-                type="checkbox"
-                checked={!!item.doneAt}
-                onChange={(e) => setLifeDone(item, e.target.checked, all)}
-                aria-label={card ? undefined : item.text}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
-              />
-              {card && "Done"}
-            </label>
+            {permanent ? (
+              <span title="Permanent: tick off what's in it" className="shrink-0 py-1 pr-2">
+                <span role="img" aria-label="Permanent">
+                  📌
+                </span>
+                {card && " Permanent list"}
+              </span>
+            ) : (
+              // Padding around the box: easier to hit on a phone, and not the text beside it.
+              <label className="-ml-2 flex shrink-0 cursor-pointer items-start gap-2 py-1 pr-2 pl-2">
+                <input
+                  type="checkbox"
+                  checked={!!item.doneAt}
+                  onChange={(e) => setLifeDone(item, e.target.checked, all)}
+                  aria-label={card ? undefined : item.text}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+                />
+                {card && "Done"}
+              </label>
+            )}
             {!card && (
               <button
                 type="button"
@@ -208,16 +227,16 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
             )}
           </div>
         )}
-        <span className="ml-auto flex shrink-0 items-start">
-          {/* Only items at the top have a date, not what's in their lists. */}
-          {depth === 1 && (
-            <DueDate
-              plan={{ due: item.due, repeat: item.repeat ?? null }}
-              what={item.text}
-              done={!!item.doneAt}
-              onChange={(plan) => updateLifeItem(item, { plan })}
-            />
-          )}
+        <span className="ml-auto flex flex-wrap items-start justify-end">
+          {/* What's in a list comes back with the list, so doesn't repeat by itself. */}
+          <DueDate
+            plan={{ due: item.due, repeat: item.repeat ?? null }}
+            what={item.text}
+            done={!!item.doneAt}
+            canRepeat={depth === 1 && !permanent}
+            label="Date"
+            onChange={(plan) => updateLifeItem(item, { plan })}
+          />
           {canAdd && !card && (
             <button
               type="button"
@@ -257,28 +276,43 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
               type="button"
               onClick={() => {
                 const others = !item.parentId && item.shared && item.shared.emails.length > 1 ? " It goes for everyone it's shared with." : "";
-                if ((hasList || others) && !confirm(`Delete ${item.text}${hasList ? " and everything in its list" : ""}?${others}`)) return;
+                if ((hasList || others || permanent) && !confirm(`Delete ${item.text}${hasList ? " and everything in its list" : ""}?${others}`)) return;
                 if (card) onOpen(item.parentId);
                 deleteLifeItem(item, all);
               }}
               aria-label={`Delete ${item.text}`}
               className={`${smallButton} hover:text-rose-600`}
             >
-              ✕
+              Delete
             </button>
           )}
         </span>
       </div>
       {hasList && !card && (
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label={`${open ? "Hide" : "Show"} the list of ${item.text}`}
-          className="mb-1 ml-6 rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 tabular-nums hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-        >
-          {open ? "▾ Hide list" : "▸ Show list"} ({left} left)
-        </button>
+        <div className="mb-1 ml-6 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label={`${open ? "Hide" : "Show"} the list of ${item.text}`}
+            className={listButton}
+          >
+            {open ? "▾ Hide list" : "▸ Show list"} ({left} left)
+          </button>
+          {canBePermanent && !permanent && (
+            <button type="button" onClick={() => setPermanent(item, true)} aria-label={`Make ${item.text} permanent`} title={PERMANENT_HINT} className={listButton}>
+              📌 Make permanent
+            </button>
+          )}
+        </div>
+      )}
+      {card && canBePermanent && (
+        <div className="mt-2 text-sm">
+          <button type="button" onClick={() => setPermanent(item, !permanent)} className={modalButton}>
+            {permanent ? "Stop keeping it permanently" : "📌 Make permanent"}
+          </button>
+          {!permanent && <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{PERMANENT_HINT}</p>}
+        </div>
       )}
       {pictureError && (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
@@ -315,7 +349,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
         <div className={card ? "mt-2" : "mb-1 ml-2 border-l border-zinc-200 pl-3 dark:border-zinc-800"}>
           {card && <h3 className="text-sm font-semibold">Subitems</h3>}
           <ul>
-            {item.items.map((i) => (
+            {listed.map((i) => (
               <li key={i.id}>
                 <Item item={i} depth={depth + 1} all={all} groups={groups} onOpen={onOpen} />
               </li>
@@ -323,6 +357,27 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
           </ul>
           {card && canAdd && <AddItem parent={item} placeholder="Add a subitem" />}
           {adding && <AddItem parent={item} placeholder={`Add to ${item.text}`} onClose={() => setAdding(false)} />}
+          {kept.length > 0 && (
+            <details className="my-1">
+              <summary className="cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300">Done ({kept.length})</summary>
+              <ul>
+                {kept.map((i) => (
+                  <li key={i.id}>
+                    <Item item={i} depth={depth + 1} all={all} groups={groups} onOpen={onOpen} />
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirm(`Delete what's done in ${item.text} (${kept.length})?`)) kept.forEach((i) => deleteLifeItem(i, all));
+                }}
+                className={smallButton}
+              >
+                Delete all done
+              </button>
+            </details>
+          )}
         </div>
       )}
     </>
@@ -393,7 +448,7 @@ function AddItem({
 }) {
   const [into, setInto] = useState<ListId>(group);
   const [text, setText] = useState("");
-  // Only items at the top have a date: tomorrow, unless you change or clear it.
+  // Items at the top are for tomorrow, unless you change or clear it. What's in a list only gets a date if you set one on its line.
   const [due, setDue] = useState(() => (parent ? "" : tomorrow()));
   const [repeat, setRepeat] = useState<Repeat | null>(null);
   const [picture, setPicture] = useState<{ blob: Blob; url: string } | null>(null);

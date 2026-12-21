@@ -52,7 +52,7 @@ function Button({ ward, life }: { ward: boolean; life: boolean }) {
       {before && (
         <Modal title="Notifications" onClose={close}>
           {notices.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nothing yet. You&apos;ll see it here when someone adds you to a Life Admin group, accepts you into a firm or adds something to them.</p>
+            <p className="text-sm text-zinc-500">Nothing yet. You&apos;ll see it here when someone adds you to a Life Admin group, accepts you into a firm or adds or changes something there.</p>
           ) : (
             <ul className="-mx-2 max-h-[60vh] overflow-y-auto text-sm">
               {toLines(notices, before).map((n) => (
