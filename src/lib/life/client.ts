@@ -1,6 +1,6 @@
 "use client";
 
-import { doc, onSnapshot, updateDoc, writeBatch, type WriteBatch } from "firebase/firestore";
+import { deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch, type WriteBatch } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/firestore";
 import { addedNow } from "@/lib/ward/firms";
 import { useLive } from "@/lib/firebase/useLive";
@@ -26,14 +26,34 @@ const listOf = (item: LifeItem) => item.shared?.id ?? null;
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
 
-/** Only in lists: at the top it's by date. */
-const byOrder = (a: LifeItem, b: LifeItem) => (a.parentId && b.parentId ? (a.order ?? 1e9) - (b.order ?? 1e9) : 0);
+const NO_PLACE = 1e9;
+type Rank = (item: LifeItem) => number;
+/** In a list, everyone who sees it has the same order. */
+const inList: Rank = (item) => item.order ?? NO_PLACE;
+
+/**
+ * The order you dragged the items at the top in: ids. Your own, also for a group's items: you see them among
+ * your other ones. Below lifeAdmin, for the same access rule, but not in it: it's no item.
+ */
+const orderDoc = () => doc(itemsOf(null), "_", "settings", "order");
+function atTop(ids: string[], items: LifeItem[]): Rank {
+  const places = new Map(ids.map((id, at) => [id, at]));
+  // The next turn of one that repeats takes its place.
+  const before = new Map(items.flatMap((i) => (i.nextId ? [[i.nextId, i.id] as const] : [])));
+  return (item) => {
+    for (let id: string | undefined = item.id; id; id = before.get(id)) {
+      const place = places.get(id);
+      if (place !== undefined) return place;
+    }
+    return NO_PLACE;
+  };
+}
 
 /** To do first, as dragged, then soonest first; then what's done, latest first. */
-const sortItems = (items: LifeItem[]) =>
-  items.sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || byOrder(a, b) || byDue(a, b)));
+const sortItems = (items: LifeItem[], rank: Rank) =>
+  items.sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || rank(a) - rank(b) || byDue(a, b)));
 
-function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null })[]): LifeItem[] {
+function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null })[], order: string[]): LifeItem[] {
   const all = new Map(rows.map((r) => [r.id, { ...r, items: [] as LifeItem[] }]));
   const top: LifeItem[] = [];
   for (const item of all.values()) {
@@ -43,23 +63,25 @@ function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null 
     if (parent) item.repeat = null;
     (parent?.items ?? top).push(item);
   }
-  all.forEach((item) => sortItems(item.items));
-  return sortItems(top);
+  all.forEach((item) => sortItems(item.items, inList));
+  return sortItems(top, atTop(order, top));
 }
 
-/** Every item, yours and the groups' (as a tree, those at the top first), and the groups you're in. */
+/** Every item, yours and the groups' (as a tree, those at the top first), the groups you're in, and whether you dragged the items at the top in your own order. */
 export function useLifeItems() {
-  return useLive<{ items: LifeItem[]; groups: SharedList[] }>(
+  return useLive<{ items: LifeItem[]; groups: SharedList[]; ordered: boolean }>(
     (next, fail) => {
       let own: (StoredLifeItem & { id: string })[] | null = null;
       let shared: SharedRows[] = [];
+      let order: string[] | null = null;
       const publish = () => {
-        if (!own) return;
+        if (!own || !order) return;
         // While an item is being shared, it can be in both places for a moment.
         const sharedRows = shared.flatMap(({ list, rows }) => rows.map((r) => ({ ...r, shared: list })));
         const ids = new Set(sharedRows.map((r) => r.id));
         next({
-          items: toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows]),
+          items: toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows], order),
+          ordered: order.length > 0,
           groups: shared.flatMap(({ list }) => (list.name ? [list] : [])).sort((a, b) => a.name!.localeCompare(b.name!)),
         });
       };
@@ -71,12 +93,25 @@ export function useLifeItems() {
         },
         fail,
       );
+      const stopOrder = onSnapshot(
+        orderDoc(),
+        (snap) => {
+          order = (snap.data()?.ids as string[] | undefined) ?? [];
+          publish();
+        },
+        (err) => {
+          console.warn("Firestore: couldn't read the order of the items:", err);
+          order = [];
+          publish();
+        },
+      );
       const stopShared = watchSharedLists((lists) => {
         shared = lists;
         publish();
       });
       return () => {
         stopOwn();
+        stopOrder();
         stopShared();
       };
     },
@@ -158,6 +193,18 @@ function placed(item: LifeItem, into: LifeItem, before: string | null): LifeItem
   const at = others.findIndex((i) => i.id === before);
   return at < 0 ? [...others, item] : [...others.slice(0, at), item, ...others.slice(at)];
 }
+
+/**
+ * Put an item at the top before another one, or after all of these (null). `shown`: the ones you see
+ * now; with a filter, the others keep their places. `all`: every item, as useLifeItems gives them.
+ */
+export function placeAtTop(item: LifeItem, before: string | null, shown: LifeItem[], all: LifeItem[]) {
+  const ids = all.flatMap((i) => (i.doneAt || i.id === item.id ? [] : [i.id]));
+  const last = shown.filter((i) => i.id !== item.id).at(-1);
+  const at = before ? ids.indexOf(before) : last ? ids.indexOf(last.id) + 1 : ids.length;
+  setDoc(orderDoc(), { ids: [...ids.slice(0, at), item.id, ...ids.slice(at)] }).catch(logFailure("save the order"));
+}
+export const sortByDate = () => void deleteDoc(orderDoc()).catch(logFailure("sort the items"));
 
 /** Whether it's there already. */
 export const isPlaced = (item: LifeItem, into: LifeItem, before: string | null) =>

@@ -6,7 +6,7 @@ import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
 import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, pathTo, setLifeDone, setLifePicture, setPermanent, updateLifeItem, useLifeItems } from "@/lib/life/client";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, pathTo, setLifeDone, setLifePicture, setPermanent, sortByDate, updateLifeItem, useLifeItems } from "@/lib/life/client";
 import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
 import { isMine, type SharedList } from "@/lib/life/shared";
 import { useShownList } from "@/lib/shownList";
@@ -56,7 +56,7 @@ export function LifeAdmin() {
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
-  const { items, groups } = data;
+  const { items, groups, ordered } = data;
   // A group you're no longer in: show everything.
   const shown = chosen === "me" || groups.some((g) => g.id === chosen) ? chosen! : "all";
   const isShown = (i: LifeItem, what: string) => what === "all" || (what === "me" ? !i.shared : i.shared?.id === what);
@@ -94,7 +94,15 @@ export function LifeAdmin() {
       </div>
       {/* The key: with another filter, it starts on that group. */}
       <AddItem key={shown} parent={null} placeholder="e.g. Shopping at Woolies" groups={groups} group={shown === "all" || shown === "me" ? null : shown} choose={shown === "all"} />
-      <DragArea items={items}>
+      {ordered && todo.length > 1 && (
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          In your own order.{" "}
+          <button type="button" onClick={sortByDate} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
+            Sort by date
+          </button>
+        </p>
+      )}
+      <DragArea items={items} shown={todo}>
         {todo.length === 0 ? (
           <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
             Nothing to do. Add something, and give it its own list with ＋ List.
@@ -102,7 +110,7 @@ export function LifeAdmin() {
         ) : (
           <ul className="space-y-2">
             {todo.map((i) => (
-              <Line key={i.id} id={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <Line key={i.id} id={i.id} top className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
               </Line>
             ))}
@@ -152,9 +160,9 @@ export function LifeAdmin() {
 }
 
 /** A line of a list, which something from another list can be dropped on. */
-function Line({ id, className = "", children }: { id: string; className?: string; children: ReactNode }) {
+function Line({ id, top = false, className = "", children }: { id: string; top?: boolean; className?: string; children: ReactNode }) {
   return (
-    <li data-item={id} className={`${className} ${useDropClass(id)}`}>
+    <li data-item={id} className={`${className} ${useDropClass(id, top)}`}>
       {children}
     </li>
   );
@@ -201,7 +209,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
             {drag && !card && (
               <span
                 onPointerDown={drag.onHandle}
-                title="Drag up or down, or to another list"
+                title={depth === 1 ? "Drag up or down" : "Drag up or down, or to another list"}
                 className="-ml-2 flex h-7 w-7 shrink-0 cursor-grab touch-none items-center justify-center text-base text-zinc-400 select-none hover:text-teal-700 dark:text-zinc-500 dark:hover:text-teal-300"
               >
                 ⠿
