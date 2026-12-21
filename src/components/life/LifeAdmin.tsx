@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefOb
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
-import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
+import { cleanPlan, tomorrow, validDay, type Repeat, type Times } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
 import { addLifeItem, deleteLifeItem, MAX_DEPTH, pathTo, setLifeDone, setLifePicture, setPermanent, sortByDate, updateLifeItem, useLifeItems } from "@/lib/life/client";
 import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
@@ -253,10 +253,11 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
         <span className="ml-auto flex flex-wrap items-start justify-end">
           {/* What's in a list comes back with the list, so doesn't repeat by itself. */}
           <DueDate
-            plan={{ due: item.due, repeat: item.repeat ?? null }}
+            plan={{ due: item.due, repeat: item.repeat ?? null, timeFrom: item.timeFrom ?? null, timeTo: item.timeTo ?? null }}
             what={item.text}
             done={!!item.doneAt}
             canRepeat={depth === 1 && !permanent}
+            hasTimes
             label="Date"
             onChange={(plan) => updateLifeItem(item, { plan })}
           />
@@ -474,6 +475,7 @@ function AddItem({
   // Items at the top are for tomorrow, unless you change or clear it. What's in a list only gets a date if you set one on its line.
   const [due, setDue] = useState(() => (parent ? "" : tomorrow()));
   const [repeat, setRepeat] = useState<Repeat | null>(null);
+  const [times, setTimes] = useState<Times>({});
   const [picture, setPicture] = useState<{ blob: Blob; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -490,11 +492,12 @@ function AddItem({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim() && !picture) return;
-    void addLifeItem(text, cleanPlan(validDay(due) ? due : null, repeat), parent, picture?.blob ?? null, groups.some((g) => g.id === into) ? into : null);
+    void addLifeItem(text, cleanPlan({ due: validDay(due) ? due : null, repeat, ...times }), parent, picture?.blob ?? null, groups.some((g) => g.id === into) ? into : null);
     setPicture(null);
     setText("");
     setDue(parent ? "" : tomorrow());
     setRepeat(null);
+    setTimes({});
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="flex flex-wrap items-start gap-2 py-1">
@@ -509,7 +512,7 @@ function AddItem({
           className={textInput}
         />
       </div>
-      {!parent && <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />}
+      {!parent && <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} times={times} onTimes={setTimes} />}
       {choose && groups.length > 0 && (
         <label className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
           For

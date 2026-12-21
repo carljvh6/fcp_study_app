@@ -227,7 +227,7 @@ export function AddWork({ list, patientId, initialKind, initialDue, onClose }: {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    addWork(list, patientId, kind, text, cleanPlan(validDay(due) ? due : null, repeat), kind === "procedure" ? timing : null);
+    addWork(list, patientId, kind, text, cleanPlan({ due: validDay(due) ? due : null, repeat }), kind === "procedure" ? timing : null);
     setText("");
     setDue(initialDue);
     setRepeat(null);

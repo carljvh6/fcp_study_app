@@ -39,9 +39,21 @@ export function describeDue(due: string): { label: string; when: "late" | "today
   return { label: formatDay(due), when };
 }
 
-/** Soonest first; without a date last, in the order they were added. */
-export const byDue = (a: { due?: string | null; createdAt: string }, b: { due?: string | null; createdAt: string }) =>
-  (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.createdAt.localeCompare(b.createdAt);
+/** The time of day something is for, "HH:MM": from, to, or both. */
+export type Times = { timeFrom?: string | null; timeTo?: string | null };
+
+/** "14:00–16:00", "from 14:00", "until 16:00", or "" without a time. */
+export function formatTimes({ timeFrom, timeTo }: Times) {
+  if (timeFrom && timeTo) return timeFrom === timeTo ? timeFrom : `${timeFrom}–${timeTo}`;
+  return timeFrom ? `from ${timeFrom}` : timeTo ? `until ${timeTo}` : "";
+}
+
+type Dated = Times & { due?: string | null; createdAt: string };
+const timeOf = (item: Dated) => item.timeFrom || item.timeTo || "99";
+
+/** Soonest first, in a day those with a time first; without a date last, in the order they were added. */
+export const byDue = (a: Dated, b: Dated) =>
+  (a.due ?? "9999").localeCompare(b.due ?? "9999") || timeOf(a).localeCompare(timeOf(b)) || a.createdAt.localeCompare(b.createdAt);
 
 /** How often an item comes back once it's ticked off. */
 export type Repeat = "1d" | "2d" | "3d" | "1w" | "2w" | "1m";
@@ -54,11 +66,11 @@ export const REPEATS: { repeat: Repeat; label: string }[] = [
   { repeat: "1m", label: "Monthly" },
 ];
 
-/** An item's due date and how often it repeats. */
-export type Plan = { due: string | null; repeat: Repeat | null };
+/** An item's due date, how often it repeats and, in Life Admin, its time. */
+export type Plan = Times & { due: string | null; repeat: Repeat | null };
 
-/** Something that repeats has to be due on a day: today, if none was chosen. */
-export const cleanPlan = (due: string | null, repeat: Repeat | null): Plan => ({ due: due ?? (repeat ? today() : null), repeat });
+/** Something that repeats or has a time has to be due on a day: today, if none was chosen. */
+export const cleanPlan = (plan: Plan): Plan => ({ ...plan, due: plan.due ?? (plan.repeat || plan.timeFrom || plan.timeTo ? today() : null) });
 
 function addRepeat(day: string, repeat: Repeat) {
   const d = new Date(`${day}T12:00:00`);
