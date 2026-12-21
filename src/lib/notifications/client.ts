@@ -3,6 +3,7 @@
 import { onSnapshot, setDoc, type Unsubscribe } from "firebase/firestore";
 import { currentUid, userDoc } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
+import type { Changed } from "@/lib/life/items";
 import { watchSharedLists, type SharedRows } from "@/lib/life/shared";
 import type { ListKey } from "@/lib/shownList";
 import { watchPatients } from "@/lib/ward/client";
@@ -10,7 +11,7 @@ import { watchFirms, type Firm } from "@/lib/ward/firms";
 import { patientName, type Patient } from "@/lib/ward/types";
 
 /**
- * Notifications: being added to a Life Admin group or a firm, and what others add to them.
+ * Notifications: being added to a Life Admin group or a firm, and what others add to them, or change in a group.
  * They aren't stored: they follow from the groups, firms and open work themselves, so one goes when
  * what it's about is done or you leave. Only which ones you've seen is saved: users/{uid}/notifications/seen.
  */
@@ -22,7 +23,7 @@ export type Notice = {
   at: string | null;
   /** The list it's about, to open. */
   opens: { key: ListKey; list: string };
-  /** Being added to a group: what was in it by the time you see that. It gets no notifications of its own. */
+  /** What gets no notification of its own while this one is new: what was in a group you're added to, changes someone makes to what they just added. */
   covers?: string[];
   /** Things one person added to the same list, shown as one. */
   fold?: { key: string; what: string; into: string };
@@ -48,7 +49,21 @@ const ofFirm = ({ id, name, membership, mine }: Firm, patients: Patient[]): Noti
   return [{ id: `firm:${id}:${membership?.since}`, text: `You're now in ${name}`, detail: "Ward Management", at: null, opens }, ...work];
 };
 
-/** What others added to a group, open ones only, after the notice that you were added to it. */
+/** Changes from longer ago aren't shown: unlike what was added, they don't go once they're done. */
+const CHANGES_DAYS = 14;
+
+/** "#" is what it's about. */
+const CHANGE_TEXT: Record<Changed["what"], string> = {
+  text: "renamed #",
+  date: "changed the date of #",
+  picture: "changed the picture of #",
+  done: "ticked off #",
+  undone: "unticked #",
+  permanent: "made # permanent",
+  temporary: "made # no longer permanent",
+};
+
+/** What others added to a group (open ones only) and changed in it, after the notice that you were added to it. */
 function ofGroup({ list, rows }: SharedRows): Notice[] {
   const uid = currentUid();
   const opens = { key: "life-shown" as const, list: list.name ? list.id : "all" };
@@ -57,23 +72,43 @@ function ofGroup({ list, rows }: SharedRows): Notice[] {
     const row = id ? byId.get(id) : undefined;
     return !!row && (!!row.doneAt || isDone(row.parentId));
   };
+  const since = new Date(Date.now() - CHANGES_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const detail = list.name ?? "Life Admin";
+  const changes = new Map<string, Notice>();
+  for (const { id, text, parentId, changed } of rows) {
+    if (!changed || changed.uid === uid || changed.at < since) continue;
+    const parent = byId.get(parentId ?? "");
+    const say = (what: string) => `${changed.by} ${CHANGE_TEXT[changed.what].replace("#", () => what)}`;
+    const into = parent ? ` in ${parent.text}` : "";
+    changes.set(id, {
+      id: `change:${id}:${changed.at}`,
+      text: `${changed.what === "text" ? say(`${changed.from ?? "an item"} to ${text}`) : say(text)}${into}`,
+      detail,
+      at: changed.at,
+      opens,
+      fold: parent && { key: `${parent.id}:${changed.uid}:${changed.what}`, what: text, into: `${say("# items")}${into}` },
+    });
+  }
   const items = rows.flatMap((r): Notice[] => {
     if (!r.added || r.added.uid === uid || isDone(r.id)) return [];
     const parent = byId.get(r.parentId ?? "");
+    const change = changes.get(r.id);
     return [
       {
         id: `item:${r.id}:${r.added.at}`,
         text: `${r.added.by} added ${r.text}${parent ? ` to ${parent.text}` : ""}`,
-        detail: list.name ?? "Life Admin",
+        detail,
         at: r.added.at,
         opens,
+        covers: change && r.changed?.uid === r.added.uid ? [change.id] : [],
         fold: parent && { key: `${parent.id}:${r.added.uid}`, what: r.text, into: `${r.added.by} added # items to ${parent.text}` },
       },
     ];
   });
-  if (list.owner === uid) return items;
+  const all = [...items, ...changes.values()];
+  if (list.owner === uid) return all;
   const text = list.name ? `${list.ownerName} added you to ${list.name}` : `${list.ownerName} shared a list with you`;
-  return [{ id: `life:${list.id}`, text, detail: "Life Admin", at: null, opens, covers: items.map((i) => i.id) }, ...items];
+  return [{ id: `life:${list.id}`, text, detail: "Life Admin", at: null, opens, covers: all.map((i) => i.id) }, ...all];
 }
 
 /** The lines to show, new ones first. A shopping list someone fills in is one line, not one per item. */

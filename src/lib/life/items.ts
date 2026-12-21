@@ -7,20 +7,27 @@ import type { SharedList } from "./shared";
 /** What a Life Admin item is and where it's kept: your own list (null), or a shared one's id. */
 export type ListId = string | null;
 
+/** from: what it was called before. */
+export type Changed = Added & { what: "text" | "date" | "picture" | "done" | "undone" | "permanent" | "temporary"; from?: string };
+
 export type StoredLifeItem = {
   text: string;
   /** The item whose list this is in, or null at the top. */
   parentId: string | null;
-  /** YYYY-MM-DD. Only for items at the top: what's in a list goes by the date of the item it's under. */
+  /** YYYY-MM-DD */
   due: string | null;
-  /** How often it comes back: ticking it off adds the next one, with its list. */
+  /** Only for items at the top. How often it comes back: ticking it off adds the next one, with its list. */
   repeat?: Repeat | null;
+  /** At the top only: a list that's always there, e.g. for shopping. It can't be ticked off, only what's in it. */
+  permanent?: boolean;
   /** Once ticked off: the id of the next one it added. */
   nextId?: string | null;
   pictureId?: string | null;
   createdAt: string;
   /** In a group: who added it (or moved it there) and when. Not for the next turn of one that repeats, nor what moved along in a list. */
   added?: Added | null;
+  /** In a group: the latest change to it, and by whom. */
+  changed?: Changed | null;
   doneAt: string | null;
 };
 /** shared: the shared list it's in, or null if it's only yours. */
@@ -33,8 +40,8 @@ export const pictureDoc = (list: ListId, id: string) => doc(picturesOf(list), id
 export const picturePath = (list: ListId, id: string) => pictureDoc(list, id).path;
 
 /** The item as it's stored: without its id, its list and where it was. */
-export function storedItem({ text, parentId, due, repeat, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
-  return { text, parentId, due, repeat: repeat ?? null, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
+export function storedItem({ text, parentId, due, repeat, permanent, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
+  return { text, parentId, due, repeat: repeat ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
 }
 
 /** Every item in a tree of lists. */

@@ -27,7 +27,7 @@ function RepeatSelect({ value, label, onChange }: { value: Repeat | null; label?
 }
 
 /** An item's due date as a chip, with how often it repeats below it; click to change them. */
-export function DueDate({ plan, what, done, onChange }: { plan: Plan; what: string; done?: boolean; onChange: (plan: Plan) => void }) {
+export function DueDate({ plan, what, done, canRepeat = true, label: name, onChange }: { plan: Plan; what: string; done?: boolean; canRepeat?: boolean; /** Beside the calendar, while there's no date. */ label?: string; onChange: (plan: Plan) => void }) {
   const [editing, setEditing] = useState(false);
   // Goes up when choosing a repeat fills in today's date, to show it in the date input.
   const [filled, setFilled] = useState(0);
@@ -54,10 +54,16 @@ export function DueDate({ plan, what, done, onChange }: { plan: Plan; what: stri
           aria-label={`Due date of ${what}`}
           className={DATE_INPUT_CLASS}
         />
-        <RepeatSelect value={repeat} label={`How often ${what} repeats`} onChange={(next) => {
-            onChange(cleanPlan(due, next));
-            if (!due) setFilled(filled + 1);
-          }} />
+        {canRepeat && (
+          <RepeatSelect
+            value={repeat}
+            label={`How often ${what} repeats`}
+            onChange={(next) => {
+              onChange(cleanPlan(due, next));
+              if (!due) setFilled(filled + 1);
+            }}
+          />
+        )}
         <span className="flex gap-1">
           {due && (
             <button
@@ -84,10 +90,10 @@ export function DueDate({ plan, what, done, onChange }: { plan: Plan; what: stri
         type="button"
         onClick={() => setEditing(true)}
         aria-label={`Set a due date for ${what}`}
-        title="Set a due date, or make it repeat"
+        title={canRepeat ? "Set a due date, or make it repeat" : "Set a due date"}
         className="shrink-0 rounded px-1.5 py-1 text-xs opacity-50 hover:bg-zinc-100 hover:opacity-100 dark:hover:bg-zinc-800"
       >
-        📅
+        📅{name && ` ${name}`}
       </button>
     );
   }
