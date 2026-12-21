@@ -180,7 +180,7 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               aria-expanded={open}
               aria-label={`List of ${item.text}`}
               title={open ? "Minimise this list" : "Show this list"}
-              className="mr-1 rounded-full border border-zinc-300 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-600 tabular-nums hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="mx-1 rounded-full border border-zinc-300 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-600 tabular-nums hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {left} left {open ? "▾" : "▸"}
             </button>
