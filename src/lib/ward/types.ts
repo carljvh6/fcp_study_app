@@ -24,6 +24,15 @@ export type WorkItem = {
   doneBy?: string | null;
 };
 
+export type LeftHow = "discharged" | "demised";
+/** How and on what day (YYYY-MM-DD) a patient left the ward. */
+export type Left = { how: LeftHow; on: string };
+/** In the order of their columns, at the right of the board. */
+export const LEFT_KINDS: { how: LeftHow; label: string }[] = [
+  { how: "discharged", label: "Discharged" },
+  { how: "demised", label: "Demised" },
+];
+
 /** Whose list a patient is on: a firm's id, or null for your own. */
 export type ListId = string | null;
 
@@ -38,10 +47,13 @@ export type StoredPatient = {
   /** Keyed by id, so ticking items off on two devices at once can't overwrite each other. */
   work: Record<string, Omit<WorkItem, "id">>;
   createdAt: string;
-  dischargedAt: string | null;
+  /** null while they're on a ward. */
+  left?: Left | null;
+  /** Older patients: the ISO time they were discharged, from before there was `left`. */
+  dischargedAt?: string | null;
 };
 
-export type Patient = Omit<StoredPatient, "work"> & { id: string; work: WorkItem[] };
+export type Patient = Omit<StoredPatient, "work" | "left" | "dischargedAt"> & { id: string; work: WorkItem[]; left: Left | null };
 
 export type PatientDetails = Pick<StoredPatient, "firstName" | "surname" | "folderNumber" | "ward">;
 

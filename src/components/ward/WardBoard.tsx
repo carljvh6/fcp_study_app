@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CountBadge } from "@/components/TabNav";
-import { deletePatient, movePatient, setDischarged, usePatients } from "@/lib/ward/client";
+import { movePatient, usePatients } from "@/lib/ward/client";
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
-import { patientName, wardsOf, WORK_KINDS, type ListId, type Patient, type WorkKind } from "@/lib/ward/types";
+import { LEFT_KINDS, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkKind } from "@/lib/ward/types";
 import { FirmsDialog } from "./FirmsDialog";
+import { LeaveDialog } from "./LeaveDialog";
+import { LeftCard } from "./LeftCard";
 import { Modal } from "./Modal";
 import { MoveDialog } from "./MoveDialog";
 import { PatientCard } from "./PatientCard";
@@ -107,13 +109,12 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
   const [moving, setMoving] = useState<Patient | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
-  const [dropWard, setDropWard] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow } | null>(null);
 
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your patients: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
 
-  const current = data.filter((p) => !p.dischargedAt);
-  const discharged = data.filter((p) => p.dischargedAt).sort((a, b) => b.dischargedAt!.localeCompare(a.dischargedAt!));
+  const current = data.filter((p) => !p.left);
   const wards = wardsOf(current);
   const shown = filter ? current.filter((p) => todoCount([p], filter) > 0) : current;
   const shownWards = wardsOf(shown);
@@ -147,84 +148,74 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
 
       {shown.length === 0 && (
         <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
-          {current.length === 0 ? "No patients yet. Add one, with the ward they're in, and then the work to do for them." : "Nothing left to do here."}
+          {data.length === 0
+            ? "No patients yet. Add one, with the ward they're in, and then the work to do for them."
+            : current.length === 0
+              ? "No patients on the wards."
+              : "Nothing left to do here."}
         </p>
       )}
 
-      {/* A column per ward; on a phone, the wards are under each other. */}
+      {/* A column per ward, then discharged and demised patients; on a phone, they're under each other. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:overflow-x-auto sm:pb-3">
         {shownWards.map((ward) => {
           const patients = shown.filter((p) => p.ward === ward);
           return (
-            <section
+            <Column
               key={ward}
-              aria-label={ward}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDropWard(ward);
+              label={ward}
+              note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"} · ${todoCount(patients, filter)} to do`}
+              onDropPatient={(id) => {
+                const moved = data.find((p) => p.id === id);
+                if (moved && (moved.left || moved.ward !== ward)) movePatient(list, id, ward);
               }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropWard(null);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDropWard(null);
-                const moved = current.find((p) => p.id === e.dataTransfer.getData("text/plain"));
-                if (moved && moved.ward !== ward) movePatient(list, moved.id, ward);
-              }}
-              className={`rounded-xl bg-zinc-100 p-3 sm:w-80 sm:shrink-0 dark:bg-zinc-900/60 ${dropWard === ward ? "ring-2 ring-teal-500" : ""}`}
             >
-              <h2 className="mb-2 flex items-baseline justify-between gap-2 px-1 font-semibold">
-                <span className="min-w-0 break-words">{ward}</span>
-                <span className="shrink-0 text-xs font-normal text-zinc-500 dark:text-zinc-400">
-                  {patients.length} {patients.length === 1 ? "patient" : "patients"} · {todoCount(patients, filter)} to do
-                </span>
-              </h2>
-              <div className="space-y-2">
+              {patients.map((p) => (
+                <PatientCard
+                  key={p.id}
+                  list={list}
+                  patient={p}
+                  filter={filter}
+                  startAdding={p.id === justAdded}
+                  onEdit={() => setForm({ patient: p })}
+                  onSticker={() => setStickerOf(p)}
+                  onMove={firms.length > 0 ? () => setMoving(p) : undefined}
+                  onLeave={(how) => setLeaving({ patient: p, how })}
+                />
+              ))}
+            </Column>
+          );
+        })}
+        {!filter &&
+          data.length > 0 &&
+          LEFT_KINDS.map(({ how, label }) => {
+            const patients = data
+              .filter((p) => p.left?.how === how)
+              .sort((a, b) => b.left!.on.localeCompare(a.left!.on) || b.createdAt.localeCompare(a.createdAt));
+            return (
+              <Column
+                key={how}
+                label={label}
+                note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"}`}
+                onDropPatient={(id) => {
+                  const moved = data.find((p) => p.id === id);
+                  if (moved && moved.left?.how !== how) setLeaving({ patient: moved, how });
+                }}
+              >
                 {patients.map((p) => (
-                  <PatientCard
+                  <LeftCard
                     key={p.id}
                     list={list}
                     patient={p}
-                    filter={filter}
-                    startAdding={p.id === justAdded}
-                    onEdit={() => setForm({ patient: p })}
+                    onChange={() => setLeaving({ patient: p, how })}
                     onSticker={() => setStickerOf(p)}
                     onMove={firms.length > 0 ? () => setMoving(p) : undefined}
                   />
                 ))}
-              </div>
-            </section>
-          );
-        })}
+              </Column>
+            );
+          })}
       </div>
-
-      {discharged.length > 0 && (
-        <details className="max-w-2xl text-sm">
-          <summary className="cursor-pointer font-medium text-zinc-600 dark:text-zinc-300">Discharged ({discharged.length})</summary>
-          <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
-            {discharged.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                <span className="min-w-0 flex-1 break-words">
-                  {patientName(p)} <span className="text-zinc-500">{[p.folderNumber, p.ward].filter(Boolean).join(" · ")}</span>
-                </span>
-                <button type="button" onClick={() => setDischarged(list, p.id, false)} className="font-medium text-teal-700 hover:underline dark:text-teal-300">
-                  Put back
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (confirm(`Delete ${patientName(p)}, their ward work and their sticker for good?`)) deletePatient(list, p.id);
-                  }}
-                  className="text-zinc-500 hover:text-rose-600 hover:underline"
-                >
-                  Delete
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
 
       {form && (
         <PatientForm
@@ -239,11 +230,41 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         />
       )}
       {moving && <MoveDialog patient={moving} list={list} firms={firms} onClose={() => setMoving(null)} />}
+      {leaving && <LeaveDialog patient={leaving.patient} how={leaving.how} list={list} onClose={() => setLeaving(null)} />}
       {stickerOf && (
         <Modal title={patientName(stickerOf)} onClose={() => setStickerOf(null)}>
           <StickerImage list={list} patientId={stickerOf.id} className="w-full rounded-md" />
         </Modal>
       )}
     </div>
+  );
+}
+
+/** A column of the board, which patients can be dragged to. */
+function Column({ label, note, onDropPatient, children }: { label: string; note: string; onDropPatient: (id: string) => void; children: ReactNode }) {
+  const [over, setOver] = useState(false);
+  return (
+    <section
+      aria-label={label}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        onDropPatient(e.dataTransfer.getData("text/plain"));
+      }}
+      className={`rounded-xl bg-zinc-100 p-3 sm:w-88 sm:shrink-0 dark:bg-zinc-900/60 ${over ? "ring-2 ring-teal-500" : ""}`}
+    >
+      <h2 className="mb-2 flex items-baseline justify-between gap-2 px-1 font-semibold">
+        <span className="min-w-0 break-words">{label}</span>
+        <span className="shrink-0 text-xs font-normal text-zinc-500 dark:text-zinc-400">{note}</span>
+      </h2>
+      <div className="space-y-2">{children}</div>
+    </section>
   );
 }

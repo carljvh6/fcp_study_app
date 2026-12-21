@@ -11,24 +11,32 @@ function dayFromNow(days: number) {
   return toDay(d);
 }
 
+export const today = () => dayFromNow(0);
+
+/** The day an ISO time falls on here. */
+export const dayOf = (iso: string) => toDay(new Date(iso));
+
+/** "Wed, 24 Dec", with the year if it isn't this year. */
+export function formatDay(day: string) {
+  return new Date(`${day}T12:00:00`).toLocaleDateString("en-ZA", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(day.slice(0, 4) !== today().slice(0, 4) ? { year: "numeric" } : {}),
+  });
+}
+
 /** What the date input gives, if it's a complete, sensible date (typing a year passes through 0002, 0020, …). */
 export const validDay = (value: string) => /^2\d{3}-\d{2}-\d{2}$/.test(value);
 
 /** "Today", "Tomorrow", "Wed, 24 Dec", with whether it's late, today or still to come. */
 export function describeDue(due: string): { label: string; when: "late" | "today" | "later" } {
-  const today = dayFromNow(0);
-  const when = due < today ? "late" : due === today ? "today" : "later";
+  const now = today();
+  const when = due < now ? "late" : due === now ? "today" : "later";
   if (when === "today") return { label: "Today", when };
   if (due === dayFromNow(1)) return { label: "Tomorrow", when };
   if (due === dayFromNow(-1)) return { label: "Yesterday", when };
-  const otherYear = due.slice(0, 4) !== today.slice(0, 4);
-  const label = new Date(`${due}T12:00:00`).toLocaleDateString("en-ZA", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    ...(otherYear ? { year: "numeric" } : {}),
-  });
-  return { label, when };
+  return { label: formatDay(due), when };
 }
 
 /** Soonest first; without a date last, in the order they were added. */

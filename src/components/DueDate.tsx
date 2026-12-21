@@ -10,7 +10,7 @@ const TONE = {
 };
 
 // text-base on phones: iOS zooms the page into any smaller input.
-const dateInput =
+export const DATE_INPUT_CLASS =
   "rounded-md border border-zinc-300 bg-white px-2 py-1 text-base outline-none focus:border-teal-500 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:[color-scheme:dark]";
 
 /** An item's due date as a chip; click it to change or clear it. */
@@ -33,7 +33,7 @@ export function DueDate({ due, what, done, onChange }: { due: string | null; wha
           defaultValue={due ?? ""}
           onChange={(e) => validDay(e.target.value) && onChange(e.target.value)}
           aria-label={`Due date of ${what}`}
-          className={dateInput}
+          className={DATE_INPUT_CLASS}
         />
         {due && (
           <button
@@ -82,7 +82,7 @@ export function DueInput({ value, onChange }: { value: string; onChange: (value:
   return (
     <label className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
       Due
-      <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={dateInput} />
+      <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={DATE_INPUT_CLASS} />
     </label>
   );
 }

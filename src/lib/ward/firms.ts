@@ -174,7 +174,7 @@ export const removeMember = (firmId: string, uid: string) => deleteDoc(memberDoc
 /** Delete a firm that has no patients left (its own list would otherwise be out of anyone's reach). */
 export async function deleteFirm(firmId: string) {
   const left = await getDocs(query(collection(getDb(), "firms", firmId, "patients"), limit(1)));
-  if (!left.empty) throw new Error("It still has patients. Move or delete them first, discharged ones too.");
+  if (!left.empty) throw new Error("It still has patients. Move or delete them first, discharged and demised ones too.");
   const members = await getDocs(membersCollection(firmId));
   const batch = writeBatch(getDb());
   members.forEach((m) => batch.delete(m.ref));

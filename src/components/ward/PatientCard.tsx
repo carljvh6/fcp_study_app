@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addWork, deleteWork, setDischarged, setWorkDone, setWorkDue } from "@/lib/ward/client";
+import { addWork, deleteWork, setWorkDone, setWorkDue } from "@/lib/ward/client";
 import { DueDate, DueInput } from "@/components/DueDate";
 import { validDay } from "@/lib/due";
-import { patientName, WORK_KINDS, type ListId, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { patientName, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkItem, type WorkKind } from "@/lib/ward/types";
 
-const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
+export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 
 export function PatientCard({
   list,
@@ -16,6 +16,7 @@ export function PatientCard({
   onEdit,
   onSticker,
   onMove,
+  onLeave,
 }: {
   list: ListId;
   patient: Patient;
@@ -26,11 +27,10 @@ export function PatientCard({
   onSticker: () => void;
   /** Move to another list; not given when there is no other. */
   onMove?: () => void;
+  onLeave: (how: LeftHow) => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
   const work = filter ? p.work.filter((w) => w.kind === filter) : p.work;
-  const todo = work.filter((w) => !w.doneAt);
-  const done = work.filter((w) => w.doneAt);
 
   return (
     <article
@@ -47,26 +47,15 @@ export function PatientCard({
           {p.folderNumber && <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{p.folderNumber}</p>}
         </div>
         {p.stickerAt && (
-          <button
-            type="button"
-            onClick={onSticker}
-            className="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-          >
-            🏷️ Sticker
-          </button>
+          <StickerButton onClick={onSticker} />
         )}
       </div>
 
-      {todo.length > 0 && <WorkList list={list} patientId={p.id} items={todo} />}
-      {done.length > 0 && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-xs font-medium text-zinc-500 dark:text-zinc-400">Done ({done.length})</summary>
-          <WorkList list={list} patientId={p.id} items={done} />
-        </details>
-      )}
+      {/* Sorted: still to do, then done. */}
+      {work.length > 0 && <WorkList list={list} patientId={p.id} items={work} />}
       {adding && <AddWork list={list} patientId={p.id} initialKind={filter ?? "bloods"} onClose={() => setAdding(false)} />}
 
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {!adding && (
           <button type="button" onClick={() => setAdding(true)} className="whitespace-nowrap text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
             ＋ Add work
@@ -81,15 +70,18 @@ export function PatientCard({
             Move
           </button>
         )}
-        <button type="button" onClick={() => setDischarged(list, p.id, true)} className={linkButton} title="Take off the board. You can put them back from Discharged.">
+        <button type="button" onClick={() => onLeave("discharged")} className={linkButton}>
           Discharge
+        </button>
+        <button type="button" onClick={() => onLeave("demised")} className={linkButton}>
+          Demised
         </button>
       </div>
     </article>
   );
 }
 
-function WorkList({ list, patientId, items }: { list: ListId; patientId: string; items: WorkItem[] }) {
+export function WorkList({ list, patientId, items }: { list: ListId; patientId: string; items: WorkItem[] }) {
   return (
     <ul className="mt-2 space-y-0.5">
       {items.map((w) => {
@@ -122,6 +114,18 @@ function WorkList({ list, patientId, items }: { list: ListId; patientId: string;
         );
       })}
     </ul>
+  );
+}
+
+export function StickerButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+    >
+      🏷️ Sticker
+    </button>
   );
 }
 

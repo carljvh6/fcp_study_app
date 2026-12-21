@@ -5,7 +5,8 @@ import { getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { myName } from "./firms";
 import { loadSticker, putSticker, removeSticker } from "./sticker";
-import { sortWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type WorkKind } from "./types";
+import { dayOf } from "@/lib/due";
+import { sortWork, type Left, type ListId, type Patient, type PatientDetails, type StoredPatient, type WorkKind } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -19,7 +20,7 @@ const patientDoc = (list: ListId, id: string) => doc(patientsOf(list), id);
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
 
-/** Every patient on a list, discharged ones too, in the order they were added. */
+/** Every patient on a list, discharged and demised ones too, in the order they were added. */
 export function usePatients(list: ListId) {
   return useLive<Patient[]>(
     (next, fail) =>
@@ -29,9 +30,10 @@ export function usePatients(list: ListId) {
           next(
             snap.docs
               .map((d) => {
-                const data = d.data() as StoredPatient;
+                const { dischargedAt, ...data } = d.data() as StoredPatient;
                 const work = Object.entries(data.work ?? {}).map(([id, item]) => ({ id, ...item }));
-                return { ...data, id: d.id, work: sortWork(work) };
+                const left = data.left ?? (dischargedAt ? { how: "discharged" as const, on: dayOf(dischargedAt) } : null);
+                return { ...data, id: d.id, work: sortWork(work), left };
               })
               .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
           ),
@@ -58,7 +60,7 @@ export async function addPatient(list: ListId, details: PatientDetails, sticker:
     stickerAt: sticker ? now() : null,
     work: {},
     createdAt: now(),
-    dischargedAt: null,
+    left: null,
   };
   batch.set(ref, patient);
   batch.commit().catch(logFailure("save the patient"));
@@ -77,12 +79,14 @@ export async function updatePatient(list: ListId, id: string, details: PatientDe
   batch.commit().catch(logFailure("update the patient"));
 }
 
+/** Put a patient in this ward (back on the board, if they had left). */
 export function movePatient(list: ListId, id: string, ward: string) {
-  updateDoc(patientDoc(list, id), { ward }).catch(logFailure("move the patient"));
+  updateDoc(patientDoc(list, id), { ward, left: null, dischargedAt: null }).catch(logFailure("move the patient"));
 }
 
-export function setDischarged(list: ListId, id: string, discharged: boolean) {
-  updateDoc(patientDoc(list, id), { dischargedAt: discharged ? now() : null }).catch(logFailure("update the patient"));
+/** Mark a patient discharged or demised, or put them back on their ward (null). */
+export function setLeft(list: ListId, id: string, left: Left | null) {
+  updateDoc(patientDoc(list, id), { left, dischargedAt: null }).catch(logFailure("update the patient"));
 }
 
 /**
