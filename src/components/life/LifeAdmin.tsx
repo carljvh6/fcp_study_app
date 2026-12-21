@@ -113,7 +113,7 @@ export function LifeAdmin() {
         <ul className="space-y-2">
           {todo.map((i) => (
             <li key={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <Item item={i} depth={1} all={items} onOpen={setOpenId} />
+              <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
             </li>
           ))}
         </ul>
@@ -124,7 +124,7 @@ export function LifeAdmin() {
           <ul className="mt-2 space-y-1 px-3">
             {done.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={1} all={items} onOpen={setOpenId} />
+                <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
               </li>
             ))}
           </ul>
@@ -137,7 +137,7 @@ export function LifeAdmin() {
               ‹ {parent.text}
             </button>
           )}
-          <Item card item={opened} depth={path.length} all={items} onOpen={setOpenId} />
+          <Item card item={opened} depth={path.length} all={items} groups={groups} onOpen={setOpenId} />
           {/* A list is shared as a whole. */}
           {!parent && <WhoSees item={opened} groups={groups} all={items} />}
           {!parent && opened.shared && !opened.shared.name && <People list={opened.shared} what={opened.text} />}
@@ -169,7 +169,7 @@ function pathTo(id: string, items: LifeItem[]): LifeItem[] {
 }
 
 /** An item with its list. `card`: as the inside of its own card, which has its text as the title. */
-function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; depth: number; all: LifeItem[]; card?: boolean; onOpen: (id: string | null) => void }) {
+function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeItem; depth: number; all: LifeItem[]; groups: SharedList[]; card?: boolean; onOpen: (id: string | null) => void }) {
   const [expanded, setExpanded] = useState(() => !savedMinimised().includes(item.id));
   const setOpen = (value: boolean) => {
     setExpanded(value);
@@ -264,11 +264,7 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
               Picture
             </button>
           )}
-          {depth === 1 && item.shared && !card && (
-            <span title={`Shared with ${item.shared.emails.length - 1} other people`} className="max-w-32 truncate px-1.5 py-1 text-xs text-zinc-500 dark:text-zinc-400">
-              👥 {item.shared.name}
-            </span>
-          )}
+          {depth === 1 && !card && !item.doneAt && <WhoSees compact item={item} groups={groups} all={all} />}
           <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${item.text}`} className={smallButton}>
             Edit
           </button>
@@ -338,7 +334,7 @@ function Item({ item, depth, all, card = false, onOpen }: { item: LifeItem; dept
           <ul>
             {item.items.map((i) => (
               <li key={i.id}>
-                <Item item={i} depth={depth + 1} all={all} onOpen={onOpen} />
+                <Item item={i} depth={depth + 1} all={all} groups={groups} onOpen={onOpen} />
               </li>
             ))}
           </ul>
