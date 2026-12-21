@@ -1,6 +1,7 @@
 import { collection, doc } from "firebase/firestore";
 import type { Repeat } from "@/lib/due";
 import { getDb, userCollection } from "@/lib/firebase/firestore";
+import type { Added } from "@/lib/ward/firms";
 import type { SharedList } from "./shared";
 
 /** What a Life Admin item is and where it's kept: your own list (null), or a shared one's id. */
@@ -18,6 +19,8 @@ export type StoredLifeItem = {
   nextId?: string | null;
   pictureId?: string | null;
   createdAt: string;
+  /** In a group: who added it (or moved it there) and when. Not for the next turn of one that repeats, nor what moved along in a list. */
+  added?: Added | null;
   doneAt: string | null;
 };
 /** shared: the shared list it's in, or null if it's only yours. */

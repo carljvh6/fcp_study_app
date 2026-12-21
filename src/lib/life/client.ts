@@ -2,6 +2,7 @@
 
 import { doc, onSnapshot, updateDoc, writeBatch, type WriteBatch } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/firestore";
+import { addedNow } from "@/lib/ward/firms";
 import { useLive } from "@/lib/firebase/useLive";
 import { putPicture } from "@/lib/picture";
 import { byDue, nextDue, nextId, type Plan } from "@/lib/due";
@@ -88,7 +89,7 @@ export async function addLifeItem(text: string, plan: Plan, parent: LifeItem | n
   const batch = writeBatch(getDb());
   const pictureId = picture ? doc(picturesOf(list)).id : null;
   if (picture && pictureId) await putPicture(batch, pictureDoc(list, pictureId), picture);
-  const item: StoredLifeItem = { text: text.trim().slice(0, 500) || "Picture", parentId: parent?.id ?? null, ...plan, pictureId, createdAt: now(), doneAt: null };
+  const item: StoredLifeItem = { text: text.trim().slice(0, 500) || "Picture", parentId: parent?.id ?? null, ...plan, pictureId, createdAt: now(), added: addedNow(list), doneAt: null };
   batch.set(doc(itemsOf(list)), item);
   batch.commit().catch(logFailure("add the item"));
 }
