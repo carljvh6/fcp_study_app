@@ -7,8 +7,8 @@ import type { SharedList } from "./shared";
 /** What a Life Admin item is and where it's kept: your own list (null), or a shared one's id. */
 export type ListId = string | null;
 
-/** from: what it was called before. */
-export type Changed = Added & { what: "text" | "date" | "picture" | "done" | "undone" | "permanent" | "temporary"; from?: string };
+/** from: what it was called before, or the item whose list it was in. */
+export type Changed = Added & { what: "text" | "date" | "picture" | "done" | "undone" | "permanent" | "temporary" | "moved"; from?: string };
 
 export type StoredLifeItem = {
   text: string;
