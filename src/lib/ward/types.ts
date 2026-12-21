@@ -38,9 +38,22 @@ export type WorkItem = {
   doneBy?: string | null;
 };
 
+/** Work to add, as typed. */
+export type NewWork = { kind: WorkKind; text: string; timing: Timing | null };
+
 export type LeftHow = "discharged" | "demised";
-/** How and on what day (YYYY-MM-DD) a patient left the ward. */
-export type Left = { how: LeftHow; on: string };
+/** What happens after a discharge. */
+export type FollowUpKind = "clinic" | "mopd" | "results";
+export const FOLLOW_UPS: { kind: FollowUpKind; label: string; date: "none" | "needed" | "optional" }[] = [
+  { kind: "clinic", label: "Follow up at local clinic as needed", date: "none" },
+  { kind: "mopd", label: "Follow up at MOPD", date: "needed" },
+  { kind: "results", label: "Phone with results", date: "optional" },
+];
+/** on: YYYY-MM-DD. doneAt: ISO time it was ticked off. */
+export type FollowUp = { kind: FollowUpKind; on: string | null; doneAt: string | null };
+
+/** How and on what day (YYYY-MM-DD) a patient left the ward. followUp: only for discharged patients. */
+export type Left = { how: LeftHow; on: string; followUp?: FollowUp | null };
 /** In the order of their columns, at the right of the board. */
 export const LEFT_KINDS: { how: LeftHow; label: string }[] = [
   { how: "discharged", label: "Discharged" },
@@ -55,6 +68,24 @@ export function inFilter(w: WorkItem, { kind, day }: WorkFilter) {
   if (kind && w.kind !== kind) return false;
   if (!day) return true;
   return w.doneAt ? day === "today" && dayOf(w.doneAt) === today() : isFor(day, w);
+}
+
+/** A discharged patient's follow-up that someone still has to do: not the clinic, which is as needed. */
+export function openFollowUp(p: Patient) {
+  const followUp = p.left?.followUp;
+  return followUp && followUp.kind !== "clinic" && !followUp.doneAt ? followUp : null;
+}
+
+/**
+ * Whether the board shows a discharged patient under this filter: on the day of their follow-up (today
+ * also has late ones, ones without a date, and what was done today), with all their work.
+ */
+export function followUpInFilter(p: Patient, { kind, day }: WorkFilter) {
+  if (kind && !p.work.some((w) => !w.doneAt && w.kind === kind)) return false;
+  const open = openFollowUp(p);
+  if (open) return !day || isFor(day, { due: open.on });
+  const doneAt = p.left?.followUp?.doneAt;
+  return day === "today" && !!doneAt && dayOf(doneAt) === today();
 }
 
 /** Whose list a patient is on: a firm's id, or null for your own. */

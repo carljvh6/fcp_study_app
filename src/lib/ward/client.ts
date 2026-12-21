@@ -7,7 +7,7 @@ import { myName } from "./firms";
 import { loadPicture, putPicture } from "@/lib/picture";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
-import { sortWork, type Left, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
+import { sortWork, type Left, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -88,9 +88,14 @@ export function movePatient(list: ListId, id: string, ward: string) {
   updateDoc(patientDoc(list, id), { ward, left: null, dischargedAt: null }).catch(logFailure("move the patient"));
 }
 
-/** Mark a patient discharged or demised, or put them back on their ward (null). */
-export function setLeft(list: ListId, id: string, left: Left | null) {
-  updateDoc(patientDoc(list, id), { left, dischargedAt: null }).catch(logFailure("update the patient"));
+/** Mark a patient discharged or demised, or put them back on their ward (null). `work`: to add, for their follow-up. */
+export function setLeft(list: ListId, id: string, left: Left | null, work: NewWork[] = []) {
+  const added = work.flatMap((w) => [new FieldPath("work", doc(patientsOf(list)).id), newItem(w, { due: null, repeat: null })]);
+  updateDoc(patientDoc(list, id), "left", left, "dischargedAt", null, ...added).catch(logFailure("update the patient"));
+}
+
+export function setFollowUpDone(list: ListId, id: string, done: boolean) {
+  updateDoc(patientDoc(list, id), { "left.followUp.doneAt": done ? now() : null }).catch(logFailure("update the follow-up"));
 }
 
 /**
@@ -148,10 +153,18 @@ export function deletePatient(list: ListId, { id, pictures }: Patient) {
   batch.commit().catch(logFailure("delete the patient"));
 }
 
+const newItem = ({ kind, text, timing }: NewWork, plan: Plan): Omit<WorkItem, "id"> => ({
+  kind,
+  text: text.trim().slice(0, 500),
+  ...plan,
+  timing,
+  createdAt: now(),
+  doneAt: null,
+});
+
 export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, plan: Plan, timing: Timing | null) {
   const id = doc(patientsOf(list)).id;
-  const item = { kind, text: text.trim().slice(0, 500), ...plan, timing, createdAt: now(), doneAt: null };
-  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), item).catch(logFailure("add the ward work"));
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem({ kind, text, timing }, plan)).catch(logFailure("add the ward work"));
 }
 
 /** Tick work off, or untick it. Ticking off work that repeats adds its next turn; unticking takes that away again. */

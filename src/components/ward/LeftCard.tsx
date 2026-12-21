@@ -1,14 +1,17 @@
 "use client";
 
-import { formatDay } from "@/lib/due";
-import { deletePatient, setLeft } from "@/lib/ward/client";
-import { patientName, type ListId, type Patient } from "@/lib/ward/types";
-import { linkButton, PictureButtons, WorkList } from "./PatientCard";
+import { useState } from "react";
+import { DUE_TONE } from "@/components/DueDate";
+import { describeDue, formatDay } from "@/lib/due";
+import { deletePatient, setFollowUpDone, setLeft } from "@/lib/ward/client";
+import { FOLLOW_UPS, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { AddWork, linkButton, PictureButtons, WorkList } from "./PatientCard";
 
 /** A discharged or demised patient, in the columns at the right of the board. */
 export function LeftCard({
   list,
   patient: p,
+  filter,
   onChange,
   onSticker,
   onPictures,
@@ -16,13 +19,17 @@ export function LeftCard({
 }: {
   list: ListId;
   patient: Patient;
-  /** Change the date, or discharged to demised. */
+  /** Show only this kind of work; its day goes by their follow-up, not by each item. */
+  filter: WorkFilter;
+  /** Change the date, the follow-up, or discharged to demised. */
   onChange: () => void;
   onSticker: () => void;
   onPictures: () => void;
   onMove?: () => void;
 }) {
+  const [adding, setAdding] = useState(false);
   if (!p.left) return null;
+  const work = p.work.filter((w) => !filter.kind || w.kind === filter.kind);
   return (
     <article
       draggable
@@ -42,7 +49,14 @@ export function LeftCard({
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
-      {p.work.length > 0 && <WorkList list={list} patient={p} items={p.work} />}
+      {p.left.followUp && <FollowUpLine followUp={p.left.followUp} onDone={(done) => setFollowUpDone(list, p.id, done)} />}
+      {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue="" onClose={() => setAdding(false)} />}
+      {p.left.how === "discharged" && !adding && (
+        <button type="button" onClick={() => setAdding(true)} className="mt-3 block text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+          ＋ Add work
+        </button>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <button type="button" onClick={() => setLeft(list, p.id, null)} className={linkButton} title={`Back to ${p.ward}`}>
           Put back
@@ -67,5 +81,25 @@ export function LeftCard({
         </button>
       </div>
     </article>
+  );
+}
+
+/** The follow-up, to tick off once it's done; the clinic is as needed, so there's nothing to tick. */
+function FollowUpLine({ followUp: { kind, on, doneAt }, onDone }: { followUp: FollowUp; onDone: (done: boolean) => void }) {
+  const label = FOLLOW_UPS.find((f) => f.kind === kind)?.label;
+  if (kind === "clinic") return <p className="mt-1 text-sm">{label}</p>;
+  const due = on ? describeDue(on) : null;
+  return (
+    <div className="mt-2 flex items-start gap-1 text-sm">
+      <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 py-1 font-medium">
+        <input type="checkbox" checked={!!doneAt} onChange={(e) => onDone(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600" />
+        <span className={doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}>{label}</span>
+      </label>
+      {due && (
+        <span title={due.when === "late" && !doneAt ? "Overdue" : undefined} className={`mt-1 shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${DUE_TONE[doneAt ? "later" : due.when]}`}>
+          {due.label}
+        </span>
+      )}
+    </div>
   );
 }

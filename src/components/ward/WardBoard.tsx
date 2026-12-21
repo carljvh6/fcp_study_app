@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { CountBadge } from "@/components/TabNav";
 import { movePatient, usePatients } from "@/lib/ward/client";
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
-import { inFilter, LEFT_KINDS, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { followUpInFilter, inFilter, LEFT_KINDS, openFollowUp, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { FirmsDialog } from "./FirmsDialog";
 import { LeaveDialog } from "./LeaveDialog";
@@ -16,8 +16,16 @@ import { PatientForm } from "./PatientForm";
 import { PicturesDialog } from "./PicturesDialog";
 import { StickerImage } from "./StickerImage";
 
+/** Of a discharged patient, it counts their follow-up and all their work, once that's due. */
 const todoCount = (patients: Patient[], filter: WorkFilter) =>
-  patients.reduce((n, p) => n + p.work.filter((w) => !w.doneAt && inFilter(w, filter)).length, 0);
+  patients.reduce((n, p) => {
+    if (!p.left) return n + p.work.filter((w) => !w.doneAt && inFilter(w, filter)).length;
+    if (!openFollowUp(p) || !followUpInFilter(p, filter)) return n;
+    return n + (filter.kind ? 0 : 1) + p.work.filter((w) => !w.doneAt && inFilter(w, { kind: filter.kind, day: null })).length;
+  }, 0);
+
+/** Discharged patients whose follow-up is due come first. */
+const followUpDue = (p: Patient) => !!openFollowUp(p) && followUpInFilter(p, { kind: null, day: "today" });
 
 const NO_FILTER: WorkFilter = { kind: null, day: null };
 const DAYS: { day: WorkFilter["day"]; label: string }[] = [
@@ -130,6 +138,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const filtering = !!filter.kind || !!filter.day;
   const shown = filtering ? current.filter((p) => todoCount([p], filter) > 0) : current;
   const shownWards = wardsOf(shown);
+  const followUps = data.filter((p) => p.left && followUpInFilter(p, filter));
   const filters = [{ kind: null, label: "All work", icon: "" }, ...WORK_KINDS];
 
   return (
@@ -138,14 +147,14 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         ＋ Add patient
       </button>
 
-      {current.length > 0 && (
+      {(current.length > 0 || filtering || data.some(openFollowUp)) && (
         <div className="space-y-2">
           <div role="group" aria-label="Kind of work" className="flex flex-wrap gap-1.5">
             {filters.map((f) => (
               <FilterChip
                 key={f.label}
                 label={`${f.icon} ${f.label}`}
-                count={todoCount(current, { ...filter, kind: f.kind })}
+                count={todoCount(data, { ...filter, kind: f.kind })}
                 active={filter.kind === f.kind}
                 onClick={() => setFilter({ ...filter, kind: f.kind })}
               />
@@ -156,7 +165,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
               <FilterChip
                 key={d.label}
                 label={d.label}
-                count={todoCount(current, { ...filter, day: d.day })}
+                count={todoCount(data, { ...filter, day: d.day })}
                 active={filter.day === d.day}
                 onClick={() => setFilter({ ...filter, day: d.day })}
               />
@@ -165,7 +174,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         </div>
       )}
 
-      {shown.length === 0 && (
+      {shown.length === 0 && !(filtering && followUps.length > 0) && (
         <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
           {data.length === 0
             ? "No patients yet. Add one, with the ward they're in, and then the work to do for them."
@@ -175,7 +184,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         </p>
       )}
 
-      {/* A column per ward, then discharged and demised patients; on a phone, they're under each other. */}
+      {/* A column per ward, then discharged and demised patients (under a filter, only the discharged ones to follow up); on a phone, they're under each other. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:overflow-x-auto sm:pb-3">
         {shownWards.map((ward) => {
           const patients = shown.filter((p) => p.ward === ward);
@@ -206,17 +215,17 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
             </Column>
           );
         })}
-        {!filtering &&
-          data.length > 0 &&
+        {data.length > 0 &&
           LEFT_KINDS.map(({ how, label }) => {
-            const patients = data
+            const patients = (filtering ? followUps : data)
               .filter((p) => p.left?.how === how)
-              .sort((a, b) => b.left!.on.localeCompare(a.left!.on) || b.createdAt.localeCompare(a.createdAt));
+              .sort((a, b) => Number(followUpDue(b)) - Number(followUpDue(a)) || b.left!.on.localeCompare(a.left!.on) || b.createdAt.localeCompare(a.createdAt));
+            if (filtering && patients.length === 0) return null;
             return (
               <Column
                 key={how}
                 label={label}
-                note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"}`}
+                note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"}${filtering ? ` · ${todoCount(patients, filter)} to do` : ""}`}
                 onDropPatient={(id) => {
                   const moved = data.find((p) => p.id === id);
                   if (moved && moved.left?.how !== how) setLeaving({ patient: moved, how });
@@ -227,6 +236,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
                     key={p.id}
                     list={list}
                     patient={p}
+                    filter={filter}
                     onChange={() => setLeaving({ patient: p, how })}
                     onSticker={() => setStickerOf(p)}
                     onPictures={() => setPicturesOf(p.id)}
