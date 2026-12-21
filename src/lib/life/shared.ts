@@ -109,8 +109,8 @@ export async function createGroup(name: string): Promise<string> {
   return list.id;
 }
 
-/** Move an item at the top, with its list, to a group or to your own (null). `all`: every item, as useLifeItems gives them. */
-export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[]) {
+/** Move an item, with its list, to a group or to your own (null): to the top, or into the list of `parentId`. `all`: every item, as useLifeItems gives them. */
+export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], parentId: string | null = null) {
   const from = item.shared?.id ?? null;
   const moved = flatten([item]);
   const pictures = new Set(moved.flatMap((i) => (i.pictureId ? [i.pictureId] : [])));
@@ -126,7 +126,7 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[]) {
   const stillUsed = new Set(stay.map((i) => i.pictureId));
   const batch = writeBatch(getDb());
   for (const i of moved) {
-    batch.set(itemDoc(to, i.id), i === item ? { ...storedItem(i), added: addedNow(to) } : storedItem(i));
+    batch.set(itemDoc(to, i.id), i === item ? { ...storedItem(i), parentId, added: addedNow(to) } : storedItem(i));
     batch.delete(itemDoc(from, i.id));
   }
   for (const id of pictures) if (!stillUsed.has(id)) batch.delete(pictureDoc(from, id));

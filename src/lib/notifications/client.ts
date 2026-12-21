@@ -61,6 +61,7 @@ const CHANGE_TEXT: Record<Changed["what"], string> = {
   undone: "unticked #",
   permanent: "made # permanent",
   temporary: "made # no longer permanent",
+  moved: "moved #",
 };
 
 /** What others added to a group (open ones only) and changed in it, after the notice that you were added to it. */
@@ -79,10 +80,12 @@ function ofGroup({ list, rows }: SharedRows): Notice[] {
     if (!changed || changed.uid === uid || changed.at < since) continue;
     const parent = byId.get(parentId ?? "");
     const say = (what: string) => `${changed.by} ${CHANGE_TEXT[changed.what].replace("#", () => what)}`;
-    const into = parent ? ` in ${parent.text}` : "";
+    const into = parent ? ` ${changed.what === "moved" ? "to" : "in"} ${parent.text}` : "";
+    const from = changed.from ?? (changed.what === "moved" ? "another list" : "an item");
+    const about = changed.what === "text" ? `${from} to ${text}` : changed.what === "moved" ? `${text} from ${from}` : text;
     changes.set(id, {
       id: `change:${id}:${changed.at}`,
-      text: `${changed.what === "text" ? say(`${changed.from ?? "an item"} to ${text}`) : say(text)}${into}`,
+      text: `${say(about)}${into}`,
       detail,
       at: changed.at,
       opens,

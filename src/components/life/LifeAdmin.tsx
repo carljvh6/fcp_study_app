@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
 import { cleanPlan, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, setLifeDone, setLifePicture, setPermanent, updateLifeItem, useLifeItems } from "@/lib/life/client";
+import { addLifeItem, deleteLifeItem, MAX_DEPTH, pathTo, setLifeDone, setLifePicture, setPermanent, updateLifeItem, useLifeItems } from "@/lib/life/client";
 import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
 import { isMine, type SharedList } from "@/lib/life/shared";
 import { useShownList } from "@/lib/shownList";
+import { DragArea, useDrag, useDropClass } from "./DragItems";
 import { GroupsDialog } from "./GroupsDialog";
 import { People, WhoSees } from "./SharedWith";
 
@@ -93,31 +94,33 @@ export function LifeAdmin() {
       </div>
       {/* The key: with another filter, it starts on that group. */}
       <AddItem key={shown} parent={null} placeholder="e.g. Shopping at Woolies" groups={groups} group={shown === "all" || shown === "me" ? null : shown} choose={shown === "all"} />
-      {todo.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
-          Nothing to do. Add something, and give it its own list with ＋ List.
-        </p>
-      ) : (
-        <ul className="space-y-2">
-          {todo.map((i) => (
-            <li key={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {done.length > 0 && (
-        <details>
-          <summary className="cursor-pointer text-sm font-medium text-zinc-600 dark:text-zinc-300">Done ({done.length})</summary>
-          <ul className="mt-2 space-y-1 px-3">
-            {done.map((i) => (
-              <li key={i.id}>
+      <DragArea items={items}>
+        {todo.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
+            Nothing to do. Add something, and give it its own list with ＋ List.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {todo.map((i) => (
+              <Line key={i.id} id={i.id} className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
-              </li>
+              </Line>
             ))}
           </ul>
-        </details>
-      )}
+        )}
+        {done.length > 0 && (
+          <details>
+            <summary className="cursor-pointer text-sm font-medium text-zinc-600 dark:text-zinc-300">Done ({done.length})</summary>
+            <ul className="mt-2 space-y-1 px-3">
+              {done.map((i) => (
+                <li key={i.id}>
+                  <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </DragArea>
       {opened && (
         <Modal key={opened.id} title={opened.text} onClose={() => setOpenId(null)}>
           {parent && (
@@ -146,14 +149,13 @@ export function LifeAdmin() {
   );
 }
 
-/** The items from the top down to this one; empty if it's gone. */
-function pathTo(id: string, items: LifeItem[]): LifeItem[] {
-  for (const item of items) {
-    if (item.id === id) return [item];
-    const rest = pathTo(id, item.items);
-    if (rest.length > 0) return [item, ...rest];
-  }
-  return [];
+/** A line of a list, which something from another list can be dropped on. */
+function Line({ id, className = "", children }: { id: string; className?: string; children: ReactNode }) {
+  return (
+    <li data-item={id} className={`${className} ${useDropClass(id)}`}>
+      {children}
+    </li>
+  );
 }
 
 /** An item with its list. `card`: as the inside of its own card, which has its text as the title. */
@@ -176,6 +178,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
   // A permanent list keeps what's done apart, for the next time.
   const listed = permanent ? item.items.filter((i) => !i.doneAt) : item.items;
   const kept = permanent ? item.items.filter((i) => i.doneAt) : [];
+  const drag = useDrag(item);
   const canAdd = depth < MAX_DEPTH && !item.doneAt;
 
   const pickPicture = (file: File) => {
@@ -193,6 +196,15 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
           <EditText item={item} onClose={() => setEditing(false)} />
         ) : (
           <div className="flex min-w-32 flex-1 items-start text-sm">
+            {drag && !card && (
+              <span
+                onPointerDown={drag.onHandle}
+                title="Drag to another list"
+                className="-ml-2 flex h-7 w-7 shrink-0 cursor-grab touch-none items-center justify-center text-base text-zinc-400 select-none hover:text-teal-700 dark:text-zinc-500 dark:hover:text-teal-300"
+              >
+                ⠿
+              </span>
+            )}
             {permanent ? (
               <span title="Permanent: tick off what's in it" className="shrink-0 py-1 pr-2">
                 <span role="img" aria-label="Permanent">
@@ -202,7 +214,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
               </span>
             ) : (
               // Padding around the box: easier to hit on a phone, and not the text beside it.
-              <label className="-ml-2 flex shrink-0 cursor-pointer items-start gap-2 py-1 pr-2 pl-2">
+              <label className={`flex shrink-0 cursor-pointer items-start gap-2 py-1 pr-2 ${drag && !card ? "pl-1" : "-ml-2 pl-2"}`}>
                 <input
                   type="checkbox"
                   checked={!!item.doneAt}
@@ -217,6 +229,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
               <button
                 type="button"
                 onClick={() => onOpen(item.id)}
+                onPointerDown={drag?.onText}
                 aria-label={`Open ${item.text}`}
                 className={`min-w-0 flex-1 cursor-pointer py-1 text-left break-words hover:underline ${
                   item.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : depth === 1 ? "font-medium" : ""
@@ -350,9 +363,9 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
           {card && <h3 className="text-sm font-semibold">Subitems</h3>}
           <ul>
             {listed.map((i) => (
-              <li key={i.id}>
+              <Line key={i.id} id={i.id}>
                 <Item item={i} depth={depth + 1} all={all} groups={groups} onOpen={onOpen} />
-              </li>
+              </Line>
             ))}
           </ul>
           {card && canAdd && <AddItem parent={item} placeholder="Add a subitem" />}

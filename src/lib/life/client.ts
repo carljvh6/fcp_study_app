@@ -7,7 +7,7 @@ import { useLive } from "@/lib/firebase/useLive";
 import { putPicture } from "@/lib/picture";
 import { byDue, nextDue, nextId, type Plan } from "@/lib/due";
 import { flatten, itemDoc, itemsOf, pictureDoc, picturesOf, type Changed, type LifeItem, type ListId, type StoredLifeItem } from "./items";
-import { isMine, sharedListDoc, watchSharedLists, type SharedList, type SharedRows } from "./shared";
+import { isMine, moveItem, sharedListDoc, watchSharedLists, type SharedList, type SharedRows } from "./shared";
 
 /**
  * Life Admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
@@ -109,6 +109,38 @@ export function setPermanent(item: LifeItem, permanent: boolean) {
   const patch: Partial<StoredLifeItem> = permanent ? { permanent, due: null, repeat: null } : { permanent };
   Object.assign(patch, changedNow(item, permanent ? "permanent" : "temporary"));
   updateDoc(itemDoc(listOf(item), item.id), patch).catch(logFailure("update the item"));
+}
+
+/** The items from the top down to this one; empty if it's gone. */
+export function pathTo(id: string, items: LifeItem[]): LifeItem[] {
+  for (const item of items) {
+    if (item.id === id) return [item];
+    const rest = pathTo(id, item.items);
+    if (rest.length > 0) return [item, ...rest];
+  }
+  return [];
+}
+
+/** How many levels an item and its list take up. */
+const levels = (item: LifeItem): number => 1 + Math.max(0, ...item.items.map(levels));
+
+/** The other items whose list this one can go in: any at the top, and those further down that already have a list. */
+export function listsFor(item: LifeItem, all: LifeItem[]): LifeItem[] {
+  const room = MAX_DEPTH - levels(item);
+  const find = (items: LifeItem[], depth: number): LifeItem[] =>
+    items.flatMap((i) => {
+      if (i.doneAt || i.id === item.id || depth > room) return [];
+      const fits = i.id !== item.parentId && (depth === 1 || i.items.length > 0);
+      return [...(fits ? [i] : []), ...find(i.items, depth + 1)];
+    });
+  return find(all, 1);
+}
+
+/** Move an item, with its own list, into the list of another one. Between your own lists and a group's, it needs a connection. */
+export async function moveToList(item: LifeItem, into: LifeItem, all: LifeItem[]) {
+  if (listOf(item) !== listOf(into)) return moveItem(item, listOf(into), all, into.id);
+  const from = flatten(all).find((i) => i.id === item.parentId);
+  updateDoc(itemDoc(listOf(item), item.id), { parentId: into.id, ...changedNow(item, "moved", from?.text) }).catch(logFailure("move the item"));
 }
 
 /** Delete an item, its list, and the pictures nothing else uses. */
