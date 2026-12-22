@@ -71,6 +71,10 @@ service cloud.firestore {
         let name = request.resource.data.name;
         return name is string && name.size() > 0 && name.size() <= 80;
       }
+      function validArchived() {
+        let archived = request.resource.data.get('archived', null);
+        return archived == null || (archived.keys().hasOnly(['at', 'by']) && archived.at is string && archived.by is string && archived.by.size() <= 200);
+      }
 
       allow read: if mayWard();
       // Together with yourself as its first admin (the members rule below).
@@ -79,9 +83,9 @@ service cloud.firestore {
         && request.resource.data.createdBy == request.auth.uid
         && validName();
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
-        && validName();
-      allow delete: if isAdmin();
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'archived'])
+        && validName() && validArchived();
+      // Never deleted, only archived.
 
       match /members/{uid} {
         // Name and email are what the admins decide on, so the email must be the real one.
@@ -145,6 +149,13 @@ service cloud.firestore {
         let name = request.resource.data.get('name', null);
         return name == null || (name is string && name.size() > 0 && name.size() <= 60);
       }
+      function validArchived() {
+        let archived = request.resource.data.get('archived', null);
+        return archived == null || (archived.keys().hasOnly(['at', 'by']) && archived.at is string && archived.by is string && archived.by.size() <= 200);
+      }
+      function changes(fields) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+      }
 
       allow read: if isIn(resource.data);
       allow create: if isIn(request.resource.data)
@@ -154,11 +165,11 @@ service cloud.firestore {
         && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 200
         && validPeople();
       allow update: if isIn(resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emails'])
         && (resource.data.owner == request.auth.uid
-            ? validPeople()
-            : request.resource.data.emails == resource.data.emails.removeAll([myEmail()]));
-      allow delete: if isIn(resource.data) && resource.data.owner == request.auth.uid;
+            ? changes(['emails', 'archived']) && validPeople() && validArchived()
+            : changes(['emails']) && request.resource.data.emails == resource.data.emails.removeAll([myEmail()]));
+      // A group is never deleted, only archived. One without a name held a single item, and goes once that has moved out.
+      allow delete: if isIn(resource.data) && resource.data.owner == request.auth.uid && resource.data.get('name', null) == null;
 
       match /{collection}/{id} {
         allow read, write: if collection in ['items', 'pictures']

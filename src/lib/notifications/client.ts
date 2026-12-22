@@ -99,7 +99,7 @@ export function useNotices({ ward, life }: { ward: boolean; life: boolean }) {
       if (life) {
         stops.push(
           watchSharedLists((lists) => {
-            groups = lists.flatMap(ofGroup);
+            groups = lists.filter(({ list }) => !list.archived).flatMap(ofGroup);
             publish();
           }),
         );
@@ -107,7 +107,7 @@ export function useNotices({ ward, life }: { ward: boolean; life: boolean }) {
       if (ward) {
         stops.push(
           watchFirms((all) => {
-            firms = all.filter((f) => f.membership?.status === "active");
+            firms = all.filter((f) => f.membership?.status === "active" && !f.archived);
             for (const [id, stop] of listeners) {
               if (firms.some((f) => f.id === id)) continue;
               stop();

@@ -58,7 +58,7 @@ export function LifeAdmin() {
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
-  const { items, all, groups, ordered } = data;
+  const { items, all, groups, archived, ordered } = data;
   // A group you're no longer in: show everything.
   const shown = chosen === "me" || groups.some((g) => g.id === chosen) ? chosen! : "all";
   const isShown = (i: LifeItem, what: string) => what === "all" || (what === "me" ? !i.shared : i.shared?.id === what);
@@ -152,8 +152,7 @@ export function LifeAdmin() {
       {showGroups && (
         <GroupsDialog
           groups={groups}
-          items={items}
-          all={all}
+          archived={archived}
           onShow={(id) => {
             choose(id);
             setShowGroups(false);

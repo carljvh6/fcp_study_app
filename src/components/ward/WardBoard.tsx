@@ -56,7 +56,7 @@ export function WardBoard() {
   const { data: firms, error } = useFirms();
   const [chosen, choose] = useShownList("ward-list");
   const [showFirms, setShowFirms] = useState(false);
-  const mine = firms?.filter((f) => f.membership?.status === "active") ?? [];
+  const mine = firms?.filter((f) => f.membership?.status === "active" && !f.archived) ?? [];
   const { data: waiting } = useWaitingCount(mine.filter((f) => f.membership?.role === "admin").map((f) => f.id));
   // A firm you've left, or that was deleted, falls back to your own list.
   const list = mine.some((f) => f.id === chosen) ? chosen : null;

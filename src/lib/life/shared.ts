@@ -16,7 +16,7 @@ import {
 } from "firebase/firestore";
 import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
-import { addedNow } from "@/lib/ward/firms";
+import { addedNow, deletedNow, type Deleted } from "@/lib/ward/firms";
 import { loadPicture, putPicture } from "@/lib/picture";
 import { tellItem, tellPerson } from "@/lib/push/tell";
 import { flattenAll, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type ListId, type LifeItem, type StoredLifeItem } from "./items";
@@ -29,7 +29,7 @@ import { flattenAll, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type
  * leave (firestore.rules). People are added by the email address of the Google account they use here.
  * One without a name holds a single item, shared by itself: how sharing worked at first.
  */
-export type SharedList = { id: string; name?: string; owner: string; ownerName: string; emails: string[]; createdAt: string };
+export type SharedList = { id: string; name?: string; owner: string; ownerName: string; emails: string[]; createdAt: string; /** Set while it's archived: out of sight for everyone, until its owner restores it. */ archived?: Deleted | null };
 
 export const MAX_GROUP_NAME = 60;
 export const MAX_PEOPLE = 20;
@@ -43,7 +43,7 @@ export const isMine = (list: SharedList) => list.owner === currentUid();
 
 export type SharedRows = { list: SharedList; rows: (StoredLifeItem & { id: string })[] };
 
-/** The shared lists you're in, with their items. Calls `next` again whenever something changes. */
+/** The shared lists you're in, archived ones too, with their items. Calls `next` again whenever something changes. */
 export function watchSharedLists(next: (lists: SharedRows[]) => void): Unsubscribe {
   const email = myEmail();
   if (!email) return () => {};
@@ -138,21 +138,8 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], pare
   if (item.shared && !item.shared.name && isMine(item.shared) && stay.length === 0) await deleteDoc(listDoc(item.shared.id));
 }
 
-/** Delete a group of yours with everything in it. `items`: the ones at the top of the group, and the deleted ones. */
-export async function deleteGroup(list: SharedList, items: LifeItem[]) {
-  const all = flattenAll(items);
-  const refs = [
-    ...all.map((i) => itemDoc(list.id, i.id)),
-    ...[...new Set(all.flatMap((i) => (i.pictureId ? [i.pictureId] : [])))].map((id) => pictureDoc(list.id, id)),
-  ];
-  // One write holds at most 500 changes. The group itself goes last: without it, its items are out of reach.
-  for (let i = 0; i < refs.length; i += 400) {
-    const batch = writeBatch(getDb());
-    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
-    await batch.commit();
-  }
-  await deleteDoc(listDoc(list.id));
-}
+/** Put a group of yours away with everything in it, or bring it back. Groups can't be deleted (firestore.rules). */
+export const setGroupArchived = (id: string, archived: boolean) => updateDoc(listDoc(id), { archived: archived ? deletedNow(id) : null });
 
 export async function addPerson(list: SharedList, email: string) {
   await updateDoc(listDoc(list.id), { emails: arrayUnion(email) });
