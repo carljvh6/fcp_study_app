@@ -6,9 +6,9 @@ import { formatDay, today, validDay } from "@/lib/due";
 import { setLeft } from "@/lib/ward/client";
 import { FOLLOW_UPS, LEFT_KINDS, patientName, WORK_KINDS, type FollowUp, type FollowUpKind, type LeftHow, type ListId, type NewWork, type Patient, type Timing, type WorkKind } from "@/lib/ward/types";
 import { Modal } from "@/components/Modal";
-import { KindPicker, TimingSelect } from "./PatientCard";
+import { KindPicker, LevelSelect, TimingSelect } from "./PatientCard";
 
-const NO_WORK: NewWork = { kind: "bloods", text: "", timing: null };
+const NO_WORK: NewWork = { kind: "bloods", text: "", timing: null, level: null };
 
 /** Mark a patient discharged (with their follow-up) or demised on a date, or change that. */
 export function LeaveDialog({ patient, how: initial, list, onClose }: { patient: Patient; how: LeftHow; list: ListId; onClose: () => void }) {
@@ -33,7 +33,7 @@ export function LeaveDialog({ patient, how: initial, list, onClose }: { patient:
       if (chosen.date === "needed" && !day) return setError("Choose the date of the follow-up.");
       if (day && day < on) return setError("The follow-up can't be before the discharge.");
       const same = before?.kind === chosen.kind && before.on === day;
-      followUp = { kind: chosen.kind, on: day, doneAt: same ? before.doneAt : null };
+      followUp = same ? before : { kind: chosen.kind, on: day, doneAt: null };
     }
     const toAdd = draft.text.trim() ? [...work, draft] : work;
     setLeft(list, patient, { how, on, followUp }, followUp?.kind === "mopd" ? toAdd : []);
@@ -165,6 +165,7 @@ function MopdWork({ work, draft, onWork, onDraft }: { work: NewWork[]; draft: Ne
         </button>
       </div>
       {draft.kind === "procedure" && <TimingSelect timing={draft.timing ?? "anytime"} onChange={(timing: Timing) => onDraft({ ...draft, timing })} />}
+      <LevelSelect level={draft.level} onChange={(level) => onDraft({ ...draft, level })} />
     </div>
   );
 }

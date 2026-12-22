@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { CountBadge } from "@/components/TabNav";
 import { movePatient, usePatients } from "@/lib/ward/client";
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
-import { followUpInFilter, inFilter, LEFT_KINDS, openFollowUp, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { useShownList } from "@/lib/shownList";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { FirmsDialog } from "./FirmsDialog";
@@ -22,13 +22,14 @@ const todoCount = (patients: Patient[], filter: WorkFilter) =>
   patients.reduce((n, p) => {
     if (!p.left) return n + p.work.filter((w) => !w.doneAt && inFilter(w, filter)).length;
     if (!openFollowUp(p) || !followUpInFilter(p, filter)) return n;
-    return n + (filter.kind ? 0 : 1) + p.work.filter((w) => !w.doneAt && inFilter(w, { kind: filter.kind, day: null })).length;
+    return n + (filter.kind || filter.level ? 0 : 1) + p.work.filter((w) => !w.doneAt && inFilter(w, { ...filter, day: null })).length;
   }, 0);
 
-/** Discharged patients whose follow-up is due come first. */
-const followUpDue = (p: Patient) => !!openFollowUp(p) && followUpInFilter(p, { kind: null, day: "today" });
+const NO_FILTER: WorkFilter = { kind: null, level: null, day: null };
 
-const NO_FILTER: WorkFilter = { kind: null, day: null };
+/** Discharged patients whose follow-up is due come first. */
+const followUpDue = (p: Patient) => !!openFollowUp(p) && followUpInFilter(p, { ...NO_FILTER, day: "today" });
+
 const DAYS: { day: WorkFilter["day"]; label: string }[] = [
   { day: null, label: "All" },
   { day: "today", label: "Today" },
@@ -116,10 +117,12 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
 
   const pictured = data.find((p) => p.id === picturesOf);
   const current = data.filter((p) => !p.left);
-  const filtering = !!filter.kind || !!filter.day;
+  const filtering = !!filter.kind || !!filter.level || !!filter.day;
   const shown = filtering ? current.filter((p) => todoCount([p], filter) > 0) : current;
   const shownWards = wardsOf(shown);
   const followUps = data.filter((p) => p.left && followUpInFilter(p, filter));
+  // Only once some work is for a student, intern, …
+  const hasLevels = !!filter.level || data.some((p) => p.work.some((w) => !w.doneAt && w.level));
   const filters = [{ kind: null, label: "All work", icon: "" }, ...WORK_KINDS];
 
   return (
@@ -141,6 +144,19 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
               />
             ))}
           </div>
+          {hasLevels && (
+            <div role="group" aria-label="Who it's for" className="flex flex-wrap gap-1.5">
+              {[{ level: null, label: "Everyone's" }, ...LEVELS].map((l) => (
+                <FilterChip
+                  key={l.label}
+                  label={l.label}
+                  count={todoCount(data, { ...filter, level: l.level })}
+                  active={filter.level === l.level}
+                  onClick={() => setFilter({ ...filter, level: l.level })}
+                />
+              ))}
+            </div>
+          )}
           <div role="group" aria-label="Day" className="flex flex-wrap gap-1.5">
             {DAYS.map((d) => (
               <FilterChip

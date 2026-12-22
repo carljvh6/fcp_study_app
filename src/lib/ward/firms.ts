@@ -19,6 +19,7 @@ import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { tellPerson } from "@/lib/push/tell";
+import type { Level } from "./types";
 
 /**
  * Firms: groups of people who share a patient list.
@@ -36,6 +37,8 @@ export type FirmMember = {
   email: string | null;
   role: FirmRole;
   status: "pending" | "active";
+  /** What they are on the ward, set by an admin. */
+  level?: Level | null;
 };
 export type Firm = {
   id: string;
@@ -58,7 +61,7 @@ const me = () => {
   return { name: (user?.displayName || user?.email || "No name").slice(0, 200), email: user?.email ?? null };
 };
 
-/** Your name, to show who ticked something off in a shared list. */
+/** Your name, to show who ticked something off. */
 export const myName = () => me().name;
 
 /** Who added something to a list others share, and when: for their notifications. */
@@ -125,16 +128,18 @@ export function watchFirms(next: (firms: Firm[]) => void, fail: (error: Error) =
   };
 }
 
-/** A firm's members and the people waiting to join, for its accepted members. */
-export function useFirmMembers(firmId: string) {
+/** A firm's members and the people waiting to join, for its accepted members. Nothing for your own list (null). */
+export function useFirmMembers(firmId: string | null) {
   return useLive<FirmMember[]>(
-    (next, fail) =>
-      onSnapshot(
+    (next, fail) => {
+      if (!firmId) return () => {};
+      return onSnapshot(
         membersCollection(firmId),
         (snap) =>
           next(snap.docs.map((d) => ({ ...(d.data() as FirmMember), uid: d.id })).sort((a, b) => a.name.localeCompare(b.name))),
         fail,
-      ),
+      );
+    },
     [firmId],
   );
 }
@@ -196,6 +201,7 @@ export async function acceptMember(firmId: string, uid: string) {
   tellPerson({ firm: firmId, person: uid })();
 }
 export const setMemberRole = (firmId: string, uid: string, role: FirmRole) => updateDoc(memberDoc(firmId, uid), { role });
+export const setMemberLevel = (firmId: string, uid: string, level: Level | null) => updateDoc(memberDoc(firmId, uid), { level });
 /** Remove a member, or decline a request. */
 export const removeMember = (firmId: string, uid: string) => deleteDoc(memberDoc(firmId, uid));
 

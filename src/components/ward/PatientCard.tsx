@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addWork, deleteWork, setWorkDone, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
+import { addWork, changeWorkDone, deleteWork, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
-import { inFilter, patientName, TIMINGS, WORK_KINDS, type LeftHow, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { inFilter, LEVELS, patientName, TIMINGS, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { DoneLine } from "./DoneLine";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 
@@ -53,7 +54,7 @@ export function PatientCard({
 
       {/* Sorted: still to do, then done. */}
       {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {!adding && (
@@ -108,9 +109,14 @@ export function WorkList({ list, patient, items }: { list: ListId; patient: Pati
                     {kind?.icon}
                   </span>
                   <span className={`min-w-0 break-words ${w.doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}`}>{w.text}</span>
-                  {w.doneAt && w.doneBy && <span className="shrink-0 text-xs leading-5 text-zinc-500">{w.doneBy}</span>}
                 </label>
-                {w.kind === "procedure" && <TimingPill item={w} onChange={(timing) => setWorkTiming(list, patient.id, w.id, timing)} />}
+                <DoneLine list={list} patient={patient} what={w.text} record={w} onChange={(change) => changeWorkDone(list, patient.id, w, change)} />
+                {!w.doneAt && (
+                  <div className="mb-1 ml-6 flex flex-wrap gap-1">
+                    {w.kind === "procedure" && <TimingPill item={w} onChange={(timing) => setWorkTiming(list, patient.id, w.id, timing)} />}
+                    <LevelPill item={w} onChange={(level) => setWorkLevel(list, patient.id, w.id, level)} />
+                  </div>
+                )}
               </div>
               <DueDate
                 plan={{ due: w.due ?? null, repeat: w.repeat ?? null }}
@@ -173,15 +179,49 @@ const TIMING_TONE: Record<Timing, string> = {
 /** When a procedure has to happen, to see and change on the card. */
 function TimingPill({ item, onChange }: { item: WorkItem; onChange: (timing: Timing) => void }) {
   const timing = item.timing ?? "anytime";
-  if (item.doneAt) return null;
   return (
     <select
       value={timing}
       onChange={(e) => onChange(e.target.value as Timing)}
       aria-label={`When to do ${item.text}`}
-      className={`mb-1 ml-6 max-w-full cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium ${TIMING_TONE[timing]}`}
+      className={`max-w-full cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium ${TIMING_TONE[timing]}`}
     >
       <TimingOptions />
+    </select>
+  );
+}
+
+const LevelOptions = () => (
+  <>
+    <option value="">For anyone</option>
+    {LEVELS.map((l) => (
+      <option key={l.level} value={l.level}>
+        For {l.label.toLowerCase()}
+      </option>
+    ))}
+  </>
+);
+
+/** Who should do it, to see and change on the card. */
+function LevelPill({ item, onChange }: { item: WorkItem; onChange: (level: Level | null) => void }) {
+  return (
+    <select
+      value={item.level ?? ""}
+      onChange={(e) => onChange((e.target.value || null) as Level | null)}
+      aria-label={`Who should do ${item.text}`}
+      className={`max-w-full cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium ${
+        item.level ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200" : TIMING_TONE.anytime
+      }`}
+    >
+      <LevelOptions />
+    </select>
+  );
+}
+
+export function LevelSelect({ level, onChange }: { level: Level | null; onChange: (level: Level | null) => void }) {
+  return (
+    <select value={level ?? ""} onChange={(e) => onChange((e.target.value || null) as Level | null)} aria-label="Who should do it" className={`w-full ${DATE_INPUT_CLASS}`}>
+      <LevelOptions />
     </select>
   );
 }
@@ -218,20 +258,22 @@ export function TimingSelect({ timing, onChange }: { timing: Timing; onChange: (
 }
 
 /** Stays open after each item, to type in several. */
-export function AddWork({ list, patientId, initialKind, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialDue: string; onClose: () => void }) {
+export function AddWork({ list, patientId, initialKind, initialLevel, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialLevel: Level | null; initialDue: string; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
   const [text, setText] = useState("");
   const [due, setDue] = useState(initialDue);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
   const [timing, setTiming] = useState<Timing>("anytime");
+  const [level, setLevel] = useState<Level | null>(initialLevel);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    addWork(list, patientId, kind, text, cleanPlan({ due: validDay(due) ? due : null, repeat }), kind === "procedure" ? timing : null);
+    addWork(list, patientId, { kind, text, timing: kind === "procedure" ? timing : null, level }, cleanPlan({ due: validDay(due) ? due : null, repeat }));
     setText("");
     setDue(initialDue);
     setRepeat(null);
     setTiming("anytime");
+    setLevel(initialLevel);
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="mt-3 space-y-2 rounded-md bg-zinc-50 p-2 dark:bg-zinc-950">
@@ -249,6 +291,7 @@ export function AddWork({ list, patientId, initialKind, initialDue, onClose }: {
       {kind === "procedure" && (
         <TimingSelect timing={timing} onChange={setTiming} />
       )}
+      <LevelSelect level={level} onChange={setLevel} />
       <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
       <div className="flex gap-2">
         <button type="submit" disabled={!text.trim()} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">

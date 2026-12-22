@@ -1,14 +1,14 @@
 "use client";
 
-import { collection, deleteField, doc, FieldPath, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
-import { getDb, userCollection } from "@/lib/firebase/firestore";
+import { arrayUnion, collection, deleteField, doc, FieldPath, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
+import { currentUid, getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { addedNow, myName } from "./firms";
 import { loadPicture, putPicture } from "@/lib/picture";
 import { tellWork } from "@/lib/push/tell";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
-import { sortWork, type Left, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem, type WorkKind } from "./types";
+import { sortWork, type DoneLog, type DoneRecord, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -105,8 +105,32 @@ export function setLeft(list: ListId, patient: Patient, left: Left | null, work:
     .catch(logFailure("update the patient"));
 }
 
-export function setFollowUpDone(list: ListId, id: string, done: boolean) {
-  updateDoc(patientDoc(list, id), { "left.followUp.doneAt": done ? now() : null }).catch(logFailure("update the follow-up"));
+/**
+ * What to save when something is ticked off, unticked, or changed to have been done by someone else or at
+ * another time (`change`). Each adds a line to its log; none changes the lines that are there.
+ */
+function doneFields(record: DoneRecord, change: boolean | { doneAt: string; doneBy: string }) {
+  const at = now();
+  const by = myName();
+  const line = (what: DoneLog["what"]): DoneLog => ({ what, at, by, uid: currentUid() });
+  // From before there was a log: when it was ticked off is still in doneAt.
+  const before: DoneLog[] = record.doneAt && !record.log?.length ? [{ what: "done", at: record.doneAt, by: record.doneBy ?? null, uid: null }] : [];
+  if (typeof change === "object") return { ...change, log: arrayUnion(...before, { ...line("changed"), ...change }) };
+  return change
+    ? { doneAt: at, doneBy: by, log: arrayUnion(...before, line("done")) }
+    : { doneAt: null, doneBy: null, log: arrayUnion(...before, line("undone")) };
+}
+const doneChanges = (path: string[], ...args: Parameters<typeof doneFields>) =>
+  Object.entries(doneFields(...args)).flatMap(([name, value]) => [new FieldPath(...path, name), value]) as [FieldPath, unknown, ...unknown[]];
+
+/** Tick a follow-up off, untick it, or change who did it and when. */
+export function setFollowUpDone(list: ListId, id: string, followUp: FollowUp, change: boolean | { doneAt: string; doneBy: string }) {
+  updateDoc(patientDoc(list, id), ...doneChanges(["left", "followUp"], followUp, change)).catch(logFailure("update the follow-up"));
+}
+
+/** Change who did work that's ticked off, and when. The log keeps who really ticked it off, and when. */
+export function changeWorkDone(list: ListId, patientId: string, item: WorkItem, change: { doneAt: string; doneBy: string }) {
+  updateDoc(patientDoc(list, patientId), ...doneChanges(["work", item.id], item, change)).catch(logFailure("update the ward work"));
 }
 
 /**
@@ -166,20 +190,21 @@ export function deletePatient(list: ListId, { id, pictures }: Patient) {
   batch.commit().catch(logFailure("delete the patient"));
 }
 
-const newItem = (list: ListId, { kind, text, timing }: NewWork, plan: Plan): Omit<WorkItem, "id"> => ({
+const newItem = (list: ListId, { kind, text, timing, level }: NewWork, plan: Plan): Omit<WorkItem, "id"> => ({
   kind,
   text: text.trim().slice(0, 500),
   ...plan,
   timing,
+  level,
   createdAt: now(),
   added: addedNow(list),
   doneAt: null,
 });
 
-export function addWork(list: ListId, patientId: string, kind: WorkKind, text: string, plan: Plan, timing: Timing | null) {
+export function addWork(list: ListId, patientId: string, work: NewWork, plan: Plan) {
   const id = doc(patientsOf(list)).id;
   const saved = tellWork(list, patientId, [id]);
-  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem(list, { kind, text, timing }, plan))
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem(list, work, plan))
     .then(saved)
     .catch(logFailure("add the ward work"));
 }
@@ -187,18 +212,18 @@ export function addWork(list: ListId, patientId: string, kind: WorkKind, text: s
 /** Tick work off, or untick it. Ticking off work that repeats adds its next turn; unticking takes that away again. */
 export function setWorkDone(list: ListId, patient: Patient, item: WorkItem, done: boolean) {
   const field = (name: string) => new FieldPath("work", item.id, name);
-  const more: unknown[] = [field("doneBy"), done && list ? myName() : null];
+  const more: unknown[] = [];
   if (done && item.repeat) {
     const due = nextDue(item.due, item.repeat);
     const id = nextId(item.id, due);
-    const next: Omit<WorkItem, "id"> = { kind: item.kind, text: item.text, due, repeat: item.repeat, timing: item.timing ?? null, createdAt: now(), doneAt: null };
+    const next: Omit<WorkItem, "id"> = { kind: item.kind, text: item.text, due, repeat: item.repeat, timing: item.timing ?? null, level: item.level ?? null, createdAt: now(), doneAt: null };
     more.push(field("nextId"), id, new FieldPath("work", id), next);
   } else if (!done && item.nextId) {
     more.push(field("nextId"), null);
     // Unless the next one has been done too.
     if (patient.work.some((w) => w.id === item.nextId && !w.doneAt)) more.push(new FieldPath("work", item.nextId), deleteField());
   }
-  updateDoc(patientDoc(list, patient.id), field("doneAt"), done ? now() : null, ...more).catch(logFailure("update the ward work"));
+  updateDoc(patientDoc(list, patient.id), ...doneChanges(["work", item.id], item, done), ...more).catch(logFailure("update the ward work"));
 }
 
 export function setWorkPlan(list: ListId, patientId: string, workId: string, plan: Plan) {
@@ -209,6 +234,10 @@ export function setWorkPlan(list: ListId, patientId: string, workId: string, pla
 
 export function setWorkTiming(list: ListId, patientId: string, workId: string, timing: Timing) {
   updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "timing"), timing).catch(logFailure("update the ward work"));
+}
+
+export function setWorkLevel(list: ListId, patientId: string, workId: string, level: Level | null) {
+  updateDoc(patientDoc(list, patientId), new FieldPath("work", workId, "level"), level).catch(logFailure("update the ward work"));
 }
 
 export function deleteWork(list: ListId, patientId: string, workId: string) {

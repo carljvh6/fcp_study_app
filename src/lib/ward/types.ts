@@ -20,7 +20,37 @@ export const TIMINGS: { timing: Timing; label: string }[] = [
   { timing: "anytime", label: "Any time throughout the day" },
 ];
 
-export type WorkItem = {
+/** What someone is on the ward: who work is for, and what a member of a firm is. */
+export type Level = "student" | "intern" | "reg" | "consultant";
+export const LEVELS: { level: Level; label: string }[] = [
+  { level: "student", label: "Student" },
+  { level: "intern", label: "Intern" },
+  { level: "reg", label: "Reg" },
+  { level: "consultant", label: "Consultant" },
+];
+
+/** One line of the record of something being marked done, that a later change doesn't touch. */
+export type DoneLog = {
+  what: "done" | "undone" | "changed";
+  /** When and by whom this was recorded. by: null if that's not known, from before there was a record. */
+  at: string;
+  by: string | null;
+  uid: string | null;
+  /** changed: what it was changed to. */
+  doneAt?: string;
+  doneBy?: string;
+};
+
+export type DoneRecord = {
+  /** ISO time it was done: when it was ticked off, unless someone changed it. Null while it's still to do. */
+  doneAt: string | null;
+  /** Who did it: whoever ticked it off, unless someone changed it. */
+  doneBy?: string | null;
+  /** What was really marked, when and by whom; oldest first. Missing on work from before 22 December 2026. */
+  log?: DoneLog[];
+};
+
+export type WorkItem = DoneRecord & {
   id: string;
   kind: WorkKind;
   text: string;
@@ -29,20 +59,18 @@ export type WorkItem = {
   due?: string | null;
   /** Procedures only (missing on ones from before there was a choice). */
   timing?: Timing | null;
+  /** Who should do it; null or missing for anyone. */
+  level?: Level | null;
   /** How often it comes back: ticking it off adds the next one. */
   repeat?: Repeat | null;
   /** Once ticked off: the id of the next one it added. */
   nextId?: string | null;
-  /** ISO time it was ticked off, or null while it's still to do. */
-  doneAt: string | null;
   /** Who added it to a firm's list (or moved the patient there), and when. Not for the next turn of work that repeats. */
   added?: Added | null;
-  /** Who ticked it off, for lists shared by a firm. */
-  doneBy?: string | null;
 };
 
 /** Work to add, as typed. */
-export type NewWork = { kind: WorkKind; text: string; timing: Timing | null };
+export type NewWork = { kind: WorkKind; text: string; timing: Timing | null; level: Level | null };
 
 export type LeftHow = "discharged" | "demised";
 /** What happens after a discharge. */
@@ -52,8 +80,8 @@ export const FOLLOW_UPS: { kind: FollowUpKind; label: string; date: "none" | "ne
   { kind: "mopd", label: "Follow up at MOPD", date: "needed" },
   { kind: "results", label: "Phone with results", date: "optional" },
 ];
-/** on: YYYY-MM-DD. doneAt: ISO time it was ticked off. */
-export type FollowUp = { kind: FollowUpKind; on: string | null; doneAt: string | null };
+/** on: YYYY-MM-DD */
+export type FollowUp = DoneRecord & { kind: FollowUpKind; on: string | null };
 
 /** How and on what day (YYYY-MM-DD) a patient left the ward. followUp: only for discharged patients. */
 export type Left = { how: LeftHow; on: string; followUp?: FollowUp | null };
@@ -63,12 +91,16 @@ export const LEFT_KINDS: { how: LeftHow; label: string }[] = [
   { how: "demised", label: "Demised" },
 ];
 
-/** What the board shows: one kind of work or all (null), for today, tomorrow or any day (null). */
-export type WorkFilter = { kind: WorkKind | null; day: "today" | "tomorrow" | null };
+/** What the board shows: one kind of work or all (null), work for a student, intern, … or all (null), for today, tomorrow or any day (null). */
+export type WorkFilter = { kind: WorkKind | null; level: Level | null; day: "today" | "tomorrow" | null };
+
+/** Whether the board shows this work, whatever its day. */
+export const isKind = (w: WorkItem, { kind, level }: WorkFilter) => (!kind || w.kind === kind) && (!level || w.level === level);
 
 /** Whether the board shows this work. Of what's done, a day only has what was done that day. */
-export function inFilter(w: WorkItem, { kind, day }: WorkFilter) {
-  if (kind && w.kind !== kind) return false;
+export function inFilter(w: WorkItem, filter: WorkFilter) {
+  const { day } = filter;
+  if (!isKind(w, filter)) return false;
   if (!day) return true;
   return w.doneAt ? day === "today" && dayOf(w.doneAt) === today() : isFor(day, w);
 }
@@ -83,8 +115,9 @@ export function openFollowUp(p: Patient) {
  * Whether the board shows a discharged patient under this filter: on the day of their follow-up (today
  * also has late ones, ones without a date, and what was done today), with all their work.
  */
-export function followUpInFilter(p: Patient, { kind, day }: WorkFilter) {
-  if (kind && !p.work.some((w) => !w.doneAt && w.kind === kind)) return false;
+export function followUpInFilter(p: Patient, filter: WorkFilter) {
+  const { kind, level, day } = filter;
+  if ((kind || level) && !p.work.some((w) => !w.doneAt && isKind(w, filter))) return false;
   const open = openFollowUp(p);
   if (open) return !day || isFor(day, { due: open.on });
   const doneAt = p.left?.followUp?.doneAt;

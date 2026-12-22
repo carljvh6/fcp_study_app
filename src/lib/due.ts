@@ -16,6 +16,18 @@ export const today = () => dayFromNow(0);
 /** The day an ISO time falls on here. */
 export const dayOf = (iso: string) => toDay(new Date(iso));
 
+/** The time of day of an ISO time here, "HH:MM". */
+export function timeOfDay(iso: string) {
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** "today 14:05", "yesterday 09:30", "Wed, 24 Dec 16:00" */
+export function formatMoment(iso: string) {
+  const day = describeDue(dayOf(iso)).label;
+  return `${/^(Today|Yesterday)$/.test(day) ? day.toLowerCase() : day} ${timeOfDay(iso)}`;
+}
+
 /** "Wed, 24 Dec", with the year if it isn't this year. */
 export function formatDay(day: string) {
   return new Date(`${day}T12:00:00`).toLocaleDateString("en-ZA", {

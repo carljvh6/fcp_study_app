@@ -4,7 +4,8 @@ import { useState } from "react";
 import { DUE_TONE } from "@/components/DueDate";
 import { describeDue, formatDay, tomorrow } from "@/lib/due";
 import { deletePatient, setFollowUpDone, setLeft } from "@/lib/ward/client";
-import { FOLLOW_UPS, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { DoneLine } from "./DoneLine";
 import { AddWork, linkButton, PictureButtons, WorkList } from "./PatientCard";
 
 /** A discharged or demised patient, in the columns at the right of the board. */
@@ -29,7 +30,7 @@ export function LeftCard({
 }) {
   const [adding, setAdding] = useState(false);
   if (!p.left) return null;
-  const work = p.work.filter((w) => !filter.kind || w.kind === filter.kind);
+  const work = p.work.filter((w) => isKind(w, filter));
   return (
     <article
       draggable
@@ -49,9 +50,9 @@ export function LeftCard({
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
-      {p.left.followUp && <FollowUpLine followUp={p.left.followUp} onDone={(done) => setFollowUpDone(list, p.id, done)} />}
+      {p.left.followUp && <FollowUpLine list={list} patient={p} followUp={p.left.followUp} />}
       {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialDue={p.left.followUp?.on ?? tomorrow()} onClose={() => setAdding(false)} />}
+      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={p.left.followUp?.on ?? tomorrow()} onClose={() => setAdding(false)} />}
       {p.left.how === "discharged" && !adding && (
         <button type="button" onClick={() => setAdding(true)} className="mt-3 block text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
           ＋ Add work
@@ -85,16 +86,20 @@ export function LeftCard({
 }
 
 /** The follow-up, to tick off once it's done; the clinic is as needed, so there's nothing to tick. */
-function FollowUpLine({ followUp: { kind, on, doneAt }, onDone }: { followUp: FollowUp; onDone: (done: boolean) => void }) {
+function FollowUpLine({ list, patient, followUp }: { list: ListId; patient: Patient; followUp: FollowUp }) {
+  const { kind, on, doneAt } = followUp;
   const label = FOLLOW_UPS.find((f) => f.kind === kind)?.label;
   if (kind === "clinic") return <p className="mt-1 text-sm">{label}</p>;
   const due = on ? describeDue(on) : null;
   return (
     <div className="mt-2 flex items-start gap-1 text-sm">
-      <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 py-1 font-medium">
-        <input type="checkbox" checked={!!doneAt} onChange={(e) => onDone(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600" />
-        <span className={doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}>{label}</span>
-      </label>
+      <div className="min-w-0 flex-1">
+        <label className="flex cursor-pointer items-start gap-2 py-1 font-medium">
+          <input type="checkbox" checked={!!doneAt} onChange={(e) => setFollowUpDone(list, patient.id, followUp, e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600" />
+          <span className={doneAt ? "text-zinc-400 line-through dark:text-zinc-500" : ""}>{label}</span>
+        </label>
+        <DoneLine list={list} patient={patient} what={label ?? "Follow-up"} record={followUp} onChange={(change) => setFollowUpDone(list, patient.id, followUp, change)} />
+      </div>
       {due && (
         <span title={due.when === "late" && !doneAt ? "Overdue" : undefined} className={`mt-1 shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${DUE_TONE[doneAt ? "later" : due.when]}`}>
           {due.label}

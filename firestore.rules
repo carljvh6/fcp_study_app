@@ -108,8 +108,9 @@ service cloud.firestore {
           && about(get(/databases/$(database)/documents/access/$(uid)).data.get('email', null))
           && request.resource.data.role == 'member' && request.resource.data.status == 'active';
         allow update: if isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status', 'level'])
           && request.resource.data.role in ['admin', 'member']
+          && request.resource.data.get('level', null) in [null, 'student', 'intern', 'reg', 'consultant']
           && request.resource.data.status == 'active';
         // Leaving (or taking back your request), or removed or declined by an admin.
         allow delete: if isAdmin() || (mayWard() && uid == request.auth.uid);
