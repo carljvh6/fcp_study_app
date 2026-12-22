@@ -1,5 +1,5 @@
 import type { Added, Deleted } from "./firms";
-import { byDue, dayOf, isFor, today, type Repeat } from "@/lib/due";
+import { byDue, dayOf, formatBirth, isFor, today, type Repeat } from "@/lib/due";
 
 /** Ward Management: patients on a board by ward, each with the ward work still to do. */
 
@@ -153,6 +153,8 @@ export type StoredPatient = {
   firstName: string;
   surname: string;
   folderNumber: string;
+  /** YYYY-MM-DD, if it was filled in. */
+  birthDate?: string | null;
   ward: string;
   /** The picture itself is in its own document (see sticker.ts). Changes whenever it's replaced. */
   stickerAt: string | null;
@@ -185,10 +187,14 @@ export type Patient = Omit<StoredPatient, "work" | "pictures" | "left" | "discha
   left: Left | null;
 };
 
-export type PatientDetails = Pick<StoredPatient, "firstName" | "surname" | "folderNumber" | "ward">;
+export type PatientDetails = Pick<StoredPatient, "firstName" | "surname" | "folderNumber" | "birthDate" | "ward">;
 
 export const patientName = (p: Pick<PatientDetails, "firstName" | "surname">) =>
   [p.surname, p.firstName].filter(Boolean).join(", ") || "No name (see sticker)";
+
+/** Their birthdate and age: on this day, or on the day they died. Null if it wasn't filled in. */
+export const describeBirth = (p: Pick<Patient, "birthDate" | "left">, day: string) =>
+  p.birthDate ? formatBirth(p.birthDate, p.left?.how === "demised" ? p.left.on : day) : null;
 
 /** Emergencies before everything else, whatever their date. */
 const urgency = (w: WorkItem) => Number(w.timing !== "emergency");

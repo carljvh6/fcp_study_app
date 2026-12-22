@@ -38,6 +38,15 @@ export function formatDay(day: string) {
   });
 }
 
+/** "3 May 1961 (65 years)", as old as they are on `on` (a day too). In months until they're 2. */
+export function formatBirth(day: string, on: string) {
+  const [[y, m, d], [onY, onM, onD]] = [day, on].map((x) => x.split("-").map(Number));
+  const months = Math.max(0, (onY - y) * 12 + onM - m - Number(onD < d));
+  const [n, unit] = months < 24 ? [months, "month"] : [Math.floor(months / 12), "year"];
+  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-ZA", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  return `${date} (${n} ${unit}${n === 1 ? "" : "s"})`;
+}
+
 /** What the date input gives, if it's a complete, sensible date (typing a year passes through 0002, 0020, …). */
 export const validDay = (value: string) => /^2\d{3}-\d{2}-\d{2}$/.test(value);
 
