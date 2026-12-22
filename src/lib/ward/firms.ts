@@ -4,7 +4,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocs,
   onSnapshot,
   query,
   setDoc,
@@ -18,7 +17,6 @@ import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { tellPerson } from "@/lib/push/tell";
-import { patientPictureDoc, stickerDoc } from "./sticker";
 import type { Level } from "./types";
 
 /**
@@ -47,6 +45,8 @@ export type Firm = {
   membership: (Pick<FirmMember, "role" | "status"> & { /** ISO time you asked to join, or made it. */ since: string }) | null;
   /** Whether you made it. */
   mine: boolean;
+  /** Set while it's archived: out of sight for everyone, until an admin restores it. */
+  archived: Deleted | null;
 };
 
 export const MAX_FIRM_NAME = 80;
@@ -69,16 +69,16 @@ export type Added = { by: string; uid: string; at: string };
 /** For what you're adding now. Null in your own list (null), where nobody else is. */
 export const addedNow = (list: string | null): Added | null => (list ? { by: myName(), uid: currentUid(), at: new Date().toISOString() } : null);
 
-/** On something that's deleted: it's only hidden, and can be restored. by: null in your own list. */
+/** On something that's deleted (or a firm or group that's archived): it's only hidden, and can be restored. by: null in your own list. */
 export type Deleted = { at: string; by: string | null };
 export const deletedNow = (list: string | null): Deleted => ({ at: new Date().toISOString(), by: list ? myName() : null });
 
-/** Every firm by name, with your own membership of each. */
+/** Every firm by name, archived ones too, with your own membership of each. */
 export const useFirms = () => useLive<Firm[]>(watchFirms, []);
 
 export function watchFirms(next: (firms: Firm[]) => void, fail: (error: Error) => void): Unsubscribe {
   const uid = currentUid();
-  let names = new Map<string, Pick<Firm, "name" | "mine">>();
+  let names = new Map<string, Omit<Firm, "id" | "membership">>();
   const memberships = new Map<string, Firm["membership"]>();
   const listeners = new Map<string, Unsubscribe>();
   const publish = () => {
@@ -97,7 +97,7 @@ export function watchFirms(next: (firms: Firm[]) => void, fail: (error: Error) =
       // Not one you're just making, until it's saved: asked in that moment, the server can say you're not
       // in it, and Firestore can then go on saying so.
       const saved = snap.docs.filter((d) => !d.metadata.hasPendingWrites || listeners.has(d.id));
-      names = new Map(saved.map((d) => [d.id, { name: d.data().name as string, mine: d.data().createdBy === uid }]));
+      names = new Map(saved.map((d) => [d.id, { name: d.data().name as string, mine: d.data().createdBy === uid, archived: (d.data().archived as Deleted | null | undefined) ?? null }]));
       for (const [id, stop] of listeners) {
         if (names.has(id)) continue;
         stop();
@@ -209,24 +209,5 @@ export const setMemberLevel = (firmId: string, uid: string, level: Level | null)
 /** Remove a member, or decline a request. */
 export const removeMember = (firmId: string, uid: string) => deleteDoc(memberDoc(firmId, uid));
 
-/** Delete a firm that has no patients left, apart from deleted ones, which go for good (they would be out of anyone's reach). */
-export async function deleteFirm(firmId: string) {
-  const { docs: patients } = await getDocs(collection(getDb(), "firms", firmId, "patients"));
-  if (patients.some((p) => !p.get("deleted"))) throw new Error("It still has patients. Move or delete them first, discharged and demised ones too.");
-  const refs = patients.flatMap((p) => [
-    p.ref,
-    ...(p.get("stickerAt") ? [stickerDoc(firmId, p.id)] : []),
-    ...Object.keys((p.get("pictures") as object | undefined) ?? {}).map((id) => patientPictureDoc(firmId, p.id, id)),
-  ]);
-  // One write holds at most 500 changes.
-  for (let i = 0; i < refs.length; i += 400) {
-    const batch = writeBatch(getDb());
-    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
-    await batch.commit();
-  }
-  const members = await getDocs(membersCollection(firmId));
-  const batch = writeBatch(getDb());
-  members.forEach((m) => batch.delete(m.ref));
-  batch.delete(firmDoc(firmId));
-  await batch.commit();
-}
+/** Put a firm away with everything in it, or bring it back. Firms can't be deleted (firestore.rules). */
+export const setFirmArchived = (firmId: string, archived: boolean) => updateDoc(firmDoc(firmId), { archived: archived ? deletedNow(firmId) : null });

@@ -1,24 +1,20 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ArchivedList } from "@/components/ArchivedList";
 import { Modal } from "@/components/Modal";
-import type { LifeItem } from "@/lib/life/items";
-import { createGroup, deleteGroup, isMine, MAX_GROUP_NAME, type SharedList } from "@/lib/life/shared";
+import { createGroup, isMine, MAX_GROUP_NAME, setGroupArchived, type SharedList } from "@/lib/life/shared";
 import { button, ErrorText, People, textInput, useRun } from "./SharedWith";
 
 /** Make Life Admin groups, and choose who's in them. */
 export function GroupsDialog({
   groups,
-  items,
-  all,
+  archived,
   onShow,
   onClose,
 }: {
   groups: SharedList[];
-  /** Every item at the top. */
-  items: LifeItem[];
-  /** With the deleted ones. */
-  all: LifeItem[];
+  archived: SharedList[];
   /** Show a group's lists. */
   onShow: (id: string) => void;
   onClose: () => void;
@@ -43,34 +39,29 @@ export function GroupsDialog({
         <p className="text-zinc-600 dark:text-zinc-400">
           Everyone in a group sees and can change every list in it. Your other lists stay yours alone. People need access to Life Admin in this app.
         </p>
-        {groups.map((g) => {
-          const inGroup = items.filter((i) => i.shared?.id === g.id);
-          return (
-            <section key={g.id} aria-label={g.name} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="min-w-0 font-semibold break-words">{g.name}</h3>
-                <button type="button" onClick={() => onShow(g.id)} className={`shrink-0 ${button}`}>
-                  Show lists
-                </button>
-              </div>
-              <People list={g} what={g.name ?? ""} />
-              {isMine(g) && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    const lists = inGroup.length > 0 ? ` and the ${inGroup.length === 1 ? "item" : `${inGroup.length} items`} in it, for everyone` : "";
-                    // Deleted items too: without the group, nobody could restore them.
-                    if (confirm(`Delete ${g.name}${lists}? This can't be undone.`)) void run(() => deleteGroup(g, all.filter((i) => i.shared?.id === g.id)));
-                  }}
-                  className="mt-3 text-xs text-zinc-500 hover:text-rose-600 hover:underline dark:text-zinc-400 dark:hover:text-rose-400"
-                >
-                  Delete group
-                </button>
-              )}
-            </section>
-          );
-        })}
+        {groups.map((g) => (
+          <section key={g.id} aria-label={g.name} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="min-w-0 font-semibold break-words">{g.name}</h3>
+              <button type="button" onClick={() => onShow(g.id)} className={`shrink-0 ${button}`}>
+                Show lists
+              </button>
+            </div>
+            <People list={g} what={g.name ?? ""} />
+            {isMine(g) && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (confirm(`Archive ${g.name}? Nobody in it will see its lists, until you restore it here.`)) void run(() => setGroupArchived(g.id, true));
+                }}
+                className="mt-3 text-xs text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300"
+              >
+                Archive group
+              </button>
+            )}
+          </section>
+        ))}
         <form onSubmit={create} autoComplete="off">
           <label htmlFor="new-group" className="font-semibold">
             Make a group
@@ -83,6 +74,14 @@ export function GroupsDialog({
           </div>
           <ErrorText error={error} />
         </form>
+        {archived.length > 0 && (
+          <ArchivedList
+            what="groups"
+            rows={archived.map((g) => ({ id: g.id, name: g.name ?? "", archived: g.archived!, onRestore: isMine(g) ? () => void run(() => setGroupArchived(g.id, false)) : undefined }))}
+            whoRestores="Whoever made it can restore it"
+            busy={busy}
+          />
+        )}
       </div>
     </Modal>
   );

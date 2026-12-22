@@ -8,10 +8,10 @@ import {
   addMember,
   askToJoin,
   createFirm,
-  deleteFirm,
   leaveFirm,
   MAX_FIRM_NAME,
   removeMember,
+  setFirmArchived,
   setMemberLevel,
   setMemberRole,
   useFirmMembers,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/ward/firms";
 import { useAccessRequests } from "@/lib/access/client";
 import { DATE_INPUT_CLASS } from "@/components/DueDate";
+import { ArchivedList } from "@/components/ArchivedList";
 import { Modal } from "@/components/Modal";
 import { LEVELS, type Level } from "@/lib/ward/types";
 import { FirmBackup } from "./FirmBackup";
@@ -63,15 +64,16 @@ export function FirmsDialog({
     e.preventDefault();
     const clean = name.trim();
     if (!clean) return;
-    if (firms?.some((f) => f.name.toLowerCase() === clean.toLowerCase())) return setError("There's already a firm with that name.");
+    if (firms?.some((f) => !f.archived && f.name.toLowerCase() === clean.toLowerCase())) return setError("There's already a firm with that name.");
     void run(async () => {
       await createFirm(clean);
       setName("");
     });
   };
 
-  const mine = firms?.filter((f) => f.membership?.status === "active") ?? [];
-  const others = firms?.filter((f) => f.membership?.status !== "active") ?? [];
+  const mine = firms?.filter((f) => f.membership?.status === "active" && !f.archived) ?? [];
+  const others = firms?.filter((f) => f.membership?.status !== "active" && !f.archived) ?? [];
+  const archived = firms?.filter((f) => f.membership?.status === "active" && f.archived) ?? [];
   const problem = error ?? (loadError && `Couldn't load the firms: ${loadError}`);
 
   return (
@@ -130,6 +132,15 @@ export function FirmsDialog({
             Create firm
           </button>
         </form>
+
+        {archived.length > 0 && (
+          <ArchivedList
+            what="firms"
+            rows={archived.map((f) => ({ id: f.id, name: f.name, archived: f.archived!, onRestore: f.membership?.role === "admin" ? () => void run(() => setFirmArchived(f.id, false)) : undefined }))}
+            whoRestores="An admin can restore it"
+            busy={busy}
+          />
+        )}
       </div>
     </Modal>
   );
@@ -142,7 +153,6 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
   const isOwner = useIsOwner();
   const active = data?.filter((m) => m.status === "active") ?? [];
   const waiting = data?.filter((m) => m.status === "pending") ?? [];
-  const alone = !!data && active.length === 1;
   // Someone has to be left to accept people.
   const lastAdmin = isAdmin && active.filter((m) => m.role === "admin").length === 1;
 
@@ -240,20 +250,21 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
       {isAdmin && <FirmBackup firm={firm.id} />}
 
       {data && (
-        <div className="mt-2">
-          {alone && isAdmin ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {isAdmin && (
             <button
               type="button"
               disabled={busy}
               onClick={() => {
-                if (confirm(`Delete ${firm.name}? Its deleted items go too, for good.`)) void run(() => deleteFirm(firm.id));
+                if (confirm(`Archive ${firm.name}? Nobody in it will see its patients, until an admin restores it here.`)) void run(() => setFirmArchived(firm.id, true));
               }}
               className={button}
             >
-              Delete firm
+              Archive firm
             </button>
-          ) : lastAdmin ? (
-            <p className="text-xs text-zinc-500">To leave, make someone else an admin first.</p>
+          )}
+          {lastAdmin ? (
+            active.length > 1 && <p className="text-xs text-zinc-500">To leave, make someone else an admin first.</p>
           ) : (
             <button
               type="button"

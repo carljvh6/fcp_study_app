@@ -69,9 +69,11 @@ function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null 
   return { items: sortItems(top, atTop(order, top)), gone };
 }
 
-/** Every item, yours and the groups' (as a tree, those at the top first), those with the deleted ones (`all`), the groups you're in, and whether you dragged the items at the top in your own order. */
+const named = (shared: SharedRows[]) => shared.flatMap(({ list }) => (list.name ? [list] : [])).sort((a, b) => a.name!.localeCompare(b.name!));
+
+/** Every item, yours and the groups' (as a tree, those at the top first), those with the deleted ones (`all`), the groups you're in, those that are archived, and whether you dragged the items at the top in your own order. */
 export function useLifeItems() {
-  return useLive<{ items: LifeItem[]; all: LifeItem[]; groups: SharedList[]; ordered: boolean }>(
+  return useLive<{ items: LifeItem[]; all: LifeItem[]; groups: SharedList[]; archived: SharedList[]; ordered: boolean }>(
     (next, fail) => {
       let own: (StoredLifeItem & { id: string })[] | null = null;
       let shared: SharedRows[] = [];
@@ -79,14 +81,16 @@ export function useLifeItems() {
       const publish = () => {
         if (!own || !order) return;
         // While an item is being shared, it can be in both places for a moment.
-        const sharedRows = shared.flatMap(({ list, rows }) => rows.map((r) => ({ ...r, shared: list })));
+        const inUse = shared.filter(({ list }) => !list.archived);
+        const sharedRows = inUse.flatMap(({ list, rows }) => rows.map((r) => ({ ...r, shared: list })));
         const ids = new Set(sharedRows.map((r) => r.id));
         const { items, gone } = toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows], order);
         next({
           items,
           all: [...items, ...gone],
           ordered: order.length > 0,
-          groups: shared.flatMap(({ list }) => (list.name ? [list] : [])).sort((a, b) => a.name!.localeCompare(b.name!)),
+          groups: named(inUse),
+          archived: named(shared.filter(({ list }) => list.archived)),
         });
       };
       const stopOwn = onSnapshot(

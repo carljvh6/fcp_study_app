@@ -10,10 +10,11 @@ export type DeletedRow = { id: string; text: string; detail: string; deleted: De
 /** How many it shows at first: nothing is ever deleted for good, so they add up. */
 const SHOWN = 50;
 
-export const RestoreButton = ({ what, onClick }: { what: string; onClick: () => void }) => (
+export const RestoreButton = ({ what, disabled, onClick }: { what: string; disabled?: boolean; onClick: () => void }) => (
   <button
     type="button"
     onClick={onClick}
+    disabled={disabled}
     aria-label={`Restore ${what}`}
     className="shrink-0 rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
   >

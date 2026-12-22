@@ -183,16 +183,18 @@ async function attempt(what: string, part: () => Promise<boolean>): Promise<Back
 export async function backUp(): Promise<{ failed: number }> {
   const { day, hour } = localTime(new Date());
   if (hour < BACKUP_HOUR) return { failed: 0 };
-  const { docs } = await store().collection("firms").select().get();
+  const { docs } = await store().collection("firms").select("archived").get();
   const count = { mailed: 0, copied: 0, failed: 0 };
-  for (const { id } of docs) {
+  for (const doc of docs) {
+    const { id } = doc;
     const today = await claim(id, day, new Date());
     if (!today) continue;
     let { mail, copy } = today;
     try {
       const made = await records(id);
       if (made && made.patients > 0) {
-        const to = today.on && mail !== "ok" ? emails(await adminsOf(id)) : [];
+        // An archived firm only stays in the bucket, which drops old copies: nobody needs it by email every day.
+        const to = today.on && !doc.get("archived") && mail !== "ok" ? emails(await adminsOf(id)) : [];
         if (copy !== "ok" && (copy = await attempt("save a copy", () => saveCopy(id, made))) === "ok") count.copied++;
         if (to.length > 0 && (mail = await attempt("email a firm's records", () => mailRecords(made, to))) === "ok") count.mailed++;
       }
