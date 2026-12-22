@@ -12,13 +12,16 @@ import {
   leaveFirm,
   MAX_FIRM_NAME,
   removeMember,
+  setMemberLevel,
   setMemberRole,
   useFirmMembers,
   type Firm,
   type FirmMember,
 } from "@/lib/ward/firms";
 import { useAccessRequests } from "@/lib/access/client";
+import { DATE_INPUT_CLASS } from "@/components/DueDate";
 import { Modal } from "@/components/Modal";
+import { LEVELS, type Level } from "@/lib/ward/types";
 
 const button =
   "rounded-md border border-zinc-300 px-2.5 py-1 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
@@ -143,10 +146,11 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
   const lastAdmin = isAdmin && active.filter((m) => m.role === "admin").length === 1;
 
   const who = (m: FirmMember) => (
-    <span className="min-w-0 flex-1 break-words">
+    <span className="min-w-48 flex-1 break-words">
       {m.name}
       {m.uid === user?.uid && " (you)"}
       {m.role === "admin" && <span className="ml-1.5 text-xs text-teal-700 dark:text-teal-300">Admin</span>}
+      {!isAdmin && m.level && <span className="ml-1.5 text-xs text-indigo-700 dark:text-indigo-300">{LEVELS.find((l) => l.level === m.level)?.label}</span>}
       {m.email && m.email !== m.name && <span className="block text-xs text-zinc-500">{m.email}</span>}
     </span>
   );
@@ -185,6 +189,25 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
         {active.map((m) => (
           <li key={m.uid} className="flex flex-wrap items-center gap-2 py-1.5">
             {who(m)}
+            {isAdmin && (
+              <select
+                value={m.level ?? ""}
+                disabled={busy}
+                onChange={(e) => {
+                  const level = (e.target.value || null) as Level | null;
+                  void run(() => setMemberLevel(firm.id, m.uid, level));
+                }}
+                aria-label={`What ${m.name} is`}
+                className={DATE_INPUT_CLASS}
+              >
+                <option value="">Student, intern…</option>
+                {LEVELS.map((l) => (
+                  <option key={l.level} value={l.level}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            )}
             {isAdmin && m.uid !== user?.uid && (
               <>
                 <button
