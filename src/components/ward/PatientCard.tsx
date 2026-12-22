@@ -4,9 +4,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { addWork, changeWorkDone, setWorkDeleted, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
-import { inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { describeBirth, inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
 import { DoneLine } from "./DoneLine";
+import { FolderNumber } from "./FolderNumber";
 import { TeamLine } from "./TeamDialog";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
@@ -114,6 +115,7 @@ export function PatientCard({
   onLeave: (how: LeftHow) => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
+  const birth = describeBirth(p, today());
 
   return (
     <CardFrame patient={p} onOpen={onOpen}>
@@ -121,7 +123,8 @@ export function PatientCard({
         <div className="min-w-0">
           <CardName patient={p} onOpen={onOpen} />
           {/* The board has it under its ward. */}
-          <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{[p.folderNumber, !onOpen && p.ward].filter(Boolean).join(" · ")}</p>
+          <FolderNumber number={p.folderNumber} more={!onOpen && p.ward} />
+          {birth && <p className="text-sm text-zinc-500 dark:text-zinc-400">Born {birth}</p>}
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>

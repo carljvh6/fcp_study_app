@@ -53,6 +53,7 @@ const cleanDetails = (d: PatientDetails): PatientDetails => ({
   firstName: d.firstName.trim().slice(0, 100),
   surname: d.surname.trim().slice(0, 100),
   folderNumber: d.folderNumber.trim().slice(0, 50),
+  birthDate: d.birthDate || null,
   ward: d.ward,
 });
 

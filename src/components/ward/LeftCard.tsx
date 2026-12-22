@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { DUE_TONE } from "@/components/DueDate";
-import { describeDue, formatDay, tomorrow } from "@/lib/due";
+import { describeDue, formatDay, today, tomorrow } from "@/lib/due";
 import { setPatientDeleted, setFollowUpDone, setLeft } from "@/lib/ward/client";
-import { FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { describeBirth, FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { DoneLine } from "./DoneLine";
+import { FolderNumber } from "./FolderNumber";
 import { TeamLine } from "./TeamDialog";
 import { AddWork, CardFrame, CardName, linkButton, PatientWork, PictureButtons } from "./PatientCard";
 
@@ -36,12 +37,14 @@ export function LeftCard({
 }) {
   const [adding, setAdding] = useState(false);
   if (!p.left) return null;
+  const birth = describeBirth(p, today());
   return (
     <CardFrame patient={p} onOpen={onOpen}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <CardName patient={p} onOpen={onOpen} />
-          <p className="break-words text-sm text-zinc-500 dark:text-zinc-400">{[p.folderNumber, p.ward].filter(Boolean).join(" · ")}</p>
+          <FolderNumber number={p.folderNumber} more={p.ward} />
+          {birth && <p className="text-sm text-zinc-500 dark:text-zinc-400">Born {birth}</p>}
           <p className="mt-1 text-sm">
             {p.left.how === "demised" ? "Demised" : "Discharged"} {formatDay(p.left.on)}
           </p>

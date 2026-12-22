@@ -6,6 +6,7 @@ import { addPatient, updatePatient } from "@/lib/ward/client";
 import { shrinkPicture } from "@/lib/picture";
 import { rememberWard } from "@/lib/ward/wards";
 import { matchWard, type ListId, type Patient } from "@/lib/ward/types";
+import { today } from "@/lib/due";
 import { Modal } from "@/components/Modal";
 import { StickerImage } from "./StickerImage";
 import { WardPicker } from "./WardPicker";
@@ -32,6 +33,7 @@ export function PatientForm({
   const [firstName, setFirstName] = useState(patient?.firstName ?? "");
   const [surname, setSurname] = useState(patient?.surname ?? "");
   const [folderNumber, setFolderNumber] = useState(patient?.folderNumber ?? "");
+  const [birthDate, setBirthDate] = useState(patient?.birthDate ?? "");
   const [ward, setWard] = useState(patient?.ward ?? "");
   // A new picture, null once removed, undefined while unchanged.
   const [sticker, setSticker] = useState<{ blob: Blob; url: string } | null | undefined>(undefined);
@@ -68,7 +70,7 @@ export function PatientForm({
     if (!surname.trim() && !firstName.trim() && !hasSticker) return setError("Add a name or a picture of the sticker.");
     setBusy(true);
     setError(null);
-    const details = { firstName, surname, folderNumber, ward: matchWard(ward, wards) };
+    const details = { firstName, surname, folderNumber, birthDate, ward: matchWard(ward, wards) };
     try {
       if (patient) await updatePatient(list, patient.id, details, sticker === undefined ? undefined : (sticker?.blob ?? null));
       else onAdded?.(await addPatient(list, details, sticker?.blob ?? null));
@@ -95,6 +97,11 @@ export function PatientForm({
           <label className="text-sm font-medium">
             Folder number
             <input value={folderNumber} onChange={(e) => setFolderNumber(e.target.value)} maxLength={50} className={`mt-1 ${inputClass}`} />
+          </label>
+          <label className="text-sm font-medium">
+            Birthdate (optional)
+            {/* With these limits the browser stops a year typed as 61. */}
+            <input type="date" value={birthDate} min="1900-01-01" max={today()} onChange={(e) => setBirthDate(e.target.value)} className={`mt-1 dark:[color-scheme:dark] ${inputClass}`} />
           </label>
           <WardPicker value={ward} wards={wards} onChange={setWard} />
         </div>
