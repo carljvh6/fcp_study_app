@@ -12,7 +12,7 @@ import type { ListId } from "./types";
  * {patientId}_{pictureId}.
  */
 
-const stickerDoc = (list: ListId, patientId: string) =>
+export const stickerDoc = (list: ListId, patientId: string) =>
   list ? doc(getDb(), "firms", list, "stickers", patientId) : userDoc("wardStickers", patientId);
 
 export const stickerPath = (list: ListId, patientId: string) => stickerDoc(list, patientId).path;

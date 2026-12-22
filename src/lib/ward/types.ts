@@ -1,4 +1,4 @@
-import type { Added } from "./firms";
+import type { Added, Deleted } from "./firms";
 import { byDue, dayOf, isFor, today, type Repeat } from "@/lib/due";
 
 /** Ward Management: patients on a board by ward, each with the ward work still to do. */
@@ -7,7 +7,7 @@ export type WorkKind = "bloods" | "radiology" | "procedure" | "discharge" | "oth
 
 /** common: to tick when adding work, besides typing. */
 export const WORK_KINDS: { kind: WorkKind; label: string; icon: string; placeholder: string; common?: string[] }[] = [
-  { kind: "bloods", label: "Bloods", icon: "🩸", placeholder: "Other bloods, e.g. CRP", common: ["FBC", "U&E", "CMP", "LFT", "Blood Cultures"] },
+  { kind: "bloods", label: "Bloods", icon: "🩸", placeholder: "Other bloods, e.g. CRP", common: ["FBC", "U&E", "CMP", "LFT", "Blood Cultures", "ABG", "VBG"] },
   { kind: "radiology", label: "Radiology", icon: "🩻", placeholder: "Other radiology, e.g. CT chest", common: ["CXR", "CTB"] },
   { kind: "procedure", label: "Procedures", icon: "💉", placeholder: "Other procedure, e.g. Bone marrow", common: ["LP", "Pleural tap", "Ascites tap", "ECG"] },
   { kind: "discharge", label: "Discharge", icon: "🏠", placeholder: "Something else, e.g. TTO script", common: ["Prep discharge", "Do discharge"] },
@@ -77,6 +77,8 @@ export type WorkItem = DoneRecord & {
   nextId?: string | null;
   /** Who added it to a firm's list (or moved the patient there), and when. Not for the next turn of work that repeats. */
   added?: Added | null;
+  /** Set once it's deleted. */
+  deleted?: Deleted | null;
 };
 
 /** Work to add, as typed. */
@@ -165,13 +167,19 @@ export type StoredPatient = {
   movedAt?: string;
   /** null while they're on a ward. */
   left?: Left | null;
+  /** Typed in when they left. Kept when they're put back on their ward, for the next time. */
+  leftNotes?: string;
   /** Older patients: the ISO time they were discharged, from before there was `left`. */
   dischargedAt?: string | null;
+  /** Set once the patient is deleted, with everything of theirs. */
+  deleted?: Deleted | null;
 };
 
 export type Patient = Omit<StoredPatient, "work" | "pictures" | "left" | "dischargedAt"> & {
   id: string;
   work: WorkItem[];
+  /** Deleted work, latest first; not in `work`. */
+  deletedWork: WorkItem[];
   /** Latest first. */
   pictures: PatientPicture[];
   left: Left | null;
@@ -193,6 +201,15 @@ const byUrgencyThenDue = (a: WorkItem, b: WorkItem) =>
 /** To do first, emergencies and then soonest due first; then what's done, latest first. */
 export function sortWork(work: WorkItem[]) {
   return [...work].sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || byUrgencyThenDue(a, b)));
+}
+
+/** A patient's work as it's stored, apart from what's deleted. */
+export function toWork(stored: StoredPatient["work"] | undefined): Pick<Patient, "work" | "deletedWork"> {
+  const all = Object.entries(stored ?? {}).map(([id, item]): WorkItem => ({ id, ...item }));
+  return {
+    work: sortWork(all.filter((w) => !w.deleted)),
+    deletedWork: all.filter((w) => w.deleted).sort((a, b) => b.deleted!.at.localeCompare(a.deleted!.at)),
+  };
 }
 
 /** The name as typed, or the existing ward it matches ("ward d4" goes in "Ward D4"). */

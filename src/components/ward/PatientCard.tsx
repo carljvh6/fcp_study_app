@@ -1,20 +1,95 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { addWork, changeWorkDone, deleteWork, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { addWork, changeWorkDone, setWorkDeleted, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
 import { DoneLine } from "./DoneLine";
 import { TeamLine } from "./TeamDialog";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
+
+/** Below something, to open or unfold more. */
+const moreButton = "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 tabular-nums hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700";
+
+/** Around a patient's card: on the board to drag, or as the inside of the dialog it opens in, which has their name as its title. */
+export function CardFrame({ patient, onOpen, children }: { patient: Patient; onOpen?: () => void; children: ReactNode }) {
+  if (!onOpen) return <article>{children}</article>;
+  return (
+    <article
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", patient.id);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      {children}
+    </article>
+  );
+}
+
+/** Opens the card too. Not a button: a card can't be dragged by one everywhere. "Open card" is, for the keyboard. */
+export const CardName = ({ patient, onOpen }: { patient: Patient; onOpen?: () => void }) =>
+  onOpen && (
+    <h3 onClick={onOpen} className="cursor-pointer break-words font-semibold leading-snug hover:underline">
+      {patientName(patient)}
+    </h3>
+  );
+
+/** A patient's work: what's still to do on the board (`filter`), and on their open card everything, with what's done and deleted. */
+export function PatientWork({ list, patient: p, todo, onOpen, children }: { list: ListId; patient: Patient; /** What the board shows. */ todo: WorkItem[]; onOpen?: () => void; /** To add work. */ children?: ReactNode }) {
+  const done = p.work.filter((w) => w.doneAt);
+  if (onOpen) {
+    return (
+      <>
+        {todo.length > 0 && <WorkList list={list} patient={p} items={todo} />}
+        {children}
+        <button type="button" onClick={onOpen} aria-label={`Open the card of ${patientName(p)}`} className={`mt-2 ${moreButton}`}>
+          Open card{done.length > 0 && ` (${done.length} done)`}
+        </button>
+      </>
+    );
+  }
+  const open = p.work.filter((w) => !w.doneAt);
+  const heading = "mt-4 text-sm font-semibold";
+  return (
+    <>
+      <h3 className={heading}>To do ({open.length})</h3>
+      <WorkList list={list} patient={p} items={open} />
+      {children}
+      <h3 className={heading}>Done ({done.length})</h3>
+      <WorkList list={list} patient={p} items={done} />
+      {p.deletedWork.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm font-semibold">Deleted ({p.deletedWork.length})</summary>
+          <ul className="mt-1 text-sm">
+            {p.deletedWork.map((w) => (
+              <li key={w.id} className="flex items-start gap-2 py-1">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words">
+                    {WORK_KINDS.find((k) => k.kind === w.kind)?.icon} {w.text}
+                  </p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">{w.deleted && describeDeleted(w.deleted)}</p>
+                </div>
+                <RestoreButton what={w.text} onClick={() => setWorkDeleted(list, p.id, w.id, false)} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}
 
 export function PatientCard({
   list,
   patient: p,
   filter,
   startAdding,
+  onOpen,
   onEdit,
   onSticker,
   onPictures,
@@ -27,6 +102,8 @@ export function PatientCard({
   /** Show only this work. */
   filter: WorkFilter;
   startAdding: boolean;
+  /** Open the card; not given on the open card itself. */
+  onOpen?: () => void;
   onEdit: () => void;
   onSticker: () => void;
   onPictures: () => void;
@@ -37,30 +114,23 @@ export function PatientCard({
   onLeave: (how: LeftHow) => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
-  const work = p.work.filter((w) => inFilter(w, filter));
 
   return (
-    <article
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", p.id);
-        e.dataTransfer.effectAllowed = "move";
-      }}
-      className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-    >
+    <CardFrame patient={p} onOpen={onOpen}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="break-words font-semibold leading-snug">{patientName(p)}</h3>
-          {p.folderNumber && <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{p.folderNumber}</p>}
+          <CardName patient={p} onOpen={onOpen} />
+          {/* The board has it under its ward. */}
+          <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{[p.folderNumber, !onOpen && p.ward].filter(Boolean).join(" · ")}</p>
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
 
       <TeamLine team={p.team} onChange={onTeam} />
 
-      {/* Sorted: still to do, then done. */}
-      {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
+      <PatientWork list={list} patient={p} todo={p.work.filter((w) => !w.doneAt && inFilter(w, filter))} onOpen={onOpen}>
+        {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
+      </PatientWork>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {!adding && (
@@ -84,7 +154,7 @@ export function PatientCard({
           Demised
         </button>
       </div>
-    </article>
+    </CardFrame>
   );
 }
 
@@ -132,7 +202,7 @@ export function WorkList({ list, patient, items }: { list: ListId; patient: Pati
               />
               <button
                 type="button"
-                onClick={() => deleteWork(list, patient.id, w.id)}
+                onClick={() => setWorkDeleted(list, patient.id, w.id, true)}
                 aria-label={`Delete ${w.text}`}
                 className="rounded px-1.5 py-1 text-xs text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
               >

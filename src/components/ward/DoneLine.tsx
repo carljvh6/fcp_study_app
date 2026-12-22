@@ -43,15 +43,16 @@ function DoneDialog({ list, patient, what, record, doneAt, onChange, onClose }: 
   const [time, setTime] = useState(() => timeOfDay(doneAt));
   const [error, setError] = useState<string | null>(null);
 
+  const inFirm = [...new Set((members ?? []).flatMap((m) => (m.status === "active" ? [m.name] : [])))];
   // You, the firm, and whoever else did something for this patient.
-  const names = [myName(), record.doneBy, ...(members ?? []).filter((m) => m.status === "active").map((m) => m.name), ...patient.work.map((w) => w.doneBy)];
+  const names = [myName(), record.doneBy, ...inFirm, ...patient.work.map((w) => w.doneBy)];
   const levelOf = (name: string) => LEVELS.find((l) => l.level === members?.find((m) => m.name === name)?.level)?.label;
   const people = [...new Set(names.filter((name) => !!name))] as string[];
 
   const save = (e: FormEvent) => {
     e.preventDefault();
     const doneBy = (who === SOMEONE_ELSE ? other : who).trim().slice(0, 200);
-    if (!doneBy) return setError(who === SOMEONE_ELSE ? "Type the name of who did it." : "Choose who did it.");
+    if (!doneBy) return setError(who === SOMEONE_ELSE ? inFirm.length > 0 ? "Choose someone, or type their name." : "Type the name of who did it." : "Choose who did it.");
     if (!validDay(day) || !time) return setError("Fill in the date and the time.");
     // As it was, to the second, if you didn't change it.
     const at = day === dayOf(doneAt) && time === timeOfDay(doneAt) ? doneAt : new Date(`${day}T${time}:00`).toISOString();
@@ -80,7 +81,39 @@ function DoneDialog({ list, patient, what, record, doneAt, onChange, onClose }: 
             </select>
           </label>
           {who === SOMEONE_ELSE && (
-            <input autoFocus value={other} onChange={(e) => setOther(e.target.value)} maxLength={200} aria-label="Their name" placeholder="Their name" className={`block w-full ${DATE_INPUT_CLASS}`} />
+            <>
+              {inFirm.length > 0 && (
+                <div role="group" aria-label="From the firm" className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+                  {inFirm.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={other === name}
+                      onClick={() => {
+                        setOther(name);
+                        setError(null);
+                      }}
+                      className={`max-w-full rounded-full border px-3 py-1 break-words ${
+                        other === name
+                          ? "border-teal-600 bg-teal-50 font-medium text-teal-900 dark:border-teal-400 dark:bg-teal-950 dark:text-teal-100"
+                          : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                      }`}
+                    >
+                      {name}
+                      {levelOf(name) && ` (${levelOf(name)})`}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <input
+                value={other}
+                onChange={(e) => setOther(e.target.value)}
+                maxLength={200}
+                aria-label="Their name"
+                placeholder={inFirm.length > 0 ? "Or type their name" : "Their name"}
+                className={`block w-full ${DATE_INPUT_CLASS}`}
+              />
+            </>
           )}
         </div>
         <div className="flex flex-wrap gap-3">

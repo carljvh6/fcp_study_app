@@ -43,6 +43,11 @@ export const opensGroup = (list: SharedList) => ({ key: "life-shown" as const, l
 export function groupNotices({ list, rows }: SharedRows, uid: string): Notice[] {
   const opens = opensGroup(list);
   const byId = new Map(rows.map((r) => [r.id, r]));
+  // Deleted, or in something that is.
+  const isGone = (id: string | null): boolean => {
+    const row = id ? byId.get(id) : undefined;
+    return !!row && (!!row.deleted || isGone(row.parentId));
+  };
   const isDone = (id: string | null): boolean => {
     const row = id ? byId.get(id) : undefined;
     return !!row && (!!row.doneAt || isDone(row.parentId));
@@ -51,7 +56,7 @@ export function groupNotices({ list, rows }: SharedRows, uid: string): Notice[] 
   const detail = list.name ?? "Life Admin";
   const changes = new Map<string, Notice>();
   for (const { id, text, parentId, changed } of rows) {
-    if (!changed || changed.uid === uid || changed.at < since) continue;
+    if (!changed || changed.uid === uid || changed.at < since || isGone(id)) continue;
     const parent = byId.get(parentId ?? "");
     const say = (what: string) => `${changed.by} ${CHANGE_TEXT[changed.what].replace("#", () => what)}`;
     const into = parent ? ` ${changed.what === "moved" ? "to" : "in"} ${parent.text}` : "";
@@ -67,7 +72,7 @@ export function groupNotices({ list, rows }: SharedRows, uid: string): Notice[] 
     });
   }
   const items = rows.flatMap((r): Notice[] => {
-    if (!r.added || r.added.uid === uid || isDone(r.id)) return [];
+    if (!r.added || r.added.uid === uid || isDone(r.id) || isGone(r.id)) return [];
     const parent = byId.get(r.parentId ?? "");
     const change = changes.get(r.id);
     return [

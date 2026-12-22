@@ -5,7 +5,6 @@ import {
   deleteDoc,
   doc,
   getDocs,
-  limit,
   onSnapshot,
   query,
   setDoc,
@@ -19,6 +18,7 @@ import { getAuth } from "@/lib/firebase/client";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { tellPerson } from "@/lib/push/tell";
+import { patientPictureDoc, stickerDoc } from "./sticker";
 import type { Level } from "./types";
 
 /**
@@ -68,6 +68,10 @@ export const myName = () => me().name;
 export type Added = { by: string; uid: string; at: string };
 /** For what you're adding now. Null in your own list (null), where nobody else is. */
 export const addedNow = (list: string | null): Added | null => (list ? { by: myName(), uid: currentUid(), at: new Date().toISOString() } : null);
+
+/** On something that's deleted: it's only hidden, and can be restored. by: null in your own list. */
+export type Deleted = { at: string; by: string | null };
+export const deletedNow = (list: string | null): Deleted => ({ at: new Date().toISOString(), by: list ? myName() : null });
 
 /** Every firm by name, with your own membership of each. */
 export const useFirms = () => useLive<Firm[]>(watchFirms, []);
@@ -205,10 +209,21 @@ export const setMemberLevel = (firmId: string, uid: string, level: Level | null)
 /** Remove a member, or decline a request. */
 export const removeMember = (firmId: string, uid: string) => deleteDoc(memberDoc(firmId, uid));
 
-/** Delete a firm that has no patients left (its own list would otherwise be out of anyone's reach). */
+/** Delete a firm that has no patients left, apart from deleted ones, which go for good (they would be out of anyone's reach). */
 export async function deleteFirm(firmId: string) {
-  const left = await getDocs(query(collection(getDb(), "firms", firmId, "patients"), limit(1)));
-  if (!left.empty) throw new Error("It still has patients. Move or delete them first, discharged and demised ones too.");
+  const { docs: patients } = await getDocs(collection(getDb(), "firms", firmId, "patients"));
+  if (patients.some((p) => !p.get("deleted"))) throw new Error("It still has patients. Move or delete them first, discharged and demised ones too.");
+  const refs = patients.flatMap((p) => [
+    p.ref,
+    ...(p.get("stickerAt") ? [stickerDoc(firmId, p.id)] : []),
+    ...Object.keys((p.get("pictures") as object | undefined) ?? {}).map((id) => patientPictureDoc(firmId, p.id, id)),
+  ]);
+  // One write holds at most 500 changes.
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(getDb());
+    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
   const members = await getDocs(membersCollection(firmId));
   const batch = writeBatch(getDb());
   members.forEach((m) => batch.delete(m.ref));

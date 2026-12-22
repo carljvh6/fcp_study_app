@@ -246,7 +246,7 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
               type="button"
               disabled={busy}
               onClick={() => {
-                if (confirm(`Delete ${firm.name}?`)) void run(() => deleteFirm(firm.id));
+                if (confirm(`Delete ${firm.name}? Its deleted items go too, for good.`)) void run(() => deleteFirm(firm.id));
               }}
               className={button}
             >

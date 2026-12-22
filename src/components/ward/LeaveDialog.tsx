@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { DATE_INPUT_CLASS } from "@/components/DueDate";
 import { formatDay, today, validDay } from "@/lib/due";
-import { setLeft } from "@/lib/ward/client";
+import { MAX_NOTES, setLeft } from "@/lib/ward/client";
 import { FOLLOW_UPS, LEFT_KINDS, patientName, toNewWork, WORK_KINDS, type FollowUp, type FollowUpKind, type LeftHow, type ListId, type NewWork, type Patient, type Timing, type WorkKind } from "@/lib/ward/types";
 import { Modal } from "@/components/Modal";
 import { CommonWork, KindPicker, LevelSelect, TimingSelect } from "./PatientCard";
@@ -15,12 +15,13 @@ const fromDraft = ({ ticked, ...work }: Draft) => toNewWork(ticked, work);
 const MOPD_KINDS = WORK_KINDS.filter((k) => k.kind !== "discharge");
 
 /** Mark a patient discharged (with their follow-up) or demised on a date, or change that. */
-export function LeaveDialog({ patient, how: initial, list, onClose }: { patient: Patient; how: LeftHow; list: ListId; onClose: () => void }) {
+export function LeaveDialog({ patient, how: initial, followUp: suggested, list, onClose }: { patient: Patient; how: LeftHow; /** To start with, instead of the one they have. */ followUp?: FollowUpKind; list: ListId; onClose: () => void }) {
   const [how, setHow] = useState<LeftHow>(initial);
   const [on, setOn] = useState(patient.left?.on ?? today());
   const before = patient.left?.followUp ?? null;
-  const [kind, setKind] = useState<FollowUpKind | null>(before?.kind ?? null);
+  const [kind, setKind] = useState<FollowUpKind | null>(suggested ?? before?.kind ?? null);
   const [followUpOn, setFollowUpOn] = useState(before?.on ?? "");
+  const [notes, setNotes] = useState(patient.leftNotes ?? "");
   const [work, setWork] = useState<NewWork[]>([]);
   // Typed, but not added to `work` yet.
   const [draft, setDraft] = useState<Draft>(NO_WORK);
@@ -40,7 +41,7 @@ export function LeaveDialog({ patient, how: initial, list, onClose }: { patient:
       followUp = same ? before : { kind: chosen.kind, on: day, doneAt: null };
     }
     const toAdd = [...work, ...fromDraft(draft)];
-    setLeft(list, patient, { how, on, followUp }, followUp?.kind === "mopd" ? toAdd : []);
+    setLeft(list, patient, { how, on, followUp }, followUp?.kind === "mopd" ? toAdd : [], notes);
     onClose();
   };
 
@@ -90,6 +91,17 @@ export function LeaveDialog({ patient, how: initial, list, onClose }: { patient:
             ))}
           </fieldset>
         )}
+        <label className="block font-medium">
+          Notes
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={3}
+            maxLength={MAX_NOTES}
+            placeholder={how === "demised" ? "Anything to remember" : "e.g. diagnosis, medication, what to follow up"}
+            className={`mt-1 block w-full font-normal ${DATE_INPUT_CLASS}`}
+          />
+        </label>
         {error && (
           <p role="alert" className="text-rose-600 dark:text-rose-400">
             {error}

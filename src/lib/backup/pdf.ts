@@ -4,6 +4,7 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 import { REPEATS } from "@/lib/due";
 import { FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
+import type { Deleted } from "@/lib/ward/firms";
 import { BACKUP_ZONE } from "./types";
 
 /** A firm's patients with their ward work as a PDF, to read or print without the app. */
@@ -16,6 +17,8 @@ export const formatTime = (at: string | Date) =>
 const formatDate = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString("en-ZA", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
+const describeDeleted = ({ at, by }: Deleted) => `deleted ${formatTime(at)}${by ? ` by ${by}` : ""}`;
+
 function describeWork(w: WorkItem) {
   const details = [
     WORK_KINDS.find((k) => k.kind === w.kind)?.label,
@@ -24,6 +27,7 @@ function describeWork(w: WorkItem) {
     w.level && `for ${LEVELS.find((l) => l.level === w.level)?.label.toLowerCase()}`,
     !w.doneAt && w.repeat && `repeats ${REPEATS.find((r) => r.repeat === w.repeat)?.label.toLowerCase()}`,
     w.doneAt && `done ${formatTime(w.doneAt)}${w.doneBy ? ` by ${w.doneBy}` : ""}`,
+    w.deleted && describeDeleted(w.deleted),
   ].filter(Boolean);
   // What was really marked, where that differs from what it was changed to.
   const changed = w.log?.some((l) => l.what === "changed");
@@ -44,7 +48,7 @@ function describeLeft({ left }: Patient) {
 }
 
 /** stickers: JPEG bytes by patient id. */
-export async function recordsPdf(firm: string, patients: Patient[], stickers: Map<string, Buffer>, at: Date): Promise<Buffer> {
+export async function recordsPdf(firm: string, all: Patient[], stickers: Map<string, Buffer>, at: Date): Promise<Buffer> {
   const [regular, bold] = await Promise.all([font("DejaVuSans.ttf"), font("DejaVuSans-Bold.ttf")]);
   const pdf = new PDFDocument({ size: "A4", margin: 45, bufferPages: true, font: regular as unknown as string, info: { Title: `${firm}: patient records`, CreationDate: at } });
   pdf.registerFont("regular", regular).registerFont("bold", bold);
@@ -54,6 +58,7 @@ export async function recordsPdf(firm: string, patients: Patient[], stickers: Ma
     pdf.on("end", () => resolve(Buffer.concat(chunks)));
     pdf.on("error", reject);
   });
+  const patients = all.filter((p) => !p.deleted);
   const { left, right, bottom } = pdf.page.margins;
   const width = pdf.page.width - left - right;
   const room = (height: number) => {
@@ -69,6 +74,7 @@ export async function recordsPdf(firm: string, patients: Patient[], stickers: Ma
   const sections = [
     ...wardsOf(current).map((ward) => ({ title: ward, of: current.filter((p) => p.ward === ward) })),
     ...LEFT_KINDS.map((k) => ({ title: k.label, of: patients.filter((p) => p.left?.how === k.how).sort((a, b) => b.left!.on.localeCompare(a.left!.on)) })),
+    { title: "Deleted patients", of: all.filter((p) => p.deleted) },
   ].filter((s) => s.of.length > 0);
 
   for (const section of sections) {
@@ -77,11 +83,12 @@ export async function recordsPdf(firm: string, patients: Patient[], stickers: Ma
     for (const p of section.of) {
       room(60);
       line(patientName(p), { size: 11, name: "bold", gap: 1 });
-      line([p.folderNumber && `Folder ${p.folderNumber}`, p.left && p.ward, `added ${formatTime(p.createdAt)}`].filter(Boolean).join(" · "), { color: "#52525b" });
+      line([p.folderNumber && `Folder ${p.folderNumber}`, (p.left || p.deleted) && p.ward, `added ${formatTime(p.createdAt)}`, p.deleted && describeDeleted(p.deleted)].filter(Boolean).join(" · "), { color: "#52525b" });
       const team = TEAM_LEVELS.flatMap(({ level, label }) => (p.team?.[level] ? [`${label}: ${p.team[level]}`] : []));
       if (team.length > 0) line(team.join(" · "));
       const gone = describeLeft(p);
       if (gone) line(gone);
+      if (p.leftNotes) line(`${p.left ? "Notes" : "Notes from an earlier discharge"}: ${p.leftNotes}`);
       if (p.pictures.length > 0) line(`${p.pictures.length} other ${p.pictures.length === 1 ? "picture" : "pictures"} in the app`, { color: "#52525b" });
       const sticker = stickers.get(p.id);
       if (sticker) {
@@ -98,7 +105,7 @@ export async function recordsPdf(firm: string, patients: Patient[], stickers: Ma
         }
       } else if (p.stickerAt) line("Sticker picture: see the app.", { color: "#52525b" });
       const work = sortWork(p.work);
-      for (const [title, items] of [["To do", work.filter((w) => !w.doneAt)], ["Done", work.filter((w) => w.doneAt)]] as const) {
+      for (const [title, items] of [["To do", work.filter((w) => !w.doneAt)], ["Done", work.filter((w) => w.doneAt)], ["Deleted", p.deletedWork]] as const) {
         if (items.length === 0) continue;
         room(30);
         line(title, { name: "bold", gap: 1 });

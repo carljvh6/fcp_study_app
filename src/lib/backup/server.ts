@@ -5,7 +5,7 @@ import type { DecodedIdToken } from "firebase-admin/auth";
 import { createTransport } from "nodemailer";
 import { adminApp } from "@/lib/firebase/admin";
 import { dayOf } from "@/lib/due";
-import { sortWork, type Patient, type StoredPatient } from "@/lib/ward/types";
+import { toWork, type Patient, type StoredPatient } from "@/lib/ward/types";
 import { formatTime, recordsPdf } from "./pdf";
 import { BACKUP_HOUR, BACKUP_ZONE, type BackupPart, type BackupParts, type BackupStatus } from "./types";
 
@@ -82,7 +82,7 @@ async function readPatients(firm: DocumentReference): Promise<Patient[]> {
       return {
         ...data,
         id: d.id,
-        work: sortWork(Object.entries(work ?? {}).map(([id, item]) => ({ id, ...item }))),
+        ...toWork(work),
         pictures: Object.entries(pictures ?? {}).map(([id, picture]) => ({ id, ...picture })),
         left: left ?? (dischargedAt ? { how: "discharged" as const, on: dayOf(dischargedAt) } : null),
       };
@@ -114,7 +114,7 @@ export async function records(firmId: string): Promise<Records | null> {
   const name = String(firm.get("name"));
   return {
     firm: name,
-    patients: patients.length,
+    patients: patients.filter((p) => !p.deleted).length,
     file: await recordsPdf(name, patients, stickers, at),
     name: `${name.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "Firm"} ${localTime(at).day}.pdf`,
     at,

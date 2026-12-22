@@ -119,7 +119,7 @@ export function useNotices({ ward, life }: { ward: boolean; life: boolean }) {
               const stop = watchPatients(
                 id,
                 (list) => {
-                  patients.set(id, list);
+                  patients.set(id, list.filter((p) => !p.deleted));
                   publish();
                 },
                 (err) => {
