@@ -101,7 +101,7 @@ export function setLeft(list: ListId, patient: Patient, left: Left | null, work:
   const before = patient.left?.followUp?.on;
   const on = left?.followUp?.on ?? null;
   const added = work.map((w) => ({ id: doc(patientsOf(list)).id, w }));
-  const changes: unknown[] = added.flatMap(({ id, w }) => [new FieldPath("work", id), newItem(list, w, { due: on, repeat: null })]);
+  const changes: unknown[] = added.flatMap(({ id, w }, at) => [new FieldPath("work", id), newItem(list, w, { due: on, repeat: null }, at)]);
   if (before && on && before !== on) {
     for (const w of patient.work) if (!w.doneAt && w.due === before) changes.push(new FieldPath("work", w.id, "due"), on);
   }
@@ -200,21 +200,24 @@ export function deletePatient(list: ListId, { id, pictures }: Patient) {
   batch.commit().catch(logFailure("delete the patient"));
 }
 
-const newItem = (list: ListId, { kind, text, timing, level }: NewWork, plan: Plan): Omit<WorkItem, "id"> => ({
+/** at: its place among the ones added together, which keeps them in that order. */
+const newItem = (list: ListId, { kind, text, timing, level }: NewWork, plan: Plan, at: number): Omit<WorkItem, "id"> => ({
   kind,
   text: text.trim().slice(0, 500),
   ...plan,
   timing,
   level,
-  createdAt: now(),
+  createdAt: new Date(Date.now() + at).toISOString(),
   added: addedNow(list),
   doneAt: null,
 });
 
-export function addWork(list: ListId, patientId: string, work: NewWork, plan: Plan) {
-  const id = doc(patientsOf(list)).id;
-  const saved = tellWork(list, patientId, [id]);
-  updateDoc(patientDoc(list, patientId), new FieldPath("work", id), newItem(list, work, plan))
+export function addWork(list: ListId, patientId: string, work: NewWork[], plan: Plan) {
+  const added = work.map((w) => ({ id: doc(patientsOf(list)).id, w }));
+  const [first, ...more] = added.flatMap(({ id, w }, at): unknown[] => [new FieldPath("work", id), newItem(list, w, plan, at)]);
+  if (!first) return;
+  const saved = tellWork(list, patientId, added.map((a) => a.id));
+  updateDoc(patientDoc(list, patientId), first as FieldPath, more[0], ...more.slice(1))
     .then(saved)
     .catch(logFailure("add the ward work"));
 }

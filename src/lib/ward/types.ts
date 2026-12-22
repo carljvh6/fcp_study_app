@@ -3,12 +3,14 @@ import { byDue, dayOf, isFor, today, type Repeat } from "@/lib/due";
 
 /** Ward Management: patients on a board by ward, each with the ward work still to do. */
 
-export type WorkKind = "bloods" | "radiology" | "procedure" | "other";
+export type WorkKind = "bloods" | "radiology" | "procedure" | "discharge" | "other";
 
-export const WORK_KINDS: { kind: WorkKind; label: string; icon: string; placeholder: string }[] = [
-  { kind: "bloods", label: "Bloods", icon: "🩸", placeholder: "e.g. FBC, U&E, CRP" },
-  { kind: "radiology", label: "Radiology", icon: "🩻", placeholder: "e.g. Book CT chest" },
-  { kind: "procedure", label: "Procedures", icon: "💉", placeholder: "e.g. Lumbar puncture" },
+/** common: to tick when adding work, besides typing. */
+export const WORK_KINDS: { kind: WorkKind; label: string; icon: string; placeholder: string; common?: string[] }[] = [
+  { kind: "bloods", label: "Bloods", icon: "🩸", placeholder: "Other bloods, e.g. CRP", common: ["FBC", "U&E", "CMP", "LFT", "Blood Cultures"] },
+  { kind: "radiology", label: "Radiology", icon: "🩻", placeholder: "Other radiology, e.g. CT chest", common: ["CXR", "CTB"] },
+  { kind: "procedure", label: "Procedures", icon: "💉", placeholder: "Other procedure, e.g. Bone marrow", common: ["LP", "Pleural tap", "Ascites tap", "ECG"] },
+  { kind: "discharge", label: "Discharge", icon: "🏠", placeholder: "Something else, e.g. TTO script", common: ["Prep discharge", "Do discharge"] },
   { kind: "other", label: "Other", icon: "📝", placeholder: "e.g. Refer to physio" },
 ];
 
@@ -79,6 +81,12 @@ export type WorkItem = DoneRecord & {
 
 /** Work to add, as typed. */
 export type NewWork = { kind: WorkKind; text: string; timing: Timing | null; level: Level | null };
+
+/** What's ticked and typed, as work to add: bloods together, as they're taken together; anything else one by one, to tick off separately. */
+export function toNewWork(ticked: string[], work: NewWork): NewWork[] {
+  const texts = [...ticked, work.text.trim()].filter(Boolean);
+  return (work.kind === "bloods" && texts.length > 0 ? [texts.join(", ")] : texts).map((text) => ({ ...work, text }));
+}
 
 export type LeftHow = "discharged" | "demised";
 /** What happens after a discharge. */

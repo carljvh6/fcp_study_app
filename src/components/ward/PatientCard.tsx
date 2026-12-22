@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { addWork, changeWorkDone, deleteWork, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
-import { inFilter, LEVELS, patientName, TIMINGS, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { DoneLine } from "./DoneLine";
 import { TeamLine } from "./TeamDialog";
 
@@ -232,10 +232,10 @@ export function LevelSelect({ level, onChange }: { level: Level | null; onChange
   );
 }
 
-export function KindPicker({ kind, onChange }: { kind: WorkKind; onChange: (kind: WorkKind) => void }) {
+export function KindPicker({ kind, kinds = WORK_KINDS, onChange }: { kind: WorkKind; kinds?: typeof WORK_KINDS; onChange: (kind: WorkKind) => void }) {
   return (
     <div role="radiogroup" aria-label="Type of work" className="flex flex-wrap gap-1">
-      {WORK_KINDS.map((k) => (
+      {kinds.map((k) => (
         <button
           key={k.kind}
           type="button"
@@ -255,6 +255,28 @@ export function KindPicker({ kind, onChange }: { kind: WorkKind; onChange: (kind
   );
 }
 
+/** Boxes for the most common work of this kind. */
+export function CommonWork({ kind, ticked, onChange }: { kind: WorkKind; ticked: string[]; onChange: (ticked: string[]) => void }) {
+  const { label, common = [] } = WORK_KINDS.find((k) => k.kind === kind) ?? {};
+  if (common.length === 0) return null;
+  return (
+    <div role="group" aria-label={`Common: ${label}`} className="flex flex-wrap gap-x-4 gap-y-1">
+      {common.map((what) => (
+        <label key={what} className="flex cursor-pointer items-center gap-1.5 py-1 text-sm">
+          <input
+            type="checkbox"
+            checked={ticked.includes(what)}
+            // In the order of the boxes, whatever the order you tick them in.
+            onChange={(e) => onChange(common.filter((c) => (c === what ? e.target.checked : ticked.includes(c))))}
+            className="h-4 w-4 accent-teal-600"
+          />
+          {what}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 export function TimingSelect({ timing, onChange }: { timing: Timing; onChange: (timing: Timing) => void }) {
   return (
     <select value={timing} onChange={(e) => onChange(e.target.value as Timing)} aria-label="When" className={`w-full ${DATE_INPUT_CLASS}`}>
@@ -266,6 +288,7 @@ export function TimingSelect({ timing, onChange }: { timing: Timing; onChange: (
 /** Stays open after each item, to type in several. */
 export function AddWork({ list, patientId, initialKind, initialLevel, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialLevel: Level | null; initialDue: string; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
+  const [ticked, setTicked] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [due, setDue] = useState(initialDue);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
@@ -273,8 +296,10 @@ export function AddWork({ list, patientId, initialKind, initialLevel, initialDue
   const [level, setLevel] = useState<Level | null>(initialLevel);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
-    addWork(list, patientId, { kind, text, timing: kind === "procedure" ? timing : null, level }, cleanPlan({ due: validDay(due) ? due : null, repeat }));
+    const work = toNewWork(ticked, { kind, text, timing: kind === "procedure" ? timing : null, level });
+    if (work.length === 0) return;
+    addWork(list, patientId, work, cleanPlan({ due: validDay(due) ? due : null, repeat }));
+    setTicked([]);
     setText("");
     setDue(initialDue);
     setRepeat(null);
@@ -283,7 +308,14 @@ export function AddWork({ list, patientId, initialKind, initialLevel, initialDue
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="mt-3 space-y-2 rounded-md bg-zinc-50 p-2 dark:bg-zinc-950">
-      <KindPicker kind={kind} onChange={setKind} />
+      <KindPicker
+        kind={kind}
+        onChange={(next) => {
+          setKind(next);
+          setTicked([]);
+        }}
+      />
+      <CommonWork kind={kind} ticked={ticked} onChange={setTicked} />
       <input
         autoFocus
         value={text}
@@ -300,7 +332,7 @@ export function AddWork({ list, patientId, initialKind, initialLevel, initialDue
       <LevelSelect level={level} onChange={setLevel} />
       <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
       <div className="flex gap-2">
-        <button type="submit" disabled={!text.trim()} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+        <button type="submit" disabled={!text.trim() && ticked.length === 0} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
           Add
         </button>
         <button type="button" onClick={onClose} className="rounded-md px-3 py-1 text-sm text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800">
