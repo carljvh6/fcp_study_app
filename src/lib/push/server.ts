@@ -8,8 +8,8 @@ import { firebaseConfig } from "@/lib/firebase/config";
 import type { StoredLifeItem } from "@/lib/life/items";
 import type { SharedList, SharedRows } from "@/lib/life/shared";
 import { groupNotices, toLines } from "@/lib/notifications/describe";
-import { WORK_KINDS, type WorkItem } from "@/lib/ward/types";
-import { ALL_ON, type PushChoice, type PushChoices, type PushEvent, type PushStatus, type PushSubscriptionKeys } from "./types";
+import { markedDone, WORK_KINDS, type FollowUp, type WorkItem } from "@/lib/ward/types";
+import { ALL_ON, FOLLOW_UP, type PushChoice, type PushChoices, type PushEvent, type PushStatus, type PushSubscriptionKeys } from "./types";
 
 /**
  * Push notifications (Web Push). Two collections only the server reads and writes (firestore.rules
@@ -224,15 +224,26 @@ async function inFirm(user: DecodedIdToken, event: Extract<PushEvent, { firm: st
   const wanted = event.work.slice(0, MAX_ITEMS);
   if (others.length === 0 || wanted.length === 0) return;
   const patients = await store().getAll(...[...new Set(wanted.map((w) => w.patient))].map((id) => ref.collection("patients").doc(id)));
-  const work = new Map(patients.map((p) => [p.id, (p.get("work") ?? {}) as Record<string, WorkItem | undefined>]));
-  const added = wanted.flatMap(({ patient, id }) => {
+  const work = new Map(patients.filter((p) => !p.get("deleted")).map((p) => [p.id, (p.get("work") ?? {}) as Record<string, WorkItem | undefined>]));
+  const added = wanted.flatMap(({ patient, id, done }) => {
     const item = work.get(patient)?.[id];
-    return item && !item.doneAt && item.added?.uid === user.uid ? [item] : [];
+    return item && !item.deleted && !done && !item.doneAt && item.added?.uid === user.uid ? [item] : [];
   });
-  if (added.length === 0) return;
+  // Each once, also when it was ticked off, unticked and ticked off again.
+  const doneIds = [...new Map(wanted.flatMap((w) => (w.done ? [[`${w.patient}/${w.id}`, w] as const] : []))).values()];
+  const done = doneIds.flatMap(({ patient, id }) => {
+    const item = id === FOLLOW_UP ? (patients.find((p) => p.id === patient)?.get("left.followUp") as FollowUp | null | undefined) : work.get(patient)?.[id];
+    return item && !("deleted" in item && item.deleted) && markedDone(item)?.uid === user.uid ? [item] : [];
+  });
+  if (added.length === 0 && done.length === 0) return;
   // The kinds only: what's typed in could name a patient.
-  const kinds = WORK_KINDS.filter((k) => added.some((w) => w.kind === k.kind)).map((k) => k.label.toLowerCase());
-  const body = `${nameOf(user)} added ${added.length === 1 ? "ward work" : `${added.length} things to do`}: ${kinds.join(", ")}`;
+  const kinds = (items: (WorkItem | FollowUp)[]) =>
+    [...WORK_KINDS.filter((k) => items.some((w) => w.kind === k.kind)).map((k) => k.label.toLowerCase()), ...(items.some((w) => !WORK_KINDS.some((k) => k.kind === w.kind)) ? ["follow-up"] : [])].join(", ");
+  const addedText = added.length > 0 && `${nameOf(user)} added ${added.length === 1 ? "ward work" : `${added.length} things to do`}: ${kinds(added)}`;
+  const doneText = done.length > 0 && `${nameOf(user)} ticked off ${done.length === 1 ? "ward work" : `${done.length} things`}: ${kinds(done)}`;
   const docs = await store().getAll(...others.map(pushDoc));
-  await deliver(docs, "canUseWard", (_, wants) => (wants("work") ? { title: name, body, url } : null));
+  await deliver(docs, "canUseWard", (_, wants) => {
+    const body = [wants("work") && addedText, wants("workDone") && doneText].filter(Boolean).join("\n");
+    return body ? { title: name, body, url } : null;
+  });
 }

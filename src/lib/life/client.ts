@@ -1,14 +1,14 @@
 "use client";
 
-import { deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch, type WriteBatch } from "firebase/firestore";
+import { deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { getDb } from "@/lib/firebase/firestore";
-import { addedNow } from "@/lib/ward/firms";
+import { addedNow, deletedNow } from "@/lib/ward/firms";
 import { useLive } from "@/lib/firebase/useLive";
 import { putPicture } from "@/lib/picture";
 import { tellItem } from "@/lib/push/tell";
 import { byDue, nextDue, nextId, type Plan } from "@/lib/due";
-import { flatten, itemDoc, itemsOf, pictureDoc, picturesOf, type Changed, type LifeItem, type ListId, type StoredLifeItem } from "./items";
-import { isMine, moveItem, sharedListDoc, watchSharedLists, type SharedList, type SharedRows } from "./shared";
+import { flatten, flattenAll, itemDoc, itemsOf, pictureDoc, picturesOf, type Changed, type LifeItem, type ListId, type StoredLifeItem } from "./items";
+import { moveItem, watchSharedLists, type SharedList, type SharedRows } from "./shared";
 
 /**
  * Life Admin: your own to-do list, where any item can hold a list of its own ("Woolies" → milk,
@@ -53,23 +53,25 @@ function atTop(ids: string[], items: LifeItem[]): Rank {
 const sortItems = (items: LifeItem[], rank: Rank) =>
   items.sort((a, b) => (a.doneAt && b.doneAt ? b.doneAt.localeCompare(a.doneAt) : Number(!!a.doneAt) - Number(!!b.doneAt) || rank(a) - rank(b) || byDue(a, b)));
 
-function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null })[], order: string[]): LifeItem[] {
-  const all = new Map(rows.map((r) => [r.id, { ...r, items: [] as LifeItem[] }]));
+function toTree(rows: (StoredLifeItem & { id: string; shared: SharedList | null })[], order: string[]): { items: LifeItem[]; gone: LifeItem[] } {
+  const all = new Map(rows.map((r) => [r.id, { ...r, items: [] as LifeItem[], gone: [] as LifeItem[] }]));
   const top: LifeItem[] = [];
+  const gone: LifeItem[] = [];
   for (const item of all.values()) {
-    // An item whose parent was deleted elsewhere shows at the top rather than vanishing.
+    // An item whose parent is missing shows at the top rather than vanishing.
     const parent = all.get(item.parentId ?? "");
     // Items in lists could repeat by themselves until 21 December 2026.
     if (parent) item.repeat = null;
-    (parent?.items ?? top).push(item);
+    if (item.deleted) (parent?.gone ?? gone).push(item);
+    else (parent?.items ?? top).push(item);
   }
   all.forEach((item) => sortItems(item.items, inList));
-  return sortItems(top, atTop(order, top));
+  return { items: sortItems(top, atTop(order, top)), gone };
 }
 
-/** Every item, yours and the groups' (as a tree, those at the top first), the groups you're in, and whether you dragged the items at the top in your own order. */
+/** Every item, yours and the groups' (as a tree, those at the top first), those with the deleted ones (`all`), the groups you're in, and whether you dragged the items at the top in your own order. */
 export function useLifeItems() {
-  return useLive<{ items: LifeItem[]; groups: SharedList[]; ordered: boolean }>(
+  return useLive<{ items: LifeItem[]; all: LifeItem[]; groups: SharedList[]; ordered: boolean }>(
     (next, fail) => {
       let own: (StoredLifeItem & { id: string })[] | null = null;
       let shared: SharedRows[] = [];
@@ -79,8 +81,10 @@ export function useLifeItems() {
         // While an item is being shared, it can be in both places for a moment.
         const sharedRows = shared.flatMap(({ list, rows }) => rows.map((r) => ({ ...r, shared: list })));
         const ids = new Set(sharedRows.map((r) => r.id));
+        const { items, gone } = toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows], order);
         next({
-          items: toTree([...own.filter((r) => !ids.has(r.id)).map((r) => ({ ...r, shared: null })), ...sharedRows], order),
+          items,
+          all: [...items, ...gone],
           ordered: order.length > 0,
           groups: shared.flatMap(({ list }) => (list.name ? [list] : [])).sort((a, b) => a.name!.localeCompare(b.name!)),
         });
@@ -197,10 +201,10 @@ function placed(item: LifeItem, into: LifeItem, before: string | null): LifeItem
 
 /**
  * Put an item at the top before another one, or after all of these (null). `shown`: the ones you see
- * now; with a filter, the others keep their places. `all`: every item, as useLifeItems gives them.
+ * now; with a filter, the others keep their places. `items`: every item at the top.
  */
-export function placeAtTop(item: LifeItem, before: string | null, shown: LifeItem[], all: LifeItem[]) {
-  const ids = all.flatMap((i) => (i.doneAt || i.id === item.id ? [] : [i.id]));
+export function placeAtTop(item: LifeItem, before: string | null, shown: LifeItem[], items: LifeItem[]) {
+  const ids = items.flatMap((i) => (i.doneAt || i.id === item.id ? [] : [i.id]));
   const last = shown.filter((i) => i.id !== item.id).at(-1);
   const at = before ? ids.indexOf(before) : last ? ids.indexOf(last.id) + 1 : ids.length;
   setDoc(orderDoc(), { ids: [...ids.slice(0, at), item.id, ...ids.slice(at)] }).catch(logFailure("save the order"));
@@ -237,29 +241,20 @@ export async function moveToList(item: LifeItem, into: LifeItem, before: Place["
     .catch(logFailure("move the item"));
 }
 
-/** Delete an item, its list, and the pictures nothing else uses. */
-function deleteTree(batch: WriteBatch, item: LifeItem, all: LifeItem[]) {
-  const gone = flatten([item]);
-  const goneIds = new Set(gone.map((i) => i.id));
-  const inUse = new Set(flatten(all).filter((i) => !goneIds.has(i.id)).map((i) => i.pictureId));
-  gone.forEach((i) => batch.delete(itemDoc(listOf(i), i.id)));
-  new Set(gone.map((i) => i.pictureId)).forEach((id) => id && !inUse.has(id) && batch.delete(pictureDoc(listOf(item), id)));
-}
-
-/** Give an item a (new) picture, or take it away (null). */
+/** Give an item a (new) picture, or take it away (null). `all`: with the deleted ones, which can have the same picture. */
 export async function setLifePicture(item: LifeItem, picture: Blob | null, all: LifeItem[]) {
   const batch = writeBatch(getDb());
   const pictureId = picture ? doc(picturesOf(listOf(item))).id : null;
   if (picture && pictureId) await putPicture(batch, pictureDoc(listOf(item), pictureId), picture);
   const old = item.pictureId;
-  if (old && !flatten(all).some((i) => i.id !== item.id && i.pictureId === old)) batch.delete(pictureDoc(listOf(item), old));
+  if (old && !flattenAll(all).some((i) => i.id !== item.id && i.pictureId === old)) batch.delete(pictureDoc(listOf(item), old));
   batch.update(itemDoc(listOf(item), item.id), { pictureId, ...changedNow(item, "picture") });
   batch.commit().then(changedBy(item)).catch(logFailure("save the picture"));
 }
 
 /**
  * Tick an item off, or untick it. Ticking off one that repeats adds its next turn, with a fresh copy
- * of its list; unticking takes that away again. `all` is the whole list, as useLifeItems gives it.
+ * of its list; unticking takes that away again. `all` is everything, as useLifeItems gives it.
  */
 export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
   const batch = writeBatch(getDb());
@@ -279,18 +274,26 @@ export function setLifeDone(item: LifeItem, done: boolean, all: LifeItem[]) {
     patch.nextId = null;
     // Unless the next one has been done too, or has been shared since.
     const next = flatten(all).find((i) => i.id === item.nextId && !i.doneAt && listOf(i) === listOf(item));
-    if (next) deleteTree(batch, next, all);
+    if (next) batch.update(itemDoc(listOf(next), next.id), { deleted: deletedNow(listOf(next)) });
   }
   batch.update(itemDoc(listOf(item), item.id), patch);
   batch.commit().then(changedBy(item)).catch(logFailure("update the item"));
 }
 
-/** Deletes the item and everything in its list. */
-export function deleteLifeItem(item: LifeItem, all: LifeItem[]) {
+/** Deletes the item with everything in its list; nothing goes for good. */
+export function deleteLifeItem(item: LifeItem) {
+  updateDoc(itemDoc(listOf(item), item.id), { deleted: deletedNow(listOf(item)) }).catch(logFailure("delete the item"));
+}
+
+/** What's above an item, the nearest first. `all`: with the deleted ones. */
+export function listsAbove(item: LifeItem, all: LifeItem[]): LifeItem[] {
+  const parent = item.parentId ? flattenAll(all).find((i) => i.id === item.parentId) : undefined;
+  return parent ? [parent, ...listsAbove(parent, all)] : [];
+}
+
+/** Puts a deleted item back where it was, with the lists it was in if those are deleted too. */
+export function restoreLifeItem(item: LifeItem, all: LifeItem[]) {
   const batch = writeBatch(getDb());
-  deleteTree(batch, item, all);
-  // An item you shared by itself, and nothing else left in there: the shared list too.
-  const { shared } = item;
-  if (shared && !shared.name && isMine(shared) && !item.parentId && !all.some((i) => i.id !== item.id && listOf(i) === shared.id)) batch.delete(sharedListDoc(shared.id));
-  batch.commit().catch(logFailure("delete the item"));
+  for (const i of [item, ...listsAbove(item, all)]) if (i.deleted) batch.update(itemDoc(listOf(i), i.id), { deleted: null });
+  batch.commit().catch(logFailure("restore the item"));
 }

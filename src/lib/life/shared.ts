@@ -19,7 +19,7 @@ import { currentUid, getDb } from "@/lib/firebase/firestore";
 import { addedNow } from "@/lib/ward/firms";
 import { loadPicture, putPicture } from "@/lib/picture";
 import { tellItem, tellPerson } from "@/lib/push/tell";
-import { flatten, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type ListId, type LifeItem, type StoredLifeItem } from "./items";
+import { flattenAll, itemDoc, itemsOf, pictureDoc, picturePath, storedItem, type ListId, type LifeItem, type StoredLifeItem } from "./items";
 
 /**
  * Life Admin groups: people who share every item in the group.
@@ -113,7 +113,7 @@ export async function createGroup(name: string): Promise<string> {
 /** Move an item, with its list, to a group or to your own (null): to the top, or into the list of `parentId`. `all`: every item, as useLifeItems gives them. */
 export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], parentId: string | null = null) {
   const from = item.shared?.id ?? null;
-  const moved = flatten([item]);
+  const moved = flattenAll([item]);
   const pictures = new Set(moved.flatMap((i) => (i.pictureId ? [i.pictureId] : [])));
   // The pictures first, one write each: together they could be more than one write can hold.
   for (const id of pictures) {
@@ -122,7 +122,7 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], pare
     await batch.commit();
   }
   const movedIds = new Set(moved.map((i) => i.id));
-  const stay = flatten(all).filter((i) => (i.shared?.id ?? null) === from && !movedIds.has(i.id));
+  const stay = flattenAll(all).filter((i) => (i.shared?.id ?? null) === from && !movedIds.has(i.id));
   // An earlier turn that's done can have the same picture, and stays where it is.
   const stillUsed = new Set(stay.map((i) => i.pictureId));
   const batch = writeBatch(getDb());
@@ -138,9 +138,9 @@ export async function moveItem(item: LifeItem, to: ListId, all: LifeItem[], pare
   if (item.shared && !item.shared.name && isMine(item.shared) && stay.length === 0) await deleteDoc(listDoc(item.shared.id));
 }
 
-/** Delete a group of yours with everything in it. `items`: the ones at the top of the group. */
+/** Delete a group of yours with everything in it. `items`: the ones at the top of the group, and the deleted ones. */
 export async function deleteGroup(list: SharedList, items: LifeItem[]) {
-  const all = flatten(items);
+  const all = flattenAll(items);
   const refs = [
     ...all.map((i) => itemDoc(list.id, i.id)),
     ...[...new Set(all.flatMap((i) => (i.pictureId ? [i.pictureId] : [])))].map((id) => pictureDoc(list.id, id)),
@@ -161,5 +161,3 @@ export async function addPerson(list: SharedList, email: string) {
 
 /** Take someone out of a list, or leave it (your own email). */
 export const removePerson = (list: SharedList, email: string) => updateDoc(listDoc(list.id), { emails: arrayRemove(email) });
-
-export const sharedListDoc = listDoc;

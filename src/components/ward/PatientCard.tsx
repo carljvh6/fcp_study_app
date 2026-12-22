@@ -1,22 +1,99 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { addWork, changeWorkDone, deleteWork, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { addWork, changeWorkDone, setWorkDeleted, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
-import { inFilter, LEVELS, patientName, TIMINGS, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
+import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
 import { DoneLine } from "./DoneLine";
+import { TeamLine } from "./TeamDialog";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
+
+/** Below something, to open or unfold more. */
+const moreButton = "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 tabular-nums hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700";
+
+/** Around a patient's card: on the board to drag, or as the inside of the dialog it opens in, which has their name as its title. */
+export function CardFrame({ patient, onOpen, children }: { patient: Patient; onOpen?: () => void; children: ReactNode }) {
+  if (!onOpen) return <article>{children}</article>;
+  return (
+    <article
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", patient.id);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      {children}
+    </article>
+  );
+}
+
+/** Opens the card too. Not a button: a card can't be dragged by one everywhere. "Open card" is, for the keyboard. */
+export const CardName = ({ patient, onOpen }: { patient: Patient; onOpen?: () => void }) =>
+  onOpen && (
+    <h3 onClick={onOpen} className="cursor-pointer break-words font-semibold leading-snug hover:underline">
+      {patientName(patient)}
+    </h3>
+  );
+
+/** A patient's work: what's still to do on the board (`filter`), and on their open card everything, with what's done and deleted. */
+export function PatientWork({ list, patient: p, todo, onOpen, children }: { list: ListId; patient: Patient; /** What the board shows. */ todo: WorkItem[]; onOpen?: () => void; /** To add work. */ children?: ReactNode }) {
+  const done = p.work.filter((w) => w.doneAt);
+  if (onOpen) {
+    return (
+      <>
+        {todo.length > 0 && <WorkList list={list} patient={p} items={todo} />}
+        {children}
+        <button type="button" onClick={onOpen} aria-label={`Open the card of ${patientName(p)}`} className={`mt-2 ${moreButton}`}>
+          Open card{done.length > 0 && ` (${done.length} done)`}
+        </button>
+      </>
+    );
+  }
+  const open = p.work.filter((w) => !w.doneAt);
+  const heading = "mt-4 text-sm font-semibold";
+  return (
+    <>
+      <h3 className={heading}>To do ({open.length})</h3>
+      <WorkList list={list} patient={p} items={open} />
+      {children}
+      <h3 className={heading}>Done ({done.length})</h3>
+      <WorkList list={list} patient={p} items={done} />
+      {p.deletedWork.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm font-semibold">Deleted ({p.deletedWork.length})</summary>
+          <ul className="mt-1 text-sm">
+            {p.deletedWork.map((w) => (
+              <li key={w.id} className="flex items-start gap-2 py-1">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words">
+                    {WORK_KINDS.find((k) => k.kind === w.kind)?.icon} {w.text}
+                  </p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">{w.deleted && describeDeleted(w.deleted)}</p>
+                </div>
+                <RestoreButton what={w.text} onClick={() => setWorkDeleted(list, p.id, w.id, false)} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}
 
 export function PatientCard({
   list,
   patient: p,
   filter,
   startAdding,
+  onOpen,
   onEdit,
   onSticker,
   onPictures,
+  onTeam,
   onMove,
   onLeave,
 }: {
@@ -25,36 +102,35 @@ export function PatientCard({
   /** Show only this work. */
   filter: WorkFilter;
   startAdding: boolean;
+  /** Open the card; not given on the open card itself. */
+  onOpen?: () => void;
   onEdit: () => void;
   onSticker: () => void;
   onPictures: () => void;
+  /** Change who's seeing them. */
+  onTeam: () => void;
   /** Move to another list; not given when there is no other. */
   onMove?: () => void;
   onLeave: (how: LeftHow) => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
-  const work = p.work.filter((w) => inFilter(w, filter));
 
   return (
-    <article
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", p.id);
-        e.dataTransfer.effectAllowed = "move";
-      }}
-      className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-    >
+    <CardFrame patient={p} onOpen={onOpen}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="break-words font-semibold leading-snug">{patientName(p)}</h3>
-          {p.folderNumber && <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{p.folderNumber}</p>}
+          <CardName patient={p} onOpen={onOpen} />
+          {/* The board has it under its ward. */}
+          <p className="break-words text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{[p.folderNumber, !onOpen && p.ward].filter(Boolean).join(" · ")}</p>
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
 
-      {/* Sorted: still to do, then done. */}
-      {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
+      <TeamLine team={p.team} onChange={onTeam} />
+
+      <PatientWork list={list} patient={p} todo={p.work.filter((w) => !w.doneAt && inFilter(w, filter))} onOpen={onOpen}>
+        {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}
+      </PatientWork>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {!adding && (
@@ -78,7 +154,7 @@ export function PatientCard({
           Demised
         </button>
       </div>
-    </article>
+    </CardFrame>
   );
 }
 
@@ -126,7 +202,7 @@ export function WorkList({ list, patient, items }: { list: ListId; patient: Pati
               />
               <button
                 type="button"
-                onClick={() => deleteWork(list, patient.id, w.id)}
+                onClick={() => setWorkDeleted(list, patient.id, w.id, true)}
                 aria-label={`Delete ${w.text}`}
                 className="rounded px-1.5 py-1 text-xs text-zinc-400 hover:bg-zinc-100 hover:text-rose-600 dark:hover:bg-zinc-800"
               >
@@ -226,10 +302,10 @@ export function LevelSelect({ level, onChange }: { level: Level | null; onChange
   );
 }
 
-export function KindPicker({ kind, onChange }: { kind: WorkKind; onChange: (kind: WorkKind) => void }) {
+export function KindPicker({ kind, kinds = WORK_KINDS, onChange }: { kind: WorkKind; kinds?: typeof WORK_KINDS; onChange: (kind: WorkKind) => void }) {
   return (
     <div role="radiogroup" aria-label="Type of work" className="flex flex-wrap gap-1">
-      {WORK_KINDS.map((k) => (
+      {kinds.map((k) => (
         <button
           key={k.kind}
           type="button"
@@ -249,6 +325,28 @@ export function KindPicker({ kind, onChange }: { kind: WorkKind; onChange: (kind
   );
 }
 
+/** Boxes for the most common work of this kind. */
+export function CommonWork({ kind, ticked, onChange }: { kind: WorkKind; ticked: string[]; onChange: (ticked: string[]) => void }) {
+  const { label, common = [] } = WORK_KINDS.find((k) => k.kind === kind) ?? {};
+  if (common.length === 0) return null;
+  return (
+    <div role="group" aria-label={`Common: ${label}`} className="flex flex-wrap gap-x-4 gap-y-1">
+      {common.map((what) => (
+        <label key={what} className="flex cursor-pointer items-center gap-1.5 py-1 text-sm">
+          <input
+            type="checkbox"
+            checked={ticked.includes(what)}
+            // In the order of the boxes, whatever the order you tick them in.
+            onChange={(e) => onChange(common.filter((c) => (c === what ? e.target.checked : ticked.includes(c))))}
+            className="h-4 w-4 accent-teal-600"
+          />
+          {what}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 export function TimingSelect({ timing, onChange }: { timing: Timing; onChange: (timing: Timing) => void }) {
   return (
     <select value={timing} onChange={(e) => onChange(e.target.value as Timing)} aria-label="When" className={`w-full ${DATE_INPUT_CLASS}`}>
@@ -260,6 +358,7 @@ export function TimingSelect({ timing, onChange }: { timing: Timing; onChange: (
 /** Stays open after each item, to type in several. */
 export function AddWork({ list, patientId, initialKind, initialLevel, initialDue, onClose }: { list: ListId; patientId: string; initialKind: WorkKind; initialLevel: Level | null; initialDue: string; onClose: () => void }) {
   const [kind, setKind] = useState<WorkKind>(initialKind);
+  const [ticked, setTicked] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [due, setDue] = useState(initialDue);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
@@ -267,8 +366,10 @@ export function AddWork({ list, patientId, initialKind, initialLevel, initialDue
   const [level, setLevel] = useState<Level | null>(initialLevel);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
-    addWork(list, patientId, { kind, text, timing: kind === "procedure" ? timing : null, level }, cleanPlan({ due: validDay(due) ? due : null, repeat }));
+    const work = toNewWork(ticked, { kind, text, timing: kind === "procedure" ? timing : null, level });
+    if (work.length === 0) return;
+    addWork(list, patientId, work, cleanPlan({ due: validDay(due) ? due : null, repeat }));
+    setTicked([]);
     setText("");
     setDue(initialDue);
     setRepeat(null);
@@ -277,7 +378,14 @@ export function AddWork({ list, patientId, initialKind, initialLevel, initialDue
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="mt-3 space-y-2 rounded-md bg-zinc-50 p-2 dark:bg-zinc-950">
-      <KindPicker kind={kind} onChange={setKind} />
+      <KindPicker
+        kind={kind}
+        onChange={(next) => {
+          setKind(next);
+          setTicked([]);
+        }}
+      />
+      <CommonWork kind={kind} ticked={ticked} onChange={setTicked} />
       <input
         autoFocus
         value={text}
@@ -294,7 +402,7 @@ export function AddWork({ list, patientId, initialKind, initialLevel, initialDue
       <LevelSelect level={level} onChange={setLevel} />
       <DueInput due={due} repeat={repeat} onDue={setDue} onRepeat={setRepeat} />
       <div className="flex gap-2">
-        <button type="submit" disabled={!text.trim()} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+        <button type="submit" disabled={!text.trim() && ticked.length === 0} className="rounded-md bg-teal-600 px-3 py-1 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
           Add
         </button>
         <button type="button" onClick={onClose} className="rounded-md px-3 py-1 text-sm text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800">

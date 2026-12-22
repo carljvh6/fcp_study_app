@@ -3,7 +3,7 @@
 import { waitForPendingWrites } from "firebase/firestore";
 import { authFetch } from "@/lib/firebase/auth-fetch";
 import { currentUid, getDb } from "@/lib/firebase/firestore";
-import type { PushEvent } from "./types";
+import type { PushEvent, WorkDone } from "./types";
 
 /**
  * Tells the server what you did in a group or firm, so that it can send the others a push: a few
@@ -48,7 +48,7 @@ function store(change: (all: ToTell[]) => ToTell[]) {
 /** What was done in the same list or firm, together. */
 function merge(all: ToTell[]): PushEvent[] {
   const items = new Map<string, Record<string, "added" | "changed">>();
-  const work = new Map<string, { patient: string; id: string }[]>();
+  const work = new Map<string, WorkDone[]>();
   const people: PushEvent[] = [];
   for (const { event } of all) {
     if ("items" in event) {
@@ -116,6 +116,9 @@ export const tellItem = (list: string | null, id: string, what: "added" | "chang
 
 /** Work you added in a firm; nothing for your own list (null). */
 export const tellWork = (firm: string | null, patient: string, ids: string[]) => (firm && ids.length > 0 ? tell({ firm, work: ids.map((id) => ({ patient, id })) }) : nothing);
+
+/** Work you ticked off in a firm (or FOLLOW_UP); nothing for your own list (null). */
+export const tellDone = (firm: string | null, patient: string, id: string) => (firm ? tell({ firm, work: [{ patient, id, done: true }] }) : nothing);
 
 /** Someone you added to a group (by email) or a firm (by uid). */
 export const tellPerson = (event: { list: string; person: string } | { firm: string; person: string }) => tell(event);

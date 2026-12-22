@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
+import { DeletedItems } from "@/components/DeletedItems";
 import { Modal } from "@/components/Modal";
 import { StoredPicture } from "@/components/StoredPicture";
 import { cleanPlan, tomorrow, validDay, type Repeat, type Times } from "@/lib/due";
 import { shrinkPicture } from "@/lib/picture";
-import { addLifeItem, deleteLifeItem, MAX_DEPTH, pathTo, setLifeDone, setLifePicture, setPermanent, sortByDate, updateLifeItem, useLifeItems } from "@/lib/life/client";
-import { picturePath, type LifeItem, type ListId } from "@/lib/life/items";
+import { addLifeItem, deleteLifeItem, listsAbove, MAX_DEPTH, pathTo, restoreLifeItem, setLifeDone, setLifePicture, setPermanent, sortByDate, updateLifeItem, useLifeItems } from "@/lib/life/client";
+import { flatten, flattenAll, picturePath, type LifeItem, type ListId } from "@/lib/life/items";
 import { isMine, type SharedList } from "@/lib/life/shared";
 import { useShownList } from "@/lib/shownList";
 import { DragArea, useDrag, useDropClass } from "./DragItems";
@@ -53,10 +54,11 @@ export function LifeAdmin() {
   /** What it shows: everything ("all"), only your own ("me"), or a group's (its id). */
   const [chosen, choose] = useShownList("life-shown");
   const [showGroups, setShowGroups] = useState(false);
+  const [showDeleted, setShowDeleted] = useState(false);
   const { data, error } = useLifeItems();
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your list: {error}</p>;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
-  const { items, groups, ordered } = data;
+  const { items, all, groups, ordered } = data;
   // A group you're no longer in: show everything.
   const shown = chosen === "me" || groups.some((g) => g.id === chosen) ? chosen! : "all";
   const isShown = (i: LifeItem, what: string) => what === "all" || (what === "me" ? !i.shared : i.shared?.id === what);
@@ -91,6 +93,9 @@ export function LifeAdmin() {
         <button type="button" onClick={() => setShowGroups(true)} className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
           👥 Groups
         </button>
+        <button type="button" onClick={() => setShowDeleted(true)} className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          🗑️ Deleted items
+        </button>
       </div>
       {/* The key: with another filter, it starts on that group. */}
       <AddItem key={shown} parent={null} placeholder="e.g. Shopping at Woolies" groups={groups} group={shown === "all" || shown === "me" ? null : shown} choose={shown === "all"} />
@@ -102,7 +107,7 @@ export function LifeAdmin() {
           </button>
         </p>
       )}
-      <DragArea items={items} shown={todo}>
+      <DragArea items={items} all={all} shown={todo}>
         {todo.length === 0 ? (
           <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
             Nothing to do. Add something, and give it its own list with ＋ List.
@@ -111,7 +116,7 @@ export function LifeAdmin() {
           <ul className="space-y-2">
             {todo.map((i) => (
               <Line key={i.id} id={i.id} top className="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
+                <Item item={i} depth={1} all={all} groups={groups} onOpen={setOpenId} />
               </Line>
             ))}
           </ul>
@@ -122,7 +127,7 @@ export function LifeAdmin() {
             <ul className="mt-2 space-y-1 px-3">
               {done.map((i) => (
                 <li key={i.id}>
-                  <Item item={i} depth={1} all={items} groups={groups} onOpen={setOpenId} />
+                  <Item item={i} depth={1} all={all} groups={groups} onOpen={setOpenId} />
                 </li>
               ))}
             </ul>
@@ -136,11 +141,11 @@ export function LifeAdmin() {
               ‹ {parent.text}
             </button>
           )}
-          <DragArea items={items}>
-            <Item card item={opened} depth={path.length} all={items} groups={groups} onOpen={setOpenId} />
+          <DragArea items={items} all={all}>
+            <Item card item={opened} depth={path.length} all={all} groups={groups} onOpen={setOpenId} />
           </DragArea>
           {/* A list is shared as a whole. */}
-          {!parent && <WhoSees item={opened} groups={groups} all={items} />}
+          {!parent && <WhoSees item={opened} groups={groups} all={all} />}
           {!parent && opened.shared && !opened.shared.name && <People list={opened.shared} what={opened.text} />}
         </Modal>
       )}
@@ -148,11 +153,29 @@ export function LifeAdmin() {
         <GroupsDialog
           groups={groups}
           items={items}
+          all={all}
           onShow={(id) => {
             choose(id);
             setShowGroups(false);
           }}
           onClose={() => setShowGroups(false)}
+        />
+      )}
+      {showDeleted && (
+        <DeletedItems
+          rows={flattenAll(all).flatMap((i) => {
+            if (!i.deleted || !isShown(i, shown)) return [];
+            const above = listsAbove(i, all);
+            const count = flatten(i.items).length;
+            const details = [
+              above[0] && `in ${above[0].text}`,
+              count > 0 && `with ${count} ${count === 1 ? "subitem" : "subitems"}`,
+              i.shared?.name,
+              above.some((a) => a.deleted) && "its list is deleted too, and comes back with it",
+            ];
+            return [{ id: i.id, text: i.text, detail: details.filter(Boolean).join(" · "), deleted: i.deleted, onRestore: () => restoreLifeItem(i, all) }];
+          })}
+          onClose={() => setShowDeleted(false)}
         />
       )}
     </div>
@@ -300,9 +323,9 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
               type="button"
               onClick={() => {
                 const others = !item.parentId && item.shared && item.shared.emails.length > 1 ? " It goes for everyone it's shared with." : "";
-                if ((hasList || others || permanent) && !confirm(`Delete ${item.text}${hasList ? " and everything in its list" : ""}?${others}`)) return;
+                if ((hasList || others || permanent) && !confirm(`Delete ${item.text}${hasList ? " and everything in its list" : ""}?${others} You can restore it under Deleted items.`)) return;
                 if (card) onOpen(item.parentId);
-                deleteLifeItem(item, all);
+                deleteLifeItem(item);
               }}
               aria-label={`Delete ${item.text}`}
               className={`${smallButton} hover:text-rose-600`}
@@ -394,7 +417,7 @@ function Item({ item, depth, all, groups, card = false, onOpen }: { item: LifeIt
               <button
                 type="button"
                 onClick={() => {
-                  if (confirm(`Delete what's done in ${item.text} (${kept.length})?`)) kept.forEach((i) => deleteLifeItem(i, all));
+                  if (confirm(`Delete what's done in ${item.text} (${kept.length})? You can restore it under Deleted items.`)) kept.forEach(deleteLifeItem);
                 }}
                 className={smallButton}
               >

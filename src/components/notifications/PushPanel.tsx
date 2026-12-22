@@ -15,6 +15,7 @@ const CHOICES: { choice: PushChoice; module?: "ward" | "life"; label: string }[]
   { choice: "items", module: "life", label: "Life Admin: something is added in my groups" },
   { choice: "changes", module: "life", label: "Life Admin: something is changed or ticked off in my groups" },
   { choice: "work", module: "ward", label: "Ward Management: work is added in my firms" },
+  { choice: "workDone", module: "ward", label: "Ward Management: work is ticked off in my firms" },
 ];
 
 /** Settings → Notifications: pushes on this device, and which ones, for all your devices. */

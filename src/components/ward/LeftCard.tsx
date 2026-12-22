@@ -3,46 +3,44 @@
 import { useState } from "react";
 import { DUE_TONE } from "@/components/DueDate";
 import { describeDue, formatDay, tomorrow } from "@/lib/due";
-import { deletePatient, setFollowUpDone, setLeft } from "@/lib/ward/client";
+import { setPatientDeleted, setFollowUpDone, setLeft } from "@/lib/ward/client";
 import { FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { DoneLine } from "./DoneLine";
-import { AddWork, linkButton, PictureButtons, WorkList } from "./PatientCard";
+import { TeamLine } from "./TeamDialog";
+import { AddWork, CardFrame, CardName, linkButton, PatientWork, PictureButtons } from "./PatientCard";
 
 /** A discharged or demised patient, in the columns at the right of the board. */
 export function LeftCard({
   list,
   patient: p,
   filter,
+  onOpen,
   onChange,
   onSticker,
   onPictures,
+  onTeam,
   onMove,
 }: {
   list: ListId;
   patient: Patient;
   /** Show only this kind of work; its day goes by their follow-up, not by each item. */
   filter: WorkFilter;
+  /** Open the card; not given on the open card itself. */
+  onOpen?: () => void;
   /** Change the date, the follow-up, or discharged to demised. */
   onChange: () => void;
   onSticker: () => void;
   onPictures: () => void;
+  onTeam: () => void;
   onMove?: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   if (!p.left) return null;
-  const work = p.work.filter((w) => isKind(w, filter));
   return (
-    <article
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", p.id);
-        e.dataTransfer.effectAllowed = "move";
-      }}
-      className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-    >
+    <CardFrame patient={p} onOpen={onOpen}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="break-words font-semibold leading-snug">{patientName(p)}</h3>
+          <CardName patient={p} onOpen={onOpen} />
           <p className="break-words text-sm text-zinc-500 dark:text-zinc-400">{[p.folderNumber, p.ward].filter(Boolean).join(" · ")}</p>
           <p className="mt-1 text-sm">
             {p.left.how === "demised" ? "Demised" : "Discharged"} {formatDay(p.left.on)}
@@ -50,9 +48,13 @@ export function LeftCard({
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
-      {p.left.followUp && <FollowUpLine list={list} patient={p} followUp={p.left.followUp} />}
-      {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
-      {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={p.left.followUp?.on ?? tomorrow()} onClose={() => setAdding(false)} />}
+      <TeamLine team={p.team} onChange={onTeam} />
+      {p.leftNotes && <p className={`mt-1 text-sm break-words whitespace-pre-wrap text-zinc-600 dark:text-zinc-300 ${onOpen ? "line-clamp-3" : ""}`}>{p.leftNotes}</p>}
+      {/* On the board, only what's still to do. */}
+      {p.left.followUp && !(onOpen && p.left.followUp.doneAt) && <FollowUpLine list={list} patient={p} followUp={p.left.followUp} />}
+      <PatientWork list={list} patient={p} todo={p.work.filter((w) => !w.doneAt && isKind(w, filter))} onOpen={onOpen}>
+        {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={p.left.followUp?.on ?? tomorrow()} onClose={() => setAdding(false)} />}
+      </PatientWork>
       {p.left.how === "discharged" && !adding && (
         <button type="button" onClick={() => setAdding(true)} className="mt-3 block text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
           ＋ Add work
@@ -74,14 +76,14 @@ export function LeftCard({
         <button
           type="button"
           onClick={() => {
-            if (confirm(`Delete ${patientName(p)}, their ward work and their pictures for good?`)) deletePatient(list, p);
+            if (confirm(`Delete ${patientName(p)}, their ward work and their pictures? You can restore them under Deleted items.`)) setPatientDeleted(list, p.id, true);
           }}
           className={`${linkButton} hover:text-rose-600 dark:hover:text-rose-400`}
         >
           Delete
         </button>
       </div>
-    </article>
+    </CardFrame>
   );
 }
 

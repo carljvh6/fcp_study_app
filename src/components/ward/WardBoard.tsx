@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { DeletedItems } from "@/components/DeletedItems";
 import { CountBadge } from "@/components/TabNav";
-import { movePatient, usePatients } from "@/lib/ward/client";
+import { movePatient, setPatientDeleted, setWorkDeleted, usePatients } from "@/lib/ward/client";
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
-import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type FollowUpKind, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { useShownList } from "@/lib/shownList";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { FirmsDialog } from "./FirmsDialog";
@@ -16,6 +17,7 @@ import { PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
 import { PicturesDialog } from "./PicturesDialog";
 import { StickerImage } from "./StickerImage";
+import { TeamDialog } from "./TeamDialog";
 
 /** Of a discharged patient, it counts their follow-up and all their work, once that's due. */
 const todoCount = (patients: Patient[], filter: WorkFilter) =>
@@ -29,6 +31,9 @@ const NO_FILTER: WorkFilter = { kind: null, level: null, day: null };
 
 /** Discharged patients whose follow-up is due come first. */
 const followUpDue = (p: Patient) => !!openFollowUp(p) && followUpInFilter(p, { ...NO_FILTER, day: "today" });
+
+/** Still to be seen at MOPD. They're in the column for discharged patients too. */
+const forMopd = (p: Patient) => p.left?.how === "discharged" && openFollowUp(p)?.kind === "mopd";
 
 const DAYS: { day: WorkFilter["day"]; label: string }[] = [
   { day: null, label: "All" },
@@ -102,34 +107,58 @@ export function WardBoard() {
 }
 
 function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
-  const { data, error } = usePatients(list);
+  const { data: all, error } = usePatients(list);
   const { data: wardNames } = useWardNames();
   const [filter, setFilter] = useState<WorkFilter>(NO_FILTER);
   const [form, setForm] = useState<{ patient?: Patient } | null>(null);
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
   const [picturesOf, setPicturesOf] = useState<string | null>(null);
+  const [teamOf, setTeamOf] = useState<Patient | null>(null);
   const [moving, setMoving] = useState<Patient | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow } | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow; followUp?: FollowUpKind } | null>(null);
 
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your patients: {error}</p>;
-  if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
+  if (!all) return <p className="text-sm text-zinc-500">Loading…</p>;
 
+  const data = all.filter((p) => !p.deleted);
+  const opened = data.find((p) => p.id === openId);
   const pictured = data.find((p) => p.id === picturesOf);
   const current = data.filter((p) => !p.left);
   const filtering = !!filter.kind || !!filter.level || !!filter.day;
   const shown = filtering ? current.filter((p) => todoCount([p], filter) > 0) : current;
   const shownWards = wardsOf(shown);
   const followUps = data.filter((p) => p.left && followUpInFilter(p, filter));
+  // Soonest first.
+  const mopd = (filtering ? followUps : data).filter(forMopd).sort((a, b) => (a.left?.followUp?.on ?? "").localeCompare(b.left?.followUp?.on ?? ""));
   // Only once some work is for a student, intern, …
   const hasLevels = !!filter.level || data.some((p) => p.work.some((w) => !w.doneAt && w.level));
   const filters = [{ kind: null, label: "All work", icon: "" }, ...WORK_KINDS];
 
+  /** For a patient's card, on the board and opened. */
+  const cardProps = (p: Patient) => ({
+    list,
+    patient: p,
+    filter,
+    onSticker: () => setStickerOf(p),
+    onPictures: () => setPicturesOf(p.id),
+    onTeam: () => setTeamOf(p),
+    onMove: firms.length > 0 ? () => setMoving(p) : undefined,
+  });
+  const onBoardProps = (p: Patient) => ({ onEdit: () => setForm({ patient: p }), onLeave: (how: LeftHow) => setLeaving({ patient: p, how }) });
+
   return (
     <div className="space-y-5">
-      <button type="button" onClick={() => setForm({})} className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700">
-        ＋ Add patient
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setForm({})} className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700">
+          ＋ Add patient
+        </button>
+        <button type="button" onClick={() => setShowDeleted(true)} className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          🗑️ Deleted items
+        </button>
+      </div>
 
       {(current.length > 0 || filtering || data.some(openFollowUp)) && (
         <div className="space-y-2">
@@ -181,7 +210,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         </p>
       )}
 
-      {/* A column per ward, then discharged and demised patients (under a filter, only the discharged ones to follow up); on a phone, they're under each other. */}
+      {/* A column per ward, then who still has to come to MOPD, and discharged and demised patients (under a filter, only the discharged ones to follow up); on a phone, they're under each other. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:overflow-x-auto sm:pb-3">
         {shownWards.map((ward) => {
           const patients = shown.filter((p) => p.ward === ward);
@@ -196,22 +225,25 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
               }}
             >
               {patients.map((p) => (
-                <PatientCard
-                  key={p.id}
-                  list={list}
-                  patient={p}
-                  filter={filter}
-                  startAdding={p.id === justAdded}
-                  onEdit={() => setForm({ patient: p })}
-                  onSticker={() => setStickerOf(p)}
-                  onPictures={() => setPicturesOf(p.id)}
-                  onMove={firms.length > 0 ? () => setMoving(p) : undefined}
-                  onLeave={(how) => setLeaving({ patient: p, how })}
-                />
+                <PatientCard key={p.id} {...cardProps(p)} {...onBoardProps(p)} startAdding={p.id === justAdded} onOpen={() => setOpenId(p.id)} />
               ))}
             </Column>
           );
         })}
+        {data.length > 0 && (!filtering || mopd.length > 0) && (
+          <Column
+            label="MOPD"
+            note={`${mopd.length} to follow up`}
+            onDropPatient={(id) => {
+              const moved = data.find((p) => p.id === id);
+              if (moved && !forMopd(moved)) setLeaving({ patient: moved, how: "discharged", followUp: "mopd" });
+            }}
+          >
+            {mopd.map((p) => (
+              <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how: "discharged" })} onOpen={() => setOpenId(p.id)} />
+            ))}
+          </Column>
+        )}
         {data.length > 0 &&
           LEFT_KINDS.map(({ how, label }) => {
             const patients = (filtering ? followUps : data)
@@ -229,21 +261,42 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
                 }}
               >
                 {patients.map((p) => (
-                  <LeftCard
-                    key={p.id}
-                    list={list}
-                    patient={p}
-                    filter={filter}
-                    onChange={() => setLeaving({ patient: p, how })}
-                    onSticker={() => setStickerOf(p)}
-                    onPictures={() => setPicturesOf(p.id)}
-                    onMove={firms.length > 0 ? () => setMoving(p) : undefined}
-                  />
+                  <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how })} onOpen={() => setOpenId(p.id)} />
                 ))}
               </Column>
             );
           })}
       </div>
+
+      {/* Before the other dialogs, which open over it. */}
+      {opened && (
+        <Modal key={opened.id} title={patientName(opened)} onClose={() => setOpenId(null)}>
+          {opened.left ? (
+            <LeftCard {...cardProps(opened)} onChange={() => setLeaving({ patient: opened, how: opened.left!.how })} />
+          ) : (
+            <PatientCard {...cardProps(opened)} {...onBoardProps(opened)} startAdding={false} />
+          )}
+        </Modal>
+      )}
+      {showDeleted && (
+        <DeletedItems
+          rows={[
+            ...all.flatMap((p) =>
+              p.deleted
+                ? [{ id: p.id, text: patientName(p), detail: ["Patient, with their ward work and pictures", p.folderNumber, p.ward].filter(Boolean).join(" · "), deleted: p.deleted, onRestore: () => setPatientDeleted(list, p.id, false) }]
+                : [],
+            ),
+            ...data.flatMap((p) =>
+              p.deletedWork.flatMap((w) =>
+                w.deleted
+                  ? [{ id: w.id, text: `${WORK_KINDS.find((k) => k.kind === w.kind)?.icon ?? ""} ${w.text}`.trim(), detail: `${patientName(p)} · ${p.ward}`, deleted: w.deleted, onRestore: () => setWorkDeleted(list, p.id, w.id, false) }]
+                  : [],
+              ),
+            ),
+          ]}
+          onClose={() => setShowDeleted(false)}
+        />
+      )}
 
       {form && (
         <PatientForm
@@ -257,8 +310,9 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
           }}
         />
       )}
+      {teamOf && <TeamDialog patient={teamOf} list={list} patients={data} onClose={() => setTeamOf(null)} />}
       {moving && <MoveDialog patient={moving} list={list} firms={firms} onClose={() => setMoving(null)} />}
-      {leaving && <LeaveDialog patient={leaving.patient} how={leaving.how} list={list} onClose={() => setLeaving(null)} />}
+      {leaving && <LeaveDialog patient={leaving.patient} how={leaving.how} followUp={leaving.followUp} list={list} onClose={() => setLeaving(null)} />}
       {pictured && <PicturesDialog list={list} patient={pictured} onClose={() => setPicturesOf(null)} />}
       {stickerOf && (
         <Modal title={patientName(stickerOf)} onClose={() => setStickerOf(null)}>

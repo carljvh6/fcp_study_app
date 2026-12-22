@@ -1,7 +1,7 @@
 import { collection, doc } from "firebase/firestore";
 import type { Repeat, Times } from "@/lib/due";
 import { getDb, userCollection } from "@/lib/firebase/firestore";
-import type { Added } from "@/lib/ward/firms";
+import type { Added, Deleted } from "@/lib/ward/firms";
 import type { SharedList } from "./shared";
 
 /** What a Life Admin item is and where it's kept: your own list (null), or a shared one's id. */
@@ -31,9 +31,11 @@ export type StoredLifeItem = Times & {
   /** In a group: the latest change to it, and by whom. */
   changed?: Changed | null;
   doneAt: string | null;
+  /** Set once it's deleted, along with its list: what's in there isn't marked itself. */
+  deleted?: Deleted | null;
 };
-/** shared: the shared list it's in, or null if it's only yours. */
-export type LifeItem = StoredLifeItem & { id: string; items: LifeItem[]; shared: SharedList | null };
+/** items: its list, without what's deleted from it (gone). shared: the shared list it's in, or null if it's only yours. */
+export type LifeItem = StoredLifeItem & { id: string; items: LifeItem[]; gone: LifeItem[]; shared: SharedList | null };
 
 export const itemsOf = (list: ListId) => (list ? collection(getDb(), "lifeLists", list, "items") : userCollection("lifeAdmin"));
 export const itemDoc = (list: ListId, id: string) => doc(itemsOf(list), id);
@@ -42,9 +44,11 @@ export const pictureDoc = (list: ListId, id: string) => doc(picturesOf(list), id
 export const picturePath = (list: ListId, id: string) => pictureDoc(list, id).path;
 
 /** The item as it's stored: without its id, its list and where it was. */
-export function storedItem({ text, parentId, due, timeFrom, timeTo, repeat, order, permanent, nextId, pictureId, createdAt, doneAt }: LifeItem): StoredLifeItem {
-  return { text, parentId, due, timeFrom: timeFrom ?? null, timeTo: timeTo ?? null, repeat: repeat ?? null, order: order ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt };
+export function storedItem({ text, parentId, due, timeFrom, timeTo, repeat, order, permanent, nextId, pictureId, createdAt, doneAt, deleted }: LifeItem): StoredLifeItem {
+  return { text, parentId, due, timeFrom: timeFrom ?? null, timeTo: timeTo ?? null, repeat: repeat ?? null, order: order ?? null, permanent: permanent ?? false, nextId: nextId ?? null, pictureId: pictureId ?? null, createdAt, doneAt, deleted: deleted ?? null };
 }
 
-/** Every item in a tree of lists. */
+/** Every item in a tree of lists, apart from deleted ones. */
 export const flatten = (items: LifeItem[]): LifeItem[] => items.flatMap((i) => [i, ...flatten(i.items)]);
+/** With the deleted ones, to know what's kept and which pictures are in use. */
+export const flattenAll = (items: LifeItem[]): LifeItem[] => items.flatMap((i) => [i, ...flattenAll(i.items), ...flattenAll(i.gone)]);

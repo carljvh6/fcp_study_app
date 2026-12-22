@@ -10,12 +10,15 @@ import { button, ErrorText, People, textInput, useRun } from "./SharedWith";
 export function GroupsDialog({
   groups,
   items,
+  all,
   onShow,
   onClose,
 }: {
   groups: SharedList[];
   /** Every item at the top. */
   items: LifeItem[];
+  /** With the deleted ones. */
+  all: LifeItem[];
   /** Show a group's lists. */
   onShow: (id: string) => void;
   onClose: () => void;
@@ -57,7 +60,8 @@ export function GroupsDialog({
                   disabled={busy}
                   onClick={() => {
                     const lists = inGroup.length > 0 ? ` and the ${inGroup.length === 1 ? "item" : `${inGroup.length} items`} in it, for everyone` : "";
-                    if (confirm(`Delete ${g.name}${lists}?`)) void run(() => deleteGroup(g, inGroup));
+                    // Deleted items too: without the group, nobody could restore them.
+                    if (confirm(`Delete ${g.name}${lists}? This can't be undone.`)) void run(() => deleteGroup(g, all.filter((i) => i.shared?.id === g.id)));
                   }}
                   className="mt-3 text-xs text-zinc-500 hover:text-rose-600 hover:underline dark:text-zinc-400 dark:hover:text-rose-400"
                 >

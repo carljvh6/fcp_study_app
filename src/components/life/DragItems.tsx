@@ -72,7 +72,7 @@ function placeBetween(y: number, item: LifeItem, shown: LifeItem[]): Over | null
 const closestItem = (el: Element | null) => el?.closest<HTMLElement>("[data-item]") ?? null;
 
 /** `shown`: the ones at the top that you can put in another order here. */
-export function DragArea({ items, shown, children }: { items: LifeItem[]; shown?: LifeItem[]; children: ReactNode }) {
+export function DragArea({ items, all: everything, shown, children }: { items: LifeItem[]; /** With the deleted ones. */ all: LifeItem[]; shown?: LifeItem[]; children: ReactNode }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The last move, to undo. */
   const [last, setLast] = useState<{ id: string; from: string; before: Place["before"]; to: string } | null>(null);
@@ -90,7 +90,7 @@ export function DragArea({ items, shown, children }: { items: LifeItem[]; shown?
     const hadOrder = typeof item.order === "number";
     const nextId = from?.items[from.items.indexOf(item) + 1]?.id ?? null;
     void run(async () => {
-      await moveToList(item, to, before, items);
+      await moveToList(item, to, before, everything);
       if (from && from.id !== to.id && !undoing) setLast({ id: item.id, from: from.id, before: hadOrder ? nextId : undefined, to: to.id });
     });
   };
