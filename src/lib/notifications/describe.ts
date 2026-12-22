@@ -22,6 +22,7 @@ export type NoticeLine = Notice & { isNew: boolean; /** What they're about, wher
 
 /** Changes from longer ago aren't shown: unlike what was added, they don't go once they're done. */
 const CHANGES_DAYS = 14;
+export const changesSince = () => new Date(Date.now() - CHANGES_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
 /** "#" is what it's about. */
 const CHANGE_TEXT: Record<Changed["what"], string> = {
@@ -46,7 +47,7 @@ export function groupNotices({ list, rows }: SharedRows, uid: string): Notice[] 
     const row = id ? byId.get(id) : undefined;
     return !!row && (!!row.doneAt || isDone(row.parentId));
   };
-  const since = new Date(Date.now() - CHANGES_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const since = changesSince();
   const detail = list.name ?? "Life Admin";
   const changes = new Map<string, Notice>();
   for (const { id, text, parentId, changed } of rows) {

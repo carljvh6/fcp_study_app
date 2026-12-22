@@ -6,11 +6,11 @@ import { useLive } from "@/lib/firebase/useLive";
 import { watchSharedLists, type SharedRows } from "@/lib/life/shared";
 import { watchPatients } from "@/lib/ward/client";
 import { watchFirms, type Firm } from "@/lib/ward/firms";
-import { patientName, type Patient } from "@/lib/ward/types";
-import { groupNotices, opensGroup, type Notice } from "./describe";
+import { FOLLOW_UPS, markedDone, patientName, type DoneRecord, type Patient } from "@/lib/ward/types";
+import { changesSince, groupNotices, opensGroup, type Notice } from "./describe";
 
 /**
- * Notifications: being added to a Life Admin group or a firm, and what others add to them, or change in a group.
+ * Notifications: being added to a Life Admin group or a firm, and what others add to them, tick off in a firm, or change in a group.
  * They aren't stored: they follow from the groups, firms and open work themselves, so one goes when
  * what it's about is done or you leave. Only which ones you've seen is saved: users/{uid}/notifications/seen.
  */
@@ -27,8 +27,33 @@ const ofFirm = ({ id, name, membership, mine }: Firm, patients: Patient[]): Noti
       return [{ id: `work:${w.id}`, text: `${w.added.by} added ${w.text}`, detail: `${patientName(p)}, ${p.ward} (${name})`, at: w.added.at, opens }];
     }),
   );
-  if (mine) return work;
-  return [{ id: `firm:${id}:${membership?.since}`, text: `You're now in ${name}`, detail: "Ward Management", at: null, opens }, ...work];
+  const since = [membership?.since ?? "", changesSince()].sort().at(-1)!;
+  const done = patients.flatMap((p) => {
+    const about = (record: DoneRecord, key: string, what: string): Notice[] => {
+      const marked = markedDone(record);
+      if (!marked || marked.uid === currentUid() || marked.at < since || marked.at < (p.movedAt ?? "")) return [];
+      const by = marked.by ?? "Someone";
+      const other = record.doneBy && record.doneBy !== marked.by ? `, done by ${record.doneBy}` : "";
+      return [
+        {
+          id: `done:${key}:${marked.at}`,
+          text: `${by} ticked off ${what}${other}`,
+          detail: `${patientName(p)}, ${p.ward} (${name})`,
+          at: marked.at,
+          opens,
+          fold: { key: `done:${p.id}:${marked.uid}`, what: `${what}${other}`, into: `${by} ticked off # things` },
+        },
+      ];
+    };
+    const followUp = p.left?.followUp;
+    return [
+      ...p.work.flatMap((w) => about(w, w.id, w.text)),
+      ...(followUp ? about(followUp, `${p.id}:follow-up`, FOLLOW_UPS.find((f) => f.kind === followUp.kind)?.label ?? "the follow-up") : []),
+    ];
+  });
+  const all = [...work, ...done];
+  if (mine) return all;
+  return [{ id: `firm:${id}:${membership?.since}`, text: `You're now in ${name}`, detail: "Ward Management", at: null, opens }, ...all];
 };
 
 /** What others did in a group, after the notice that you were added to it. */

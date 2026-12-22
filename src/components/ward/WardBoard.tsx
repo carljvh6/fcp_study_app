@@ -16,6 +16,7 @@ import { PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
 import { PicturesDialog } from "./PicturesDialog";
 import { StickerImage } from "./StickerImage";
+import { TeamDialog } from "./TeamDialog";
 
 /** Of a discharged patient, it counts their follow-up and all their work, once that's due. */
 const todoCount = (patients: Patient[], filter: WorkFilter) =>
@@ -108,6 +109,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const [form, setForm] = useState<{ patient?: Patient } | null>(null);
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
   const [picturesOf, setPicturesOf] = useState<string | null>(null);
+  const [teamOf, setTeamOf] = useState<Patient | null>(null);
   const [moving, setMoving] = useState<Patient | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow } | null>(null);
@@ -205,6 +207,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
                   onEdit={() => setForm({ patient: p })}
                   onSticker={() => setStickerOf(p)}
                   onPictures={() => setPicturesOf(p.id)}
+                  onTeam={() => setTeamOf(p)}
                   onMove={firms.length > 0 ? () => setMoving(p) : undefined}
                   onLeave={(how) => setLeaving({ patient: p, how })}
                 />
@@ -237,6 +240,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
                     onChange={() => setLeaving({ patient: p, how })}
                     onSticker={() => setStickerOf(p)}
                     onPictures={() => setPicturesOf(p.id)}
+                    onTeam={() => setTeamOf(p)}
                     onMove={firms.length > 0 ? () => setMoving(p) : undefined}
                   />
                 ))}
@@ -257,6 +261,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
           }}
         />
       )}
+      {teamOf && <TeamDialog patient={teamOf} list={list} patients={data} onClose={() => setTeamOf(null)} />}
       {moving && <MoveDialog patient={moving} list={list} firms={firms} onClose={() => setMoving(null)} />}
       {leaving && <LeaveDialog patient={leaving.patient} how={leaving.how} list={list} onClose={() => setLeaving(null)} />}
       {pictured && <PicturesDialog list={list} patient={pictured} onClose={() => setPicturesOf(null)} />}

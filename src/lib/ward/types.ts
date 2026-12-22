@@ -29,6 +29,11 @@ export const LEVELS: { level: Level; label: string }[] = [
   { level: "consultant", label: "Consultant" },
 ];
 
+/** Who's seeing a patient: a name for each of these, or none. */
+export type TeamLevel = Exclude<Level, "consultant">;
+export type Team = Partial<Record<TeamLevel, string>>;
+export const TEAM_LEVELS = LEVELS.filter((l): l is { level: TeamLevel; label: string } => l.level !== "consultant");
+
 /** One line of the record of something being marked done, that a later change doesn't touch. */
 export type DoneLog = {
   what: "done" | "undone" | "changed";
@@ -49,6 +54,9 @@ export type DoneRecord = {
   /** What was really marked, when and by whom; oldest first. Missing on work from before 22 December 2026. */
   log?: DoneLog[];
 };
+
+/** When and by whom something that's done was marked so, for the others' notifications. Null if that's not known. */
+export const markedDone = ({ doneAt, log }: DoneRecord) => (doneAt && log?.filter((l) => l.what === "done").at(-1)) || null;
 
 export type WorkItem = DoneRecord & {
   id: string;
@@ -142,7 +150,11 @@ export type StoredPatient = {
   work: Record<string, Omit<WorkItem, "id">>;
   /** More pictures, by id; like the sticker, each is in its own document. */
   pictures?: Record<string, Omit<PatientPicture, "id">>;
+  /** Missing until someone fills it in. */
+  team?: Team;
   createdAt: string;
+  /** When they were moved to this list from another: what was done before is no news here. */
+  movedAt?: string;
   /** null while they're on a ward. */
   left?: Left | null;
   /** Older patients: the ISO time they were discharged, from before there was `left`. */

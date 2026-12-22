@@ -5,10 +5,11 @@ import { currentUid, getDb, userCollection } from "@/lib/firebase/firestore";
 import { useLive } from "@/lib/firebase/useLive";
 import { addedNow, myName } from "./firms";
 import { loadPicture, putPicture } from "@/lib/picture";
-import { tellWork } from "@/lib/push/tell";
+import { tellDone, tellWork } from "@/lib/push/tell";
+import { FOLLOW_UP } from "@/lib/push/types";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
-import { sortWork, type DoneLog, type DoneRecord, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Timing, type WorkItem } from "./types";
+import { sortWork, type DoneLog, type DoneRecord, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Team, type Timing, type WorkItem } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -82,6 +83,11 @@ export async function updatePatient(list: ListId, id: string, details: PatientDe
   batch.commit().catch(logFailure("update the patient"));
 }
 
+/** Set who's seeing a patient. */
+export function setTeam(list: ListId, id: string, team: Team) {
+  updateDoc(patientDoc(list, id), { team }).catch(logFailure("update who's seeing the patient"));
+}
+
 /** Put a patient in this ward (back on the board, if they had left). */
 export function movePatient(list: ListId, id: string, ward: string) {
   updateDoc(patientDoc(list, id), { ward, left: null, dischargedAt: null }).catch(logFailure("move the patient"));
@@ -125,7 +131,10 @@ const doneChanges = (path: string[], ...args: Parameters<typeof doneFields>) =>
 
 /** Tick a follow-up off, untick it, or change who did it and when. */
 export function setFollowUpDone(list: ListId, id: string, followUp: FollowUp, change: boolean | { doneAt: string; doneBy: string }) {
-  updateDoc(patientDoc(list, id), ...doneChanges(["left", "followUp"], followUp, change)).catch(logFailure("update the follow-up"));
+  const saved = change === true ? tellDone(list, id, FOLLOW_UP) : undefined;
+  updateDoc(patientDoc(list, id), ...doneChanges(["left", "followUp"], followUp, change))
+    .then(saved)
+    .catch(logFailure("update the follow-up"));
 }
 
 /** Change who did work that's ticked off, and when. The log keeps who really ticked it off, and when. */
@@ -152,6 +161,7 @@ export async function moveToList(from: ListId, to: ListId, patient: Patient) {
   }
   const stored: StoredPatient = {
     ...details,
+    movedAt: now(),
     work: Object.fromEntries(work.map(({ id: workId, ...item }) => [workId, item.doneAt ? item : { ...item, added: addedNow(to) }])),
     pictures: Object.fromEntries(pictures.map(({ id: pictureId, ...picture }) => [pictureId, picture])),
   };
@@ -223,7 +233,10 @@ export function setWorkDone(list: ListId, patient: Patient, item: WorkItem, done
     // Unless the next one has been done too.
     if (patient.work.some((w) => w.id === item.nextId && !w.doneAt)) more.push(new FieldPath("work", item.nextId), deleteField());
   }
-  updateDoc(patientDoc(list, patient.id), ...doneChanges(["work", item.id], item, done), ...more).catch(logFailure("update the ward work"));
+  const saved = done ? tellDone(list, patient.id, item.id) : undefined;
+  updateDoc(patientDoc(list, patient.id), ...doneChanges(["work", item.id], item, done), ...more)
+    .then(saved)
+    .catch(logFailure("update the ward work"));
 }
 
 export function setWorkPlan(list: ListId, patientId: string, workId: string, plan: Plan) {

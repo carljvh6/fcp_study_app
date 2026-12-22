@@ -22,6 +22,7 @@ import { useAccessRequests } from "@/lib/access/client";
 import { DATE_INPUT_CLASS } from "@/components/DueDate";
 import { Modal } from "@/components/Modal";
 import { LEVELS, type Level } from "@/lib/ward/types";
+import { FirmBackup } from "./FirmBackup";
 
 const button =
   "rounded-md border border-zinc-300 px-2.5 py-1 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
@@ -235,6 +236,8 @@ function MyFirm({ firm, busy, run, onOpen }: { firm: Firm; busy: boolean; run: R
       </ul>
 
       {isAdmin && isOwner && data && <AddMember firm={firm} members={data} busy={busy} run={run} />}
+
+      {isAdmin && <FirmBackup firm={firm.id} />}
 
       {data && (
         <div className="mt-2">

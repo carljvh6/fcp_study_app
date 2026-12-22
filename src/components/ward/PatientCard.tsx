@@ -6,6 +6,7 @@ import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { inFilter, LEVELS, patientName, TIMINGS, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { DoneLine } from "./DoneLine";
+import { TeamLine } from "./TeamDialog";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
 
@@ -17,6 +18,7 @@ export function PatientCard({
   onEdit,
   onSticker,
   onPictures,
+  onTeam,
   onMove,
   onLeave,
 }: {
@@ -28,6 +30,8 @@ export function PatientCard({
   onEdit: () => void;
   onSticker: () => void;
   onPictures: () => void;
+  /** Change who's seeing them. */
+  onTeam: () => void;
   /** Move to another list; not given when there is no other. */
   onMove?: () => void;
   onLeave: (how: LeftHow) => void;
@@ -51,6 +55,8 @@ export function PatientCard({
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
+
+      <TeamLine team={p.team} onChange={onTeam} />
 
       {/* Sorted: still to do, then done. */}
       {work.length > 0 && <WorkList list={list} patient={p} items={work} />}

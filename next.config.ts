@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION },
   /* config options here */
   cacheComponents: true,
+  // The backup's fonts, which it reads as files (src/lib/backup/pdf.ts).
+  outputFileTracingIncludes: { "/api/backup": ["./src/lib/backup/fonts/*.ttf"], "/api/backup/run": ["./src/lib/backup/fonts/*.ttf"] },
   // Files named *.dev.tsx are pages only under `next dev`: the one-time import at /dev/import
   // (src/app/dev/import/page.dev.tsx) doesn't exist in production builds.
   pageExtensions: process.env.NODE_ENV === "development" ? ["dev.tsx", "tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js"],

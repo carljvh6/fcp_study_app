@@ -6,6 +6,7 @@ import { describeDue, formatDay, tomorrow } from "@/lib/due";
 import { deletePatient, setFollowUpDone, setLeft } from "@/lib/ward/client";
 import { FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { DoneLine } from "./DoneLine";
+import { TeamLine } from "./TeamDialog";
 import { AddWork, linkButton, PictureButtons, WorkList } from "./PatientCard";
 
 /** A discharged or demised patient, in the columns at the right of the board. */
@@ -16,6 +17,7 @@ export function LeftCard({
   onChange,
   onSticker,
   onPictures,
+  onTeam,
   onMove,
 }: {
   list: ListId;
@@ -26,6 +28,7 @@ export function LeftCard({
   onChange: () => void;
   onSticker: () => void;
   onPictures: () => void;
+  onTeam: () => void;
   onMove?: () => void;
 }) {
   const [adding, setAdding] = useState(false);
@@ -50,6 +53,7 @@ export function LeftCard({
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
+      <TeamLine team={p.team} onChange={onTeam} />
       {p.left.followUp && <FollowUpLine list={list} patient={p} followUp={p.left.followUp} />}
       {work.length > 0 && <WorkList list={list} patient={p} items={work} />}
       {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={p.left.followUp?.on ?? tomorrow()} onClose={() => setAdding(false)} />}
