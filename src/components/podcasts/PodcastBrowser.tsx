@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useNewEpisodes } from "@/lib/podcasts/new-episodes";
+import { episodeMatcher } from "@/lib/podcasts/same-episode";
 import { setEpisodeTopics, useEpisodeTopicTags } from "@/lib/podcasts/topic-tags";
 import type { PodcastEpisode, PodcastShow } from "@/lib/podcasts/types";
 import type { EpisodeRef } from "@/lib/playlist/types";
@@ -8,6 +10,7 @@ import type { UploadTopic } from "@/lib/uploads/types";
 import { inputClass, TopicPicker } from "@/components/uploads/shared";
 import { usePlayer } from "./PlayerProvider";
 import { PlaylistButtons } from "./PlaylistButtons";
+import { RefreshEpisodes } from "./RefreshEpisodes";
 
 const PAGE = 100;
 /** Tag filter value for the episodes you've given topics yourself. */
@@ -15,7 +18,7 @@ const MINE = "__mine";
 
 export function PodcastBrowser({
   shows,
-  episodes,
+  episodes: indexed,
   topics,
 }: {
   shows: PodcastShow[];
@@ -31,6 +34,16 @@ export function PodcastBrowser({
   const [editing, setEditing] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { data: myTags } = useEpisodeTopicTags();
+  const { data: found, error: foundError } = useNewEpisodes();
+  // The index, plus what the Refresh button found since. The index wins once it has an episode.
+  const { episodes, added } = useMemo(() => {
+    const isIndexed = new Map(shows.map((s) => [s.slug, episodeMatcher(indexed.filter((e) => e.show === s.slug))]));
+    const extra = (found?.episodes ?? []).filter((e) => !isIndexed.get(e.show)?.(e));
+    return {
+      episodes: [...extra, ...indexed],
+      added: new Set(extra.filter((e) => e.addedAt === found?.latestAddedAt).map((e) => e.id)),
+    };
+  }, [shows, indexed, found]);
   const mine = (id: string) => myTags?.get(id) ?? [];
 
   const saveTopics = (episode: EpisodeRef, chosen: UploadTopic[]) => {
@@ -78,6 +91,8 @@ export function PodcastBrowser({
 
   return (
     <div className="space-y-4">
+      <RefreshEpisodes checkedAt={found?.checkedAt ?? null} />
+      {foundError && <p className="text-sm text-red-600">Couldn&apos;t load the episodes added by Refresh: {foundError}</p>}
       <div className="flex flex-wrap gap-2">
         <input
           type="search"
@@ -146,7 +161,12 @@ export function PodcastBrowser({
                 {isCurrent && playing ? "❚❚" : "▶"}
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{e.title}</p>
+                <p className="text-sm font-medium">
+                  {added.has(e.id) && (
+                    <span className="mr-2 rounded-full bg-teal-600 px-2 py-0.5 text-[11px] font-medium text-white">New</span>
+                  )}
+                  {e.title}
+                </p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
                   <span>{showName.get(e.show)}</span>
                   <span>·</span>

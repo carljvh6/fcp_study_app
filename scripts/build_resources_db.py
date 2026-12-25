@@ -974,6 +974,8 @@ def main():
           "| review_schedule:", q("SELECT count(*) FROM review_schedule")[0][0])
     db.close()
     export_reference_json(OUT)
+    from export_podcast_matching import export as export_podcast_matching  # it imports this script
+    export_podcast_matching()
 
 
 if __name__ == "__main__":
