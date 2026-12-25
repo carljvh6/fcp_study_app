@@ -8,6 +8,7 @@ import type { ActionResult } from "@/lib/priorities/types";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
 import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
 import { useNewEpisodes } from "@/lib/podcasts/new-episodes";
+import { episodeMatcher } from "@/lib/podcasts/same-episode";
 import { useTaggedEpisodes } from "@/lib/podcasts/topic-tags";
 import { TopicReviews } from "./TopicReviews";
 import { logHistoryEvent } from "@/lib/history/client";
@@ -389,10 +390,10 @@ function PodcastSection({ resources }: { resources: TopicResources }) {
   const mineIds = new Set(mine.map((e) => e.id));
   // Episodes the Podcasts tab's Refresh button found, until the index has them.
   const { data: found } = useNewEpisodes();
-  const indexedIds = new Set(resources.podcasts.map((e) => e.id));
+  const isIndexed = episodeMatcher(resources.podcasts);
   const recent = (found?.episodes ?? []).flatMap((e): PodcastRef[] => {
     const match = e.topics.find((t) => t.topicId === resources.id);
-    if (!match || indexedIds.has(e.id)) return [];
+    if (!match || isIndexed(e)) return [];
     return [{ id: e.id, show: e.show, showName: e.showName, title: e.title, date: e.date, link: e.link, matchedTerm: match.matchedTerm }];
   });
   const matched = [...recent, ...resources.podcasts].sort((a, b) => b.date.localeCompare(a.date));

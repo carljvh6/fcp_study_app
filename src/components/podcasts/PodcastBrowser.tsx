@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useNewEpisodes } from "@/lib/podcasts/new-episodes";
+import { episodeMatcher } from "@/lib/podcasts/same-episode";
 import { setEpisodeTopics, useEpisodeTopicTags } from "@/lib/podcasts/topic-tags";
 import type { PodcastEpisode, PodcastShow } from "@/lib/podcasts/types";
 import type { EpisodeRef } from "@/lib/playlist/types";
@@ -36,13 +37,13 @@ export function PodcastBrowser({
   const { data: found, error: foundError } = useNewEpisodes();
   // The index, plus what the Refresh button found since. The index wins once it has an episode.
   const { episodes, added } = useMemo(() => {
-    const known = new Set(indexed.map((e) => e.id));
-    const extra = (found?.episodes ?? []).filter((e) => !known.has(e.id));
+    const isIndexed = new Map(shows.map((s) => [s.slug, episodeMatcher(indexed.filter((e) => e.show === s.slug))]));
+    const extra = (found?.episodes ?? []).filter((e) => !isIndexed.get(e.show)?.(e));
     return {
       episodes: [...extra, ...indexed],
       added: new Set(extra.filter((e) => e.addedAt === found?.latestAddedAt).map((e) => e.id)),
     };
-  }, [indexed, found]);
+  }, [shows, indexed, found]);
   const mine = (id: string) => myTags?.get(id) ?? [];
 
   const saveTopics = (episode: EpisodeRef, chosen: UploadTopic[]) => {
