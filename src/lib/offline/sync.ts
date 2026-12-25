@@ -96,7 +96,7 @@ async function savePages() {
   return "done";
 }
 
-const USER_COLLECTIONS = ["uploads", "reviewEvents", "reviewSchedule", "history", "episodes", "podcastTopics", "chapterProgress", "featureRequests"];
+const USER_COLLECTIONS = ["uploads", "reviewEvents", "reviewSchedule", "history", "episodes", "podcastTopics", "podcastNew", "chapterProgress", "featureRequests"];
 const USER_DOCS: [string, string][] = [
   ["state", "priorities"],
   ["state", "player"],

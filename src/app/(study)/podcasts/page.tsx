@@ -29,7 +29,7 @@ export default function PodcastsPage() {
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">Podcasts</h2>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
-          Every episode of {listNames(podcastIndex.shows.map((s) => s.name))}, tagged by topic.
+          Every episode of {listNames(podcastIndex.shows.map((s) => s.name))}, tagged by topic. Press Refresh episodes to add the ones that came out since.
           Add your own syllabus topics to any episode with ＋ Topic: it then shows up in that topic&apos;s box.
           Press play to listen here. The player keeps going while you switch tabs and remembers
           where you stopped.

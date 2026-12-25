@@ -7,6 +7,7 @@ import { addSyllabusEntry } from "@/lib/priorities/client";
 import type { ActionResult } from "@/lib/priorities/types";
 import { usePlayer } from "@/components/podcasts/PlayerProvider";
 import { PlaylistButtons } from "@/components/podcasts/PlaylistButtons";
+import { useNewEpisodes } from "@/lib/podcasts/new-episodes";
 import { useTaggedEpisodes } from "@/lib/podcasts/topic-tags";
 import { TopicReviews } from "./TopicReviews";
 import { logHistoryEvent } from "@/lib/history/client";
@@ -386,7 +387,16 @@ function PodcastSection({ resources }: { resources: TopicResources }) {
   // Episodes you tagged with this topic come first; an automatic match for the same episode is dropped.
   const mine: PodcastRef[] = (tagged ?? []).map((e) => ({ ...e, matchedTerm: "" }));
   const mineIds = new Set(mine.map((e) => e.id));
-  const all = [...mine, ...resources.podcasts.filter((e) => !mineIds.has(e.id))];
+  // Episodes the Podcasts tab's Refresh button found, until the index has them.
+  const { data: found } = useNewEpisodes();
+  const indexedIds = new Set(resources.podcasts.map((e) => e.id));
+  const recent = (found?.episodes ?? []).flatMap((e): PodcastRef[] => {
+    const match = e.topics.find((t) => t.topicId === resources.id);
+    if (!match || indexedIds.has(e.id)) return [];
+    return [{ id: e.id, show: e.show, showName: e.showName, title: e.title, date: e.date, link: e.link, matchedTerm: match.matchedTerm }];
+  });
+  const matched = [...recent, ...resources.podcasts].sort((a, b) => b.date.localeCompare(a.date));
+  const all = [...mine, ...matched.filter((e) => !mineIds.has(e.id))];
   const episodes = showAll ? all : all.slice(0, PODCASTS_SHOWN);
 
   return (
