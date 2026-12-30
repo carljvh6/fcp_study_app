@@ -142,6 +142,12 @@ export function setFollowUpDone(list: ListId, id: string, followUp: FollowUp, ch
     .catch(logFailure("update the follow-up"));
 }
 
+/** Mark a patient seen on this day or not, or change who saw them and at what time. */
+export function setSeen(list: ListId, patient: Patient, day: string, change: boolean | { doneAt: string; doneBy: string }) {
+  const record = patient.seen?.[day] ?? { doneAt: null };
+  updateDoc(patientDoc(list, patient.id), ...doneChanges(["seen", day], record, change)).catch(logFailure("update whether the patient was seen"));
+}
+
 /** Change who did work that's ticked off, and when. The log keeps who really ticked it off, and when. */
 export function changeWorkDone(list: ListId, patientId: string, item: WorkItem, change: { doneAt: string; doneBy: string }) {
   updateDoc(patientDoc(list, patientId), ...doneChanges(["work", item.id], item, change)).catch(logFailure("update the ward work"));

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { REPEATS } from "@/lib/due";
-import { describeBirth, FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
+import { describeBirth, FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, seenDays, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
 import type { Deleted } from "@/lib/ward/firms";
 import { BACKUP_ZONE } from "./types";
 
@@ -34,6 +34,13 @@ function describeWork(w: WorkItem) {
   const marked = changed ? w.log?.filter((l) => l.what === "done").at(-1) : undefined;
   if (marked) details.push(`marked done ${formatTime(marked.at)}${marked.by ? ` by ${marked.by}` : ""}`);
   return details.join(" · ");
+}
+
+function describeSeen(p: Patient) {
+  return seenDays(p).map(({ doneAt, doneBy, log }) => {
+    const marked = log?.some((l) => l.what === "changed") ? log.filter((l) => l.what === "done").at(-1) : undefined;
+    return `${formatTime(doneAt)}${doneBy ? ` by ${doneBy}` : ""}${marked ? ` (marked ${formatTime(marked.at)}${marked.by ? ` by ${marked.by}` : ""})` : ""}`;
+  });
 }
 
 function describeLeft({ left }: Patient) {
@@ -88,6 +95,8 @@ export async function recordsPdf(firm: string, all: Patient[], stickers: Map<str
       line([p.folderNumber && `Folder ${p.folderNumber}`, birth && `born ${birth}`, (p.left || p.deleted) && p.ward, `added ${formatTime(p.createdAt)}`, p.deleted && describeDeleted(p.deleted)].filter(Boolean).join(" · "), { color: "#52525b" });
       const team = TEAM_LEVELS.flatMap(({ level, label }) => (p.team?.[level] ? [`${label}: ${p.team[level]}`] : []));
       if (team.length > 0) line(team.join(" · "));
+      const seen = describeSeen(p);
+      if (seen.length > 0) line(`Seen: ${seen.join(" · ")}`);
       const gone = describeLeft(p);
       if (gone) line(gone);
       if (p.leftNotes) line(`${p.left ? "Notes" : "Notes from an earlier discharge"}: ${p.leftNotes}`);

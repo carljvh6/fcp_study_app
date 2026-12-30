@@ -164,6 +164,8 @@ export type StoredPatient = {
   pictures?: Record<string, Omit<PatientPicture, "id">>;
   /** Missing until someone fills it in. */
   team?: Team;
+  /** By day (YYYY-MM-DD): whether they were seen that day, when and by whom. Missing days: not seen. */
+  seen?: Record<string, DoneRecord>;
   createdAt: string;
   /** When they were moved to this list from another: what was done before is no news here. */
   movedAt?: string;
@@ -195,6 +197,12 @@ export const patientName = (p: Pick<PatientDetails, "firstName" | "surname">) =>
 /** Their birthdate and age: on this day, or on the day they died. Null if it wasn't filled in. */
 export const describeBirth = (p: Pick<Patient, "birthDate" | "left">, day: string) =>
   p.birthDate ? formatBirth(p.birthDate, p.left?.how === "demised" ? p.left.on : day) : null;
+
+/** The days a patient was seen, latest first. */
+export const seenDays = ({ seen }: Pick<Patient, "seen">) =>
+  Object.entries(seen ?? {})
+    .flatMap(([day, { doneAt, ...record }]) => (doneAt ? [{ day, doneAt, ...record }] : []))
+    .sort((a, b) => b.day.localeCompare(a.day));
 
 /** Emergencies before everything else, whatever their date. */
 const urgency = (w: WorkItem) => Number(w.timing !== "emergency");

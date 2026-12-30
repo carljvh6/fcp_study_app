@@ -7,6 +7,7 @@ import { setPatientDeleted, setFollowUpDone, setLeft } from "@/lib/ward/client";
 import { describeBirth, FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
+import { SeenDays } from "./SeenLine";
 import { TeamLine } from "./TeamDialog";
 import { AddWork, CardFrame, CardName, linkButton, PatientWork, PictureButtons } from "./PatientCard";
 
@@ -52,6 +53,7 @@ export function LeftCard({
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
       <TeamLine team={p.team} onChange={onTeam} />
+      {!onOpen && <SeenDays list={list} patient={p} />}
       {p.leftNotes && <p className={`mt-1 text-sm break-words whitespace-pre-wrap text-zinc-600 dark:text-zinc-300 ${onOpen ? "line-clamp-3" : ""}`}>{p.leftNotes}</p>}
       {/* On the board, only what's still to do. */}
       {p.left.followUp && !(onOpen && p.left.followUp.doneAt) && <FollowUpLine list={list} patient={p} followUp={p.left.followUp} />}
