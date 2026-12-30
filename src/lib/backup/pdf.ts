@@ -38,7 +38,7 @@ function describeWork(w: WorkItem) {
 
 function describeSeen(p: Patient) {
   return seenDays(p).map(({ doneAt, doneBy, log }) => {
-    const marked = log?.some((l) => l.what === "changed") ? log.filter((l) => l.what === "done").at(-1) : undefined;
+    const marked = log?.some((l) => l.doneAt) ? log.filter((l) => l.what === "done").at(-1) : undefined;
     return `${formatTime(doneAt)}${doneBy ? ` by ${doneBy}` : ""}${marked ? ` (marked ${formatTime(marked.at)}${marked.by ? ` by ${marked.by}` : ""})` : ""}`;
   });
 }

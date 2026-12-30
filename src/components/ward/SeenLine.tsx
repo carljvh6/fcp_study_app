@@ -1,16 +1,26 @@
 "use client";
 
-import { formatDay } from "@/lib/due";
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { dayOf, formatDay } from "@/lib/due";
 import { useToday } from "@/lib/useToday";
 import { setSeen } from "@/lib/ward/client";
 import { patientName, seenDays, type ListId, type Patient } from "@/lib/ward/types";
-import { DoneLine } from "./DoneLine";
+import { DoneDialog, DoneLine } from "./DoneLine";
 
 function SeenBy({ list, patient, day }: { list: ListId; patient: Patient; day: string }) {
   const record = patient.seen?.[day];
   if (!record) return null;
   return (
-    <DoneLine list={list} patient={patient} what={`${patientName(patient)} on ${formatDay(day)}`} record={record} seenOn={day} onChange={(change) => setSeen(list, patient, day, change)} />
+    <DoneLine
+      list={list}
+      patient={patient}
+      what={`${patientName(patient)} on ${formatDay(day)}`}
+      record={record}
+      seenOn={day}
+      onUndo={() => setSeen(list, patient, day, false)}
+      onChange={(change) => setSeen(list, patient, day, change)}
+    />
   );
 }
 
@@ -28,10 +38,10 @@ export function SeenToday({ list, patient }: { list: ListId; patient: Patient })
   );
 }
 
-/** Every day they were seen and by whom, latest first; folded up until you click it. */
+/** Every day they were seen and by whom, latest first, to add one that nobody ticked; folded up until you click it. */
 export function SeenDays({ list, patient }: { list: ListId; patient: Patient }) {
+  const [adding, setAdding] = useState(false);
   const days = seenDays(patient);
-  if (days.length === 0) return null;
   return (
     <details className="mt-1">
       <summary className="w-fit cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-400">Days seen ({days.length})</summary>
@@ -42,6 +52,24 @@ export function SeenDays({ list, patient }: { list: ListId; patient: Patient }) 
           </li>
         ))}
       </ul>
+      <button type="button" onClick={() => setAdding(true)} className="mt-1 ml-6 text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
+        ＋ Add a day
+      </button>
+      {/* Not inside the card, as in DoneLine. */}
+      {adding &&
+        createPortal(
+          <DoneDialog
+            list={list}
+            patient={patient}
+            what={patientName(patient)}
+            record={{ doneAt: null }}
+            doneAt={null}
+            seenOn={null}
+            onChange={(change) => setSeen(list, patient, dayOf(change.doneAt), change)}
+            onClose={() => setAdding(false)}
+          />,
+          document.body,
+        )}
     </details>
   );
 }

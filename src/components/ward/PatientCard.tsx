@@ -7,6 +7,7 @@ import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { useToday } from "@/lib/useToday";
 import { describeBirth, inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
+import { DragHandle, useCardDrag } from "./DragCards";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
 import { SeenDays, SeenToday } from "./SeenLine";
@@ -19,27 +20,28 @@ const moreButton = "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zi
 
 /** Around a patient's card: on the board to drag, or as the inside of the dialog it opens in, which has their name as its title. faded: for a patient who's been seen today. */
 export function CardFrame({ patient, faded, onOpen, children }: { patient: Patient; faded?: boolean; onOpen?: () => void; children: ReactNode }) {
+  const drag = useCardDrag(patient.id);
   if (!onOpen) return <article>{children}</article>;
   return (
     <article
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", patient.id);
-        e.dataTransfer.effectAllowed = "move";
-      }}
-      className={`rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 ${faded ? "opacity-70" : "shadow-sm"}`}
+      data-card={patient.id}
+      onPointerDown={drag.onCard}
+      className={`rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 ${faded ? "opacity-70" : "shadow-sm"} ${drag.className}`}
     >
       {children}
     </article>
   );
 }
 
-/** Opens the card too. Not a button: a card can't be dragged by one everywhere. "Open card" is, for the keyboard. */
+/** Opens the card too, and has the handle to drag it by. For the keyboard, there's "Open card". */
 export const CardName = ({ patient, onOpen }: { patient: Patient; onOpen?: () => void }) =>
   onOpen && (
-    <h3 onClick={onOpen} className="cursor-pointer break-words font-semibold leading-snug hover:underline">
-      {patientName(patient)}
-    </h3>
+    <div className="flex items-start">
+      <DragHandle patientId={patient.id} />
+      <h3 onClick={onOpen} className="min-w-0 cursor-pointer break-words font-semibold leading-snug hover:underline">
+        {patientName(patient)}
+      </h3>
+    </div>
   );
 
 /** A patient's work: what's still to do on the board (`filter`), and on their open card everything, with what's done and deleted. */

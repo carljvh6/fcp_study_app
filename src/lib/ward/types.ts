@@ -43,7 +43,7 @@ export type DoneLog = {
   at: string;
   by: string | null;
   uid: string | null;
-  /** changed: what it was changed to. */
+  /** changed: what it was changed to. done: only if it was filled in afterwards, for another time. */
   doneAt?: string;
   doneBy?: string;
 };
