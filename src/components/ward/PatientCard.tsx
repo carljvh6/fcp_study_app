@@ -4,10 +4,13 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { addWork, changeWorkDone, setWorkDeleted, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
+import { useToday } from "@/lib/useToday";
 import { describeBirth, inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
+import { DragHandle, useCardDrag } from "./DragCards";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
+import { SeenDays, SeenToday } from "./SeenLine";
 import { TeamLine } from "./TeamDialog";
 
 export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700 hover:underline dark:text-zinc-400 dark:hover:text-teal-300";
@@ -15,29 +18,30 @@ export const linkButton = "text-xs font-medium text-zinc-500 hover:text-teal-700
 /** Below something, to open or unfold more. */
 const moreButton = "rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 tabular-nums hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700";
 
-/** Around a patient's card: on the board to drag, or as the inside of the dialog it opens in, which has their name as its title. */
-export function CardFrame({ patient, onOpen, children }: { patient: Patient; onOpen?: () => void; children: ReactNode }) {
+/** Around a patient's card: on the board to drag, or as the inside of the dialog it opens in, which has their name as its title. faded: for a patient who's been seen today. */
+export function CardFrame({ patient, faded, onOpen, children }: { patient: Patient; faded?: boolean; onOpen?: () => void; children: ReactNode }) {
+  const drag = useCardDrag(patient.id);
   if (!onOpen) return <article>{children}</article>;
   return (
     <article
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", patient.id);
-        e.dataTransfer.effectAllowed = "move";
-      }}
-      className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+      data-card={patient.id}
+      onPointerDown={drag.onCard}
+      className={`rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 ${faded ? "opacity-70" : "shadow-sm"} ${drag.className}`}
     >
       {children}
     </article>
   );
 }
 
-/** Opens the card too. Not a button: a card can't be dragged by one everywhere. "Open card" is, for the keyboard. */
+/** Opens the card too, and has the handle to drag it by. For the keyboard, there's "Open card". */
 export const CardName = ({ patient, onOpen }: { patient: Patient; onOpen?: () => void }) =>
   onOpen && (
-    <h3 onClick={onOpen} className="cursor-pointer break-words font-semibold leading-snug hover:underline">
-      {patientName(patient)}
-    </h3>
+    <div className="flex items-start">
+      <DragHandle patientId={patient.id} />
+      <h3 onClick={onOpen} className="min-w-0 cursor-pointer break-words font-semibold leading-snug hover:underline">
+        {patientName(patient)}
+      </h3>
+    </div>
   );
 
 /** A patient's work: what's still to do on the board (`filter`), and on their open card everything, with what's done and deleted. */
@@ -115,10 +119,11 @@ export function PatientCard({
   onLeave: (how: LeftHow) => void;
 }) {
   const [adding, setAdding] = useState(startAdding);
-  const birth = describeBirth(p, today());
+  const day = useToday();
+  const birth = describeBirth(p, day);
 
   return (
-    <CardFrame patient={p} onOpen={onOpen}>
+    <CardFrame patient={p} faded={!!p.seen?.[day]?.doneAt} onOpen={onOpen}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <CardName patient={p} onOpen={onOpen} />
@@ -130,6 +135,8 @@ export function PatientCard({
       </div>
 
       <TeamLine team={p.team} onChange={onTeam} />
+      <SeenToday list={list} patient={p} />
+      <SeenDays list={list} patient={p} />
 
       <PatientWork list={list} patient={p} todo={p.work.filter((w) => !w.doneAt && inFilter(w, filter))} onOpen={onOpen}>
         {adding && <AddWork list={list} patientId={p.id} initialKind={filter.kind ?? "bloods"} initialLevel={filter.level} initialDue={filter.day === "today" ? today() : tomorrow()} onClose={() => setAdding(false)} />}

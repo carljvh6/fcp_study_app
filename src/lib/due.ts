@@ -115,6 +115,7 @@ export function nextDue(due: string | null | undefined, repeat: Repeat) {
 }
 
 export const tomorrow = () => dayFromNow(1);
+export const yesterday = () => dayFromNow(-1);
 
 /**
  * Whether something still to do is for today or tomorrow. Today also has what's overdue and what has

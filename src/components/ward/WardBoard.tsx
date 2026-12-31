@@ -7,7 +7,9 @@ import { movePatient, setPatientDeleted, setWorkDeleted, usePatients } from "@/l
 import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
 import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type FollowUpKind, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { useShownList } from "@/lib/shownList";
+import { inOrder, placePatient, usePatientOrder } from "@/lib/ward/order";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
+import { DragCards, useIsOver } from "./DragCards";
 import { FirmsDialog } from "./FirmsDialog";
 import { LeaveDialog } from "./LeaveDialog";
 import { LeftCard } from "./LeftCard";
@@ -107,6 +109,8 @@ export function WardBoard() {
 }
 
 function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
+  // Asked for first, so it's there when the patients are.
+  const { data: order } = usePatientOrder(list);
   const { data: all, error } = usePatients(list);
   const { data: wardNames } = useWardNames();
   const [filter, setFilter] = useState<WorkFilter>(NO_FILTER);
@@ -123,7 +127,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your patients: {error}</p>;
   if (!all) return <p className="text-sm text-zinc-500">Loading…</p>;
 
-  const data = all.filter((p) => !p.deleted);
+  const data = inOrder(all.filter((p) => !p.deleted), order ?? []);
   const opened = data.find((p) => p.id === openId);
   const pictured = data.find((p) => p.id === picturesOf);
   const current = data.filter((p) => !p.left);
@@ -148,6 +152,21 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
     onMove: firms.length > 0 ? () => setMoving(p) : undefined,
   });
   const onBoardProps = (p: Patient) => ({ onEdit: () => setForm({ patient: p }), onLeave: (how: LeftHow) => setLeaving({ patient: p, how }) });
+
+  /** column: a ward (`ward:` and its name), "mopd", or how they left. */
+  const drop = (id: string, column: string, before: string | null) => {
+    const moved = data.find((p) => p.id === id);
+    if (!moved) return;
+    const ward = column.startsWith(WARD) ? column.slice(WARD.length) : null;
+    if (ward !== null) {
+      if (moved.left || moved.ward !== ward) movePatient(list, id, ward);
+      placePatient(list, id, before, shown.filter((p) => p.ward === ward), data);
+    } else if (column === "mopd") {
+      setLeaving({ patient: moved, how: "discharged", followUp: "mopd" });
+    } else {
+      setLeaving({ patient: moved, how: column as LeftHow });
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -210,19 +229,22 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         </p>
       )}
 
-      {/* A column per ward, then who still has to come to MOPD, and discharged and demised patients (under a filter, only the discharged ones to follow up); on a phone, they're under each other. */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:overflow-x-auto sm:pb-3">
+      {/* A column per ward, then who still has to come to MOPD, and discharged and demised patients (under a filter, only the discharged ones to follow up). */}
+      <DragCards
+        nameOf={(id) => {
+          const p = data.find((d) => d.id === id);
+          return p ? patientName(p) : "";
+        }}
+        onDrop={drop}
+      >
         {shownWards.map((ward) => {
           const patients = shown.filter((p) => p.ward === ward);
           return (
             <Column
               key={ward}
+              id={WARD + ward}
               label={ward}
               note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"} · ${todoCount(patients, filter)} to do`}
-              onDropPatient={(id) => {
-                const moved = data.find((p) => p.id === id);
-                if (moved && (moved.left || moved.ward !== ward)) movePatient(list, id, ward);
-              }}
             >
               {patients.map((p) => (
                 <PatientCard key={p.id} {...cardProps(p)} {...onBoardProps(p)} startAdding={p.id === justAdded} onOpen={() => setOpenId(p.id)} />
@@ -232,12 +254,9 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         })}
         {data.length > 0 && (!filtering || mopd.length > 0) && (
           <Column
+            id="mopd"
             label="MOPD"
             note={`${mopd.length} to follow up`}
-            onDropPatient={(id) => {
-              const moved = data.find((p) => p.id === id);
-              if (moved && !forMopd(moved)) setLeaving({ patient: moved, how: "discharged", followUp: "mopd" });
-            }}
           >
             {mopd.map((p) => (
               <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how: "discharged" })} onOpen={() => setOpenId(p.id)} />
@@ -253,12 +272,9 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
             return (
               <Column
                 key={how}
+                id={how}
                 label={label}
                 note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"}${filtering ? ` · ${todoCount(patients, filter)} to do` : ""}`}
-                onDropPatient={(id) => {
-                  const moved = data.find((p) => p.id === id);
-                  if (moved && moved.left?.how !== how) setLeaving({ patient: moved, how });
-                }}
               >
                 {patients.map((p) => (
                   <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how })} onOpen={() => setOpenId(p.id)} />
@@ -266,7 +282,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
               </Column>
             );
           })}
-      </div>
+      </DragCards>
 
       {/* Before the other dialogs, which open over it. */}
       {opened && (
@@ -323,24 +339,17 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   );
 }
 
-/** A column of the board, which patients can be dragged to. */
-function Column({ label, note, onDropPatient, children }: { label: string; note: string; onDropPatient: (id: string) => void; children: ReactNode }) {
-  const [over, setOver] = useState(false);
+/** The key of a ward's column starts with this. */
+const WARD = "ward:";
+
+/** A column of the board, which patients can be dragged to, and in a ward also up and down. */
+function Column({ id, label, note, children }: { id: string; label: string; note: string; children: ReactNode }) {
+  const over = useIsOver(id);
   return (
     <section
       aria-label={label}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        onDropPatient(e.dataTransfer.getData("text/plain"));
-      }}
+      data-column={id}
+      data-arrange={id.startsWith(WARD) ? "" : undefined}
       className={`rounded-xl bg-zinc-100 p-3 sm:w-88 sm:shrink-0 dark:bg-zinc-900/60 ${over ? "ring-2 ring-teal-500" : ""}`}
     >
       <h2 className="mb-2 flex items-baseline justify-between gap-2 px-1 font-semibold">

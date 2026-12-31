@@ -126,7 +126,7 @@ function doneFields(record: DoneRecord, change: boolean | { doneAt: string; done
   const line = (what: DoneLog["what"]): DoneLog => ({ what, at, by, uid: currentUid() });
   // From before there was a log: when it was ticked off is still in doneAt.
   const before: DoneLog[] = record.doneAt && !record.log?.length ? [{ what: "done", at: record.doneAt, by: record.doneBy ?? null, uid: null }] : [];
-  if (typeof change === "object") return { ...change, log: arrayUnion(...before, { ...line("changed"), ...change }) };
+  if (typeof change === "object") return { ...change, log: arrayUnion(...before, { ...line(record.doneAt ? "changed" : "done"), ...change }) };
   return change
     ? { doneAt: at, doneBy: by, log: arrayUnion(...before, line("done")) }
     : { doneAt: null, doneBy: null, log: arrayUnion(...before, line("undone")) };
@@ -140,6 +140,12 @@ export function setFollowUpDone(list: ListId, id: string, followUp: FollowUp, ch
   updateDoc(patientDoc(list, id), ...doneChanges(["left", "followUp"], followUp, change))
     .then(saved)
     .catch(logFailure("update the follow-up"));
+}
+
+/** Mark a patient seen on this day or not, fill it in afterwards, or change who saw them and at what time. */
+export function setSeen(list: ListId, patient: Patient, day: string, change: boolean | { doneAt: string; doneBy: string }) {
+  const record = patient.seen?.[day] ?? { doneAt: null };
+  updateDoc(patientDoc(list, patient.id), ...doneChanges(["seen", day], record, change)).catch(logFailure("update whether the patient was seen"));
 }
 
 /** Change who did work that's ticked off, and when. The log keeps who really ticked it off, and when. */
