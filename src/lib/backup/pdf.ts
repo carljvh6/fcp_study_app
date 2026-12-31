@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { REPEATS } from "@/lib/due";
-import { describeBirth, FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, seenDays, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
+import { describeBirth, flagsOf, FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, seenDays, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
 import type { Deleted } from "@/lib/ward/firms";
 import { BACKUP_ZONE } from "./types";
 
@@ -93,6 +93,9 @@ export async function recordsPdf(firm: string, all: Patient[], stickers: Map<str
       line(patientName(p), { size: 11, name: "bold", gap: 1 });
       const birth = describeBirth(p, day);
       line([p.folderNumber && `Folder ${p.folderNumber}`, birth && `born ${birth}`, (p.left || p.deleted) && p.ward, `added ${formatTime(p.createdAt)}`, p.deleted && describeDeleted(p.deleted)].filter(Boolean).join(" · "), { color: "#52525b" });
+      const flags = p.left ? [] : flagsOf(p);
+      if (flags.length > 0) line(flags.map((f) => f.label).join(" · "), { name: "bold" });
+      if (p.description) line(p.description);
       const team = TEAM_LEVELS.flatMap(({ level, label }) => (p.team?.[level] ? [`${label}: ${p.team[level]}`] : []));
       if (team.length > 0) line(team.join(" · "));
       const seen = describeSeen(p);
