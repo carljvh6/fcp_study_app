@@ -5,6 +5,7 @@ import { DUE_TONE } from "@/components/DueDate";
 import { describeDue, formatDay, today, tomorrow } from "@/lib/due";
 import { setPatientDeleted, setFollowUpDone, setLeft } from "@/lib/ward/client";
 import { describeBirth, FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { Description } from "./AboutPatient";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
 import { SeenDays } from "./SeenLine";
@@ -52,6 +53,7 @@ export function LeftCard({
         </div>
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
+      <Description list={list} patient={p} short={!!onOpen} />
       <TeamLine team={p.team} onChange={onTeam} />
       {!onOpen && <SeenDays list={list} patient={p} />}
       {p.leftNotes && <p className={`mt-1 text-sm break-words whitespace-pre-wrap text-zinc-600 dark:text-zinc-300 ${onOpen ? "line-clamp-3" : ""}`}>{p.leftNotes}</p>}

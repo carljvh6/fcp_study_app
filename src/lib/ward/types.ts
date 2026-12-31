@@ -36,6 +36,15 @@ export type TeamLevel = Exclude<Level, "consultant">;
 export type Team = Partial<Record<TeamLevel, string>>;
 export const TEAM_LEVELS = LEVELS.filter((l): l is { level: TeamLevel; label: string } => l.level !== "consultant");
 
+/** What can be ticked about a patient on a ward, most pressing first. */
+export type Flag = "sick" | "discharge" | "placement" | "outlier";
+export const FLAGS: { flag: Flag; label: string }[] = [
+  { flag: "sick", label: "Sick patient" },
+  { flag: "discharge", label: "For discharge" },
+  { flag: "placement", label: "Awaiting placement" },
+  { flag: "outlier", label: "Outlier" },
+];
+
 /** One line of the record of something being marked done, that a later change doesn't touch. */
 export type DoneLog = {
   what: "done" | "undone" | "changed";
@@ -164,6 +173,10 @@ export type StoredPatient = {
   pictures?: Record<string, Omit<PatientPicture, "id">>;
   /** Missing until someone fills it in. */
   team?: Team;
+  /** A few words about them. */
+  description?: string;
+  /** What's ticked. Missing: not. */
+  flags?: Partial<Record<Flag, boolean>>;
   /** By day (YYYY-MM-DD): whether they were seen that day, when and by whom. Missing days: not seen. */
   seen?: Record<string, DoneRecord>;
   createdAt: string;
@@ -197,6 +210,8 @@ export const patientName = (p: Pick<PatientDetails, "firstName" | "surname">) =>
 /** Their birthdate and age: on this day, or on the day they died. Null if it wasn't filled in. */
 export const describeBirth = (p: Pick<Patient, "birthDate" | "left">, day: string) =>
   p.birthDate ? formatBirth(p.birthDate, p.left?.how === "demised" ? p.left.on : day) : null;
+
+export const flagsOf = ({ flags }: Pick<Patient, "flags">) => FLAGS.filter(({ flag }) => flags?.[flag]);
 
 /** The days a patient was seen, latest first. */
 export const seenDays = ({ seen }: Pick<Patient, "seen">) =>

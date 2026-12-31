@@ -7,6 +7,7 @@ import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
 import { useToday } from "@/lib/useToday";
 import { describeBirth, inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
+import { Description, FlagBadges, FlagBoxes } from "./AboutPatient";
 import { DragHandle, useCardDrag } from "./DragCards";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
@@ -124,6 +125,7 @@ export function PatientCard({
 
   return (
     <CardFrame patient={p} faded={!!p.seen?.[day]?.doneAt} onOpen={onOpen}>
+      {onOpen && <FlagBadges patient={p} />}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <CardName patient={p} onOpen={onOpen} />
@@ -134,6 +136,8 @@ export function PatientCard({
         <PictureButtons patient={p} onSticker={onSticker} onPictures={onPictures} />
       </div>
 
+      <Description list={list} patient={p} short={!!onOpen} />
+      {!onOpen && <FlagBoxes list={list} patient={p} />}
       <TeamLine team={p.team} onChange={onTeam} />
       <SeenToday list={list} patient={p} />
       <SeenDays list={list} patient={p} />

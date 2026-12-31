@@ -9,7 +9,7 @@ import { tellDone, tellWork } from "@/lib/push/tell";
 import { FOLLOW_UP } from "@/lib/push/types";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
-import { toWork, type DoneLog, type DoneRecord, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Team, type Timing, type WorkItem } from "./types";
+import { toWork, type DoneLog, type DoneRecord, type Flag, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Team, type Timing, type WorkItem } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -22,6 +22,7 @@ const patientsOf = (list: ListId) => (list ? collection(getDb(), "firms", list, 
 const patientDoc = (list: ListId, id: string) => doc(patientsOf(list), id);
 /** Characters of notes about a discharge. */
 export const MAX_NOTES = 5000;
+export const MAX_DESCRIPTION = 500;
 
 const now = () => new Date().toISOString();
 const logFailure = (what: string) => (err: unknown) => console.warn(`Firestore: couldn't ${what}:`, err);
@@ -89,6 +90,14 @@ export async function updatePatient(list: ListId, id: string, details: PatientDe
 /** Set who's seeing a patient. */
 export function setTeam(list: ListId, id: string, team: Team) {
   updateDoc(patientDoc(list, id), { team }).catch(logFailure("update who's seeing the patient"));
+}
+
+export function setDescription(list: ListId, id: string, description: string) {
+  updateDoc(patientDoc(list, id), { description: description.trim().slice(0, MAX_DESCRIPTION) }).catch(logFailure("update the description"));
+}
+
+export function setFlag(list: ListId, id: string, flag: Flag, on: boolean) {
+  updateDoc(patientDoc(list, id), new FieldPath("flags", flag), on).catch(logFailure("update the patient"));
 }
 
 /** Put a patient in this ward (back on the board, if they had left). */
