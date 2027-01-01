@@ -46,8 +46,8 @@ export function DoneDialog({ list, patient, what, record, doneAt, seenOn, onUndo
   const [error, setError] = useState<string | null>(null);
 
   const inFirm = [...new Set((members ?? []).flatMap((m) => (m.status === "active" ? [m.name] : [])))];
-  // You, the firm, and whoever else did something for this patient.
-  const names = [myName(), record.doneBy, ...(seen ? Object.values(patient.team ?? {}) : []), ...inFirm, ...(seen ? seenDays(patient) : patient.work).map((r) => r.doneBy)];
+  // You, those seeing the patient, the firm, and whoever else did something for them.
+  const names = [myName(), record.doneBy, ...Object.values(patient.team ?? {}), ...inFirm, ...(seen ? seenDays(patient) : patient.work).map((r) => r.doneBy)];
   const levelOf = (name: string) => LEVELS.find((l) => l.level === members?.find((m) => m.name === name)?.level)?.label;
   const people = [...new Set(names.filter((name) => !!name))] as string[];
 

@@ -4,10 +4,12 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { addWork, changeWorkDone, setWorkDeleted, setWorkDone, setWorkLevel, setWorkPlan, setWorkTiming } from "@/lib/ward/client";
 import { DATE_INPUT_CLASS, DueDate, DueInput } from "@/components/DueDate";
 import { cleanPlan, today, tomorrow, validDay, type Repeat } from "@/lib/due";
+import type { FirmMember } from "@/lib/ward/firms";
 import { useToday } from "@/lib/useToday";
 import { describeBirth, inFilter, LEVELS, patientName, TIMINGS, toNewWork, WORK_KINDS, type LeftHow, type Level, type ListId, type Patient, type Timing, type WorkFilter, type WorkItem, type WorkKind } from "@/lib/ward/types";
 import { describeDeleted, RestoreButton } from "@/components/DeletedItems";
 import { Description, FlagBadges, FlagBoxes } from "./AboutPatient";
+import { Checks } from "./Checks";
 import { DragHandle, useCardDrag } from "./DragCards";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
@@ -93,6 +95,7 @@ export function PatientWork({ list, patient: p, todo, onOpen, children }: { list
 export function PatientCard({
   list,
   patient: p,
+  members,
   filter,
   startAdding,
   onOpen,
@@ -105,6 +108,8 @@ export function PatientCard({
 }: {
   list: ListId;
   patient: Patient;
+  /** Of the firm whose list it is. */
+  members: FirmMember[];
   /** Show only this work. */
   filter: WorkFilter;
   startAdding: boolean;
@@ -139,6 +144,7 @@ export function PatientCard({
       <Description list={list} patient={p} short={!!onOpen} />
       {!onOpen && <FlagBoxes list={list} patient={p} />}
       <TeamLine team={p.team} onChange={onTeam} />
+      <Checks list={list} patient={p} members={members} short={!!onOpen} />
       <SeenToday list={list} patient={p} />
       <SeenDays list={list} patient={p} />
 

@@ -9,7 +9,7 @@ import { tellDone, tellWork } from "@/lib/push/tell";
 import { FOLLOW_UP } from "@/lib/push/types";
 import { patientPictureDoc, patientPicturePath, putSticker, removeSticker, stickerPath } from "./sticker";
 import { dayOf, nextDue, nextId, type Plan } from "@/lib/due";
-import { toWork, type DoneLog, type DoneRecord, type Flag, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Team, type Timing, type WorkItem } from "./types";
+import { toWork, type Check, type DoneLog, type DoneRecord, type Flag, type FollowUp, type Left, type Level, type NewWork, type ListId, type Patient, type PatientDetails, type StoredPatient, type Team, type Timing, type WorkItem } from "./types";
 
 /**
  * Patient lists: your own (users/{uid}/wardPatients) and one per firm (firms/{firmId}/patients), for people with the Ward Management module
@@ -158,6 +158,22 @@ export function setFollowUpDone(list: ListId, id: string, followUp: FollowUp, ch
 export function setSeen(list: ListId, patient: Patient, day: string, change: boolean | { doneAt: string; doneBy: string }) {
   const record = patient.seen?.[day] ?? { doneAt: null };
   updateDoc(patientDoc(list, patient.id), ...doneChanges(["seen", day], record, change)).catch(logFailure("update whether the patient was seen"));
+}
+
+/**
+ * Tick a check, untick it, or change who did it and when. levelOf: what someone is, to keep with who clerked
+ * them; for the other checks it gives undefined, which isn't kept.
+ */
+export function setCheck(list: ListId, patient: Patient, check: Check, change: boolean | { doneAt: string; doneBy: string }, levelOf: (name: string) => Level | null | undefined) {
+  const record = patient.checks?.[check] ?? { doneAt: null };
+  const doneBy = typeof change === "object" ? change.doneBy : change ? myName() : null;
+  const level = doneBy === null ? null : levelOf(doneBy);
+  const changes: unknown[] = check !== "clerked" || level === undefined || doneBy === record.doneBy ? [] : [new FieldPath("checks", check, "level"), level];
+  updateDoc(patientDoc(list, patient.id), ...doneChanges(["checks", check], record, change), ...changes).catch(logFailure("update the patient"));
+}
+
+export function setClerkLevel(list: ListId, id: string, level: Level) {
+  updateDoc(patientDoc(list, id), new FieldPath("checks", "clerked", "level"), level).catch(logFailure("update who clerked the patient"));
 }
 
 /** Change who did work that's ticked off, and when. The log keeps who really ticked it off, and when. */
