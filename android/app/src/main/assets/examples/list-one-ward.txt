@@ -1,0 +1,12 @@
+Example-Nkosi | Thandeka Grace | 104558213 | 1961-03-12 | F7
+Van der Testen | Pieter | 118203947 | 1954-11-30 | F7
+Mokoenasample | Lerato | 126640581 | 1988-07-04 | F7
+Adamsdemo | Fatima Zahra | 109371166 | 1972-01-25 | F7
+Pretendlovu | Sibusiso | 131905728 | 1995-09-09 | F7
+O'Mockery | Siobhan | 100284639 | 1947-06-18 | F7
+Jacobstest | Ashwin Peter | 122118090 | 1966-12-02 | F7
+Dlaminimade | Nomvula | 115760352 | 1979-04-21 | F7
+Fakier-Sample | Yusuf | 128457701 | 1958-08-15 | F7
+Bothapretend | Annelise | 107006418 | 1983-10-07 | F7
+Mthembuexample | Bongani Elias | 133391254 | 2001-02-28 | F7
+Petersenmock | Charlene | 119642875 | 1969-05-16 | F7
