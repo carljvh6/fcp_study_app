@@ -1,11 +1,13 @@
-// Draws the made-up patient lists and stickers used to try the scanner: node android/examples/make.mjs
+// Draws the made-up patient lists and stickers to try Scan list with (src/lib/ward/scan/): node scripts/make_scan_examples.mjs <folder>
+// Needs Playwright, which isn't one of the app's packages.
 // Nobody here is real: names are put together at random and the numbers are invented.
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const assets = new URL("../app/src/main/assets/examples/", import.meta.url).pathname;
-mkdirSync(assets, { recursive: true });
+const folder = process.argv[2];
+if (!folder) throw new Error("Give the folder to put the pictures in.");
+mkdirSync(folder, { recursive: true });
 
 // surname, first names, folder number, birthdate, ward
 const people = [
@@ -47,11 +49,11 @@ const allWards = screen("th{background:#1e3a8a;color:#fff}tr:nth-child(odd) td{b
 ${table(["Ward", "Patient Name", "MRN", "DOB", "Diagnosis", "LOS"],
   people.map((p, i) => [p[4], `${p[0].toUpperCase()}, ${p[1]}`, p[2], words(p[3]), ["Pneumonia", "DKA", "Heart failure", "Upper GI bleed", "Stroke"][i % 5], `${(i * 3) % 11 + 1}d`]))}</div>`);
 
-const bars = (n) => `<div style="height:34px;width:190px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 5px,#000 5px 6px,#fff 6px 8px,#000 8px 11px,#fff 11px 13px)"></div>`;
+const bars = () => `<div style="height:34px;width:190px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 5px,#000 5px 6px,#fff 6px 8px,#000 8px 11px,#fff 11px 13px)"></div>`;
 const stickers = `<style>body{margin:0;font:15px Arial,"Liberation Sans",sans-serif;color:#111;background:#fff}</style>${banner}
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px;padding:30px">${people.slice(0, 9).map((p) => `
 <div style="border:1px solid #bbb;border-radius:8px;padding:12px 16px;line-height:1.45">
-<b style="font-size:17px">${p[0].toUpperCase()}, ${p[1]}</b><br>Folder: <b>${p[2]}</b><br>DOB: ${slashes(p[3])} &nbsp; Sex: ${sex(p)}<br>Ward: ${p[4]}<br>Tel: 000 000 0000${bars(p[2])}</div>`).join("")}</div>`;
+<b style="font-size:17px">${p[0].toUpperCase()}, ${p[1]}</b><br>Folder: <b>${p[2]}</b><br>DOB: ${slashes(p[3])} &nbsp; Sex: ${sex(p)}<br>Ward: ${p[4]}<br>Tel: 000 000 0000${bars()}</div>`).join("")}</div>`;
 
 const answers = (rows) => rows.map((p) => p.join(" | ")).join("\n") + "\n";
 const examples = [
@@ -65,8 +67,8 @@ for (const [name, html, viewport, answer] of examples) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
   await page.setContent(html);
   const clean = await page.screenshot({ type: "jpeg", quality: 88, fullPage: true });
-  writeFileSync(`${assets}${name}.jpg`, clean);
-  writeFileSync(`${assets}${name}.txt`, answer);
+  writeFileSync(`${folder}/${name}.jpg`, clean);
+  writeFileSync(`${folder}/${name}.txt`, answer);
 
   // The same as if photographed: at an angle, a little blurred, with glare and, on a screen, its fine stripes.
   const photo = await browser.newPage({ viewport: { width: 1500, height: 1080 }, deviceScaleFactor: 2 });
@@ -76,6 +78,6 @@ for (const [name, html, viewport, answer] of examples) {
 <img style="width:100%;display:block" src="data:image/jpeg;base64,${clean.toString("base64")}">
 <div style="position:absolute;inset:0;background:radial-gradient(circle at 76% 22%,rgba(255,255,255,.5),transparent 24%)${stripes}"></div></div>`);
   await photo.waitForFunction(() => document.querySelector("img").complete);
-  writeFileSync(`${assets}${name}-photo.jpg`, await photo.screenshot({ type: "jpeg", quality: 82 }));
+  writeFileSync(`${folder}/${name}-photo.jpg`, await photo.screenshot({ type: "jpeg", quality: 82 }));
 }
 await browser.close();

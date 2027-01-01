@@ -18,6 +18,7 @@ import { MoveDialog } from "./MoveDialog";
 import { PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
 import { PicturesDialog } from "./PicturesDialog";
+import { ScanDialog } from "./ScanDialog";
 import { StickerImage } from "./StickerImage";
 import { TeamDialog } from "./TeamDialog";
 
@@ -122,6 +123,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow; followUp?: FollowUpKind } | null>(null);
 
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your patients: {error}</p>;
@@ -173,6 +175,9 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setForm({})} className="rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700">
           ＋ Add patient
+        </button>
+        <button type="button" onClick={() => setScanning(true)} className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          📷 Scan list
         </button>
         <button type="button" onClick={() => setShowDeleted(true)} className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
           🗑️ Deleted items
@@ -323,6 +328,18 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
           onAdded={(id) => {
             setJustAdded(id);
             setFilter(NO_FILTER);
+          }}
+        />
+      )}
+      {scanning && (
+        <ScanDialog
+          list={list}
+          patients={data}
+          wards={rankWards(wardNames ?? [], data)}
+          onClose={() => setScanning(false)}
+          onAdded={() => {
+            setFilter(NO_FILTER);
+            setScanning(false);
           }}
         />
       )}
