@@ -7,6 +7,7 @@ import { movePatient, setPatientDeleted, setWorkDeleted, usePatients } from "@/l
 import { useFirmMembers, useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
 import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type FollowUpKind, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { useShownList } from "@/lib/shownList";
+import { useMinimised } from "@/lib/ward/minimised";
 import { inOrder, placePatient, usePatientOrder } from "@/lib/ward/order";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
 import { DragCards, useIsOver } from "./DragCards";
@@ -15,7 +16,7 @@ import { LeaveDialog } from "./LeaveDialog";
 import { LeftCard } from "./LeftCard";
 import { Modal } from "@/components/Modal";
 import { MoveDialog } from "./MoveDialog";
-import { PatientCard } from "./PatientCard";
+import { NameCard, PatientCard } from "./PatientCard";
 import { PatientForm } from "./PatientForm";
 import { PicturesDialog } from "./PicturesDialog";
 import { ScanDialog } from "./ScanDialog";
@@ -125,6 +126,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const { isMinimised, minimise } = useMinimised(list);
   const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow; followUp?: FollowUpKind } | null>(null);
 
   if (error) return <p className="text-sm text-rose-600 dark:text-rose-400">Couldn&apos;t load your patients: {error}</p>;
@@ -157,6 +159,18 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   });
   const onBoardProps = (p: Patient) => ({ onEdit: () => setForm({ patient: p }), onLeave: (how: LeftHow) => setLeaving({ patient: p, how }) });
 
+  const columnProps = (column: string) => ({
+    id: column,
+    minimised: isMinimised(column),
+    onMinimise: (value: boolean) => {
+      setJustAdded(null);
+      minimise([column], value);
+    },
+  });
+  const nameCard = (p: Patient) => <NameCard key={p.id} patient={p} onOpen={() => setOpenId(p.id)} />;
+  const wardColumns = shownWards.map((ward) => WARD + ward);
+  const allMinimised = wardColumns.every(isMinimised);
+
   /** column: a ward (`ward:` and its name), "mopd", or how they left. */
   const drop = (id: string, column: string, before: string | null) => {
     const moved = data.find((p) => p.id === id);
@@ -184,6 +198,18 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
         <button type="button" onClick={() => setShowDeleted(true)} className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
           🗑️ Deleted items
         </button>
+        {wardColumns.length > 1 && (
+          <button
+            type="button"
+            onClick={() => {
+              setJustAdded(null);
+              minimise(wardColumns, !allMinimised);
+            }}
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            {allMinimised ? "Expand all wards" : "Minimise all wards"}
+          </button>
+        )}
       </div>
 
       {(current.length > 0 || filtering || data.some(openFollowUp)) && (
@@ -249,25 +275,34 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
           return (
             <Column
               key={ward}
-              id={WARD + ward}
+              {...columnProps(WARD + ward)}
               label={ward}
               note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"} · ${todoCount(patients, filter)} to do`}
             >
-              {patients.map((p) => (
-                <PatientCard key={p.id} {...cardProps(p)} {...onBoardProps(p)} startAdding={p.id === justAdded} onOpen={() => setOpenId(p.id)} />
-              ))}
+              {/* Whom you've just added is shown in full, to add their work. */}
+              {patients.map((p) =>
+                isMinimised(WARD + ward) && p.id !== justAdded ? (
+                  nameCard(p)
+                ) : (
+                  <PatientCard key={p.id} {...cardProps(p)} {...onBoardProps(p)} startAdding={p.id === justAdded} onOpen={() => setOpenId(p.id)} />
+                ),
+              )}
             </Column>
           );
         })}
         {data.length > 0 && (!filtering || mopd.length > 0) && (
           <Column
-            id="mopd"
+            {...columnProps("mopd")}
             label="MOPD"
             note={`${mopd.length} to follow up`}
           >
-            {mopd.map((p) => (
-              <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how: "discharged" })} onOpen={() => setOpenId(p.id)} />
-            ))}
+            {mopd.map((p) =>
+              isMinimised("mopd") ? (
+                nameCard(p)
+              ) : (
+                <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how: "discharged" })} onOpen={() => setOpenId(p.id)} />
+              ),
+            )}
           </Column>
         )}
         {data.length > 0 &&
@@ -279,13 +314,13 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
             return (
               <Column
                 key={how}
-                id={how}
+                {...columnProps(how)}
                 label={label}
                 note={`${patients.length} ${patients.length === 1 ? "patient" : "patients"}${filtering ? ` · ${todoCount(patients, filter)} to do` : ""}`}
               >
-                {patients.map((p) => (
-                  <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how })} onOpen={() => setOpenId(p.id)} />
-                ))}
+                {patients.map((p) =>
+                  isMinimised(how) ? nameCard(p) : <LeftCard key={p.id} {...cardProps(p)} onChange={() => setLeaving({ patient: p, how })} onOpen={() => setOpenId(p.id)} />,
+                )}
               </Column>
             );
           })}
@@ -363,7 +398,22 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
 const WARD = "ward:";
 
 /** A column of the board, which patients can be dragged to, and in a ward also up and down. */
-function Column({ id, label, note, children }: { id: string; label: string; note: string; children: ReactNode }) {
+function Column({
+  id,
+  label,
+  note,
+  minimised,
+  onMinimise,
+  children,
+}: {
+  id: string;
+  label: string;
+  note: string;
+  /** Shows only the patients' names. */
+  minimised: boolean;
+  onMinimise: (value: boolean) => void;
+  children: ReactNode;
+}) {
   const over = useIsOver(id);
   return (
     <section
@@ -372,11 +422,21 @@ function Column({ id, label, note, children }: { id: string; label: string; note
       data-arrange={id.startsWith(WARD) ? "" : undefined}
       className={`rounded-xl bg-zinc-100 p-3 sm:w-88 sm:shrink-0 dark:bg-zinc-900/60 ${over ? "ring-2 ring-teal-500" : ""}`}
     >
-      <h2 className="mb-2 flex items-baseline justify-between gap-2 px-1 font-semibold">
-        <span className="min-w-0 break-words">{label}</span>
-        <span className="shrink-0 text-xs font-normal text-zinc-500 dark:text-zinc-400">{note}</span>
-      </h2>
-      <div className="space-y-2">{children}</div>
+      <div className="mb-2 flex items-start justify-between gap-2 px-1">
+        <div className="min-w-0">
+          <h2 className="font-semibold break-words">{label}</h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">{note}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onMinimise(!minimised)}
+          aria-label={`${minimised ? "Expand" : "Minimise"} ${label}`}
+          className="shrink-0 rounded-md bg-white px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+        >
+          {minimised ? "Expand" : "Minimise"}
+        </button>
+      </div>
+      <div className={minimised ? "space-y-1" : "space-y-2"}>{children}</div>
     </section>
   );
 }
