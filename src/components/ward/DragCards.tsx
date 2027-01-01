@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import type { WardLayout } from "@/lib/appearance";
 
 /**
  * Moving patients' cards up and down in a ward, and to other columns: by the ⠿ (a finger scrolls the page
@@ -45,8 +46,21 @@ function placeAt(x: number, y: number, id: string): Over | null {
   return { column: key, before: next ?? null, mark: next ? { id: next, edge: "top" } : last ? { id: last, edge: "bottom" } : null };
 }
 
-/** Around the columns, which it scrolls from left to right. */
-export function DragCards({ nameOf, onDrop, children }: { nameOf: (id: string) => string; onDrop: (id: string, column: string, before: string | null) => void; children: ReactNode }) {
+/** Around the columns: across on a phone, the next one shows at the edge, and they scroll up to both edges of the screen. */
+const BOARD: Record<WardLayout, string> = {
+  auto: "flex-col sm:flex-row sm:items-start sm:overflow-x-auto sm:pb-3",
+  across: "-mx-4 flex-row items-start overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0",
+  down: "flex-col",
+};
+/** For each column. */
+export const COLUMN: Record<WardLayout, string> = {
+  auto: "sm:w-88 sm:shrink-0",
+  across: "w-[85vw] max-w-88 shrink-0",
+  down: "w-full max-w-3xl",
+};
+
+/** Around the columns, which it scrolls from left to right when they're side by side. */
+export function DragCards({ layout, nameOf, onDrop, children }: { layout: WardLayout; nameOf: (id: string) => string; onDrop: (id: string, column: string, before: string | null) => void; children: ReactNode }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const board = useRef<HTMLDivElement>(null);
 
@@ -114,8 +128,7 @@ export function DragCards({ nameOf, onDrop, children }: { nameOf: (id: string) =
   const moving = drag?.moved ? drag : null;
   return (
     <DragContext value={{ dragged: moving?.id ?? null, over: moving?.over ?? null, start }}>
-      {/* On a phone, the columns are under each other. */}
-      <div ref={board} className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:overflow-x-auto sm:pb-3 ${drag ? "select-none" : ""}`}>
+      <div ref={board} className={`flex gap-4 ${BOARD[layout]} ${drag ? "select-none" : ""}`}>
         {children}
       </div>
       {moving && (

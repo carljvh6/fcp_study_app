@@ -4,15 +4,17 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Appearance settings for this device (localStorage, like the offline settings): light or dark
- * mode, and the text size. They are applied to <html> before the page paints by APPEARANCE_SCRIPT
+ * mode, the text size, and how Ward Management arranges the wards. The first two are applied to <html> before the page paints by APPEARANCE_SCRIPT
  * (in the root layout), so a reload never flashes the wrong theme or size.
  *
  *   theme:    "system" follows the phone or computer's own setting.
  *   fontSize: scales the root font size, and with it everything sized in rem (text, spacing).
+ *   wards:    "auto" puts the wards under each other on a narrow screen and side by side on a wider one.
  */
 export type Theme = "system" | "light" | "dark";
 export type FontSize = "small" | "default" | "large" | "larger";
-export type AppearanceSettings = { theme: Theme; fontSize: FontSize };
+export type WardLayout = "auto" | "across" | "down";
+export type AppearanceSettings = { theme: Theme; fontSize: FontSize; wards: WardLayout };
 
 export const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "Same as device" },
@@ -28,8 +30,14 @@ export const FONT_SIZES: { value: FontSize; label: string; percent: number }[] =
   { value: "larger", label: "Larger", percent: 125 },
 ];
 
+export const WARD_LAYOUTS: { value: WardLayout; label: string }[] = [
+  { value: "auto", label: "Automatic" },
+  { value: "across", label: "Side by side" },
+  { value: "down", label: "Under each other" },
+];
+
 const KEY = "appearance-settings";
-const DEFAULTS: AppearanceSettings = { theme: "system", fontSize: "default" };
+const DEFAULTS: AppearanceSettings = { theme: "system", fontSize: "default", wards: "auto" };
 const CHANGED = "appearance-settings-changed";
 /** The header colour of a phone's browser or home-screen app, per theme (matches the layout's viewport). */
 const THEME_COLOR = { light: "#ffffff", dark: "#09090b" };

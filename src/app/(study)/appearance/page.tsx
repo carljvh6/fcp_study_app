@@ -11,7 +11,7 @@ export default function AppearancePage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Appearance</h1>
         <p className="mt-1 max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
-          Light or dark mode, and how big the text is. These settings are for this device only.
+          How the app looks. These settings are for this device only.
         </p>
       </div>
       <AppearancePanel />
