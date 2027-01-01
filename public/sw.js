@@ -3,8 +3,8 @@
  *
  * - Pages (the app shell; the server never puts your data in them, it's loaded in the browser):
  *   network first, falling back to the copy saved on the last visit.
- * - Next's hashed build files (/_next/static/), icons, and the PDF.js and SQLite files: cache
- *   first (their URLs change when their contents do).
+ * - Next's hashed build files (/_next/static/), icons, and the PDF.js, SQLite and text-reading
+ *   files: cache first (their URLs change when their contents do).
  * - Never cached here: the app's API routes, React Server Component requests, and anything on
  *   another origin (Firebase Auth, Firestore, Storage: book PDFs, the search index, guideline PDFs,
  *   your files and podcast episodes have their own stores on the device (src/lib/offline/), and
@@ -16,7 +16,7 @@
  *
  * Bump VERSION to drop everything cached by an older worker.
  */
-const VERSION = "v6";
+const VERSION = "v7";
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const STATIC_LIMIT = 400;
@@ -48,7 +48,9 @@ const isStatic = (url) =>
   url.pathname.startsWith("/_next/static/") ||
   url.pathname.startsWith("/icons/") ||
   url.pathname.startsWith("/pdfjs/") ||
-  url.pathname.startsWith("/sqlite-wasm/");
+  url.pathname.startsWith("/sqlite-wasm/") ||
+  url.pathname.startsWith("/ocr/") ||
+  url.pathname.startsWith("/ocr-models/");
 
 const neverCache = (request, url) =>
   request.method !== "GET" ||

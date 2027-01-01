@@ -58,21 +58,24 @@ const cleanDetails = (d: PatientDetails): PatientDetails => ({
   ward: d.ward,
 });
 
+const newPatient = (details: PatientDetails, stickerAt: string | null, createdAt = now()): StoredPatient => ({ ...cleanDetails(details), stickerAt, work: {}, createdAt, left: null });
+
 /** Returns the new patient's id. */
 export async function addPatient(list: ListId, details: PatientDetails, sticker: Blob | null): Promise<string> {
   const ref = doc(patientsOf(list));
   const batch = writeBatch(getDb());
   if (sticker) await putSticker(batch, list, ref.id, sticker);
-  const patient: StoredPatient = {
-    ...cleanDetails(details),
-    stickerAt: sticker ? now() : null,
-    work: {},
-    createdAt: now(),
-    left: null,
-  };
-  batch.set(ref, patient);
+  batch.set(ref, newPatient(details, sticker ? now() : null));
   batch.commit().catch(logFailure("save the patient"));
   return ref.id;
+}
+
+/** All of them or, if it fails, none. They stay in this order. */
+export function addPatients(list: ListId, patients: PatientDetails[]) {
+  const batch = writeBatch(getDb());
+  const at = Date.now();
+  patients.forEach((details, i) => batch.set(doc(patientsOf(list)), newPatient(details, null, new Date(at + i).toISOString())));
+  batch.commit().catch(logFailure("save the patients"));
 }
 
 /** sticker: a new picture, null to remove it, or undefined to leave it as it is. */
