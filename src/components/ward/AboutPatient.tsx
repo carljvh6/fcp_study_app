@@ -12,17 +12,23 @@ const FLAG_TONE: Record<Flag, string> = {
   outlier: "bg-amber-400 text-zinc-950",
 };
 
-/** On the board: what's ticked on the open card, in colour. */
-export function FlagBadges({ patient }: { patient: Patient }) {
+/** On the board: what's ticked on the open card, in colour. colourOnly: without the text, which is still there to hover over or read aloud. */
+export function FlagBadges({ patient, colourOnly = false }: { patient: Patient; colourOnly?: boolean }) {
   const flags = flagsOf(patient);
   if (flags.length === 0) return null;
   return (
-    <ul aria-label="About this patient" className="mb-2 flex flex-wrap gap-1">
-      {flags.map(({ flag, label }) => (
-        <li key={flag} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${FLAG_TONE[flag]}`}>
-          {label}
-        </li>
-      ))}
+    <ul aria-label="About this patient" className={colourOnly ? "flex shrink-0 gap-1" : "mb-2 flex flex-wrap gap-1"}>
+      {flags.map(({ flag, label }) =>
+        colourOnly ? (
+          <li key={flag} title={label} className={`h-3.5 w-6 rounded-full ${FLAG_TONE[flag]}`}>
+            <span className="sr-only">{label}</span>
+          </li>
+        ) : (
+          <li key={flag} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${FLAG_TONE[flag]}`}>
+            {label}
+          </li>
+        ),
+      )}
     </ul>
   );
 }
