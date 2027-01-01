@@ -47,6 +47,25 @@ export const CardName = ({ patient, onOpen }: { patient: Patient; onOpen?: () =>
     </div>
   );
 
+/** In a minimised column: only their name, to click for the whole card, and to drag. */
+export function NameCard({ patient, onOpen }: { patient: Patient; onOpen: () => void }) {
+  const drag = useCardDrag(patient.id);
+  return (
+    <article
+      data-card={patient.id}
+      onPointerDown={drag.onCard}
+      className={`flex items-center rounded-lg border border-zinc-200 bg-white pl-3 dark:border-zinc-800 dark:bg-zinc-900 ${drag.className}`}
+    >
+      <DragHandle patientId={patient.id} />
+      <h3 className="min-w-0 flex-1">
+        <button type="button" onClick={onOpen} className="w-full cursor-pointer py-2 pr-3 text-left text-sm font-semibold break-words hover:underline">
+          {patientName(patient)}
+        </button>
+      </h3>
+    </article>
+  );
+}
+
 /** A patient's work: what's still to do on the board (`filter`), and on their open card everything, with what's done and deleted. */
 export function PatientWork({ list, patient: p, todo, onOpen, children }: { list: ListId; patient: Patient; /** What the board shows. */ todo: WorkItem[]; onOpen?: () => void; /** To add work. */ children?: ReactNode }) {
   const done = p.work.filter((w) => w.doneAt);
