@@ -47,9 +47,12 @@ export const CardName = ({ patient, onOpen }: { patient: Patient; onOpen?: () =>
     </div>
   );
 
-/** In a minimised column: only their name and the colours of their labels, to click for the whole card, and to drag. */
+/** In a minimised column: only their name, to click for the whole card, and to drag. On a ward also whether they still have to be clerked, the colours of their labels, and whether they were seen today. */
 export function NameCard({ patient, onOpen }: { patient: Patient; onOpen: () => void }) {
   const drag = useCardDrag(patient.id);
+  const day = useToday();
+  const seen = !!patient.seen?.[day]?.doneAt;
+  const onWard = !patient.left;
   return (
     <article
       data-card={patient.id}
@@ -57,13 +60,32 @@ export function NameCard({ patient, onOpen }: { patient: Patient; onOpen: () => 
       className={`flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-900 ${drag.className}`}
     >
       <DragHandle patientId={patient.id} />
-      <h3 className="min-w-0 flex-1">
-        <button type="button" onClick={onOpen} className="w-full cursor-pointer py-2 text-left text-sm font-semibold break-words hover:underline">
-          {patientName(patient)}
-        </button>
-      </h3>
-      {/* As on their card, only while on a ward. */}
-      {!patient.left && <FlagBadges patient={patient} colourOnly />}
+      {/* The marks go below a long name. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-1">
+        <h3 className="max-w-full grow">
+          <button type="button" onClick={onOpen} className="w-full cursor-pointer py-1 text-left text-sm font-semibold break-words hover:underline">
+            {patientName(patient)}
+          </button>
+        </h3>
+        {onWard && (
+          <div className="flex items-center gap-1 py-1 empty:hidden">
+            {!patient.checks?.clerked?.doneAt && (
+              <span className="rounded border border-zinc-400 px-1.5 text-xs whitespace-nowrap text-zinc-700 dark:border-zinc-500 dark:text-zinc-200">Not clerked</span>
+            )}
+            <FlagBadges patient={patient} colourOnly />
+          </div>
+        )}
+      </div>
+      {onWard && (
+        <span
+          role="img"
+          aria-label={seen ? "Seen today" : "Not seen today"}
+          title={seen ? "Seen today" : "Not seen today"}
+          className={`w-5 shrink-0 text-center font-bold ${seen ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}
+        >
+          {seen ? "✓" : "✗"}
+        </span>
+      )}
     </article>
   );
 }
