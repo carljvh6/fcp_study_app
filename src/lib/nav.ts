@@ -120,7 +120,7 @@ export const settingsPages: NavTab[] = [
     href: "/appearance",
     label: "Appearance",
     anyModule: true,
-    description: "Light or dark mode, and text size, on this device",
+    description: "Light or dark mode, text size, and how the wards are arranged, on this device",
   },
   {
     href: "/notifications",

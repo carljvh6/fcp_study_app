@@ -6,11 +6,12 @@ import { CountBadge } from "@/components/TabNav";
 import { movePatient, setPatientDeleted, setWorkDeleted, usePatients } from "@/lib/ward/client";
 import { useFirmMembers, useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
 import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type FollowUpKind, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
+import { useAppearance } from "@/lib/appearance";
 import { useShownList } from "@/lib/shownList";
 import { useMinimised } from "@/lib/ward/minimised";
 import { inOrder, placePatient, usePatientOrder } from "@/lib/ward/order";
 import { rankWards, useWardNames } from "@/lib/ward/wards";
-import { DragCards, useIsOver } from "./DragCards";
+import { COLUMN, DragCards, useIsOver } from "./DragCards";
 import { FirmsDialog } from "./FirmsDialog";
 import { LeaveDialog } from "./LeaveDialog";
 import { LeftCard } from "./LeftCard";
@@ -126,6 +127,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const { wards: layout } = useAppearance();
   const { isMinimised, minimise } = useMinimised(list);
   const [leaving, setLeaving] = useState<{ patient: Patient; how: LeftHow; followUp?: FollowUpKind } | null>(null);
 
@@ -264,6 +266,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
 
       {/* A column per ward, then who still has to come to MOPD, and discharged and demised patients (under a filter, only the discharged ones to follow up). */}
       <DragCards
+        layout={layout}
         nameOf={(id) => {
           const p = data.find((d) => d.id === id);
           return p ? patientName(p) : "";
@@ -415,12 +418,13 @@ function Column({
   children: ReactNode;
 }) {
   const over = useIsOver(id);
+  const { wards: layout } = useAppearance();
   return (
     <section
       aria-label={label}
       data-column={id}
       data-arrange={id.startsWith(WARD) ? "" : undefined}
-      className={`rounded-xl bg-zinc-100 p-3 sm:w-88 sm:shrink-0 dark:bg-zinc-900/60 ${over ? "ring-2 ring-teal-500" : ""}`}
+      className={`rounded-xl bg-zinc-100 p-3 ${COLUMN[layout]} dark:bg-zinc-900/60 ${over ? "ring-2 ring-teal-500" : ""}`}
     >
       <div className="mb-2 flex items-start justify-between gap-2 px-1">
         <div className="min-w-0">

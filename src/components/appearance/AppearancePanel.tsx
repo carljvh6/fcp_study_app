@@ -1,6 +1,7 @@
 "use client";
 
-import { FONT_SIZES, setAppearance, THEMES, useAppearance, type FontSize, type Theme } from "@/lib/appearance";
+import { useModules } from "@/components/auth/AuthGate";
+import { FONT_SIZES, setAppearance, THEMES, useAppearance, WARD_LAYOUTS, type FontSize, type Theme, type WardLayout } from "@/lib/appearance";
 
 const card = "rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900";
 
@@ -40,9 +41,10 @@ function Choices<T extends string>({
   );
 }
 
-/** Settings → Appearance: light or dark mode, and text size, for this device. */
+/** Settings → Appearance: light or dark mode, text size and the arrangement of the wards, for this device. */
 export function AppearancePanel() {
-  const { theme, fontSize } = useAppearance();
+  const { theme, fontSize, wards } = useAppearance();
+  const modules = useModules();
   return (
     <div className="space-y-6">
       <section className={`${card} space-y-3`}>
@@ -72,6 +74,18 @@ export function AppearancePanel() {
           This sentence shows the size you&apos;ve picked.
         </p>
       </section>
+
+      {modules.ward && (
+        <section className={`${card} space-y-3`}>
+          <div>
+            <h2 className="font-medium">Wards in Ward Management</h2>
+            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              Side by side, you swipe or scroll across to the next ward. &ldquo;Automatic&rdquo; puts them under each other on a phone, and side by side on a wider screen.
+            </p>
+          </div>
+          <Choices<WardLayout> name="Wards in Ward Management" options={WARD_LAYOUTS} value={wards} onChange={(w) => setAppearance({ wards: w })} />
+        </section>
+      )}
     </div>
   );
 }
