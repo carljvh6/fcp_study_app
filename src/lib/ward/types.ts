@@ -66,6 +66,16 @@ export type DoneRecord = {
   log?: DoneLog[];
 };
 
+/** What has to happen once for every patient. */
+export type Check = "clerked" | "reviewed" | "consultant";
+/** level: what whoever clerked them is, if that's known. */
+export type CheckRecord = DoneRecord & { level?: Level | null };
+const CHECKS: { check: Check; label: string }[] = [
+  { check: "clerked", label: "Clerked" },
+  { check: "reviewed", label: "Reviewed by reg" },
+  { check: "consultant", label: "Seen on consultant ward round" },
+];
+
 /** When and by whom something that's done was marked so, for the others' notifications. Null if that's not known. */
 export const markedDone = ({ doneAt, log }: DoneRecord) => (doneAt && log?.filter((l) => l.what === "done").at(-1)) || null;
 
@@ -177,6 +187,8 @@ export type StoredPatient = {
   description?: string;
   /** What's ticked. Missing: not. */
   flags?: Partial<Record<Flag, boolean>>;
+  /** Missing ones: not done. */
+  checks?: Partial<Record<Check, CheckRecord>>;
   /** By day (YYYY-MM-DD): whether they were seen that day, when and by whom. Missing days: not seen. */
   seen?: Record<string, DoneRecord>;
   createdAt: string;
@@ -212,6 +224,13 @@ export const describeBirth = (p: Pick<Patient, "birthDate" | "left">, day: strin
   p.birthDate ? formatBirth(p.birthDate, p.left?.how === "demised" ? p.left.on : day) : null;
 
 export const flagsOf = ({ flags }: Pick<Patient, "flags">) => FLAGS.filter(({ flag }) => flags?.[flag]);
+
+/** The checks for this patient, done or not. The reg only has to review them if a student or intern clerked them. */
+export function checksOf({ checks }: Pick<Patient, "checks">) {
+  const clerked = checks?.clerked;
+  const review = !!clerked?.doneAt && (clerked.level === "student" || clerked.level === "intern");
+  return CHECKS.filter(({ check }) => check !== "reviewed" || review).map((c) => ({ ...c, record: checks?.[c.check] ?? ({ doneAt: null } as CheckRecord) }));
+}
 
 /** The days a patient was seen, latest first. */
 export const seenDays = ({ seen }: Pick<Patient, "seen">) =>
