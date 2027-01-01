@@ -9,8 +9,8 @@ android {
         applicationId = "za.fcpstudybuddy.scantest"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
         // Phones need only arm64, and the text reader is large for each. `-Pemulator` adds the emulator's.
         ndk { abiFilters += listOfNotNull("arm64-v8a", "x86_64".takeIf { providers.gradleProperty("emulator").isPresent }) }
     }

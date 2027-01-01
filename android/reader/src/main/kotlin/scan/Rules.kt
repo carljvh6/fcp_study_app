@@ -17,7 +17,33 @@ private val HEADINGS = listOf(
     Column.FULL_NAME to Regex("^(patient( ?name)?$|(full )?names?$)"),
 )
 
-private fun columnOf(heading: String) = heading.lowercase().trim(' ', ':', '.').let { h -> HEADINGS.firstOrNull { it.second.containsMatchIn(h) }?.first ?: Column.OTHER }
+/** The usual headings in full, to recognise one with a letter or two misread ("Surnanme"). */
+private val SPELLED = listOf(
+    Column.SURNAME to listOf("surname", "last name", "family name"),
+    Column.FIRST to listOf("first name", "first names", "given name", "given names", "forename", "forenames", "initials"),
+    Column.FOLDER to listOf("folder", "folder no", "folder number", "hospital no", "hospital number", "patient no", "patient number"),
+    Column.BIRTH to listOf("date of birth", "birth date", "birthdate"),
+    Column.FULL_NAME to listOf("patient", "patient name", "full name"),
+)
+
+private fun columnOf(heading: String): Column {
+    val clean = heading.lowercase().trim(' ', ':', '.')
+    HEADINGS.firstOrNull { it.second.containsMatchIn(clean) }?.let { return it.first }
+    return SPELLED.flatMap { (column, names) -> names.map { column to lettersOff(clean, it) to it.length } }
+        .filter { (found, length) -> found.second <= if (length < 8) 1 else 2 }.map { it.first }.minByOrNull { it.second }?.first ?: Column.OTHER
+}
+
+/** How many letters to add, drop or change to get from one to the other. */
+private fun lettersOff(a: String, b: String): Int {
+    var row = IntArray(b.length + 1) { it }
+    for (i in a.indices) {
+        val next = IntArray(b.length + 1)
+        next[0] = i + 1
+        for (j in b.indices) next[j + 1] = minOf(row[j + 1] + 1, next[j] + 1, row[j] + if (a[i] == b[j]) 0 else 1)
+        row = next
+    }
+    return row[b.length]
+}
 
 /** The list's headings: the line with the most names of fields we know, if it has at least two. */
 fun headingsOf(lines: List<Line>): Line? =

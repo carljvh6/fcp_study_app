@@ -35,6 +35,16 @@ class ReaderTest {
         }
     }
 
+    /** On a real phone (Galaxy S24) "Surname" was read as "Surnanme", and every surname was lost. */
+    @Test fun `recognises headings with a letter or two misread`() {
+        val misread = mapOf("Surname" to "Surnanme", "Folder" to "Fo1der", "Birth" to "Blrth", "First" to "Flrst")
+        for ((right, wrong) in misread) {
+            val words = words("list-one-ward").map { if (it.text == right) it.copy(text = wrong) else it }
+            assertTrue(words.any { it.text == wrong })
+            assertEquals(60, score(readByRules(words, Kind.LIST), answers("list-one-ward")).right, wrong)
+        }
+    }
+
     @Test fun `asks the AI about every patient, in parts, with the ward above the list`() {
         for ((name, kind) in examples) assertEquals(answers(name).size, questionsFor(words(name), kind).sumOf { it.patients }, name)
         val first = questionsFor(words("list-one-ward"), Kind.LIST).first()

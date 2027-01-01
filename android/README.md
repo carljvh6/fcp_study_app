@@ -16,4 +16,4 @@ Everything happens on the phone. The app doesn't have Android's internet permiss
 - `app/`: the screen, the camera, ML Kit and Gemini Nano.
 - `examples/make.mjs`: draws the made-up lists in `app/src/main/assets/examples/`.
 
-To build it you need the Android SDK (platform 36), Java 17 or later and Gradle 8.13 or later in the 8 series: `gradle :app:assembleDebug`, then `app/build/outputs/apk/debug/app-debug.apk`. For an emulator add `-Pemulator`. Gemini Nano only works on [phones that have it](https://developers.google.com/ml-kit/genai), such as the Galaxy S26, not on an emulator.
+To build it you need the Android SDK (platform 36), Java 17 or later and Gradle 8.13 or later in the 8 series: `gradle :app:assembleDebug`, then `app/build/outputs/apk/debug/app-debug.apk`. For an emulator add `-Pemulator`. Gemini Nano only works on [phones that have it](https://developers.google.com/ml-kit/genai) (the Galaxy S25 and S26, for example, but not the S24), not on an emulator.

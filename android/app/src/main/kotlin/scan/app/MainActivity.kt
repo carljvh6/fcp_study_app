@@ -269,7 +269,7 @@ class MainActivity : ComponentActivity() {
     /** What to send back about this test. Without the patients, unless it's a made-up example. */
     private fun copyReport(answers: List<Patient>?) {
         val report = buildString {
-            appendLine("Scan test 0.1 on ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
+            appendLine("Scan test 0.2 on ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
             appendLine(nanoText.text)
             for (reading in readings) {
                 val score = answers?.let { score(reading.patients, it) }
