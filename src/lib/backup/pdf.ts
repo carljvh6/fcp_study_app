@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { REPEATS } from "@/lib/due";
-import { describeBirth, flagsOf, FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, seenDays, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
+import { checksOf, describeBirth, flagsOf, FOLLOW_UPS, LEFT_KINDS, LEVELS, patientName, seenDays, sortWork, TEAM_LEVELS, TIMINGS, wardsOf, WORK_KINDS, type Patient, type WorkItem } from "@/lib/ward/types";
 import type { Deleted } from "@/lib/ward/firms";
 import { BACKUP_ZONE } from "./types";
 
@@ -40,6 +40,15 @@ function describeSeen(p: Patient) {
   return seenDays(p).map(({ doneAt, doneBy, log }) => {
     const marked = log?.some((l) => l.doneAt) ? log.filter((l) => l.what === "done").at(-1) : undefined;
     return `${formatTime(doneAt)}${doneBy ? ` by ${doneBy}` : ""}${marked ? ` (marked ${formatTime(marked.at)}${marked.by ? ` by ${marked.by}` : ""})` : ""}`;
+  });
+}
+
+/** What wasn't done only matters while they're on a ward. */
+function describeChecks(p: Patient) {
+  return checksOf(p).flatMap(({ label, record: { doneAt, doneBy, level } }) => {
+    if (!doneAt) return p.left ? [] : [`${label}: not yet`];
+    const what = LEVELS.find((l) => l.level === level)?.label.toLowerCase();
+    return [`${label}: ${formatTime(doneAt)}${doneBy ? ` by ${doneBy}` : ""}${what ? ` (${what})` : ""}`];
   });
 }
 
@@ -98,6 +107,8 @@ export async function recordsPdf(firm: string, all: Patient[], stickers: Map<str
       if (p.description) line(p.description);
       const team = TEAM_LEVELS.flatMap(({ level, label }) => (p.team?.[level] ? [`${label}: ${p.team[level]}`] : []));
       if (team.length > 0) line(team.join(" · "));
+      const checks = describeChecks(p);
+      if (checks.length > 0) line(checks.join(" · "));
       const seen = describeSeen(p);
       if (seen.length > 0) line(`Seen: ${seen.join(" · ")}`);
       const gone = describeLeft(p);

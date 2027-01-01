@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { DeletedItems } from "@/components/DeletedItems";
 import { CountBadge } from "@/components/TabNav";
 import { movePatient, setPatientDeleted, setWorkDeleted, usePatients } from "@/lib/ward/client";
-import { useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
+import { useFirmMembers, useFirms, useWaitingCount, type Firm } from "@/lib/ward/firms";
 import { followUpInFilter, inFilter, LEFT_KINDS, LEVELS, openFollowUp, patientName, wardsOf, WORK_KINDS, type FollowUpKind, type LeftHow, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { useShownList } from "@/lib/shownList";
 import { inOrder, placePatient, usePatientOrder } from "@/lib/ward/order";
@@ -113,6 +113,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const { data: order } = usePatientOrder(list);
   const { data: all, error } = usePatients(list);
   const { data: wardNames } = useWardNames();
+  const { data: members } = useFirmMembers(list);
   const [filter, setFilter] = useState<WorkFilter>(NO_FILTER);
   const [form, setForm] = useState<{ patient?: Patient } | null>(null);
   const [stickerOf, setStickerOf] = useState<Patient | null>(null);
@@ -145,6 +146,7 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
   const cardProps = (p: Patient) => ({
     list,
     patient: p,
+    members: members ?? [],
     filter,
     onSticker: () => setStickerOf(p),
     onPictures: () => setPicturesOf(p.id),

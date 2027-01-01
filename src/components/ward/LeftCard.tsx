@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { DUE_TONE } from "@/components/DueDate";
+import type { FirmMember } from "@/lib/ward/firms";
 import { describeDue, formatDay, today, tomorrow } from "@/lib/due";
 import { setPatientDeleted, setFollowUpDone, setLeft } from "@/lib/ward/client";
 import { describeBirth, FOLLOW_UPS, isKind, patientName, type FollowUp, type ListId, type Patient, type WorkFilter } from "@/lib/ward/types";
 import { Description } from "./AboutPatient";
+import { Checks } from "./Checks";
 import { DoneLine } from "./DoneLine";
 import { FolderNumber } from "./FolderNumber";
 import { SeenDays } from "./SeenLine";
@@ -16,6 +18,7 @@ import { AddWork, CardFrame, CardName, linkButton, PatientWork, PictureButtons }
 export function LeftCard({
   list,
   patient: p,
+  members,
   filter,
   onOpen,
   onChange,
@@ -26,6 +29,8 @@ export function LeftCard({
 }: {
   list: ListId;
   patient: Patient;
+  /** Of the firm whose list it is. */
+  members: FirmMember[];
   /** Show only this kind of work; its day goes by their follow-up, not by each item. */
   filter: WorkFilter;
   /** Open the card; not given on the open card itself. */
@@ -55,6 +60,7 @@ export function LeftCard({
       </div>
       <Description list={list} patient={p} short={!!onOpen} />
       <TeamLine team={p.team} onChange={onTeam} />
+      {!onOpen && <Checks list={list} patient={p} members={members} short={false} />}
       {!onOpen && <SeenDays list={list} patient={p} />}
       {p.leftNotes && <p className={`mt-1 text-sm break-words whitespace-pre-wrap text-zinc-600 dark:text-zinc-300 ${onOpen ? "line-clamp-3" : ""}`}>{p.leftNotes}</p>}
       {/* On the board, only what's still to do. */}
