@@ -4,10 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Modal } from "@/components/Modal";
 import { inputClass } from "@/components/uploads/shared";
 import { today } from "@/lib/due";
-import { addPatients } from "@/lib/ward/client";
+import { addPatients, watchPatients } from "@/lib/ward/client";
+import type { Firm } from "@/lib/ward/firms";
+import { addFromStart, findAlready, type Known, type Match } from "@/lib/ward/scan/already";
 import { openPhoto, readWords } from "@/lib/ward/scan/client";
 import { FIELDS, readPatients, type Field, type Kind, type ScannedPatient } from "@/lib/ward/scan/readPatients";
-import { LEFT_KINDS, matchWard, type ListId, type Patient } from "@/lib/ward/types";
+import { LEFT_KINDS, matchWard, patientName, type ListId, type Patient } from "@/lib/ward/types";
 import { rememberWard } from "@/lib/ward/wards";
 import { WardPicker } from "./WardPicker";
 
@@ -21,8 +23,8 @@ const KINDS: { kind: Kind; label: string; hint: string }[] = [
 
 const LABELS: Record<Field, string> = { surname: "Surname", firstName: "Name", folderNumber: "Folder number", birthDate: "Birthdate", ward: "Ward" };
 
-/** A patient to check; `id` is only for this dialog. */
-type Row = ScannedPatient & { id: number; add: boolean };
+/** A patient to check; `id` is only for this dialog. add: whether you ticked them, or null while you haven't touched it. */
+type Row = ScannedPatient & { id: number; add: boolean | null };
 
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\d]/gu, "");
 /** "F7" on a list is the ward "Ward F7" here. */
@@ -32,10 +34,12 @@ const knownWard = (read: string, wards: string[]) => {
 };
 
 /** Takes patients from a photo of a list or of stickers. It's read on this device, and not saved. Nothing is added before you've checked it. */
-export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
+export function ScanDialog({ list, patients, firms, wards, onClose, onAdded }: {
   list: ListId;
-  /** Who's already on the list. */
+  /** Everyone on the list, also who left or was deleted. */
   patients: Patient[];
+  /** The firms you're in, to look for the patients there too. */
+  firms: Firm[];
   /** Wards used before, most common first. */
   wards: string[];
   onClose: () => void;
@@ -55,8 +59,10 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
   useEffect(() => () => reading.current?.abort(), []);
   useEffect(() => () => photo?.close(), [photo]);
 
-  /** Who on the list has this folder number. */
-  const already = (folderNumber: string) => (plain(folderNumber) ? patients.find((p) => plain(p.folderNumber) === plain(folderNumber)) : undefined);
+  const others = useOtherLists(list, firms);
+  const known: Known[] = [...patients.map((patient) => ({ patient, listName: null })), ...others.known];
+  const matches = new Map(rows?.map((r) => [r.id, findAlready(r, known)]));
+  const isChosen = (r: Row) => r.add ?? addFromStart(matches.get(r.id) ?? null);
 
   async function read(input: HTMLInputElement) {
     const file = input.files?.[0];
@@ -82,7 +88,7 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
             : "No stickers found. Try again closer, or choose A list on a screen if it's a table.",
         );
       } else {
-        setRows(found.map((p, id) => ({ ...p, ward: p.ward && knownWard(p.ward, wards), id, add: !already(p.folderNumber) })));
+        setRows(found.map((p, id) => ({ ...p, ward: p.ward && knownWard(p.ward, wards), id, add: null })));
       }
     } catch (err) {
       if (!abort.signal.aborted) setError(err instanceof Error ? err.message : String(err));
@@ -95,8 +101,10 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
     setRows((now) => now?.map((r) => (r.id === id ? { ...r, [field]: value, doubts: { ...r.doubts, [field]: undefined } } : r)) ?? null);
 
   const wardOf = (row: Row) => row.ward.trim() || wardForRest.trim();
-  const chosen = rows?.filter((r) => r.add) ?? [];
-  const noWard = rows?.some((r) => r.add && !r.ward.trim()) ?? false;
+  const chosen = rows?.filter(isChosen) ?? [];
+  const noWard = chosen.some((r) => !r.ward.trim());
+  const inSystem = [...matches.values()].filter((m) => m?.sure && !m.patient.deleted).length;
+  const maybe = [...matches.values()].filter((m) => m && (!m.sure || m.patient.deleted)).length;
   const toCheck = chosen.reduce((n, r) => n + FIELDS.filter((f) => r.doubts[f] && !(f === "ward" && !r.ward.trim() && wardForRest.trim())).length, 0);
 
   function add() {
@@ -153,6 +161,26 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
             <p className="text-sm">
               Found <strong>{rows.length}</strong> {rows.length === 1 ? "patient" : "patients"}. Compare each with its piece of the photo, and count that nobody is missing.
             </p>
+            <p role="status" className="text-sm">
+              {others.loading ? (
+                "Looking for them on your other lists…"
+              ) : (
+                <>
+                  <strong>{rows.length - inSystem - maybe}</strong> new, <strong>{inSystem}</strong> already in the system
+                  {maybe > 0 && (
+                    <>
+                      , <strong>{maybe}</strong> to compare with someone in it
+                    </>
+                  )}
+                  .
+                </>
+              )}
+            </p>
+            {others.failed.length > 0 && (
+              <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">
+                ⚠️ Couldn&apos;t look on {others.failed.join(", ")}.
+              </p>
+            )}
             {noWard && <WardForRest value={wardForRest} wards={wards} onChange={setWardForRest} />}
             <ul className="space-y-3">
               {rows.map((row, i) => (
@@ -161,7 +189,8 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
                   number={i + 1}
                   row={row}
                   photo={photo}
-                  here={already(row.folderNumber)}
+                  add={isChosen(row)}
+                  match={matches.get(row.id) ?? null}
                   onTick={(on) => setRows(rows.map((r) => (r.id === row.id ? { ...r, add: on } : r)))}
                   onChange={(field, value) => change(row.id, field, value)}
                 />
@@ -181,7 +210,7 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
             Cancel
           </button>
           {rows && (
-            <button type="button" disabled={chosen.length === 0} onClick={add} className="rounded-md bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+            <button type="button" disabled={chosen.length === 0 || others.loading} onClick={add} className="rounded-md bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
               Add {chosen.length} {chosen.length === 1 ? "patient" : "patients"}
             </button>
           )}
@@ -189,6 +218,37 @@ export function ScanDialog({ list, patients, wards, onClose, onAdded }: {
       </div>
     </Modal>
   );
+}
+
+/** Your own patients and those of every firm you're in, apart from the list you're on, while the dialog is open. */
+function useOtherLists(list: ListId, firms: Firm[]) {
+  const names = JSON.stringify([...(list ? [[null, "My patients"]] : []), ...firms.filter((f) => f.id !== list).map((f) => [f.id, f.name])]);
+  const [found, setFound] = useState<Record<string, Patient[] | "failed">>({});
+  const lists = JSON.parse(names) as [ListId, string][];
+  useEffect(() => {
+    const stops = (JSON.parse(names) as [ListId, string][]).map(([id]) => {
+      const keep = (patients: Patient[] | "failed") => setFound((now) => ({ ...now, [id ?? ""]: patients }));
+      return watchPatients(id, keep, () => keep("failed"));
+    });
+    return () => stops.forEach((stop) => stop());
+  }, [names]);
+  return {
+    known: lists.flatMap(([id, listName]): Known[] => {
+      const patients = found[id ?? ""];
+      return Array.isArray(patients) ? patients.map((patient) => ({ patient, listName })) : [];
+    }),
+    loading: lists.some(([id]) => !found[id ?? ""]),
+    failed: lists.filter(([id]) => found[id ?? ""] === "failed").map(([, name]) => name),
+  };
+}
+
+function describeMatch({ patient, listName, sure, why }: Match, wardRead: string) {
+  const where = patient.deleted
+    ? "in Deleted items, where you can restore them"
+    : patient.left
+      ? `${LEFT_KINDS.find((k) => k.how === patient.left?.how)?.label.toLowerCase()} on ${new Date(`${patient.left.on}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`
+      : `in ${patient.ward}${wardRead && plain(wardRead) !== plain(patient.ward) ? ` (the photo says ${wardRead})` : ""}`;
+  return `${sure ? "Already" : "⚠️ Maybe already"} ${listName ? `on ${listName}` : "on this list"}: ${patientName(patient)}, ${where}. ${why[0].toUpperCase()}${why.slice(1)}.`;
 }
 
 function WardForRest({ value, wards, onChange }: { value: string; wards: string[]; onChange: (ward: string) => void }) {
@@ -200,26 +260,23 @@ function WardForRest({ value, wards, onChange }: { value: string; wards: string[
   );
 }
 
-function PatientToCheck({ number, row, photo, here, onTick, onChange }: {
+function PatientToCheck({ number, row, photo, add, match, onTick, onChange }: {
   number: number;
   row: Row;
   photo: ImageBitmap;
-  /** The patient on the list with this folder number. */
-  here: Patient | undefined;
+  add: boolean;
+  /** Who they are, or may be, in the system. */
+  match: Match | null;
   onTick: (add: boolean) => void;
   onChange: (field: Field, value: string) => void;
 }) {
   return (
-    <li className={`rounded-lg border border-zinc-200 p-3 dark:border-zinc-700 ${row.add ? "" : "opacity-60"}`}>
+    <li className={`rounded-lg border border-zinc-200 p-3 dark:border-zinc-700 ${add ? "" : "bg-zinc-50 dark:bg-zinc-950/40"}`}>
       <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
-        <input type="checkbox" checked={row.add} onChange={(e) => onTick(e.target.checked)} className="h-4 w-4 accent-teal-600" />
+        <input type="checkbox" checked={add} onChange={(e) => onTick(e.target.checked)} className="h-4 w-4 accent-teal-600" />
         Add patient {number}
       </label>
-      {here && (
-        <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-          Already on this list: {here.left ? LEFT_KINDS.find((k) => k.how === here.left?.how)?.label.toLowerCase() : here.ward}
-        </p>
-      )}
+      {match && <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">{describeMatch(match, row.ward)}</p>}
       <div className="mt-2 overflow-x-auto rounded-md bg-zinc-100 dark:bg-zinc-800">
         <Part photo={photo} area={row.area} label={`Patient ${number} in the photo`} className="h-auto max-h-40 max-w-none" />
       </div>

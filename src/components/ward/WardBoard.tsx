@@ -336,7 +336,8 @@ function Board({ list, firms }: { list: ListId; firms: Firm[] }) {
       {scanning && (
         <ScanDialog
           list={list}
-          patients={data}
+          patients={all}
+          firms={firms}
           wards={rankWards(wardNames ?? [], data)}
           onClose={() => setScanning(false)}
           onAdded={() => {
